@@ -26,7 +26,7 @@ jobs:
           package-manager-cache: false
       - name: Build the reader and check suggested edits
         run: |
-          make archive web-book
+          make archive web-book test-publisher test-inbox
           node --check site/archive.js
           node --check site/wiki.js
           node --check site/edit.js
@@ -37,13 +37,26 @@ jobs:
         id: setup
         env:
           READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
           echo "ready=$READY" >> "$GITHUB_OUTPUT"
-          if [ "$READY" != true ]; then
-            echo '::notice::Cloudflare is not connected. Skipping publication.'
-            echo '### Publication skipped' >> "$GITHUB_STEP_SUMMARY"
-            echo 'Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in repository Actions secrets, then run Publish history.dog on master.' >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - name: Bundle the Worker and public assets for the local publisher
+        if: steps.setup.outputs.ready != 'true'
+        run: make publisher-bundle
+      - name: Queue the edition for the local publisher
+        if: steps.setup.outputs.ready != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: history-dog-${{ github.run_attempt }}
+          path: build/publish/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Report the queued edition
+        if: steps.setup.outputs.ready != 'true'
+        run: |
+          echo "Queued $GITHUB_SHA for the history-dog publisher. The signed-in computer will deploy and verify it when online if it is still the master tip." >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy Worker, site and reading copy
         if: steps.setup.outputs.ready == 'true'
         env:

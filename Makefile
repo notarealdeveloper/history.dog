@@ -67,6 +67,7 @@ print: book-pdf
 connect:
 	bash connect.sh
 
+include deploy/publisher.mk
 include deploy/inbox.mk
 
 .PHONY: configure-inbox

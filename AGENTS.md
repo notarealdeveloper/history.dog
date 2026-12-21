@@ -48,6 +48,18 @@ Keep selected images in include/ and the web edition in site/.
 Serve history.dog independently using the history-dog Worker in wrangler.jsonc.
 Publish worker.js and the assets in site/. Keep the terrier mark, favicon, local fonts and licenses.
 Keep credentials, account selection and local authorization profiles outside Git.
+Push releases to master. The GitHub workflow prepares the site and committed
+PDF for the signed-in publisher or deploys directly when configured. Keep
+local publishing and inbox services independent of the working tree. Reinstall
+a service from reviewed source after changing its code or binding configuration.
+Check the actual deployment and public files after every release.
+
+Keep Petie’s complete signed portrait in his article and its printed screenshot.
+The temporary Edit form accepts comments without sign-in. Use the Worker’s
+closesAt for the form and server. Store requests in the private inbox. Only
+local submissions reviewed with a public notice may become GitHub issues.
+Identify reader suggestions as such and omit IPs and raw user agents.
+Never apply submissions automatically. Keep the review key outside Git.
 
 Place “The Generations” between the main photograph and “The family
 papers”. Show only the four era openings there. Use the manuscript

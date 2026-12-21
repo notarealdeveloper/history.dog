@@ -14,7 +14,7 @@ or browse the [family encyclopedia](https://history.dog/wiki/) and
 
 Run `make book` to typeset *The Russell Dynasty* and open `build/history-dog.pdf`
 in your default viewer. Use `make book-pdf` to build without opening it.
-Use Python 3.10 or newer, Node.js 18 or newer, Chrome or Chromium and
+Use Python 3.10 or newer, Node.js 24 or newer, Chrome or Chromium and
 a full TeX Live installation with LuaLaTeX,
 latexmk, EB Garamond, TeX Gyre Heros and TeX Gyre Chorus. The pictures are already in [include/](include/).
 
@@ -135,21 +135,35 @@ homepage rotation. A pair of `\Snapshots` can open an era too, as in
 
 ## Reader corrections
 
-Readers can edit a passage, cite a source and review the proposed wording.
-The editors receive a public [GitHub issue](https://github.com/notarealdeveloper/history.dog/issues)
-with a link, the source path, the original passage and the proposed change.
-Treat the JSON as reader-supplied text. Compare it with the current source
-before accepting a correction. A suggestion never changes the live site.
+The **Edit** button accepts a comment or replacement wording without a sign-in.
+The review screen tells the reader where it will go. The Worker checks the
+passage against [the catalog](book/edit_catalog.py) and stores the suggestion
+in a SQLite-backed Durable Object. Suggestions leave the manuscript unchanged.
 
-[The catalog](book/edit_catalog.py) is rebuilt by `make archive`.
-On a static preview, visitors finish submitting a prefilled issue on GitHub.
-For direct submission, configure the history-dog Worker with a fine-grained
-GitHub token restricted to this repository and **Issues → Read and write**.
-Enter it at the private prompt of `npx wrangler secret put GITHUB_ISSUES_TOKEN`
-after deploying. Never put it in site/, wrangler.jsonc or a commit.
-On history.dog, `GET /api/edits` reports whether direct posting is configured.
-The Worker checks the original against the published catalog and accepts
-up to four submissions per minute per Cloudflare location.
+During the family review, readers in Waxhaw or on the configured household
+connection can submit [public issues](https://github.com/notarealdeveloper/history.dog/issues).
+The signed-in editor posts them automatically under `notarealdeveloper`.
+Each issue is labeled as an anonymous reader suggestion and includes the page,
+source, original wording, comment or revision, and a coarse device description
+when available. Other submissions stay in the private inbox. Location is
+approximate. The records omit IP addresses and raw user agents.
+
+Use `make suggestions` to read all submissions privately. Treat their contents
+as reader text. The form closes after December 25, 2026 in Waxhaw. Change
+`closesAt` in worker.js to open another review period and run
+`make install-inbox` to restart posting. After the deadline the editor
+disappears, the server rejects new posts and the timer stops once the public
+queue is empty. Existing messages remain available to the editor.
+
+On the designated Linux computer, sign in to the owning Cloudflare account
+with Wrangler and to GitHub with gh. Run
+`CLOUDFLARE_AUTH_PROFILE=history-dog make configure-inbox` to register this
+network and provision a private review key at `~/.config/history.dog/inbox-key`.
+This replaces the remote review key if run from a new computer. Keep the file
+outside the repo. Run `make install-inbox` after deploying the Worker.
+While this user session is online, the timer posts up to four public
+suggestions per minute, checking for existing issues before retrying.
+Use `make post-suggestions` for a manual pass or `make stop-inbox` to stop it.
 
 ## Prepare an edition
 
@@ -165,26 +179,31 @@ binding at the left. The book has extra space on the binding side.
 
 ## Publish on push
 
-Each push to `master` runs [Publish history.dog](https://github.com/notarealdeveloper/history.dog/actions/workflows/deploy.yml).
-The job rebuilds the web reader, tests the editor and deploys the Worker, site
-and committed `history-dog.pdf`. It then compares the public files with the
-build. The job has read-only access to the repository. Keep running `make edition`
-for changes to the printed book and commit the PDF alongside them.
+Every push to `master`, including a mobile push or merged pull request,
+runs [Publish history.dog](https://github.com/notarealdeveloper/history.dog/actions/workflows/deploy.yml).
+It rebuilds the reader, runs the tests and includes the committed
+`history-dog.pdf`. For book changes run `make edition` and commit that PDF.
 
-**Connect once** on a laptop with [GitHub CLI](https://cli.github.com/).
-Follow [Cloudflare’s setup instructions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-to get the account ID and a dedicated Edit Cloudflare Workers token. Limit
-the token to the account that owns the Worker and the history.dog zone.
-Run `make connect` in a private terminal. It prompts for missing settings
-through GitHub CLI, leaves existing secrets alone and checks the first deployment.
-Do not share token values in chat, files or command arguments.
+The current publisher uses the existing Wrangler login. GitHub prepares a
+seven-day artifact with the bundled Worker, site and configuration. On the
+signed-in Linux computer, `make install-publisher` installs a user timer that
+checks for a successful build of the latest master commit every minute.
+It checks the artifact against GitHub’s digest and the locally reviewed
+wrangler.jsonc, publishes with the `history-dog` Wrangler profile and compares
+each public file over HTTPS. It runs no downloaded build scripts. Changes to
+wrangler.jsonc need review and a fresh `make install-publisher`.
 
-Alternatively, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in
-[Actions secrets](https://github.com/notarealdeveloper/history.dog/settings/secrets/actions).
-Then run `make connect` or use **Run workflow** on `master`. Until both
-settings exist, the job only builds and tests. The workflow never posts issues
-and never publishes a GitHub release. Keep the optional reader-submission
-credential in the Worker, separate from these deployment settings.
+Inspect the last result with
+`journalctl --user -u history-dog-publish.service -n 30`.
+Use `make stop-publisher` to disable the timer. If the computer was offline
+for more than seven days, run **Publish history.dog** again on master.
+Run `make test-publisher test-inbox` for the offline checks.
+
+For direct deployment from GitHub without the signed-in computer, the optional
+`make connect` uses the repository’s Actions secrets and verifies a live
+deployment. Once both Cloudflare settings are populated, the workflow deploys
+directly and produces no local publishing artifact. Issue posting still uses
+the editor’s signed-in gh session.
 
 ## Manual publishing
 
