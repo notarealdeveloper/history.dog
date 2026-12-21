@@ -220,6 +220,7 @@ for index, comic in enumerate(comics, start=1):
 family = json.loads((ROOT / "book/family.json").read_text())
 assert "Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy." in blocks[0]
 assert "Big Stick diplomacy" in family["petie"]["lead"]
+assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"
 assert "speak softly and carry a big stick" in family["petie"]["lead"]
 assert family["buddy"]["lead"].startswith("Captain Buddy Tillotson of Camp Bell commanded Operation Retriever")
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
