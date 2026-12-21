@@ -1,7 +1,32 @@
 # [history.dog](https://history.dog/)
 
-The Clegg Family Archive follows Petie Mahan Clegg and his descendants
-through two world wars and a rescue off the Scottish coast.
+The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive follows
+**The Russell Dynasty** through two world wars and a rescue off the Scottish
+coast. Dogs often change their names to the name of a human for “professional
+reasons.”
+
+## Build the book
+
+Run `make book` to typeset *The Russell Dynasty* as `build/history-dog.pdf`.
+A full TeX Live installation supplies LuaLaTeX, latexmk, EB Garamond and
+TeX Gyre Heros. The pictures are already in [include/](include/).
+
+The reading order is at the end of [master.tex](master.tex). The macros
+above it set the type, page layout, contents and links. Edit the prose in
+[book/](book/). For a new spread, follow [the field diary](book/diary.tex).
+
+- `\Book{title}` groups spreads in the contents and sets the running title.
+- `\Plate{web-id}{image-stem}{title}{caption}` places the picture on the
+  left and links it to the matching gallery entry.
+- `\Chapter{dateline}{heading}` opens the facing page. Write ordinary
+  paragraphs below it. Use `\Entry` for a dated item and `\Annotation`
+  for a note at the foot of the page.
+- `\Sitting{name}{text}` takes the next square from the family panorama.
+  The first sitting is in 1898. Each successive one advances 25 years.
+
+Click a running title to return to the contents.
+
+## Preview the website
 
 Run `make preview` with Python 3, then open [the album](http://127.0.0.1:8080/).
 The site is static. There’s no build step.

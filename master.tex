@@ -1,0 +1,154 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\RequirePackage{fix-cm}
+\documentclass[12pt,twoside]{article}
+\usepackage[paperwidth=6in,paperheight=8in,inner=.70in,outer=.60in,
+            top=.83in,bottom=.78in,headheight=16pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{fontspec,microtype,graphicx,trimclip,xcolor,tikz,fancyhdr}
+\usepackage[hidelinks,pdftitle={The Russell Dynasty},pdfauthor={The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive},
+            pdfsubject={A family history in seven pictures},pdfpagelayout=TwoPageRight]{hyperref}
+\usepackage{bookmark}
+\setmainfont{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
+    ItalicFont=*-Italic,BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold]
+\graphicspath{{include/}}
+
+\definecolor{paper}{HTML}{FCF7EB}
+\definecolor{ink}{HTML}{30261E}
+\definecolor{pine}{HTML}{143B32}
+\definecolor{rust}{HTML}{90411E}
+\definecolor{brass}{HTML}{DCBA79}
+\pagecolor{paper}
+\color{ink}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+
+% Type and furniture
+\newcommand{\Size}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\Label}[1]{{\sffamily\bfseries\Size{8}{10}\textls[160]{\MakeUppercase{#1}}}}
+\newcommand{\Rule}{\par\noindent{\color{rust!65!paper}\rule{\linewidth}{.45pt}}\par}
+\newcommand{\Heading}[1]{{\color{pine}\Size{28}{30}\noindent #1\par}}
+\newcommand{\Caption}[1]{{\centering\itshape\Size{13}{16}#1\par}}
+\newcommand{\Mark}[1]{{\color{rust}\Label{#1}}}
+\newcommand{\image}[2][width=\linewidth]{\includegraphics[#1]{#2}}
+\newcommand{\OtherHand}[1]{\textsc{#1}}
+\newcommand{\Speech}[1]{\par “#1”\par}
+\newcommand{\Subhead}[1]{\par\medskip\noindent\Mark{#1}\par\nobreak\smallskip}
+\newcommand{\Entry}[2]{\Subhead{#1}\noindent#2\par}
+\newcommand{\Annotation}[1]{\par\vfill\Rule\smallskip
+    {\itshape\Size{12}{14}\noindent#1\par}}
+\newcommand{\Record}[2]{\par\noindent\strut\makebox[.47\linewidth][l]{\Mark{#1}}#2\par}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{.4pt}
+\fancyhead[LE,RO]{\color{rust}\Label{\thepage}}
+\fancyhead[RE,LO]{\hyperlink{contents}{\color{pine}\Label{\CurrentBook}}}
+\newcommand{\CurrentBook}{The Russell Dynasty}
+
+% Each book supplies its running title and a group in the contents.
+\newcommand{\Book}[1]{%
+    \clearpage\renewcommand{\CurrentBook}{#1}%
+    \pdfbookmark[0]{#1}{part.\thepage}%
+    \addtocontents{toc}{\protect\GroupTitle{#1}}}
+\newcommand{\GroupTitle}[1]{\par\bigskip\noindent\Mark{#1}\par\smallskip}
+\newcommand{\Listing}[3]{\noindent\hyperlink{#1}{#2\hfill #3}\par}
+\newcommand{\ListPage}[2]{%
+    \pdfbookmark[1]{#2}{#1}%
+    \addtocontents{toc}{\protect\Listing{#1.1}{#2}{\thepage}}}
+\makeatletter
+\newcommand{\Contents}{%
+    \clearpage\thispagestyle{empty}\hypertarget{contents}{}%
+    \pdfbookmark[0]{Contents}{index}%
+    \Heading{The family papers}\Rule
+    \@starttoc{toc}}
+\makeatother
+
+% A photograph on the left, its story on the right.
+\newcounter{plate}
+\newcommand{\Plate}[4]{%
+    \clearpage\stepcounter{plate}\ListPage{#1}{#3}%
+    \begingroup\centering
+    \Mark{Plate \Roman{plate}}\par\smallskip
+    {\Size{23}{25}\color{pine}#3\par}
+    \vfill
+    \href{https://history.dog/\##1}{\image[width=\linewidth,height=.74\textheight,keepaspectratio]{#2}}\par
+    \vfill\Caption{#4}\endgroup}
+\newcommand{\Chapter}[2]{%
+    \clearpage\noindent\Mark{#1}\par\smallskip
+    \Heading{#2}\vspace{12pt}\noindent\ignorespaces}
+
+% The twelve lines in the field book. The hand changes with the writer.
+\newcounter{day}
+\newcommand{\Diary}[2]{%
+    \par\smallskip
+    \loop\ifnum\value{day}<#1
+        \stepcounter{day}%
+        \noindent\strut\makebox[.23\linewidth][l]{\Mark{Day \arabic{day}}}#2\par
+        {\color{rust!30!paper}\hrule height .35pt}\smallskip
+    \repeat}
+
+% The panorama consists of adjoining squares. Its height is one print.
+\newsavebox{\Strip}
+\newcounter{sitting}
+\newcommand{\Album}[2]{%
+    \ListPage{album}{#1}\Heading{#1}%
+    \sbox{\Strip}{\image[height=1.38in]{#2}}}
+\newcommand{\AlbumPage}[1]{\vfill\clearpage\Heading{#1}}
+\newcommand{\Sitting}[2]{%
+    \par\vfill\noindent
+    \begin{minipage}[c]{\ht\Strip}
+        \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
+                 {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}%
+    \end{minipage}\hfill
+    \begin{minipage}[c]{.65\linewidth}
+        \raggedright\Mark{\the\numexpr1898+25*\value{sitting}\relax}\par
+        {\Size{17}{19}\color{pine}#1\par}
+        \Size{11.5}{14}#2\par
+    \end{minipage}\par\stepcounter{sitting}}
+
+% Cloth covers
+\newcommand{\Cloth}{%
+    \clearpage\thispagestyle{empty}\pagecolor{pine}\color{paper}%
+    \begin{tikzpicture}[remember picture,overlay]
+        \foreach \inset in {17,20}{
+            \draw[brass,line width=.5pt]
+                ([shift={(\inset pt,\inset pt)}]current page.south west)
+                rectangle ([shift={(-\inset pt,-\inset pt)}]current page.north east);
+        }
+    \end{tikzpicture}\par}
+\newcommand{\Cover}[1]{%
+    \Cloth\begingroup\centering
+    {\color{brass}\Label{Waxhaw, North Carolina}\par}
+    \vfill{\Size{39}{42}The Russell \textit{Dynasty}\par}
+    \vfill\image[width=.77\linewidth]{#1}\par
+    \vfill{\color{brass}\Size{13}{16}\textsc{The Hancock Mahan Clegg}\\
+           \textsc{Myles Wilkes Tillotson}\\[3pt]\Label{Family Archive}\par}
+    \endgroup\clearpage\pagecolor{paper}\color{ink}}
+\newcommand{\Frontispiece}[2]{%
+    \thispagestyle{empty}\null\vfill
+    {\centering\image[width=.78\linewidth]{#1}\par}\bigskip
+    \Caption{#2}\vfill\null}
+\newcommand{\BackCover}[1]{%
+    \Cloth\centering\null\vfill{\Size{21}{26}\itshape #1\par}
+    \vfill{\color{brass}\href{https://history.dog/}{\Label{history.dog}}\par}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% The reading order
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+\Size{14}{18}
+\input{book/front}
+\Book{The founding patriarch}
+\input{book/petie}
+\Book{Two wars}
+\input{book/diary}
+\input{book/air-and-sea}
+\Book{Operation Retriever}
+\input{book/retriever}
+\Book{The family album}
+\input{book/album}
+\end{document}

@@ -1,6 +1,6 @@
-# history.dog — The Clegg Family Archive
+# history.dog — The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
 
-Tell the history of a dynasty of Jack Russell terriers through the photographs
+Tell the history of **The Russell Dynasty** through the photographs
 and papers the family kept. Give them the gravity of one of those nineteenth-century
 portrait galleries where you can walk down a wall and watch the same face
 pass from father to son.
@@ -54,7 +54,7 @@ he has traded his steel helmet for a tweed cap. Keep the same eyes.
 Keep the [public album](site/index.html) in this order. A visitor should
 be able to enlarge a picture, read its inscription and story as text,
 and find the same dog in another picture through search or the family index.
-For example, follow Whiskers from his flying jacket to his rescue blanket.
+For example, follow Whiskers from his flying jacket to his photographs of Operation Retriever.
 
 ### Petie Mahan Clegg (1858–1919)
 
@@ -87,11 +87,8 @@ For example, follow Whiskers from his flying jacket to his rescue blanket.
 Keep these three photographs together and in order.
 
 5. [The distress call](include/wartime-canine-rescue-call-1.png).
-   A Scottish Golden Retriever sergeant takes down the position of a downed
-   airman. Yogi has a ruler on the chart. He recognizes the voice.
+   The Greatest Generation planning Operation Retriever.
 6. [Full speed ahead](include/canine-rescue-crew-in-rough-seas-2.png).
-   Yogi takes the wheel. The sergeant has to find one white, wire-haired head
-   in a sea of whitecaps. One of the whitecaps shakes itself dry.
-7. [Safe aboard](include/three-canine-heroes-safe-aboard-3.png).
-   Put Whiskers between his two rescuers, wrapped in a wool blanket.
-   The photograph was taken a moment before he shook himself.
+   Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.
+7. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
+   Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."

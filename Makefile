@@ -17,4 +17,10 @@ check:
 
 .PHONY: db
 db:
-	@printf '%s\n' '{"version":1,"kind":"website","title":"The Clegg Family Archive","path":"site/index.html","url":"https://history.dog/"}'
+	@printf '%s\n' '{"version":1,"kind":"website","title":"The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive","path":"site/index.html","url":"https://history.dog/"}'
+
+.PHONY: book
+book:
+	latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
+		-outdir=build -jobname=history-dog master.tex
+	@echo "Book: build/history-dog.pdf"

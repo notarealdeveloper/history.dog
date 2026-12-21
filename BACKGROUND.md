@@ -1,4 +1,8 @@
-# The Cleggs in the family papers
+# The Russell Dynasty
+
+The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive keeps the family papers.
+Dogs often change their names to the name of a human for “professional reasons.”
+Keep each dog’s name as it appears on the print.
 
 Read alongside the [working prompt](PROMPT.md) and [original requests](ORIGINAL-PROMPTS.md).
 The family album and the war stories tell time differently. Charlie and
@@ -59,26 +63,20 @@ and Mickey as keeper of the keeper of the field diary.
 
 ## Operation Retriever
 
-The WWII diptych reverses the order of the garden portrait. Whiskers is
-the American airman on the left. Yogi is the British Royal Navy skipper on
-the right. He considers flying a perfectly reasonable way of getting from
-one boat to another.
+The WWII diptych reverses the order of the garden portrait. Whiskers Hancock
+Mahan is the American airman on the left. Yogi Clegg Wilkes is the British
+Royal Navy helmsman on the right. Yogi considers flying a perfectly reasonable
+way of getting from one boat to another.
 
-The third dog came from Jason’s question about where Golden Retrievers
-come from. The Scottish signals sergeant wears a dark Glengarry cap and
-a touch of tartan. He and Yogi work together. Leave the sergeant unnamed.
+Captain Buddy Tillotson commands the launch. His Glengarry cap and tartan
+recall the Scottish origins of Golden Retrievers. The family regards
+“Golden Retriever” as the title he earned for leading this mission.
 
-In 1944 the sergeant takes down a position off the Scottish coast twice
-before passing the receiver to Yogi. Through the static come two short
-barks and a long, indignant third. Yogi has heard the same complaint
-on the wrong side of a screen door for years.
+In 1944 Yogi recognizes the voice of his rural brother over the telephone.
+Two short barks and a long, indignant third once got him through a screen
+door. This time they bring a rescue launch. Buddy takes the position, Yogi
+steers, and Whiskers takes the photographs. That puts Whiskers behind the
+camera when the captain and Yogi wrap Yogi’s brother in a blanket.
 
-Out on the North Atlantic, Yogi steers
-and the sergeant searches through binoculars. The sergeant hauls Whiskers
-over the gunwale. Yogi supplies the blanket. The official tally is one
-airman rescued. By the time the launch reaches harbor, all three dogs
-are equally wet.
-
-The [published stories and family index](site/archive.js) are the source
-for the diary, the distress signal and the rescue sequence. The gallery opens
-with Petie and ends with [the retrieval](site/index.html#rescue).
+See the [three plates and the family index](site/archive.js) and
+[the account in the book](book/retriever.tex).
