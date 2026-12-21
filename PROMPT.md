@@ -74,7 +74,8 @@ on the facing leaf as four lines, exactly as in [book/front.tex](book/front.tex)
 
 ## The Generations
 
-At the top of the site, each of the four thumbnails selects one era.
+Lead with the large photograph. Put *The Generations* immediately
+below it, before *The family papers*. Each thumbnail selects one era.
 Show Petie first, then the two wartime pairs and finally Jack and Archie.
 Keep the biography and the rescue photographs with their stories. In
 *The family papers*, use each green era heading once, above its links.
@@ -172,6 +173,9 @@ the pond and the stick. Then give Yogi his review of *My Dog Skip* and
 his remarks about lies, disputed quotations and the fork in the road.
 His “It ain’t over ’til it’s over.” goes on the back cover.
 
+In Yogi’s encyclopedia entry, leave the cryonics rumor unsubstantiated.
+No receipt from a licensed veterinarian has been found.
+
 ## Archie Comics
 
 Archie never served in the military. Like Jack, he was a creative type.
@@ -200,9 +204,10 @@ and the [comic transcript](book/comics.tex) as the lettering source.
 
 In *Supper Time!* keep the Campbell’s soup joke. The girl with a brown
 bowl cut and a black T-shirt walks in and says “Guys stop it this joke isn't funny.”
-In *Fluff Dry!* the sun sets on the deck of the rescue launch as Buddy
-works his way through the towels. Whiskers offers the other side.
-Yogi shouts the punchline when the stars come out.
+
+In *Fluff Dry!* the sun is setting when Buddy starts drying Whiskers
+on the deck of the rescue launch. The sky darkens through Buddy’s
+three lines. Only Yogi speaks in the last panel.
 
 ## Restoring the individual trench portraits
 
@@ -308,3 +313,18 @@ Use the lawn photograph of the real Yogi as the second reference for [the paired
 The second pass uses the first edit and the same lawn photograph.
 
 > Correct the anatomy of the RIGHT dog in this photo. He is missing his lower jaw. The line of his lips is now all the way at the bottom of his snout. Redraw a clearly visible, thick, rounded white-furred canine chin BELOW the existing dark lip line, adding about 30 pixels of lower jaw below the mouth. The jaw must protrude out over his throat in profile, as in the foreground Jack Russell in photo two. Give him a very slightly parted mouth so the lower jaw and upper jaw are distinct, with a narrow black gap, and a soft cast shadow from the solid jaw onto the neck. No teeth, no tongue. Let his throat broaden and relax into the collar. Keep him realistic and smooth haired like the dog in the foreground in photo 2. Keep every other part of the original first card in place. Don't move his nose, eyes, head, sailor cap, uniform or background. Preserve Whiskers on the left. Same entire landscape sepia diptych, 1536x1024, all text preserved.
+
+### Yogi’s resting expression
+
+The final print uses the closed mouth of the smooth-coated terrier on the
+left in [the garden picture](include/yogi-whiskers-garden.png). Only the
+local correction around the mouth and jaw is used from this last edit.
+
+> Retouch only the sailor dog's mouth in photo 1, the full sepia diptych. The dog on the right in the white cap is Yogi. Give him the anatomically natural CLOSED mouth of the smooth-coated terrier at LEFT in photo 2, the same dog in the garden. Photo 3 shows the real terrier in the foreground for his proportions. Match the resting muzzle in the garden picture closely. The little upper flews overlap and almost completely conceal a slim, tucked-back lower jaw. The seam of the closed mouth is barely visible beneath the whisker pads, only a slight irregular dark edge where the short fur meets. Remove the entire protruding rounded chin and curved black smile line. A calm, serious dog at rest, no smile, no lips like a person's, no teeth, no tongue. Preserve the existing nose, eyes, tilt, ears, short coat, natural folded throat where it meets the collar and soft sepia light. Keep everything else unchanged including Yogi’s white cap and uniform, the photograph of Whiskers on the left, the paper mount and every letter. Output the full first image, 1536 × 1024, without changing framing.
+
+### Supper Time, final panel
+
+Use the literal photographic face from the supplied reference inside
+the cartoon bowl cut. Leave the hair, black shirt, pose, dogs, kitchen
+and lettering as drawn. Only the face was transferred from the photograph.
+The [completed page](site/comics/supper-time.png) is shared by both editions.

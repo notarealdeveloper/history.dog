@@ -36,8 +36,9 @@ Serve history.dog independently using the history-dog Worker in wrangler.jsonc.
 Publish only site/. Keep the terrier mark, favicon, local fonts and licenses.
 Keep credentials, account selection and local authorization profiles outside Git.
 
-Show only the four era openings in “The Generations” above the main
-photograph. Use the manuscript order for the thumbnails, arrow controls,
+Place “The Generations” between the main photograph and “The family
+papers”. Show only the four era openings there. Use the manuscript
+order for the thumbnails, arrow controls,
 full-screen viewer and green headings under “The family papers”. Put
 the links immediately beneath their heading. Pair Jack and Archie in
 the fourth thumbnail. Keep the biography and three rescue photographs
@@ -59,11 +60,16 @@ first met. Mickey kept it in his pocket throughout the war.
 Petie grew up in New York City and visited the family farm near Waxhaw.
 Print Petie’s current article in the founding era and point the index back
 to it. The earlier Roosevelt clipping stays in include/ as source material.
-Preserve the different names on Mickey’s portrait and letter. Describe Piper as believed to be his fiancée.
+Preserve the different names on Mickey’s portrait and letter. Introduce
+Piper’s note as a letter from Mickey’s girlfriend and possible fiancée.
+Keep the photographer’s stick joke in the caption and “bark softly and
+carry a big stick” in Petie’s encyclopedia entry.
 
 Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
 Retriever, Yogi and Captain Buddy Tillotson rescue Whiskers. Keep a single
 encyclopedia entry for him and retain /wiki/brother as a link to it.
+The St. Christopher medal was Whiskers’s own description. Leave both
+his religion and the identity of the figure in doubt.
 
 Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
 Yogi’s four one-liners there. The first loose print reads “Yogi & Unknown
@@ -83,9 +89,11 @@ panel contains only “[REDACTED]¹”. Keep the magazine footnote below it.
 Edit the last three lines in book/comics.tex and the page layout in
 book/the-long-way.html. Render the complete PNG with `make screenshots`.
 In “Supper Time!” the girl with a brown bowl cut and a black T-shirt
-gets the last word about Campbell’s soup. Keep her hand down.
+gets the last word about Campbell’s soup. Keep her photographic face
+inside the illustrated hair and her hand down.
 In “Fluff Dry!” the hours pass on the deck of the wartime rescue launch.
-Whiskers rolls over at sunset and Yogi shouts the last line after dark.
+The sun sets in the first panel. Buddy alone speaks through the fading
+light of the first three panels. Yogi shouts the last line after dark.
 Keep the original family reference photos outside the public checkout.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
