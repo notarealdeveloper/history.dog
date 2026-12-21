@@ -147,7 +147,7 @@ strips = dict(zip(comic_ids, sections, strict=True))
 assert "bowl cut" in strips["supper-time"] and "girl in glasses" not in strips["supper-time"]
 assert "rescue launch" in strips["fluff-dry"] and "backyard" not in strips["fluff-dry"]
 assert re.findall("“([^”]+)”", re.sub("<[^>]+>", "", strips["fluff-dry"])) == [
-    "Hold still, Whiskers!", "Could you do this side again?",
+    "Hold still Whiskers", "Not done yet", "Be patient",
     "Buddy! He’s been dry for hours! His hair is always like that!",
 ]
 ending = [
