@@ -8,6 +8,7 @@ import json
 import re
 from html import escape
 from pathlib import Path
+from shutil import copyfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,6 +62,8 @@ def paragraphs(body):
     for block in re.split(r"\n\s*\n", body.strip()):
         if leaf := re.fullmatch(r"\\DiaryLeaf\{([^{}]*)\}", block, re.S):
             yield f'<div class="diary-leaf"><p>{inline(leaf[1])}</p></div>'
+        elif caption := re.fullmatch(r"\\Caption\{(.*)\}", block, re.S):
+            yield f'<p class="source">{inline(caption[1])}</p>'
         elif quotation := QUOTATION.fullmatch(block):
             yield quote_html(*quotation.groups())
         elif block.startswith(r"\Subhead"):
@@ -155,6 +158,10 @@ def papers(source, owner=None):
                 story["caption"] = plain(caption)
             else:
                 key = owner or re.search(r"\\ListPage\{(.*?)\}", opening)[1]
+                if pair := re.search(r"\\Snapshots\{(.*?)\}\s*\{(.*?)\}\s*\{(.*?)\}\s*\{(.*?)\}", opening, re.S):
+                    values = pair.groups()
+                    story["snapshots"] = [{"file": stem + ".png", "alt": plain(alt)}
+                                          for stem, alt in zip(values[::2], values[1::2])]
                 if portrait := re.search(r"\\TrenchPortrait\{(left|right)\}", opening):
                     story["card"] = mounted_portrait(portrait[1])
                 body = opening.split("\n\n", 1)[1] + body
@@ -199,6 +206,10 @@ def main():
     for side in ("left", "right"):
         photo, label = portrait_offsets(side)
         write(build / f"portrait-{side}.tex", rf"\PortraitCard{{{photo}}}{{{label}}}" + "\n")
+    for story in stories.values():
+        for snapshot in story.get("snapshots", []):
+            filename = snapshot["file"]
+            copyfile(ROOT / "include" / filename, ROOT / "site/plates" / filename)
     data = json.dumps(stories, ensure_ascii=False, indent=2)
     (ROOT / "site/stories.js").write_text(
         f"// Generated from the book by book/web.py.\nconst stories = {data};\n", encoding="utf-8"

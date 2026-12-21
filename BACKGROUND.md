@@ -95,8 +95,7 @@ the entries for Yogi and Whiskers.
 
 The WWII diptych reverses the order of the garden portrait. Whiskers Hancock
 Mahan is the American airman on the left. Yogi Clegg Wilkes is the British
-Royal Navy helmsman on the right. The family remembers Yogi’s witty one-liners, particularly his review
-of *My Dog Skip*. Yogi considers flying a perfectly reasonable
+Royal Navy helmsman on the right. Yogi considers flying a perfectly reasonable
 way of getting from one boat to another.
 
 Captain Buddy Tillotson commands the launch. His Glengarry cap and tartan
@@ -121,3 +120,13 @@ airman has been dry for hours. Whiskers is quite happy to turn over.
 
 See the [three plates and the family index](site/archive.js) and
 [the account in the book](book/retriever.tex).
+
+## Sunday drives
+
+The first album supplies the camper print. The family now identifies the
+dog in the red headband only as “Unknown female.” The second album supplies
+the garden print of Yogi and Whiskers. Both images were filed under 1973.
+The family credits Captain Buddy Tillotson with both photographs.
+Yogi’s one-liners and the friends’ stories about Buddy’s hallucinations
+belong to the post-war years. “Wood Stock Full” and *The Woodstock Fetch*
+(1969) are fictional.

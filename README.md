@@ -35,6 +35,9 @@ above it set the type, page layout, contents and links. Edit the prose in
   on the restored mount. Use `right` for Mickey. The crop centers
   in [book/web.py](book/web.py) drive both the page and the web reader.
 - `\DiaryLeaf{text}` sets a handwritten entry on lined paper.
+- `\Snapshots{file}{description}{file}{description}` pairs two prints from
+  `include/`. Use PNG file stems, as in [Sunday drives](book/postwar.tex).
+  The web edition uses the descriptions for alternate text and search.
 - `\Quotation{words}{attribution}` sets a quotation. In an encyclopedia article,
   set `quotations` to the story ID to reuse its quotations in order.
 - `\Sitting{name}{caption}` takes the next square from the family panorama.

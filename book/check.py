@@ -46,7 +46,20 @@ for key in personal:
     assert labels[key] == labels[previous] + 2, key
     previous = key
 
-for key in (*gallery, "charles", *personal):
+postwar = stories["postwar"]
+assert labels["rescue"] + 2 == labels["postwar"] == labels["comics"] - 2
+assert "quotations" not in stories["greatest"]
+camper, garden = postwar["snapshots"]
+assert camper["alt"].startswith("Yogi & Unknown female, post-war era.") and "Whiskers" not in camper["alt"]
+assert garden["alt"].startswith("Yogi & Whiskers")
+assert "Wood Stock Full" in postwar["html"] and "The Woodstock Fetch" in postwar["html"]
+for photo in postwar["snapshots"]:
+    assert (ROOT / "include" / photo["file"]).read_bytes() == (site / "plates" / photo["file"]).read_bytes()
+for words, credit in postwar["quotations"]:
+    assert compact(words + credit) in compact(pages[labels["postwar"]]), words
+    assert words in postwar["html"] and credit in postwar["html"]
+
+for key in (*gallery, "charles", *personal, "postwar"):
     paper = stories[key]
     text = unescape(re.sub("<[^>]+>", " ", paper["html"]))
     start = labels[key] - 1

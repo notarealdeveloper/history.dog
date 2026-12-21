@@ -63,25 +63,7 @@ const stories = {
     "title": "Air and sea",
     "image": "wartime-terriers-the-greatest-generation",
     "caption": "Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation.",
-    "quotations": [
-      [
-        "“My dog? Skip!”",
-        "-Yogi, review of “My Dog Skip (2000)”"
-      ],
-      [
-        "“Half the lies they tell about me aren't true.”",
-        "-Yogi"
-      ],
-      [
-        "“I never said most of the things I said.”",
-        "-Yogi"
-      ],
-      [
-        "“When you come to a fork in the road take it”",
-        "-Yogi"
-      ]
-    ],
-    "html": "<p>In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.</p><p>The following pages chronicle a few of their journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson.</p><p>Yogi was known for his witty one-liners.</p><blockquote><p>“My dog? Skip!”</p><cite>-Yogi, review of “My Dog Skip (2000)”</cite></blockquote><blockquote><p>“Half the lies they tell about me aren't true.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“I never said most of the things I said.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“When you come to a fork in the road take it”</p><cite>-Yogi</cite></blockquote>",
+    "html": "<p>In those days Yogi had a brother who lived in the country.</p><p>When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.</p><p>The following pages chronicle a few of their journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson.</p>",
     "section": "The Greatest Generation"
   },
   "call": {
@@ -104,6 +86,39 @@ const stories = {
     "caption": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”",
     "html": "<p>Whiskers Hancock Mahan is the one in the blanket. He had just finished the second tin of soup when Captain Buddy Tillotson got a good look at him.</p><p>“Good God, man, you’re soaked through.”</p><p>Buddy put a towel over the airman’s head and rubbed him briskly. A muffled voice thanked him. He lifted a corner of the towel to see how he was getting on.</p><p>Every hair stood straight up.</p><p>There was a little stove in the cabin. Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other.</p><p>Twice Yogi thought he saw Whiskers make an effort to get up. On each occasion he was merely turning over to have the other side done.</p><p>They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station.</p><p>Yogi caught him by the sleeve.</p><p>“Dammit man, he's been dry for hours! His hair is always like that.”</p><p class=\"source\">The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
     "section": "Operation Retriever"
+  },
+  "postwar": {
+    "title": "Sunday drives",
+    "snapshots": [
+      {
+        "file": "yogi-unknown-female.png",
+        "alt": "Yogi & Unknown female, post-war era. He wears tinted glasses and she wears a red headband. A blue Volkswagen camper is parked behind them."
+      },
+      {
+        "file": "yogi-whiskers-garden.png",
+        "alt": "Yogi & Whiskers. The brothers wear wide floral collars and lean against each other on the lawn in the autumn sun."
+      }
+    ],
+    "quotations": [
+      [
+        "“My dog? Skip!”",
+        "-Yogi, review of “My Dog Skip (2000)”"
+      ],
+      [
+        "“Half the lies they tell about me aren't true.”",
+        "-Yogi"
+      ],
+      [
+        "“I never said most of the things I said.”",
+        "-Yogi"
+      ],
+      [
+        "“When you come to a fork in the road take it”",
+        "-Yogi"
+      ]
+    ],
+    "html": "<p class=\"source\">Two photographs by Captain Buddy Tillotson, 1973.</p><p>After the war, Yogi Clegg Wilkes and Whiskers Hancock Mahan spent Sundays riding out into the country with Captain Buddy Tillotson in his Volkswagen camper.</p><p>Buddy tried to get all three of them into the picture. He set the timer on the camera and ran round to join them. Each time, both brothers got up to greet him.</p><p>The fighting was over and sticks were plentiful (cf. “Wood Stock Full,” <em>The Woodstock Fetch</em>, 1969).</p><p>Buddy’s friends often told stories of him eating mushrooms and hallucinating. Once, they said, he threw himself into a pond and waited for the stick to fetch him.</p><p>Yogi was known for his witty one-liners.</p><blockquote><p>“My dog? Skip!”</p><cite>-Yogi, review of “My Dog Skip (2000)”</cite></blockquote><blockquote><p>“Half the lies they tell about me aren't true.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“I never said most of the things I said.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“When you come to a fork in the road take it”</p><cite>-Yogi</cite></blockquote>",
+    "section": "The post-war years"
   },
   "comics": {
     "title": "Archie Comics",

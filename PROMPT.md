@@ -30,7 +30,7 @@ crop. Keep the full square for the album.
 
 Use [the family notes](BACKGROUND.md) for the dogs and stories and
 [Jason's original prompts](ORIGINAL-PROMPTS.md) for the wording behind
-the pictures. The ten images linked below are the working selection.
+the pictures. The images linked below are the working selection.
 
 ## The family likeness
 
@@ -122,9 +122,6 @@ Captain Buddy Tillotson. Let the three photographs tell the rest.
 In [the search at sea](book/retriever.tex) Yogi and Buddy share the first
 tin of stolen Campbell’s soup. The sound of opening the second helps them
 find Whiskers, who gets the second tin. Preserve the editors’ footnote as part of the joke.
-Give Yogi his one-line review of *My Dog Skip* and his remarks about
-lies, disputed quotations and the fork in the road. Print them in his
-article and in “Air and sea.” His “It ain’t over ’til it’s over.” goes on the back cover.
 Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
 
 > Dammit man, he's been dry for hours! His hair is always like that.
@@ -133,6 +130,16 @@ Give each dog a [family encyclopedia article](book/family.json) in the
 manner of Petie’s clipping. Use a portrait or signature, known facts, a
 short account of the dog’s part in the story and links back to the evidence.
 Keep Jack and Archie in the family record through their album sittings.
+
+## The post-war years
+
+Let [Sunday drives](book/postwar.tex) open immediately after the rescue.
+Pair [Yogi and the unknown female](include/yogi-unknown-female.png) with
+[the garden portrait of Yogi and Whiskers](include/yogi-whiskers-garden.png).
+Buddy was behind the camera. Include the friends’ tale of the mushrooms,
+the pond and the stick. Then give Yogi his review of *My Dog Skip* and
+his remarks about lies, disputed quotations and the fork in the road.
+His “It ain’t over ’til it’s over.” goes on the back cover.
 
 ## Archie Comics
 
@@ -154,3 +161,11 @@ The reference was [the paired portrait](include/mahan-brothers-trench-era-portra
 The exact image prompt follows.
 
 > Precise-object edit for a book designer. Using the provided Silent Generation photograph, extract the old tan paper mount alone and restore it as a SINGLE completely blank vertical cabinet card with the original warm, lightly mottled aged cardstock, fine surface grain, darker worn edges and gently rounded corners. Extend the material into the center. All FOUR edges of the card must be equally finished, naturally worn, smooth, complete and symmetrical, no cut edges. Perfectly straight-on full-bleed scan, flat rectangular paper, width to height ratio 10:11 (slightly taller than wide), very close to square. The single paper card must occupy the entire image right up to its four sides with no padding, except for the small transparent pixels outside its gently rounded corners. No perspective. No cast shadow. NO photographs, NO dogs, NO figures, NO labels, NO letters, NO text, NO inset boxes, NO frames or printed marks, NO extra background. This is the blank mounting paper for laying the two untouched original photographs on in the book layout.
+
+## Handwritten camper caption
+
+The built-in image generator revised the first album’s 1973 camper photograph.
+The result is [Yogi & Unknown female, post-war era.](include/yogi-unknown-female.png).
+The exact prompt follows.
+
+> Edit ONLY the handwritten caption along the bottom margin of this square vintage snapshot. Replace "Yogi & Whiskers" with the following exact text: "Yogi & Unknown female, post-war era." Capital U in Unknown, lowercase f in female, comma after female, hyphen in post-war, period after era, no quotation marks. Keep the entire caption clearly legible in the same thin faded bluish-purple ballpoint cursive handwriting, in a single centered line on the original aged ivory paper, slightly smaller to fit. Preserve the entire photograph above the handwritten margin as exactly as possible including both dogs, faces, clothing, tinted glasses, red headband, 1970s camper van, lighting, proportions, film grain, crop and worn paper edges. Keep the square print and original layout. No other changes.

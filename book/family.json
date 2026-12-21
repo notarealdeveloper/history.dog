@@ -62,9 +62,9 @@
       "The screen door": "Whiskers announced a visit with two short barks and a long, indignant third. Yogi usually let him finish before he opened the door. Otherwise Whiskers finished in the kitchen.",
       "Operation Retriever": "A fishing vessel relayed Whiskers’s call. Yogi recognized the third bark over the telephone. Later, clinging to an upturned dinghy, Whiskers heard a tin opener and repeated the signal.",
       "The return voyage": "Whiskers is the smiling dog in the blanket between Yogi and Buddy. The captain spent hours rubbing him dry with warm towels. Whiskers occasionally turned over.",
-      "The garden portrait": "In the 1973 garden portrait Whiskers is on the right. In their wartime portraits he occupies the left."
+      "The garden portrait": "Whiskers sits on the right in Buddy’s 1973 garden portrait, wearing a floral collar. In the wartime photograph he is on the left."
     },
-    "sources": ["greatest", "call", "sea", "rescue", "album"]
+    "sources": ["greatest", "call", "sea", "rescue", "postwar", "album"]
   },
   "yogi": {
     "name": "Yogi Clegg Wilkes",
@@ -76,10 +76,9 @@
       "Recognition of the signal": "Two short barks and a long third meant Whiskers wanted the screen door opened. In Scotland in 1944, Yogi recognized his brother over the telephone from the end of the third bark.",
       "At the wheel": "Yogi steered the launch to the position on Captain Tillotson’s cuff. He tried the tin opener, as his mother had done to call Whiskers in from the far pasture. The long third bark gave him a bearing. Back at the pier he persuaded Buddy to stop drying Whiskers.",
       "Family album": "In the garden portrait Yogi sits on the left. The white blaze down his face distinguishes him from Whiskers.",
-      "Quotations": "Yogi was known for his witty one-liners."
+      "After the war": "Yogi and Whiskers spent Sundays touring the countryside in Buddy’s Volkswagen camper. Yogi was known for his witty one-liners."
     },
-    "quotations": "greatest",
-    "sources": ["greatest", "call", "sea", "rescue", "album"]
+    "sources": ["greatest", "call", "sea", "rescue", "postwar", "album"]
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
@@ -90,9 +89,11 @@
     "sections": {
       "Navigation": "The captain took down the position twice, once on the pad beside the telephone and once on his shirt cuff. The launch proceeded to the position on the cuff.",
       "Recovery": "Buddy had stolen two tins of Campbell’s soup from Campbell’s headquarters. The crew ate the first. Opening the second brought an answering bark. Buddy brought Whiskers aboard and spent several hours trying to dry him. Yogi eventually explained that Whiskers’s coat always looked like that.",
-      "Promotion": "For leading Operation Retriever, the captain was promoted to Golden Retriever. The promotion was made retroactive, which accounts for the title on his birth certificate."
+      "Promotion": "For leading Operation Retriever, the captain was promoted to Golden Retriever. The promotion was made retroactive, which accounts for the title on his birth certificate.",
+      "Sunday drives": "After the war Buddy took the brothers out in his Volkswagen camper. His attempts to join them in a photograph failed because both dogs got up to greet him as soon as he set the timer and ran towards them.",
+      "Wood Stock Full": "Buddy’s friends told stories of his post-war experiments with mushrooms. In one account he jumped into a pond and waited for a stick to fetch him."
     },
-    "sources": ["greatest", "call", "sea", "rescue"]
+    "sources": ["greatest", "call", "sea", "rescue", "postwar"]
   },
   "jack": {
     "name": "Jack",

@@ -40,6 +40,11 @@ Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
 Retriever, Yogi and Captain Buddy Tillotson rescue Whiskers. Keep a single
 encyclopedia entry for him and retain /wiki/brother as a link to it.
 
+Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
+Yogi’s four one-liners there. The first loose print reads “Yogi & Unknown
+female, post-war era.” The garden portrait still reads “Yogi & Whiskers.”
+Publish both with the story and keep the seven gallery plates in order.
+
 Keep the album headings in the sitters’ full recorded names. The comic
 pages belong to Archie’s post-war work. Keep them separate from the seven
 photographic plates. Use book/comics.tex for the order, titles, image

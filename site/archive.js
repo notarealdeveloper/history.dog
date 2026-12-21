@@ -110,6 +110,14 @@ function reading(id){
  let html='<h2 id="panel-title">'+story.title+'</h2>';
  if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
  if(story.card)html+=story.card;
+ if(story.snapshots){
+  html+='<div class="snapshots">';
+  for(const photo of story.snapshots){
+   const path='plates/'+photo.file;
+   html+='<a href="'+path+'" target="_blank" rel="noopener"><img src="'+path+'" alt="'+photo.alt+'"></a>';
+  }
+  html+='</div>';
+ }
  if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
  html+=story.html;
  if(id==='biography'){
@@ -134,6 +142,10 @@ function reading(id){
  html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
  if(id==='album')html+=result(0,'Next in the archive',title(0));
  if(it && index+1<items.length)html+=result(index+1,'Next in the archive',title(index+1));
+ else if(it || story.snapshots){
+  const next=papers[papers.findIndex(([key])=>key===id)+1];
+  if(next)html+='<a class="result" href="'+readingLink(next[0])+'">'+icon('book')+'<span><strong>Next · '+next[1].section+'</strong><small>'+next[1].title+'</small></span></a>';
+ }
  return html;
 }
 function openPanel(kind,id){
@@ -167,7 +179,7 @@ function runSearch(){
  for(const [id,paper] of papers){
   const plate=items.find(it=>it.id===id);
   const text=[paper.title,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
-   ...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
+   ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="plates/'+id+'.webp" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
  }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
