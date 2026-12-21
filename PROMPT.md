@@ -149,9 +149,12 @@ world of four-color American humor comics. Keep the dogs recognizable by
 the same features they have in their portraits. Use four panels to set up
 a familiar bit of family history and give somebody else the last word.
 
-In [the first four pages](book/comics.tex), Charles tries to bank a bone
-with Petie, Mickey and Piper ask Jack to take the long way home, and
-Whiskers, Yogi and Buddy revisit the tin opener and the warm towels.
+In [Safe Deposit](book/comics.tex), Charles deposits a steak at Petie’s
+bank. Keep the last two panels silent. Petie tiptoes away and eats the
+steak behind the vault door.
+
+Mickey and Piper take the long way home. The last two strips revisit
+the tin opener and the warm towels from Operation Retriever.
 
 ## Restoring the individual trench portraits
 
