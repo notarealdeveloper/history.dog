@@ -112,6 +112,7 @@ assert next(iter(stories)) == "album" and labels["album"] + 2 == labels[gallery[
 spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
+assert "Dot Com Bubble, circa pets.com era before the crash." in album["html"]
 for name, block in zip(album["sitters"], blocks):
     heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">(.*?)</p>$', block).groups()
     assert unescape(heading) == name and caption.strip() and block.count("<p") == 1
