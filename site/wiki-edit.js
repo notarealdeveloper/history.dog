@@ -1,0 +1,242 @@
+const edit = document.querySelector('button[data-article]');
+const history = document.querySelector('button.history');
+
+function enable() {
+  edit.hidden = history.hidden = false;
+  edit.onclick = () => openWiki(false);
+  history.onclick = () => openWiki(true);
+}
+if (edit && history) {
+  if (window.wikiReady) enable();
+  else document.addEventListener('wiki-ready', enable, {once:true});
+}
+
+function add(parent, tag, text = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+function button(parent, text, action) {
+  const control = add(parent, 'button', text);
+  control.type = 'button';
+  control.onclick = action;
+  return control;
+}
+
+function field(parent, name, label, value, maxLength, rows) {
+  const control = add(add(parent, 'label', label), rows ? 'textarea' : 'input');
+  Object.assign(control, {name, maxLength, value, required:name !== 'alt'});
+  if (rows) control.rows = rows;
+  return control;
+}
+
+function editor(body, article) {
+  add(body, 'p', 'Save publishes your changes immediately. Leave a blank line between paragraphs.');
+  const name = field(body, 'name', 'Name', article.name, 160);
+  const role = field(body, 'role', 'Photograph caption', article.role, 500, 2);
+  const alt = field(body, 'alt', 'Image description (optional)', article.alt || '', 1000, 2);
+
+  function rows(title, entries, section) {
+    add(body, 'h3', title);
+    const list = add(body, 'div');
+    const more = button(body, section ? 'Add section' : 'Add fact', () => row('', '').focus());
+    function row(key, text) {
+      const pair = add(list, 'div');
+      pair.className = section ? 'wiki-section' : 'wiki-fact';
+      const label = section ? field(pair, 'heading', 'Heading', key, 100)
+                            : field(pair, 'fact-label', 'Label', key, 100);
+      pair.dataset.original = key;
+      if (section) field(pair, 'body', 'Text', text, 12000, 6);
+      else field(pair, 'fact-value', 'Value', text, 1000, 1);
+      button(pair, 'Remove', () => {
+        pair.dispatchEvent(new Event('input', {bubbles:true}));
+        pair.remove();
+        more.disabled = false;
+        more.focus();
+      }).setAttribute('aria-label', 'Remove ' + (key || (section ? 'section' : 'fact')));
+      more.disabled = list.childElementCount >= 40;
+      return label;
+    }
+    for (const [key, text] of Object.entries(entries)) row(key, text);
+    return references => {
+      const result = Object.create(null);
+      for (const pair of list.children) {
+        const [label, text] = pair.querySelectorAll('input, textarea');
+        const key = label.value.trim();
+        if (Object.hasOwn(result, key) || key === 'lead' || !key) {
+          label.focus();
+          throw Error('Please use a different ' + (section ? 'heading.' : 'fact label.'));
+        }
+        result[key] = text.value.trim();
+        // Citations follow their section when the heading changes.
+        if (section) references[key] = article.references[pair.dataset.original] || [];
+      }
+      return result;
+    };
+  }
+
+  const facts = rows('Facts', article.facts, false);
+  const lead = field(body, 'lead', 'Introduction', article.lead, 12000, 5);
+  const sections = rows('Sections', article.sections, true);
+  return () => {
+    const references = Object.create(null);
+    references.lead = article.references.lead;
+    const draft = {...article, name:name.value.trim(), role:role.value.trim(), alt:alt.value.trim(),
+      lead:lead.value.trim(), facts:facts(), sections:sections(references), references};
+    if (!draft.alt) delete draft.alt;
+    if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
+      throw Error('Please shorten the article to less than 48 KiB.');
+    return {article:draft};
+  };
+}
+
+function fields(article = {}) {
+  const result = new Map();
+  const labels = {name:'Name', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait'};
+  for (const [key, value] of Object.entries(article)) {
+    if (['facts', 'sections', 'references'].includes(key)) {
+      for (const [title, text] of Object.entries(value)) {
+        if (key === 'references' && !text.length) continue;
+        const label = {facts:'Fact', sections:'Section', references:'Sources'}[key];
+        result.set(label + ' · ' + title, Array.isArray(text) ? text.join(', ') : text);
+      }
+    } else result.set(labels[key] || key, Array.isArray(value) ? value.join(', ') : value);
+  }
+  return result;
+}
+
+function changes(parent, before, after) {
+  const old = fields(before), current = fields(after);
+  for (const label of new Set([...old.keys(), ...current.keys()])) {
+    if (old.get(label) === current.get(label)) continue;
+    add(parent, 'h3', label);
+    if (old.has(label)) add(parent, 'del', old.get(label));
+    if (current.has(label)) add(parent, 'ins', current.get(label));
+  }
+}
+
+async function openWiki(showHistory) {
+  const endpoint = '/api/wiki/' + edit.dataset.article;
+  const dialog = add(document.body, 'dialog');
+  dialog.id = 'wiki-dialog';
+  dialog.setAttribute('aria-labelledby', 'wiki-title');
+  dialog.innerHTML = `
+    <form method="dialog" autocomplete="off">
+      <header><h2 id="wiki-title"></h2><button type="button" aria-label="Close" autofocus>×</button></header>
+      <div class="wiki-body"></div>
+      <div class="wiki-actions">
+        <p role="status">Loading…</p>
+        <button type="button">Cancel</button>
+        <button type="submit" hidden>Save</button>
+      </div>
+    </form>`;
+  const find = selector => dialog.querySelector(selector);
+  const form = find('form'), body = find('.wiki-body'), status = find('[role=status]');
+  const title = find('h2'), save = find('[type=submit]'), cancel = find('.wiki-actions [type=button]');
+  title.textContent = (showHistory ? 'Revision history' : 'Edit') + ' · ' + document.querySelector('h1').textContent;
+  let dirty = false;
+  form.oninput = event => { if (!showHistory && !['username','password'].includes(event.target.name)) dirty = true; };
+  const canClose = () => !body.inert && (!dirty || confirm('Discard your unsaved changes?'));
+  dialog.oncancel = event => { if (!canClose()) event.preventDefault(); };
+  dialog.onclose = () => dialog.remove();
+  find('header button').onclick = cancel.onclick = () => { if (canClose()) dialog.close(); };
+  dialog.showModal();
+
+  async function request(path, options) {
+    const response = await fetch(endpoint + path, {cache:'no-store', redirect:'error', ...options});
+    const data = await response.json();
+    if (!response.ok)
+      throw Object.assign(Error(data.error || 'Please try again.'), {status:response.status});
+    return data;
+  }
+
+  function publish({version, auth}, draft) {
+    let user, password;
+    if (auth) {
+      add(body, 'h3', 'Sign in to publish');
+      user = field(body, 'username', 'Username', '', 160);
+      user.autocomplete = 'username';
+      password = field(body, 'password', 'Password', '', 256);
+      password.type = 'password';
+      password.autocomplete = 'current-password';
+    }
+    save.hidden = false;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (save.hidden || save.disabled) return;
+      save.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        const headers = {'Content-Type':'application/json'};
+        if (auth) {
+          const bytes = new TextEncoder().encode(user.value + ':' + password.value);
+          headers.Authorization = 'Basic ' + btoa(String.fromCharCode(...bytes));
+        }
+        const data = JSON.stringify({version, ...draft()});
+        body.inert = true;
+        await request('', {method:'POST', headers, body:data});
+        dirty = false;
+        location.reload();
+      } catch (error) {
+        body.inert = save.disabled = false;
+        status.textContent = error.message;
+        if (error.status === 409) {
+          save.hidden = true;
+          add(status, 'br');
+          const link = add(status, 'a', 'Open the latest article in a new tab');
+          link.href = location.href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+        } else if (error.status === 401 && !auth) {
+          publish({version, auth:true}, draft);
+        }
+      }
+    };
+  }
+
+  async function revisions(before, head) {
+    const page = await request('/history' + (before ? '?before=' + before : ''));
+    if (!save.hidden) return; // A restore has already been selected.
+    head ??= page.version;
+    const {items, next} = page;
+    // The overlapping last item supplies the previous text for the last diff.
+    items.slice(0, next == null ? items.length : -1).forEach((item, index) => {
+      const details = add(body, 'details');
+      details.dataset.version = item.version;
+      const summary = add(details, 'summary');
+      const kind = item.kind === 'restore' ? 'restored #' + item.restored : item.kind;
+      add(summary, 'strong', '#' + item.version + ' · ' + kind + (item.version === head ? ' (current)' : ''));
+      add(summary, 'time', new Date(item.created).toLocaleString()).dateTime = item.created;
+      if (item.version !== head) button(details, 'Restore', () => {
+        body.replaceChildren();
+        add(body, 'p', 'Restore revision #' + item.version + ' as a new public revision? All later revisions will remain in the history.');
+        save.textContent = 'Restore revision';
+        publish({auth:page.auth, version:head}, () => ({restore:item.version}));
+        changes(body, undefined, item.article);
+        body.scrollTop = 0;
+        cancel.focus();
+      });
+      changes(details, items[index + 1]?.article, item.article);
+      details.open = item.version === head;
+    });
+    if (next != null) {
+      const more = button(body, 'Older revisions', async () => {
+        more.disabled = true;
+        try { await revisions(next, head); more.remove(); }
+        catch (error) { status.textContent = error.message; more.disabled = false; }
+      });
+    }
+    status.textContent = '';
+  }
+
+  try {
+    if (showHistory) await revisions();
+    else {
+      const data = await request('');
+      publish(data, editor(body, data.article));
+      status.textContent = '';
+    }
+  } catch (error) { status.textContent = error.message; }
+}

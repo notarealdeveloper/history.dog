@@ -2,11 +2,17 @@ WRANGLER ?= npx --yes wrangler@4.176.0
 PORT ?= 8080
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
-.PHONY: preview deploy check
+.PHONY: preview deploy check wiki-preview wiki-export
 preview: screenshots web-book
 	python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site
 
-deploy: web-book
+wiki-preview: archive web-book
+	$(WRANGLER) dev --local --infer-origin-from-routes=false --ip 127.0.0.1 --port $(PORT)
+
+wiki-export:
+	python3 -I deploy/export_wiki.py
+
+deploy: archive web-book
 	$(WRANGLER) deploy
 
 check: web-book
@@ -15,6 +21,9 @@ check: web-book
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
 	done
+	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki | \
+		python3 -c 'import json,sys; assert list(json.load(sys.stdin)["family"]) == list(json.load(open("book/family.json")))'
+	@echo "Verified live encyclopedia article order"
 
 .PHONY: db
 db:
@@ -46,9 +55,11 @@ test: book-pdf
 	python3 -B book/check.py
 	node --check site/archive.js
 	node --check site/wiki.js
+	node --check site/wiki-edit.js
+	node --check site/wiki-read.js
 	node --check site/family.js
 	node --check site/stories.js
-	node --test tests/edits.mjs
+	node --test tests/edits.mjs tests/wiki.mjs
 
 .PHONY: web-book edition print
 web-book:

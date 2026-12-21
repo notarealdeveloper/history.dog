@@ -54,7 +54,6 @@ def source_ids(dog, stories):
     return list(cited)
 
 
-REPOSITORY = "https://github.com/notarealdeveloper/history.dog"
 ARCHIVE = "The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
 WORDMARK = ("The Dynamic Read-Writable Free", "Encyclopedic Repository",
             "of the Modern State of Human Knowledge")
@@ -69,11 +68,14 @@ def page(title, body, family, *, slug=None):
     wordmark = " ".join(f"<span>{part}</span>" for part in WORDMARK)
     names = "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>' for key, dog in family.items())
     if slug:
+        actions = (f'<button type="button" data-article="{slug}" hidden>Edit</button> '
+                   '<button type="button" class="history" hidden>View history</button>')
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in family[slug]["sections"])
         sections += '<a href="#references">References</a>'
         tab, companion = "Article", '<a href="#references">References</a>'
     else:
+        actions = ""
         sections = names
         tab, companion = "Family index", '<a href="../index.html#album">Six sittings</a>'
     return f'''<!doctype html>
@@ -86,9 +88,11 @@ def page(title, body, family, *, slug=None):
 <link rel="icon" href="../terrier.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../archive.css">
 <link rel="stylesheet" href="../wiki.css">
-<link rel="stylesheet" href="../edit.css">
+<link rel="stylesheet" href="../wiki-edit.css">
 <script src="../family.js" defer></script>
-<script type="module" src="../edit.js"></script>
+<script src="../stories.js" defer></script>
+<script src="../wiki-read.js" defer></script>
+<script type="module" src="../wiki-edit.js"></script>
 <script src="../wiki.js" defer></script>
 </head>
 <body id="top">
@@ -124,8 +128,7 @@ def page(title, body, family, *, slug=None):
     <h1>{escape(title)}</h1>
     <div class="article-tabs">
       <nav><span>{tab}</span>{companion}</nav>
-      <nav><span>Read</span><button type="button" data-edit="wiki{('/' + slug) if slug else ''}">Edit</button>
-        <a class="history" href="{REPOSITORY}/commits/master/book/family.json">View history</a>
+      <nav><span>Read</span>{actions}
         <details class="tools"><summary>Tools</summary>
           <nav><a href="index.html">Family index</a><a href="../index.html#find">Search the archive</a>
           <a href="../history-dog.pdf">Download book (PDF)</a>
@@ -268,6 +271,10 @@ def main():
                          f'<small>{escape(dog["role"])}</small></span></a>')
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
     write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
+    # The Worker gets the same sitting dates, without presentation HTML.
+    seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources")}
+            for slug, dog in family.items()}
+    write(ROOT / "build/wiki-seed.json", json.dumps(seed, ensure_ascii=False))
     data = json.dumps(family, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
 

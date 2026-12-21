@@ -8,9 +8,11 @@
 <link rel="icon" href="../terrier.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../archive.css">
 <link rel="stylesheet" href="../wiki.css">
-<link rel="stylesheet" href="../edit.css">
+<link rel="stylesheet" href="../wiki-edit.css">
 <script src="../family.js" defer></script>
-<script type="module" src="../edit.js"></script>
+<script src="../stories.js" defer></script>
+<script src="../wiki-read.js" defer></script>
+<script type="module" src="../wiki-edit.js"></script>
 <script src="../wiki.js" defer></script>
 </head>
 <body id="top">
@@ -46,8 +48,7 @@
     <h1>Petie Mahan Clegg</h1>
     <div class="article-tabs">
       <nav><span>Article</span><a href="#references">References</a></nav>
-      <nav><span>Read</span><button type="button" data-edit="wiki/petie">Edit</button>
-        <a class="history" href="https://github.com/notarealdeveloper/history.dog/commits/master/book/family.json">View history</a>
+      <nav><span>Read</span><button type="button" data-article="petie" hidden>Edit</button> <button type="button" class="history" hidden>View history</button>
         <details class="tools"><summary>Tools</summary>
           <nav><a href="index.html">Family index</a><a href="../index.html#find">Search the archive</a>
           <a href="../history-dog.pdf">Download book (PDF)</a>

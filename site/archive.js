@@ -74,14 +74,15 @@ function select(index,write=true,up=false){
 }
 $('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
-const people = Object.entries(family);
-$('#biographies').innerHTML=people.map(([key,dog])=>
+$('#biographies').innerHTML=Object.entries(family).map(([key,dog])=>
  '<a href="wiki/'+key+'.html"><span class="likeness" aria-hidden="true">'+dog.thumbnail+
- '</span><span><strong>'+dog.name+'</strong><small>'+dog.role+'</small></span></a>').join('');
-const withSource = id=>people.filter(([,dog])=>dog.sources.includes(id));
+ '</span><span><strong></strong><small></small></span></a>').join('');
+wikiNames($('#biographies'));
+const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
+ Object.values(dog.references).some(sources=>sources.includes(id)));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
-const wikiLink = ([key,dog])=>'<a href="wiki/'+key+'.html">'+dog.name+'</a>';
+const wikiLink = ([key])=>'<a href="wiki/'+key+'.html"></a>';
 
 // The album introduces all four eras. Comics have their own shelf.
 $('#eras').innerHTML=openers.map(([id,{era}])=>{
@@ -212,6 +213,7 @@ function openPanel(kind,id){
  }
  info.classList.toggle('paper-reader',kind==='story' && id!=='comics');
  inside.innerHTML=content;
+ wikiNames(inside);
  if(!info.open)info.showModal();
  info.scrollTop=0;
  document.title=$('#panel-title').textContent+' — History.dog';
@@ -224,9 +226,8 @@ function runSearch(){
  const matches=text=>words.every(w=>normalize(text).includes(w));
  const named=dog=>matches([dog.name,dog.facts['Also known as']].join(' '));
  let results='';
- for(const [key,dog] of people.slice().sort(([,a],[,b])=>named(b)-named(a))){
-  const text=[dog.name,dog.role,...Object.values(dog.facts),dog.lead,...Object.entries(dog.sections).flat()].join(' ');
-  if(matches(text))results+='<a class="result" href="wiki/'+key+'.html"><span><strong>'+dog.name+'</strong><small>The Encyclopedia · '+dog.role+'</small></span></a>';
+ for(const [key,dog] of Object.entries(encyclopedia).sort(([,a],[,b])=>named(b)-named(a))){
+  if(matches(wikiText(dog)))results+='<a class="result" href="wiki/'+key+'.html"><span><strong></strong><small></small></span></a>';
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
@@ -239,6 +240,7 @@ function runSearch(){
   results+='<a class="result" href="#about"><img src="plates/'+bookends.portrait+'" alt=""><span><strong>About the archive</strong><small>Mickey’s portrait and Yogi’s last word</small></span></a>';
  }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
+ wikiNames($('#results'));
 }
 function route(){
  if (location.hash==='#millennials' || location.hash==='#generation/millennials')
@@ -338,3 +340,4 @@ for(const el of [$('#display'),$('.view-area')]){
 }
 select(0,false);
 route();
+readWiki(() => { if ($('#query')) runSearch(); });

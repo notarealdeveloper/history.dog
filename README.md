@@ -55,7 +55,83 @@ above it set the type, page layout, contents and links. Edit the prose in
 
 Click a running title to return to the contents.
 
-## Edit a biography or story
+## Edit the live encyclopedia
+
+Open a [biography](https://history.dog/wiki/petie), choose **Edit**, change
+the text and press **Save**. The caption under the photograph is `role`.
+Leave a blank line between paragraphs. **Add fact** and **Add section** add
+rows at the end. Citations follow a renamed heading. Write plain text.
+Web addresses are blocked and HTML displays literally. Saves are public,
+including their timestamps and all earlier wording. There is no closing date.
+
+**View history** shows each revision against the one before it. Open a
+timestamp, choose **Restore**, review the article and press **Restore revision**.
+Restoring adds another revision. If another reader saves first, the editor
+keeps your draft open. Open the latest article in a new tab and transfer your
+changes there.
+
+[The Worker](worker.js) serves `/api/wiki` from the `family` instance of the
+[Encyclopedia](encyclopedia.js) SQLite Durable Object. Each article has a
+stable slug and its own revision numbers. The live website loads these
+articles with JavaScript for reading, listings and search. The static
+pages, book screenshots and manuscript stay independent. No computer needs
+to be online at home to read, edit or restore the wiki.
+
+`make archive` generates the initial articles in `build/wiki-seed.json` from
+the book, including the sitting dates. Deployments include this file in the
+Worker. When the object starts, it compares the new edition with the previous
+one. New slugs start at revision 1. Keep existing slugs stable. Photographs
+and their crops come from the deployed edition. Changes to untouched fields,
+new facts and new sections appear alongside readers’ contributions. Where
+edits overlap, public wording wins. An unchanged edition adds no revisions.
+
+Run `make wiki-preview` to try it at http://127.0.0.1:8080/wiki/petie using
+local Wrangler storage. With that running, `node tests/wiki-browser.mjs`
+saves and restores a local article in a phone-sized Chrome tab.
+`make archive && node --test tests/wiki.mjs tests/edits.mjs` exercises both
+databases offline with Node.js 24.
+
+### Require a shared login
+
+Reading and history are always public. The production Worker already has
+the two editing secrets. To set or replace them, use the interactive prompts
+from this checkout with the history.dog Wrangler profile.
+
+```sh
+export CLOUDFLARE_AUTH_PROFILE=history-dog
+npx --yes wrangler@4.176.0 secret put WIKI_USERNAME
+npx --yes wrangler@4.176.0 secret put WIKI_PASSWORD
+```
+
+Change `WIKI_AUTH_ENABLED` in [wrangler.jsonc](wrangler.jsonc) from
+`"false"` to `"true"` and run `CLOUDFLARE_AUTH_PROFILE=history-dog make deploy`.
+Saves and restores then require the shared login. Set the switch back to
+`"false"` and deploy to reopen editing. Keep the switch in sync on master
+and run `make install-publisher` on the publishing machine after changing
+the configuration. Never put credentials in that file.
+
+### Export all revisions
+
+Run `make wiki-export` to download a snapshot into a new UTC timestamped
+directory under `build/wiki-exports/`. It contains `family.json` in book order
+and `history.json` with every revision, oldest first, including the original
+articles, repository updates and restored versions. The export fixes its
+last revision at the start of the download. Treat the contents as reader
+text. Keep backups outside the build directory.
+
+The command reads `~/.config/history.dog/wiki-export-key` or the
+`WIKI_EXPORT_KEY` environment variable. This is a separate private bearer
+key. To provision a new installation or rotate that key, run the following
+once. Replacing it invalidates other copies.
+
+```sh
+umask 077
+mkdir -p ~/.config/history.dog
+python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > ~/.config/history.dog/wiki-export-key
+CLOUDFLARE_AUTH_PROFILE=history-dog npx --yes wrangler@4.176.0 secret put WIKI_EXPORT_KEY < ~/.config/history.dog/wiki-export-key
+```
+
+## Edit a biography or story in the manuscript
 
 [book/family.json](book/family.json) supplies one article per dog for both
 editions. Each article’s key gives its web address. For example, [Mickey](https://history.dog/wiki/mickey)
@@ -133,9 +209,9 @@ open with their story. Only the first story of each era enters the
 homepage rotation. A pair of `\Snapshots` can open an era too, as in
 [Jack and Archie’s story](book/millenials.tex).
 
-## Reader corrections
+## Reader corrections to the family papers
 
-The **Edit** button accepts a comment or replacement wording without a sign-in.
+Outside the wiki, the **Edit** button accepts a comment or replacement wording without a sign-in.
 The review screen tells the reader where it will go. The Worker checks the
 passage against [the catalog](book/edit_catalog.py) and stores the suggestion
 in a SQLite-backed Durable Object. Suggestions leave the manuscript unchanged.

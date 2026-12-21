@@ -9,13 +9,13 @@ globalThis.fetch = async () => { throw Error('Network disabled in tests'); };
 
 const catalog = JSON.parse(readFileSync(new URL('../site/edit-catalog.json', import.meta.url)));
 const origin = 'https://history.dog';
-const edit = {page:'wiki/petie', index:0, before:catalog['wiki/petie'].fields[0].text,
+const edit = {page:'hero/petie', index:0, before:catalog['hero/petie'].fields[0].text,
   after:'Petie, in his preferred hat.', note:'See the family album.'};
-test('Suggestions cover every family article, story and generation', () => {
+test('Suggestions cover the manuscript and generations only', () => {
   const count = prefix => Object.keys(catalog).filter(k => k.startsWith(prefix)).length;
   assert.equal(count('hero/'), 4);
-  assert.equal(count('wiki/'), 9);
-  assert.ok(catalog.wiki && catalog.about);
+  assert.equal(count('wiki/'), 0);
+  assert.ok(!catalog.wiki && catalog.about);
   const source = readFileSync(new URL('../site/stories.js', import.meta.url), 'utf8');
   const stories = JSON.parse(source.split('const stories = ')[1].trim().slice(0,-1));
   for (const key of Object.keys(stories)) {
@@ -59,7 +59,7 @@ function fixture(t) {
 test('A note alone is valid. Page, source and wording come from the published catalog', () => {
   const note = '@sample <b>hello</b>';
   const record = proposal(catalog, {...edit, after:edit.before, note, source:'other'});
-  assert.equal(record.source, 'book/family.json');
+  assert.equal(record.source, 'site/index.html');
   assert.equal(record.note, note);
   assert.equal(record.before, record.after);
 });

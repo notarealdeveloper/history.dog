@@ -50,14 +50,7 @@ def build():
         catalog[page] = dict(heading=heading, url='https://history.dog/' + url,
                              source=source, fields=fields)
 
-    family = json.loads((ROOT / 'book/family.json').read_text())
-    for key, dog in family.items():
-        add('wiki/' + key, dog['name'], 'wiki/' + key, 'book/family.json', [
-            ('Introduction', dog['lead']), *dog['sections'].items(),
-            ('Name', dog['name']), ('Portrait caption', dog['role']), *dog['facts'].items()
-        ])
     ends = bookends()
-    add('wiki', 'The Encyclopedia', 'wiki/', 'book/front.tex', [('Family names', text(ends['surnames']))])
     add('about', 'About the archive', '#about', 'book/front.tex', [
         ('Portrait caption', '\n'.join(map(text, ends['caption']))),
         ('Family names', text(ends['surnames'])),

@@ -1,7 +1,7 @@
 # Only the GitHub runner builds from the checkout. The local timer accepts
 # the public files and one already bundled Worker.
 .PHONY: publisher-bundle install-publisher stop-publisher test-publisher
-publisher-bundle: web-book
+publisher-bundle: archive web-book
 	$(WRANGLER) deploy --dry-run --outdir build/bundle
 	rm -rf build/publish
 	mkdir build/publish

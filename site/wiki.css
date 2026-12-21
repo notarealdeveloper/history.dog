@@ -41,7 +41,7 @@ summary::-webkit-details-marker{display:none}
 details nav,.matches{position:absolute;top:100%;padding:.6rem 0;width:max-content;max-height:65vh;overflow:auto;background:var(--surface);z-index:4;border:1px solid var(--soft);box-shadow:0 2px 6px #0002;font-size:14px}
 .tools nav{right:0}
 .matches{width:100%;min-width:min(18rem,92vw)}
-.wiki-menu nav{left:0}
+.wiki-menu nav{left:0;max-width:min(32rem,94vw)}
 details nav>*,.matches>*{display:block;padding:.3rem 1rem}
 details nav button{color:var(--link);text-align:left}
 details nav a:hover,.matches a:hover{background:var(--highlight)}
@@ -57,6 +57,7 @@ details hr{border:0;border-bottom:1px solid var(--soft);padding:0}
 .appearance label{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.2rem 0}
 .appearance input{width:17px;height:17px;margin:0;accent-color:var(--link)}
 #article{min-width:0}
+.contents,.wiki-menu nav,.matches,#article{overflow-wrap:anywhere}
 [data-size=large] #article{font-size:18px}
 [data-size=small] #article{font-size:14px}
 h1,h2{font:normal 1.8em/1.32 var(--book-serif);letter-spacing:0;text-align:left;border-bottom:1px solid var(--border);margin:0}
@@ -73,7 +74,7 @@ h2{font-size:1.5em;margin:1em 0 .28em;overflow:hidden;scroll-margin-top:1em}
 .infobox strong{display:block;font-size:1.22em;margin-bottom:.35em}
 .infobox .crop,.infobox .signature,.infobox .portrait-card{width:88%;max-width:238px;margin:0 auto .4em}
 .infobox dl{display:grid;grid-template-columns:minmax(min-content,35%) 1fr;gap:.45em .6em;text-align:left;margin:.8em 0 0;overflow-wrap:anywhere}
-.infobox dt{font-weight:700;overflow-wrap:normal}
+.infobox dt{font-weight:700}
 .infobox dd{margin:0}
 .crop,.signature{display:block;position:relative;aspect-ratio:1;overflow:hidden}
 .crop img{position:absolute;max-width:none;aspect-ratio:auto;height:auto;object-fit:fill}
@@ -137,7 +138,6 @@ article blockquote p,article blockquote cite{font:inherit}
  #article{font-size:16px}
  h1{font-size:1.7em}
  .article-tabs,.article-tabs>nav{gap:.7em;font-size:13px}
- .history{display:none}
  .byline{font-size:.8em}
  .wiki-layout{padding-top:.25em}
  .infobox{float:none;margin:.75em auto 1em;width:100%;display:grid;grid-template-columns:40% 1fr;gap:.4em .75em;align-items:center;font-size:.82em}
@@ -150,12 +150,9 @@ article blockquote p,article blockquote cite{font:inherit}
 @media(max-width:380px){
  .wordmark{padding:0 5px 0 0}
  .article-tabs,.article-tabs>nav{gap:.6em;font-size:12px}
- .wiki-menu nav{max-width:94vw}
  .infobox .signature{font-size:1.2em}
 }
 @media print{
  .wiki-head details,.article-search,.wiki-links,.appearance,.contents,.article-tabs,.onward,.wiki-footer{display:none}
  .wiki-layout{display:block}
 }
-
-.article-tabs button[data-edit]{color:var(--link)}

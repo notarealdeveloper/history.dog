@@ -367,3 +367,4 @@ summary{color:var(--accent);cursor:pointer}
  #inside .illustration .story-photo{max-width:31rem}
  .paper-reader .d-top{padding-block:.6rem;margin-bottom:.35rem}
 }
+#biographies,#results,#inside a[href^="wiki/"]{overflow-wrap:anywhere}

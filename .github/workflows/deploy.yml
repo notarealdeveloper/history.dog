@@ -30,7 +30,9 @@ jobs:
           node --check site/archive.js
           node --check site/wiki.js
           node --check site/edit.js
-          node --test tests/edits.mjs
+          node --check site/wiki-edit.js
+          node --check site/wiki-read.js
+          node --test tests/edits.mjs tests/wiki.mjs
           test "$(head -c 5 site/history-dog.pdf)" = '%PDF-'
           test "$(wc -c < site/history-dog.pdf)" -lt 26214400
       - name: Check publication settings

@@ -55,7 +55,15 @@ a service from reviewed source after changing its code or binding configuration.
 Check the actual deployment and public files after every release.
 
 Keep Petie’s complete signed portrait in his article and its printed screenshot.
-The temporary Edit form accepts comments without sign-in. Use the Worker’s
+Article Edit and View history use the Encyclopedia SQLite Durable Object.
+Keep revisions append-only. Check the current version before saving or
+restoring. Preserve public edits when the bundled book changes and keep
+all reader text out of HTML markup and the printed book. The caption
+is role. Use make wiki-preview and node tests/wiki-browser.mjs to edit
+a disposable local copy. Use make wiki-export for production backups.
+Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
+
+Outside the wiki the temporary Edit form accepts comments without sign-in. Use the Worker’s
 closesAt for the form and server. Store requests in the private inbox. Only
 local submissions reviewed with a public notice may become GitHub issues.
 Identify reader suggestions as such and omit IPs and raw user agents.
