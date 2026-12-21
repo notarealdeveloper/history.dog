@@ -24,7 +24,7 @@ descriptions of the eras instead.
 | --- | --- | --- |
 | 1898 | Petie Mahan Clegg | Smooth coat, freckled muzzle, monocle and chain, mustache, worn campaign hat and knotted neckerchief. |
 | 1923 | Michael “Mickey” Mahan Wilkes | Tweed cap, waistcoat and tie. At the station he looks as if he runs the rail yard. |
-| 1948 | Charles Mahan, called Charlie | Round glasses and a pinstriped double-breasted suit. Hard light across a black-and-white portrait. |
+| 1948 | Charles Hancock Mahan, called Charlie | Round glasses and a pinstriped double-breasted suit. Hard light across a black-and-white portrait. |
 | 1973 | Yogi Clegg Wilkes & Whiskers Hancock Mahan | Yogi on the left, smooth cinnamon head and white blaze. Whiskers on the right, shaggy white face. Wide floral collars in warm garden light. |
 | 1998 | Jack | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
 | 2023 | Archie | Narrow white blaze, teal collar, white tag, green field jacket. He inherited an alarming amount of Petie’s judgmental squint. |

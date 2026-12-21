@@ -73,6 +73,8 @@ The last correction fixes the spelling on the [signed print](include/sepia-portr
 
 ### The Silent Generation
 
+Jason later supplied the full name Charles Hancock Mahan.
+
 > Generate me two side by side images of Charles Mahan and Michael ("Mickey") Mahan Wilkes and make them look like Silent Generation WWI guys in their era's clothing and vibes but as Jack Russells. Put a caption saying The Silent Generation below the name plates, and say this generation was known to hunt in trenches and to have endured great hardships.
 
 ### The Greatest Generation

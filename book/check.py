@@ -113,7 +113,7 @@ assert next(iter(stories)) == "album" and labels["album"] + 2 == labels[gallery[
 spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
-assert album["replacements"]["Charles “Charlie” Mahan"] == "charlie-before-the-war.png"
+assert album["replacements"]["Charles “Charlie” Hancock Mahan"] == "charlie-before-the-war.png"
 assert "the family's personal stories in his famous series, Archie Comics." in album["html"]
 assert "He and his mind would often wander on long walks, frequently getting lost and needed some help to get back home." in album["html"]
 assert "Dot Com Bubble, circa pets.com era before the crash." in album["html"]
@@ -174,6 +174,7 @@ for index, comic in enumerate(comics):
     assert (site / "comics" / f"{key}.png").is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
+assert family["charles"]["name"] == "Charles Hancock Mahan"
 assert list(family).index("mickey") < list(family).index("charles")
 for name in ("mickey", "charles"):
     side = family[name]["portrait"][1]

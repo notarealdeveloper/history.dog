@@ -128,7 +128,7 @@ under Mickey in The Silent Generation. Preserve the letters in full,
 including the line breaks in Piper’s. Keep the attribution separate
 from Mick’s signature.
 
-Follow the correspondence with [Charles Mahan](book/charles.tex).
+Follow the correspondence with [Charles Hancock Mahan](book/charles.tex).
 His entry opens “To the German breed in memoriam” and closes with the
 possibility that the two soldiers could have been brothers. Close the
 entry with “The note ends here.”

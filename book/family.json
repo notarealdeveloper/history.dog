@@ -22,7 +22,7 @@
     "role": "First World War diarist",
     "portrait": ["silent", "right"],
     "facts": {"Also known as": "Mick, Micky", "Childhood home": "Wilmington, North Carolina", "Service": "Western Front"},
-    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell Terrier and First World War diarist from Wilmington, North Carolina. Historians doubt that Wilkes and fellow trench diarist Charles Mahan ever met.",
+    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell Terrier and First World War diarist from Wilmington, North Carolina. Historians doubt that Wilkes and fellow trench diarist Charles Hancock Mahan ever met.",
     "sections": {
       "Wartime correspondence": "Throughout the war Wilkes carried in his pocket a note Piper had written when they first met. She is believed to have been his fiancée.\n\nHis letter to her repeats a passage from his diary about the sound of his spade striking a soldier. From the soldier’s wallet, Wilkes learned that he had a wife and twin daughters. The letter is signed “Mick” and attributed to Michael “Micky” Clegg Wilkes.",
       "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nHis family disputes claims that he inspired the Pets.com mascot. They attribute the resemblance to coincidence and insist “that that goddamn puppet was not in any way based on him.”"
@@ -34,11 +34,11 @@
     }
   },
   "charles": {
-    "name": "Charles Mahan",
+    "name": "Charles Hancock Mahan",
     "role": "First World War diarist",
     "portrait": ["silent", "left"],
     "facts": {"Nickname": "Charlie", "Service": "Western Front", "Generation": "The Silent Generation"},
-    "lead": "Charles Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
+    "lead": "Charles Hancock Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
     "sections": {
       "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
       "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
@@ -141,7 +141,7 @@
     "facts": {"Occupation": "Cartoonist", "Known for": "Archie Comics"},
     "lead": "Archie was a Jack Russell Terrier and cartoonist best known for Archie Comics, a series of comic strips featuring members of The Russell Dynasty. Like Jack, he pursued creative interests in the post-war years. He never served in the military.",
     "sections": {
-      "Archie Comics": "In “Safe Deposit,” Petie Mahan Clegg sneaks away and eats the steak Charles Mahan has just deposited. In “Small Change,” Captain Buddy Tillotson brings the same banker a tennis ball. “The Long Way Home” depicts Piper and Mickey outside an ice cream parlor.",
+      "Archie Comics": "In “Safe Deposit,” Petie Mahan Clegg sneaks away and eats the steak Charles Hancock Mahan has just deposited. In “Small Change,” Captain Buddy Tillotson brings the same banker a tennis ball. “The Long Way Home” depicts Piper and Mickey outside an ice cream parlor.",
       "Adaptations of Operation Retriever": "Two strips draw on the rescue of Whiskers Hancock Mahan. In “Supper Time!” a girl with a bowl cut interrupts an attempt to summon Mahan with a tin of Campbell’s soup. In “Fluff Dry!” Captain Buddy Tillotson spends hours drying Mahan on the deck of the rescue launch. By nightfall Yogi Clegg Wilkes has lost patience with both of them.",
       "Other drawings": "Archie drew a map of his street to help Jack find his way home. It depicts each house individually, with Jack visible in the front window of the last house."
     },
