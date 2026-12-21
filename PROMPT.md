@@ -94,3 +94,26 @@ Keep these three photographs together and in order.
    Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.
 7. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
    Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."
+
+## The family papers and encyclopedia
+
+Keep [Charles’s note](book/charles.tex) with his field diary. The entry
+opens “To the German breed in memoriam” and closes with the possibility
+that the two soldiers could have been brothers. Credit the adaptation.
+
+File [Pipes to Mick](book/piper.tex) and [Mick to Pipes](book/mick.tex)
+under Michael “Mickey” Mahan Wilkes in The Silent Generation. Preserve the
+letters in full, including the line breaks in Piper’s. Keep the attribution
+separate from Mick’s signature.
+
+Open [Air and sea](book/air-and-sea.tex) with Yogi’s rural brother. Give
+Whiskers and Yogi one sentence apiece and introduce their close buddy,
+Captain Buddy Tillotson. Let the three photographs tell the rest.
+In [the search at sea](book/retriever.tex) the three dogs share the first
+tin of stolen Campbell’s soup. The sound of opening the second helps them
+find Yogi’s brother. Preserve the editors’ footnote as part of the joke.
+
+Give each dog a [family encyclopedia article](book/family.json) in the
+manner of Petie’s clipping. Use a portrait or signature, known facts, a
+short account of the dog’s part in the story and links back to the evidence.
+Keep Jack and Archie in the family record through their album sittings.

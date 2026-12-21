@@ -1,0 +1,83 @@
+// Generated from the book by book/web.py.
+const stories = {
+  "petie": {
+    "title": "A question of appetite",
+    "image": "sepia-portrait-of-petie-mahan-clegg-1",
+    "caption": "Location unknown, perhaps Waxhaw, NC or New York, NY. The first known time a member of the Russell dynasty sat for a picture, in the easrly 1990s. He we see Petie, smooth-haired, and impeccably dressed. Extremely popular with the ladies, he was known in this era for “chasing tail.”",
+    "html": "<p>According to family legend, Petie Mahan Clegg once ate a stray cat raw on an expedition to the family farm.</p><p>The ladies of the county published the story in a volume of local reminiscences. Several had been under the impression they were contributing to a cookbook.</p><p>Under <em>Supper for Two</em>, the hostess recalls that Petie declined a second helping of fried chicken. He was saving room, he said, for a little something upstairs.</p><p>At breakfast she asked him how he had enjoyed his dessert.</p><p>“Very much,” said Petie. “Though in all my years I had never known a cat to be served a saucer of cream and expect <em>me</em> to do the lapping.”</p><p>Only one correction was ever submitted.</p><h3>Letter to the editor</h3><p>Sir, I have owned my home in Charlotte since 1987. Kindly strike the word “stray.”<br> Catherine (“Cat”) of Charlotte</p><p class=\"source\">Some have speculated that the terms “eating” and “cat” are likely to be a euphemism for, let us say, “carnal activities,” though scholars disagree on the matter.</p>",
+    "section": "The founding patriarch"
+  },
+  "biography": {
+    "title": "A life in public service",
+    "image": "petie-mahan-clegg-a-canine-wikipedia-biography",
+    "caption": "The family’s copy. The dates in the entry follow the life of Theodore Roosevelt.",
+    "html": "<p>An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.</p><h3>Mississippi · 1902</h3><p>He refused to attack a bear tied to a tree. A Brooklyn toymaker sent him a stuffed replica in recognition of his restraint. No complete example of the first issue survives.</p><h3>Milwaukee · 14 October 1912</h3><p>A bullet struck Clegg in the chest. His monocle case and the folded manuscript of his speech slowed its passage. He spoke for eighty minutes, pausing only when a man in the third row began to unwrap a sandwich.</p><h3>Brazil · 1914</h3><p>His survey of the River of Doubt gave a figure nearly twice the length accepted today. The expedition had entrusted the measuring wheel to a man who ran ahead and then came back to see what was taking everybody so long.</p><p class=\"source\">Legends persist of a rural expedition on the family farm in Waxhaw, North Carolina, during which Clegg is said to have eaten a stray cat raw. <sup class=\"citation\">[citation needed]</sup></p>",
+    "section": "The founding patriarch"
+  },
+  "silent": {
+    "title": "The field diary",
+    "image": "mahan-brothers-trench-era-portraits",
+    "caption": "This generation was known to hunt in trenches and to have endured great hardships.",
+    "html": "<p>Charles Mahan kept a pocket notebook. Michael “Mickey” Mahan Wilkes kept the notebook dry. He carried it inside his tunic in a little oilskin pouch, surrendering it to Charles each morning at first light.</p><ol class=\"diary\" start=\"1\"><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><strong>Different rat.</strong></li></ol><p class=\"source\">The last entry is in a different hand.</p>",
+    "section": "The Silent Generation"
+  },
+  "charles": {
+    "title": "From Charles’s diary",
+    "html": "<p>Charles Mahan is said to have mortally wounded a Dachshund in the trenches. Like many men of the Silent Generation, he never told his family about this matter.</p><p>To the German breed in memoriam:</p><p>“Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too. But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response. It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I'd known of your people was your physical resemblance to a Frankfurter. But now, for the first time, I see you are a man like me. I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship. Forgive me, comrade. We always see it too late. Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy? If we threw away these rifles and this uniform, you could be my brother.</p><p>The note ends here.</p><p class=\"source\">Adapted from Erich Maria Remarque’s <em>All Quiet on the Western Front</em>.</p>",
+    "section": "The Silent Generation"
+  },
+  "piper": {
+    "title": "Pipes to Mick",
+    "html": "<div class=\"letter\"><p>Oh, Mickey, you're so fine.<br>You're so fine, you blow my mind.</p><p>You've been around all night<br>And that's a little long.</p><p>You think you've got the right<br>But I think you've got it wrong.</p><p>Why can't you say goodnight?<br>So you can take me home, Mickey.</p><p>Now when you take me by the—<br>Who's ever gonna know?</p><p>Every time you move, I let a little more show.<br>There's something we can use<br>So don't say no, Mickey.</p><p>So come on and give it to me anyway you can<br>Anyway you want to do it, I'll take it like a man.<br>But please, baby, please<br>Don't leave me in the damp, Mickey.</p><p>Oh, Mickey, what a pity<br>You don't understand?</p><p>You take me by the heart when you take me by the hand.<br>Oh, Mickey, you're so pretty<br>Can't you understand?</p><p>It's guys like you, Mickey<br>Oh, what you do Mickey, do Mickey<br>Don't break my heart, Mickey.</p><p>Always,<br>-Piper</p></div>",
+    "section": "The Silent Generation",
+    "owner": "mickey"
+  },
+  "mick": {
+    "title": "Mick to Pipes",
+    "html": "<div class=\"letter\"><p>Dearest Pipes,</p><p>By the time this note finds you, I’m afraid I may have succumbed to the boundless cruelty of the German winter. We’ve been confined to the trenches for a fortnight. The Krauts are relentless. One feels that there is not a moment to rest... yet there are long stretches of time in which nothing seems to happen.</p><p>Each day its the same. We’ll kill a couple of theirs; they’ll kill a couple of ours. But one gets the sense that neither side wants the madness to continue. Just last night I killed one of them. He came at me with his bayonet, and without a thought, I felt my spade swing at him, unbidden, as if it were controlled by a dark force somewhere deep within me.</p><p>God, it sliced right through him.</p><p>That sound. Oh that sound. I fear its memory will never leave me. He fell into my lap when it was over. I saw his wallet in the pocket of his uniform, and for some reason... damn the reason... I thought to open it. He had a family. Twin girls, and a wife with a broach hauntingly similar the one your mother left you. I fear I shall not make it home to you, my love. I pray we may we find one another in the afterlife.</p><p>Always,<br>Mick</p></div><p class=\"source\">Michael “Micky” Clegg Wilkes wrote this letter to Piper (surname unknown), a fellow Jack Russell who lived near his childhood home in Wilmington, North Carolina. Piper was believed to be his fiancée.</p>",
+    "section": "The Silent Generation",
+    "owner": "mickey"
+  },
+  "greatest": {
+    "title": "Air and sea",
+    "image": "wartime-terriers-the-greatest-generation",
+    "caption": "Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation.",
+    "html": "<p>In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.</p><p>The following pages chronicle a few of their journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson.</p>",
+    "section": "The Greatest Generation"
+  },
+  "call": {
+    "title": "The position",
+    "image": "wartime-canine-rescue-call-1",
+    "caption": "The Greatest Generation planning Operation Retriever.",
+    "html": "<p>Captain Buddy Tillotson wrote the position down twice, once on the pad by the telephone and once on the cuff of his shirt. The pencil was tied to the telephone by a piece of string just long enough to reach his left wrist.</p><p>A fishing vessel had picked up a distress signal and was trying to put the caller through. The captain heard a great deal of weather.</p><p>Then he heard two short barks.</p><p>He held out the receiver. Yogi put it to his ear in time for the long, indignant third.</p><p>“Where is he?”</p><p>Yogi laid a ruler across the chart. The captain waited with his pencil poised over the space marked <em>Position</em>.</p><p>“He’s outside,” said Yogi.</p><p class=\"source\">Whiskers took the first photograph while the captain was still on the telephone. He took the other two at sea.</p>",
+    "section": "Operation Retriever"
+  },
+  "sea": {
+    "title": "The sea shall not have him",
+    "image": "canine-rescue-crew-in-rough-seas-2",
+    "caption": "Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.",
+    "html": "<p>At the position on the captain’s cuff, Whiskers fired a red flare. For a few seconds they could see a mile of empty sea.</p><p>The dinghy had drifted east. The port engine quit.</p><p>By four o’clock all three dogs were hungry. Captain Buddy Tillotson brought up two tins of Campbell’s soup he had stolen from Campbell’s headquarters.<sup class=\"citation\">1</sup></p><p>They ate the first tin cold, passing it from paw to paw. Yogi kept looking at the tin opener.</p><p>“Mother could get him in from the far pasture with that.”</p><p>Buddy cut the starboard engine. Whiskers leaned out over the rail and set the opener to the second tin.</p><p>At the first turn of the handle they heard two short barks.</p><p>“Which way?” asked Buddy.</p><p>“Give him a minute,” said Yogi.</p><p>On the long third bark Yogi took a bearing. Through his glasses Buddy saw a wet head beside an upturned dinghy.</p><p class=\"source\">Inspired by Lewis Gilbert’s <em>The Sea Shall Not Have Them</em> (1954).</p><p class=\"source footnote\" role=\"doc-footnote\"><sup>1</sup> The authors of this collected volume have requested permission to publish the story from the Campbell's Corporation, but they didn't seem to be aware of the matter, suggesting the possibility of a typo or misinterpretation in the source material.</p>",
+    "section": "Operation Retriever"
+  },
+  "rescue": {
+    "title": "Safe aboard",
+    "image": "three-canine-heroes-safe-aboard-3",
+    "caption": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”",
+    "html": "<p>The captain lay flat on the deck, reached over the gunwale and took a firm hold of the back of the jacket. For a moment the two hung there, looking at one another. Then the sea lifted Yogi’s brother the last six inches.</p><p>Yogi found a blanket. He tucked it in at the neck and sat on one corner to keep it from blowing away.</p><p>Whiskers asked the three of them to hold still. For the length of time required to take the photograph, they did.</p><h3>Extract from the launch log</h3><dl class=\"log\"><dt>Brothers recovered</dt><dd>One</dd><dt>Blankets issued</dt><dd>One</dd><dt>Dry blankets returned</dt><dd>None</dd></dl><h3>On returning to port</h3><p>The captain opened the cabin door. Yogi’s brother stood on the threshold for some time, looking up at him. He had never had anybody open it on the first bark.</p><p class=\"source\">The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
+    "section": "Operation Retriever"
+  },
+  "album": {
+    "title": "Six sittings",
+    "image": "clegg-family-1898-2023",
+    "years": {
+      "Petie Mahan Clegg": 1898,
+      "Mickey": 1923,
+      "Charlie": 1948,
+      "Yogi & Whiskers": 1973,
+      "Jack": 1998,
+      "Archie": 2023
+    },
+    "html": "<section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:0%\"></span><h3>1898 · Petie Mahan Clegg</h3><p>Petie was forty when he sat for this portrait. The photographer offered to mend the hole in the hat with a little India ink. Petie declined.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-100%\"></span><h3>1923 · Mickey</h3><p>In civilian life Mickey wore a tweed cap. He kept his railway tickets in a little oilskin pouch.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-200%\"></span><h3>1948 · Charlie</h3><p>Charles took his glasses off for the first exposure. He put them back on to inspect the proof. The photographer took this one.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-300%\"></span><h3>1973 · Yogi &amp; Whiskers</h3><p>In the garden the two men have exchanged places. Yogi is on the left. For once the weather is fine.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-400%\"></span><h3>1998 · Jack</h3><p>Jack sat in the living room. A slight noise in the hall accounts for the fine profile.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-500%\"></span><h3>2023 · Archie</h3><p>The collar is new. The expression can be traced, without interruption, to the first sitting.</p></section>",
+    "section": "The family album"
+  }
+};

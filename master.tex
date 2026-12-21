@@ -53,17 +53,19 @@
     \clearpage\renewcommand{\CurrentBook}{#1}%
     \pdfbookmark[0]{#1}{part.\thepage}%
     \addtocontents{toc}{\protect\GroupTitle{#1}}}
-\newcommand{\GroupTitle}[1]{\par\bigskip\noindent\Mark{#1}\par\smallskip}
+\newcommand{\GroupTitle}[1]{\par\medskip\noindent\Mark{#1}\par\smallskip}
 \newcommand{\Listing}[3]{\noindent\hyperlink{#1}{#2\hfill #3}\par}
+\newcommand{\PaperLevel}{1}
+\newcommand{\PaperTitle}[1]{#1}
 \newcommand{\ListPage}[2]{%
-    \pdfbookmark[1]{#2}{#1}%
-    \addtocontents{toc}{\protect\Listing{#1.1}{#2}{\thepage}}}
+    \pdfbookmark[\PaperLevel]{#2}{#1}\phantomsection\label{paper:#1}%
+    \addtocontents{toc}{\protect\Listing{#1.\PaperLevel}{\PaperTitle{#2}}{\thepage}}}
 \makeatletter
 \newcommand{\Contents}{%
     \clearpage\thispagestyle{empty}\hypertarget{contents}{}%
     \pdfbookmark[0]{Contents}{index}%
     \Heading{The family papers}\Rule
-    \@starttoc{toc}}
+    {\Size{13}{16}\@starttoc{toc}}}
 \makeatother
 
 % A photograph on the left, its story on the right.
@@ -95,7 +97,20 @@
         {\color{rust!30!paper}\hrule height .35pt}\smallskip
     \repeat}
 
+% A single sitter from the left side of a wartime diptych.
+\newcommand{\LeftPortrait}[2]{%
+    \par\vfill
+    {\centering\clipbox{0pt {#1\height} {.5\width} 0pt}{\image[width=1.31\linewidth]{#2}}\par}
+    \vfill}
+
 % Folded correspondence. Each source line occupies one ruled line.
+\newcommand{\Correspondent}{}
+\newenvironment{Correspondence}[2]{%
+    \clearpage\ListPage{#1}{#2}%
+    \renewcommand{\Correspondent}{#2}%
+    \renewcommand{\PaperLevel}{2}%
+    \renewcommand{\PaperTitle}[1]{\protect\quad\protect\textit{##1}}%
+}{\clearpage}
 \newfontfamily\LetterHand{texgyrechorus-mediumitalic.otf}
 \definecolor{stationery}{HTML}{F4EAD1}
 \definecolor{pen}{HTML}{243E60}
@@ -103,6 +118,7 @@
     \thispagestyle{empty}%
     \begin{tikzpicture}[remember picture,overlay]
         \begin{scope}[shift={(current page.north west)},x=1pt,y=-1pt]
+            \node[text=pen] at (217,19) {\hyperlink{contents}{\normalfont\Size{10.5}{12}\CurrentBook\quad·\quad\Correspondent}};
             \foreach \row in {0,...,18}
                 \draw[pen!27!stationery,line width=.35pt]
                     (23,{78+23*\row}) -- (410,{78+23*\row});
@@ -120,6 +136,10 @@
             \end{scope}
         \end{scope}
     \end{tikzpicture}\ignorespaces}
+\newcommand{\LetterNote}[1]{%
+    \vfill\noindent
+    \colorbox{paper}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+        \normalfont\itshape\Size{12}{15}\color{ink}#1}}}
 \newcommand{\TurnSheet}{\clearpage\LetterSheet}
 \newenvironment{Letter}[2]{%
     \clearpage\ListPage{#1}{#2}%
@@ -131,6 +151,8 @@
 }{\clearpage\pagecolor{paper}}
 
 % The panorama consists of adjoining squares. Its height is one print.
+\newcommand{\FirstSitting}{1898}
+\newcommand{\SittingInterval}{25}
 \newsavebox{\Strip}
 \newcounter{sitting}
 \newcommand{\Album}[2]{%
@@ -144,10 +166,37 @@
                  {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}%
     \end{minipage}\hfill
     \begin{minipage}[c]{.65\linewidth}
-        \raggedright\Mark{\the\numexpr1898+25*\value{sitting}\relax}\par
+        \raggedright\Mark{\the\numexpr\FirstSitting+\SittingInterval*\value{sitting}\relax}\par
         {\Size{17}{19}\color{pine}#1\par}
         \Size{11.5}{14}#2\par
     \end{minipage}\par\stepcounter{sitting}}
+
+% One encyclopedia article per dog. The portrait window is a square
+% measured from the upper left in units of the source photograph’s width.
+\newcommand{\Portrait}[4]{%
+    \resizebox{\linewidth}{!}{%
+        \clipbox{{#2\width} {\dimexpr\height-#3\width-#4\width\relax}
+                 {\dimexpr\width-#2\width-#4\width\relax} {#3\width}}{\image{#1}}}}
+\newcommand{\Autograph}[1]{%
+    \parbox[c][\linewidth][c]{\linewidth}{\centering\color{pen}\LetterHand\Size{18}{23}Always,\\-#1}}
+\newcommand{\Fact}[2]{\par\smallskip{\sffamily\Size{9}{11}\textbf{#1}\enspace #2\par}}
+\newenvironment{Article}[6]{%
+    \clearpage\pdfbookmark[2]{#2}{wiki.#1}%
+    \noindent\href{https://history.dog/wiki/#1}{{\Size{23}{26}\color{pine}#2}}\par
+    \Rule\medskip
+    \noindent\begin{minipage}{.645\linewidth}
+        \raggedright\Size{12}{14}#6\par\smallskip #5
+    \end{minipage}\hfill
+    \begin{minipage}{.30\linewidth}
+        #4\par\smallskip\centering\itshape\Size{10}{11}#3\par
+    \end{minipage}\par\medskip
+    \raggedright\Size{11.5}{13.2}\setlength{\parindent}{0pt}%
+}{\par\clearpage}
+\newcommand{\Topic}[2]{\par\smallskip{\color{pine}\textbf{#1}}\enspace #2\par}
+\newcommand{\PaperLink}[2]{\mbox{\hyperref[paper:#1]{#2, p.~\pageref*{paper:#1}}}}
+\newcommand{\Sources}[1]{\par\vfill\Rule\smallskip
+    \noindent\Mark{Family papers}\par\smallskip
+    {\color{pen}\Size{11}{13}#1\par}}
 
 % Cloth covers
 \newcommand{\Cloth}{%
@@ -184,12 +233,22 @@
 \input{book/front}
 \Book{The founding patriarch}
 \input{book/petie}
-\Book{Two wars}
+\Book{The Silent Generation}
 \input{book/diary}
+\input{book/charles}
+\begin{Correspondence}{mickey}{Michael “Mickey” Mahan Wilkes}
 \input{book/piper}
+\input{book/mick}
+\end{Correspondence}
+\Book{The Greatest Generation}
 \input{book/air-and-sea}
 \Book{Operation Retriever}
 \input{book/retriever}
 \Book{The family album}
 \input{book/album}
+\clearpage
+\ListPage{encyclopedia}{The family encyclopedia}
+\renewcommand{\CurrentBook}{The family encyclopedia}
+\input{build/encyclopedia}
+\BackCover{“He’s outside,” said Yogi.}
 \end{document}

@@ -3,16 +3,16 @@ PORT ?= 8080
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
 .PHONY: preview deploy check
-preview:
+preview: archive
 	python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site
 
-deploy:
+deploy: archive
 	$(WRANGLER) deploy
 
-check:
-	@set -e; cd site; for file in index.html archive.* *.svg plates/*.webp fonts/*; do \
+check: archive
+	@set -e; cd site; for file in index.html *.js *.css *.svg plates/* fonts/* wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
-		curl --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
+		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
 	done
 
@@ -24,7 +24,19 @@ db:
 book: book-pdf
 	@$(OPEN) build/history-dog.pdf >/dev/null &
 
-book-pdf:
+book-pdf: archive
 	latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
 		-outdir=build -jobname=history-dog master.tex
 	@echo "Book: build/history-dog.pdf"
+
+.PHONY: archive
+archive:
+	python3 -B book/web.py
+	python3 -B book/encyclopedia.py
+
+.PHONY: test
+test: book-pdf
+	python3 -B book/check.py
+	node --check site/archive.js
+	node --check site/family.js
+	node --check site/stories.js

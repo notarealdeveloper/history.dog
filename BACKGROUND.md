@@ -63,6 +63,25 @@ the entry reads “Same rat.” On the twelfth, in a different hand, “Differen
 rat.” The family index accordingly lists Charles as keeper of the field diary
 and Mickey as keeper of the keeper of the field diary.
 
+## The Silent Generation’s papers
+
+[Charles’s undated note](book/charles.tex) is a family adaptation of a
+passage from Erich Maria Remarque’s *All Quiet on the Western Front*.
+Charles is said to have mortally wounded a Dachshund in the trenches.
+He never spoke to his family about it. Keep this account distinct from
+Mick’s letter about the soldier with a wife and twin girls.
+
+The nameplate reads Michael “Mickey” Mahan Wilkes. The [letter headed
+“Dearest Pipes”](book/mick.tex) is attributed to Michael “Micky” Clegg
+Wilkes and signed Mick. [Piper](book/piper.tex), surname unknown, was
+a fellow Jack Russell who lived near his childhood home in Wilmington,
+North Carolina. She was believed to be his fiancée.
+
+These are the family’s own fictional [encyclopedia pages](site/wiki/index.html).
+Petie’s original clipping follows Roosevelt’s dates. His current entry uses
+the lifespan recorded above. The story of the screen door survives in
+the entries for Yogi and his brother.
+
 ## Operation Retriever
 
 The WWII diptych reverses the order of the garden portrait. Whiskers Hancock
@@ -79,6 +98,12 @@ Two short barks and a long, indignant third once got him through a screen
 door. This time they bring a rescue launch. Buddy takes the position, Yogi
 steers, and Whiskers takes the photographs. That puts Whiskers behind the
 camera when the captain and Yogi wrap Yogi’s brother in a blanket.
+
+The search borrows the drifting dinghy and engine trouble from Lewis
+Gilbert’s [*The Sea Shall Not Have Them* (1954)](https://www.rottentomatoes.com/m/the-sea-shall-not-have-then).
+Buddy’s stolen soup and the editors’ claim about Campbell’s are part of
+the family fiction. Whiskers’s first signal is a flare. The second is
+a tin opener. Yogi’s brother answers only the second.
 
 See the [three plates and the family index](site/archive.js) and
 [the account in the book](book/retriever.tex).

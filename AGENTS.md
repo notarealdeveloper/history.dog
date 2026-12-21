@@ -19,6 +19,15 @@ Serve history.dog independently using the history-dog Worker in wrangler.jsonc.
 Publish only site/. Keep the terrier mark, favicon, local fonts and licenses.
 Keep credentials, account selection and local authorization profiles outside Git.
 
-Edit site/archive.js for the gallery, stories, search and family index.
-Use make preview for local testing, make deploy for releases and make check
-to compare public HTTPS responses with the files in site/.
+Edit site/archive.js for gallery summaries and navigation. Keep all
+story text in book/*.tex and the biographical articles in book/family.json.
+Link articles with manuscript IDs so page numbers, web links and the reverse
+links from stories follow the reading order. In The Silent Generation,
+group the two letters under Mickey’s correspondence. Preserve the different
+names on the portrait and letter. Describe Piper as believed to be his fiancée.
+
+Run make archive to refresh the generated site/stories.js, site/family.js,
+site/plates/album.jpg and site/wiki/ files. Commit those with their sources.
+Run make test to check the PDF and site before publishing. Use make preview
+for local testing, make deploy for Cloudflare and make check for comparisons
+over public HTTPS. Attach history-dog.pdf to the matching GitHub release.

@@ -11,22 +11,13 @@ const life = [
 const petieDates = $('#date').textContent;
 const introduction = 'Petie Mahan Clegg was an American Jack Russell Terrier, explorer and founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.';
 const items = [
-  {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The founding patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:'An explorer, a statesman, and an early advocate of big stick diplomacy. He was repeatedly asked to leave the stick outside.',alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.',body:[[null,introduction],...life]},
-  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'Waxhaw, North Carolina',action:'Read the entry',layout:'tall',summary:'A stolen boat, six missing boots, and the only known interruption to the Milwaukee speech. The family’s encyclopedia entry survives in full.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.',body:[[null,introduction],...life]},
-  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.',body:[['Charles Mahan and Michael “Mickey” Mahan Wilkes','This generation was known to hunt in trenches and to have endured great hardships.'],['The field diary','Charles marked each day’s position in a pocket notebook. Mickey carried it in an oilskin pouch. For eleven consecutive mornings the entry reads “Same rat.”'],[null,'On the twelfth morning, in a different hand, someone has written “Different rat.”']]},
-  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea. In 1944 they sailed together under Captain Buddy Tillotson.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.',body:[['Whiskers Hancock Mahan and Yogi Clegg Wilkes','Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation.'],['Air and sea','The photograph on the left shows Whiskers in his flying jacket. At right is Yogi, who considered flying a perfectly reasonable way of getting from one boat to another.'],[null,'Their service records overlap for a few hours off the Scottish coast. The family filed the three surviving pictures under <em>Operation Retriever</em>.']]},
-  {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.',body:[['The message','At a coastal station in Scotland, Captain Buddy Tillotson wrote down the position twice, once on a pad and once on his cuff. He passed the receiver to Yogi.'],[null,'Through the static came two short barks and a long, indignant third. Yogi’s brother lived in the country. Whenever he came to visit, he made precisely this complaint on the wrong side of the screen door.'],[null,'“Where is he?” asked the captain. Yogi laid his ruler across the chart. “He’s outside.”']]},
-  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.',body:[['The search','Yogi held the launch on course while Captain Tillotson swept the water with his binoculars. Whiskers, accustomed to photographing the sea from several thousand feet up, took a considerable quantity of it in the face.'],[null,'At last the captain lowered the glasses and pointed. One of the whitecaps had shaken itself dry.']]},
-  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around Yogi’s wet but smiling brother.',body:[['Safe aboard','Captain Tillotson hauled Yogi’s brother over the gunwale. Yogi tucked a blanket around his shoulders. Whiskers asked the three of them to hold still. For the length of time required to take the photograph, they did.'],[null,'The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.']]}
-];
-const people=[
- ['Petie Mahan Clegg','Founding patriarch and explorer',[0,1]],
- ['Charles Mahan','Keeper of the field diary',[2],'left'],
- ['Michael “Mickey” Mahan Wilkes','Keeper of the keeper of the field diary',[2],'right'],
- ['Whiskers Hancock Mahan','Airman and photographer of Operation Retriever',[3,4,5,6],'left'],
- ['Yogi Clegg Wilkes','Royal Navy helmsman, smooth-haired Jack Russell',[3,4,5,6],'right'],
- ['Captain Buddy Tillotson','Commander of Operation Retriever, subsequently Golden Retriever',[4,5,6],'right'],
- ['Yogi’s rural brother','The subject of Operation Retriever',[6]]
+  {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The founding patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:'An explorer, a statesman, and an early advocate of big stick diplomacy. He was repeatedly asked to leave the stick outside.',alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
+  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'Waxhaw, North Carolina',action:'Read the entry',layout:'tall',summary:'A stolen boat, six missing boots, and the only known interruption to the Milwaukee speech. The family’s encyclopedia entry survives in full.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
+  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
+  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea. In 1944 they sailed together under Captain Buddy Tillotson.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
+  {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
+  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
+  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around Yogi’s wet but smiling brother.'}
 ];
 const img = i=>'plates/'+items[i].id+'.webp';
 const title = i=>items[i].title.replace('|',' ');
@@ -41,7 +32,6 @@ const tiles=items.map((it,i)=>{
  a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();select(i,true,true)}};
  film.append(a);return a
 });
-const panelNames={about:'About the archive',find:'Search the archive',family:'Family index'};
 function select(index,write=true,up=false){
  current=(index+items.length)%items.length;
  const it=items[current],t=tiles[current];
@@ -67,54 +57,130 @@ $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',String($('#primar
 document.addEventListener('click',e=>{if(!e.target.closest('.mast'))closeNav()});
 $('#go-collection').onclick=e=>{e.preventDefault();closeNav();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();closeNav();select(0);window.scrollTo(0,0)};
-window.addEventListener('hashchange',()=>{if(qid()>=0)select(qid(),false,true)});
+const people = Object.entries(family);
+const papers = Object.entries(stories);
+const withSource = id=>people.filter(([,dog])=>dog.sources.includes(id));
+const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
+const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
+const wikiLink = ([key,dog])=>'<a href="wiki/'+key+'.html">'+dog.name+'</a>';
+
+function paperIndex(section){
+ const groups=new Map();
+ for(const [id,paper] of papers){
+  if(paper.caption || (section && paper.section!==section))continue;
+  const name=family[paper.owner||id]?.name || paper.section;
+  if(!groups.has(name))groups.set(name,{section:paper.section,links:[]});
+  groups.get(name).links.push(paperLink(id));
+  if(id==='album')groups.get(name).links.push('<a href="wiki/index.html">The family encyclopedia</a>');
+ }
+ return [...groups].map(([name,group])=>{
+   const label=section?'':'<small>'+(name===group.section?'The Russell Dynasty':group.section)+'</small>';
+   return '<div>'+label+'<h3 class="papers-by">'+name+'</h3>'+group.links.join('')+'</div>';
+ }).join('');
+}
+$('#paper-index').innerHTML=paperIndex();
+$('#total').textContent=String(items.length).padStart(2,'0');
+
 function result(i,heading=title(i),description=items[i].category+' · '+items[i].date){
  return '<button class="result" data-goto="'+i+'"><img src="'+img(i)+'" alt=""><span><strong>'+heading+'</strong><small>'+description+'</small></span></button>'
 }
-function openPanel(kind){
- closeNav();const it=items[current];let content='';
- $('#panel-label').textContent=kind==='story'?it.category:'The Russell Dynasty';
- let head=panelNames[kind]||title(current);
- if(kind==='story'){
-   if(current===1)head='Petie Mahan Clegg';
-   content='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p>';
-   if(current===1)content+='<p class="source">A transcript of the family’s fictional Wikipedia entry</p>';
-   content+=it.body.map(([name,text])=>(name?'<h3>'+name+'</h3>':'')+'<p>'+text+'</p>').join('');
-   const onward=['View encyclopedia entry','View original entry','View portraits','View portraits','View photograph','View photograph','View photograph'][current];
-   content+='<div class="story-controls"><button data-view="'+(current===0?1:current)+'">'+icon('expand')+onward+'</button><button data-copy>'+icon('copy')+'Copy link</button></div>';
-   if(current>1&&current!==6)content+=result(current+1,'Next in the archive',title(current+1));
- }else if(kind==='family'){
-  content=people.map(([name,job,list,side='center'],id)=>'<button class="result" data-person="'+id+'"><img alt="" src="'+img(list[0])+'" style="object-position:'+side+' center"><span><strong>'+name+'</strong><small>'+job+'</small></span></button>').join('');
- }else if(kind==='about'){
-   content='<p>'+$('#archive-name').textContent+' is the home of <em>The Russell Dynasty</em>.</p><p>Dogs often change their names to the name of a human for “professional reasons.” This accounts for the six surnames on the door. Every member of the dynasty is a Russell.</p><p>The story begins with Petie, the one member of the family who could reasonably have been mistaken for Theodore Roosevelt.</p><p>Real family dogs inspired these imagined photographs. The uniforms, expeditions and service records are inventions. The encyclopedia clipping is a parody. The names of the generations follow family tradition.</p><h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+result(4);
- }else if(kind==='find'){
-   content='<input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
+function reading(id){
+ const story=stories[id];
+ const index=items.findIndex(it=>it.id===id);
+ const it=items[index];
+ const owner=family[story.owner];
+ $('#panel-label').textContent=story.section;
+ let html='<h2 id="panel-title">'+story.title+'</h2>';
+ if(owner)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
+ if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
+ html+=story.html;
+ if(id==='biography'){
+  html+='<details><summary>Transcript of the original encyclopedia clipping</summary><p>'+introduction+'</p>';
+  for(const [heading,text] of life)html+='<h3>'+heading+'</h3><p>'+text+'</p>';
+  html+='</details>';
  }
- inside.innerHTML='<h2 id="panel-title">'+head+'</h2>'+content;
- if(!info.open)info.showModal();info.scrollTop=0;
- if(kind==='find'){$('#query').oninput=runSearch;runSearch();$('#query').focus()}else info.querySelector('.dismiss').focus({preventScroll:true});
+ if(it)html+=paperIndex(story.section);
+ else if(owner){
+  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join(' ');
+ }
+ const profiles=withSource(id);
+ if(profiles.length)html+='<h3>Family encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
+ html+='<div class="story-controls">';
+ if(it)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
+ else if(story.section===stories.silent.section)html+='<a href="#story/silent">The Silent Generation</a>';
+ html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
+ if(it && index+1<items.length)html+=result(index+1,'Next in the archive',title(index+1));
+ return html;
+}
+function openPanel(kind,id){
+ closeNav();
+ $('#panel-label').textContent='The Russell Dynasty';
+ let content='';
+ if(kind==='story'){
+   content=reading(id);
+ }else if(kind==='about'){
+   content='<h2 id="panel-title">About the archive</h2><p>'+$('#archive-name').textContent+' is the home of <em>The Russell Dynasty</em>.</p><p>Dogs often change their names to the name of a human for “professional reasons.” This accounts for the six surnames on the door. Every member of the dynasty is a Russell.</p><p>The story begins with Petie, the one member of the family who could reasonably have been mistaken for Theodore Roosevelt.</p><p>Real family dogs inspired these imagined photographs. The uniforms, expeditions and service records are inventions. The <a href="wiki/index.html">family encyclopedia</a> is a parody. The names of the generations follow family tradition.</p><h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+result(items.findIndex(it=>it.id==='call'));
+ }else if(kind==='find'){
+   content='<h2 id="panel-title">Search the archive</h2><input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
+ }
+ inside.innerHTML=content;
+ if(!info.open)info.showModal();
+ info.scrollTop=0;
+ document.title=$('#panel-title').textContent+' — History.dog';
+ if(kind==='find'){$('#query').oninput=runSearch;runSearch();$('#query').focus()}
+ else info.querySelector('.dismiss').focus({preventScroll:true});
 }
 function runSearch(){
- const filter=$('#query').value.toLowerCase().trim().split(/\s+/);
- $('#results').innerHTML=items.map((it,i)=>{
-  const terms=[it.title.replace('|',' '),it.label,it.category,it.place,it.date,it.summary,it.alt,...it.body.flat(),...people.filter(p=>p[2].includes(i)).map(p=>p[0])].join(' ').toLowerCase();
-  return filter.every(w=>terms.includes(w))?result(i):'';
- }).join('')||'<p>No matches. Try a name, place or year.</p>'
+ const normalize=text=>text.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,'');
+ const words=normalize($('#query').value).trim().split(/\s+/);
+ const matches=text=>words.every(w=>normalize(text).includes(w));
+ const named=dog=>matches([dog.name,dog.facts['Also known as']].join(' '));
+ let results='';
+ for(const [key,dog] of people.slice().sort(([,a],[,b])=>named(b)-named(a))){
+  const text=[dog.name,dog.role,...Object.values(dog.facts),dog.lead,...Object.entries(dog.sections).flat()].join(' ');
+  if(matches(text))results+='<a class="result" href="wiki/'+key+'.html"><span><strong>'+dog.name+'</strong><small>Family encyclopedia · '+dog.role+'</small></span></a>';
+ }
+ for(const [id,paper] of papers){
+  const plate=items.find(it=>it.id===id);
+  const text=[paper.title,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
+   ...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
+  if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="plates/'+id+'.webp" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
+ }
+ $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
 }
+function route(){
+ const hash=location.hash.slice(1);
+ const id=hash.replace(/^story\//,'');
+ if(hash==='find'){openPanel('find');return}
+ if(Object.hasOwn(stories,id) && readingLink(id)===location.hash){
+  const paper=stories[id];
+  const index=items.findIndex(it=>it.id===id || (!paper.caption && stories[it.id].section===paper.section));
+  if(index>=0)select(index,false);
+  openPanel('story',id);
+ }else{
+  if(info.open)info.close();
+  select(Math.max(0,qid()),false);
+ }
+}
+window.addEventListener('hashchange',route);
+info.addEventListener('close',()=>{
+ if(info.open)return;
+ document.title=title(current)+' — History.dog';
+ if(qid()<0)history.replaceState(null,'','#'+items[current].id);
+});
 inside.addEventListener('click',async event=>{
  const b=event.target.closest('button');if(!b)return;
- if('person' in b.dataset){
-  const [name,role,list]=people[Number(b.dataset.person)];
-  inside.innerHTML='<h2 id="panel-title">'+name+'</h2><p class="source">'+role+'</p>'+list.map(i=>result(i)).join('')+'<div class="story-controls"><button data-return>All family members</button></div>';info.scrollTop=0;inside.querySelector('button').focus({preventScroll:true})
- }else if('return' in b.dataset)openPanel('family');
- else if('goto' in b.dataset){info.close();select(+b.dataset.goto,true,true)}
+ if('goto' in b.dataset){info.close();select(+b.dataset.goto,true,true)}
  else if('view' in b.dataset){info.close();select(+b.dataset.view,true,true);showViewer()}
  else if('copy' in b.dataset){
-  const u=location.href.split('#')[0]+'#'+items[current].id;
+  const u=location.href;
   try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch{const field=document.createElement('input');field.value=u;field.readOnly=true;b.replaceWith(field);field.select()}
  }
 });
-document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.panel==='story')location.hash=readingLink(items[current].id);
+ else openPanel(b.dataset.panel);
+});
 function zoom(on){
  const a=$('.view-area');a.classList.toggle('zoomed',on);
  const label=on?'Fit image':'Zoom in';
@@ -151,4 +217,5 @@ for(const el of [$('#display'),$('.view-area')]){
  },{passive:true});
  el.addEventListener('click',e=>{if(skip){e.preventDefault();e.stopPropagation()}},true);
 }
-select(Math.max(0,qid()),false);
+select(0,false);
+route();

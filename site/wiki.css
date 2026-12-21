@@ -1,0 +1,34 @@
+main.wrap{width:min(89%,900px);margin:clamp(36px,6vw,72px) auto}
+.mast nav,.onward{display:flex;gap:1.4em}
+h1{font-size:clamp(2.2rem,5vw,3.8rem);border-bottom:1px solid var(--quiet);padding-bottom:14px;text-align:left;line-height:1.1}
+h2{font:1.6rem/1.35 var(--title);border-bottom:1px solid var(--line);margin:1.1em 0 .35em;overflow:hidden}
+p,ol{font-size:1.1rem;line-height:1.65}
+.byline{font:italic .97rem var(--body);color:var(--quiet);margin-bottom:2em}
+main a:not(.result),.citation{color:#254d76}
+main a:hover{text-decoration:underline;text-underline-offset:3px}
+.lead{font:1.14rem/1.65 var(--body)}
+aside{float:right;border:1px solid var(--line);width:32%;padding:12px;margin:0 0 24px 38px;background:#efe9da}
+aside strong{display:block;text-align:center;line-height:1.25;margin:14px 0}
+dl{border-top:1px solid var(--line);padding-top:12px;margin:0;display:grid;grid-template-columns:1fr 1.4fr;gap:.65em;font-size:.91rem;line-height:1.4}
+dt{font-weight:700}dd{margin:0}
+.crop,.signature{display:block;position:relative;aspect-ratio:1;overflow:hidden}
+.crop img{position:absolute;max-width:none;aspect-ratio:auto;height:auto;object-fit:fill}
+.signature{display:grid;place-content:center;text-align:center;color:#243e60;background:#fcf2d8 repeating-linear-gradient(transparent 0 calc(1.55em - 1px),#b2bbbd calc(1.55em - 1px) 1.55em);font:italic 1.6rem/1.55 var(--body)}
+.result .crop,.result .signature{width:82px;flex:none;font-size:.95rem}
+.result .signature{display:grid}
+.sources{clear:both}
+ol{padding-left:1.4em}
+.onward{border-top:1px solid var(--line);margin-top:38px;padding-top:20px;justify-content:space-between}
+.onward a:last-child{text-align:right}
+@media(max-width:720px){
+ .mast nav{gap:15px;font-size:.92rem}.mast{gap:10px}.brand{font-size:1.6rem}
+ aside{float:none;width:100%;margin:0 0 1.3rem;display:grid;grid-template-columns:36% 1fr;gap:0 1rem;align-items:center}
+ aside strong{text-align:left;margin:0 0 9px}
+ aside .crop,aside .signature{grid-row:span 2;font-size:1.1rem}
+ dl{display:block;font-size:.86rem}dd+dt{margin-top:.45em}
+ p,ol,.lead{font-size:1.02rem}
+}
+@media(max-width:390px){
+ .mast nav{font-size:.82rem;gap:10px}.brand{font-size:1.4rem}
+ .result .crop,.result .signature{width:66px}
+}
