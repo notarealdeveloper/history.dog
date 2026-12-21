@@ -107,7 +107,8 @@ $('#total').textContent=String(items.length).padStart(2,'0');
 const comicPages=stories.comics?.pages || [];
 if(comicPages.length){
  $('#comic-title').textContent=stories.comics.title;
- $('#comic-shelf .comic-introduction').textContent=stories.comics.introduction;
+ const introduction=$('#comic-shelf .comic-introduction');
+ if(introduction)introduction.textContent=stories.comics.introduction||'';
  const grid=$('.comic-grid');
  for(const page of comicPages){
   const link=document.createElement('a');
@@ -246,6 +247,11 @@ function route(){
    const section=inside.querySelectorAll('.comic-page')[page];
    section.querySelector('a,button').focus({preventScroll:true});
    section.scrollIntoView({block:'start'});
+   // The introduction may wrap differently once the italic font loads.
+   const position=info.scrollTop;
+   document.fonts?.ready.then(()=>{
+    if(info.open && section.isConnected && info.scrollTop===position) section.scrollIntoView({block:'start'});
+   });
   }
  }else{
   if(info.open)info.close();

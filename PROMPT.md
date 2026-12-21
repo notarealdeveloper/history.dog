@@ -136,6 +136,10 @@ could have been brothers. Keep the Frankfurters and Hamburgers paragraph
 between the comparison to a Frankfurter and “But now, for the first time”.
 Leave a blank line before his signature, with “Western Front” on its own line.
 
+Give both Charles and Micky the encyclopedia caption “Fallen hero”.
+Each was a member of The Russell Dynasty who died tragically young
+in the Great War and whose diary has inspired a generation.
+
 Next comes [Michael “Micky” Clegg Wilkes](book/mickey.tex). His diary faces
 his portrait. He kept in his pocket the note that Piper had written
 him when they first met.

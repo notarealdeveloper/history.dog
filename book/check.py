@@ -231,7 +231,11 @@ for slug in ("jack", "archie"):
     assert name in album["sitters"] and name in stories["millenials"]["html"]
     assert family[slug]["lead"].startswith(name + " ")
     assert any(photo["alt"].startswith(name) for photo in stories["millenials"]["snapshots"])
-for name in ("mickey", "charles"):
+for name in diarists:
+    assert family[name]["role"] == "Fallen hero"
+    lead = family[name]["lead"]
+    assert "member of The Russell Dynasty" in lead and "died tragically young in the Great War" in lead
+    assert "diary has inspired a generation" in lead
     side = family[name]["portrait"][1]
     assert stories[name]["card"] == mounted_portrait(side)
     assert compact(family[name]["name"]) in compact(pages[labels[name]-1])

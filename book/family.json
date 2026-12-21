@@ -19,10 +19,10 @@
   },
   "charles": {
     "name": "Charles Hancock Mahan",
-    "role": "First World War diarist",
+    "role": "Fallen hero",
     "portrait": ["silent", "left"],
     "facts": {"Nickname": "Charlie", "Service": "Western Front", "Generation": "The Silent Generation"},
-    "lead": "Charles Hancock Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don't believe they ever met.",
+    "lead": "Charles Hancock Mahan, also known as Charlie, was a member of The Russell Dynasty who died tragically young in the Great War and whose diary has inspired a generation. He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don't believe they ever met.",
     "sections": {
       "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
       "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
@@ -35,10 +35,10 @@
   },
   "mickey": {
     "name": "Michael “Micky” Clegg Wilkes",
-    "role": "First World War diarist",
+    "role": "Fallen hero",
     "portrait": ["silent", "right"],
     "facts": {"Also known as": "Mick, Mickey", "Childhood home": "Wilmington, North Carolina", "Service": "Western Front"},
-    "lead": "Michael “Micky” Clegg Wilkes was a Jack Russell Terrier and First World War diarist from Wilmington, North Carolina. Historians doubt that Wilkes and fellow trench diarist Charles Hancock Mahan ever met.",
+    "lead": "Michael “Micky” Clegg Wilkes was a member of The Russell Dynasty from Wilmington, North Carolina. He died tragically young in the Great War. His diary has inspired a generation. Historians doubt that Wilkes and Charles Hancock Mahan ever met.",
     "sections": {
       "Wartime correspondence": "Throughout the war Wilkes carried in his pocket a note Piper had written when they first met. She is believed to have been his fiancée.\n\nHis letter to her repeats a passage from his diary about the sound of his spade striking a soldier. From the soldier’s wallet, Wilkes learned that he had a wife and twin daughters. He signed the letter “Mick.”",
       "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nThe family account reads, “Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey’s presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him.”"

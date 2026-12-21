@@ -76,7 +76,9 @@ standalone site/globe.svg used for every masthead and the printed opener.
 
 In The Silent Generation, lead with Charles Hancock Mahan’s portrait and
 diary. Follow with Mickey’s mounted portrait and diary, “Dearest Pipes”
-and then Piper’s note. Use \Diarist for both openings. Keep
+and then Piper’s note. Caption each man “Fallen hero” in the encyclopedia.
+Both died tragically young in the Great War. Their diaries have inspired
+a generation. Use \Diarist for both openings. Keep
 the paired trench photograph intact. Piper wrote the note when they
 first met. Mickey kept it in his pocket throughout the war. End Charles’s
 diary with \Signed for the name and place on separate lines.
