@@ -1,65 +1,108 @@
-import {proposal, repository} from './site/edit-request.js';
+import {proposal} from './site/edit-request.js';
 
 const origin = 'https://history.dog';
+// Midnight after Christmas Day in Waxhaw, NC. The form reads this same deadline.
+const closesAt = '2026-12-26T05:00:00Z';
 const reply = (status, body) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
 
+// Use the connection information supplied by Cloudflare. Never save an address,
+// coordinates or the original user agent with a suggestion.
+function localReader(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  const {country, regionCode, city, postalCode} = request.cf || {};
+  return Boolean(ip && env.EDIT_NETWORKS?.split(',').includes(ip)) ||
+    (country === 'US' && regionCode === 'NC' &&
+      (city?.toLowerCase() === 'waxhaw' || postalCode === '28173'));
+}
+
+function device(request) {
+  const ua = request.headers.get('User-Agent') || '';
+  const type = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' :
+    /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' :
+    /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg[AiOS]*\//.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' :
+    /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [type, browser].filter(Boolean).join(' · ') || 'Unknown device';
+}
+
 async function readInput(request) {
-  const max = 16384;
-  if (Number(request.headers.get('Content-Length')) > max) return null;
+  if (!request.body || Number(request.headers.get('Content-Length')) > 16384) return null;
   const decoder = new TextDecoder();
   let size = 0, text = '';
   for await (const chunk of request.body) {
-    if ((size += chunk.length) > max) return null;
+    if ((size += chunk.length) > 16384) return null;
     text += decoder.decode(chunk, {stream:true});
   }
   return JSON.parse(text + decoder.decode());
+}
+
+// A single object owns the archive inbox. Only the Worker can call its methods.
+export class Suggestions {
+  constructor(ctx) {
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, record TEXT, public INTEGER, issue INTEGER)');
+  }
+
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+    if (path === '/save') {
+      const record = await request.json();
+      this.sql.exec('INSERT INTO edits(id,record,public) VALUES (?,?,?)',
+        record.id, JSON.stringify(record), Number(record.publicIssue));
+      return reply(201, {saved:true, publicIssue:record.publicIssue});
+    }
+    if (request.method === 'POST') {
+      const {id, issue} = await request.json();
+      if (typeof id !== 'string' || !Number.isSafeInteger(issue) || issue < 1) return reply(400, {});
+      const rows = this.sql.exec('UPDATE edits SET issue = ? WHERE id = ? AND public = 1 AND (issue IS NULL OR issue = ?) RETURNING id', issue, id, issue);
+      return reply([...rows].length ? 200 : 409, {});
+    }
+    const filter = path === '/queue' ? 'WHERE public = 1 AND issue IS NULL ORDER BY rowid LIMIT 4' : 'ORDER BY rowid';
+    const rows = this.sql.exec('SELECT record,issue FROM edits ' + filter);
+    return reply(200, {closed:Date.now() >= Date.parse(closesAt), items:Array.from(rows, row => ({...JSON.parse(row.record), issue:row.issue}))});
+  }
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== '/api/edits') return env.ASSETS.fetch(request);
+    if (url.origin !== origin) return reply(403, {error:'Open history.dog to send a suggestion.'});
+    const inbox = env.SUGGESTIONS?.getByName('archive');
+    if (url.search === '?queue' || url.search === '?review') {
+      if (!env.EDIT_INBOX_KEY || request.headers.get('Authorization') !== 'Bearer ' + env.EDIT_INBOX_KEY)
+        return reply(403, {});
+      if (!inbox) return reply(503, {});
+      if (request.method === 'GET') return inbox.fetch('https://inbox/' + url.search.slice(1));
+      if (request.method !== 'POST' || url.search !== '?review') return reply(405, {});
+      const ack = await readInput(request).catch(() => null);
+      if (!ack) return reply(400, {});
+      return inbox.fetch('https://inbox/review', {method:'POST', body:JSON.stringify(ack)});
+    }
 
-    const direct = Boolean(url.origin === origin && env.GITHUB_ISSUES_TOKEN && env.EDIT_LIMIT);
-    if (request.method === 'GET') return reply(200, {direct});
+    const open = Date.now() < Date.parse(closesAt) && Boolean(inbox && env.EDIT_LIMIT && env.EDIT_INBOX_KEY);
+    const publicIssue = open && localReader(request, env);
+    if (request.method === 'GET') return reply(200, {open, closesAt, publicIssue});
     if (request.method !== 'POST') return reply(405, {error:'Use POST to send a suggestion.'});
-    if (url.origin !== origin || request.headers.get('Origin') !== origin)
-      return reply(403, {error:'Open history.dog to send a suggestion.'});
-    if (!direct) return reply(503, {error:'Please finish on GitHub.'});
+    if (!open) return reply(410, {error:'Suggestions have closed.'});
+    if (request.headers.get('Origin') !== origin) return reply(403, {error:'Open history.dog to send a suggestion.'});
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || ''))
-      return reply(415, {error:'Expected JSON.'});
-
-    // A small family archive needs very few submissions per minute. Key the
-    // shared quota to the route, without collecting identifying information.
+      return reply(415, {error:'Send JSON.'});
     const {success} = await env.EDIT_LIMIT.limit({key:'history.dog:edits'});
     if (!success) return reply(429, {error:'Please wait a minute before sending another suggestion.'});
-
     const input = await readInput(request).catch(() => null);
-    if (!input) return reply(400, {error:'Check the suggestion and try again.'});
+    if (!input) return reply(400, {error:'Check the length and format of your suggestion.'});
     const catalog = await env.ASSETS.fetch(origin + '/edit-catalog.json');
     if (!catalog.ok) return reply(503, {error:'The text is being updated. Please try again shortly.'});
-    const pages = await catalog.json();
-    let issue;
-    try { issue = proposal(pages, input); }
+    let record;
+    try { record = proposal(await catalog.json(), input); }
     catch (error) { return reply(400, {error:error.message}); }
-
-    // Only this endpoint receives the token. No repository updates or merges.
-    const created = await fetch('https://api.github.com/repos/' + repository + '/issues', {
-      method:'POST', redirect:'error',
-      headers:{
-        'Authorization':'Bearer ' + env.GITHUB_ISSUES_TOKEN,
-        'Content-Type':'application/json', 'Accept':'application/vnd.github+json',
-        'User-Agent':'history.dog'
-      },
-      body:JSON.stringify(issue)
-    }).catch(() => null);
-    if (created && created.status >= 400 && created.status < 500)
-      return reply(503, {error:'Please finish on GitHub.'});
-    const number = created?.status === 201
-      ? await created.json().then(data => data.number).catch(() => null)
-      : null;
-    if (!Number.isSafeInteger(number) || number < 1)
-      return reply(502, {error:'Delivery unconfirmed. Check the issue list before resending.'});
-    return reply(201, {number});
+    // A connection change after a private preview must never turn it into a public post.
+    record.publicIssue = publicIssue && input.publicIssue === true;
+    record.device = record.publicIssue ? device(request) : '';
+    record.id = crypto.randomUUID();
+    record.created = new Date().toISOString();
+    return inbox.fetch('https://inbox/save', {method:'POST', body:JSON.stringify(record)})
+      .catch(() => reply(503, {error:'Unable to save your suggestion. Please try again.'}));
   }
 };

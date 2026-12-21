@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import worker from '../worker.js';
+import worker, {Suggestions} from '../worker.js';
+import {DatabaseSync} from 'node:sqlite';
 import {proposal, maxText, maxNote} from '../site/edit-request.js';
 
 globalThis.fetch = async () => { throw Error('Network disabled in tests'); };
@@ -10,17 +11,6 @@ const catalog = JSON.parse(readFileSync(new URL('../site/edit-catalog.json', imp
 const origin = 'https://history.dog';
 const edit = {page:'wiki/petie', index:0, before:catalog['wiki/petie'].fields[0].text,
   after:'Petie, in his preferred hat.', note:'See the family album.'};
-const env = {
-  ASSETS:{fetch:async url => url === origin + '/edit-catalog.json' ? Response.json(catalog) : new Response('Asset')},
-  EDIT_LIMIT:{limit:async () => ({success:true})},
-  GITHUB_ISSUES_TOKEN:'test-only'
-};
-function post(data, bindings = env, from = origin) {
-  return worker.fetch(new Request(origin+'/api/edits', {
-    method:'POST', headers:{Origin:from, 'Content-Type':'application/json'}, body:JSON.stringify(data)
-  }), bindings);
-}
-
 test('Suggestions cover every family article, story and generation', () => {
   const count = prefix => Object.keys(catalog).filter(k => k.startsWith(prefix)).length;
   assert.equal(count('hero/'), 4);
@@ -35,47 +25,105 @@ test('Suggestions cover every family article, story and generation', () => {
   }
 });
 
-test('The published record includes the correct source and unchanged reader text', () => {
-  const hostile = '```\n@test <b>hello</b>\n```';
-  const issue = proposal(catalog, {...edit, note:hostile});
-  assert.equal(issue.body.split('```').length, 3);
-  const record = JSON.parse(issue.body.split('```json\n')[1].split('\n```')[0]);
+const endpoint = origin + '/api/edits';
+const deadline = '2026-12-26T05:00:00Z';
+const local = {country:'US', regionCode:'NC', city:'Waxhaw'};
+const network = '192.0.2.101';
+
+function fixture(t) {
+  t.mock.timers.enable({apis:['Date'], now:Date.parse(deadline)-1000});
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const sql = {exec:(query, ...params) => db.prepare(query).all(...params)};
+  const inbox = new Suggestions({storage:{sql}});
+  const env = {
+    ASSETS:{fetch:async url => url === origin + '/edit-catalog.json' ? Response.json(catalog) : new Response('Asset')},
+    EDIT_LIMIT:{limit:async () => ({success:true})},
+    EDIT_INBOX_KEY:'local-test', EDIT_NETWORKS:network,
+    SUGGESTIONS:{getByName:() => ({fetch:(...args) => inbox.fetch(new Request(...args))})}
+  };
+  function send(data, {cf, ip, from=origin, query='', auth=false, headers={}}={}) {
+    const request = new Request(endpoint + query, {
+      method:data ? 'POST' : 'GET', body:JSON.stringify(data),
+      headers:{Origin:from, 'Content-Type':'application/json',
+        'User-Agent':'iPhone Version/17.2 Safari/604.1', ...(ip && {'CF-Connecting-IP':ip}),
+        ...(auth && {Authorization:'Bearer local-test'}), ...headers}
+    });
+    Object.defineProperty(request, 'cf', {value:cf});
+    return worker.fetch(request, env);
+  }
+  const read = async (query='?review') => (await send(undefined, {query, auth:true})).json();
+  return {send, env, read};
+}
+
+test('A note alone is valid. Page, source and wording come from the published catalog', () => {
+  const note = '@sample <b>hello</b>';
+  const record = proposal(catalog, {...edit, after:edit.before, note, source:'other'});
   assert.equal(record.source, 'book/family.json');
-  assert.equal(record.note, hostile);
-  assert.equal(record.before, edit.before);
-  assert.equal(record.after, edit.after);
+  assert.equal(record.note, note);
+  assert.equal(record.before, record.after);
 });
 
-test('Public forms use a GitHub handoff until a secret and limiter are present', async () => {
-  for (const bindings of [{...env, GITHUB_ISSUES_TOKEN:''}, {...env, EDIT_LIMIT:null}]) {
-    const response = await worker.fetch(new Request(origin+'/api/edits'), bindings);
-    assert.deepEqual(await response.json(), {direct:false});
-    assert.equal((await post(edit, bindings)).status, 503);
-  }
+test('Unrelated assets still work. An unconfigured inbox closes the form', async t => {
+  const {env,send} = fixture(t);
   assert.equal(await (await worker.fetch(new Request(origin+'/wiki/'), env)).text(), 'Asset');
+  delete env.EDIT_INBOX_KEY;
+  assert.equal((await (await send()).json()).open, false);
+  assert.equal((await send(edit)).status, 410);
+  assert.equal((await send(undefined, {query:'?review'})).status, 403);
 });
 
-test('Reject invalid, stale, unchanged, cross-origin and rate-limited submissions', async () => {
-  for (const change of [{page:'unknown'}, {index:-1}, {before:'old copy'}, {after:edit.before}, {after:' '},
+test('Reject invalid, stale, unchanged, cross-origin and rate-limited submissions', async t => {
+  const {send,env,read} = fixture(t);
+  for (const change of [{page:'unknown'}, {index:-1}, {before:'old copy'}, {after:edit.before,note:' '}, {after:' '},
                         {after:'x'.repeat(maxText + 1)}, {note:'x'.repeat(maxNote + 1)}]) {
-    assert.equal((await post({...edit, ...change})).status, 400);
+    assert.equal((await send({...edit, ...change})).status, 400);
   }
-  assert.equal((await post(edit, env, 'https://example.org')).status, 403);
-  assert.equal((await post(edit, {...env, EDIT_LIMIT:{limit:async () => ({success:false})}})).status, 429);
+  assert.equal((await send(edit, {from:'https://example.org'})).status, 403);
+  env.EDIT_LIMIT.limit = async () => ({success:false});
+  assert.equal((await send(edit)).status, 429);
+  assert.deepEqual((await read()).items, []);
 });
 
-test('Only a confirmed creation counts as a submission', async t => {
-  const mock = t.mock.method(globalThis, 'fetch', async () => Response.json({number:123}, {status:201}));
-  const success = await post({...edit, repo:'other', labels:['approved']});
-  assert.equal(success.status, 201);
-  assert.deepEqual(await success.json(), {number:123});
-  const [url, options] = mock.mock.calls[0].arguments;
-  assert.equal(url, 'https://api.github.com/repos/notarealdeveloper/history.dog/issues');
-  assert.deepEqual(JSON.parse(options.body), proposal(catalog, edit));
-  mock.mock.mockImplementation(async () => new Response('', {status:403}));
-  assert.equal((await post(edit)).status, 503);
-  mock.mock.mockImplementation(async () => new Response('', {status:201}));
-  assert.equal((await post(edit)).status, 502);
-  mock.mock.mockImplementation(async () => {throw Error('No connection');});
-  assert.equal((await post(edit)).status, 502);
+test('Public review requires both a local connection and public notice. Keep others private', async t => {
+  const {send,read} = fixture(t);
+  const accepted = [{cf:local}, {ip:network}, {cf:{country:'US',regionCode:'NC',postalCode:'28173'}}];
+  const declined = [{}, {cf:{...local,regionCode:'SC'}}, {cf:{...local,city:'Elsewhere'}}];
+  for (const connection of [...accepted, ...declined]) {
+    const publicIssue = accepted.includes(connection);
+    const state = await (await send(undefined, connection)).json();
+    assert.deepEqual(state, {open:true, closesAt:deadline, publicIssue});
+    const result = await send({...edit, publicIssue:true, device:'spoofed'}, connection);
+    assert.equal(result.status, 201);
+    assert.deepEqual(await result.json(), {saved:true, publicIssue});
+  }
+  await send({...edit, publicIssue:false}, {cf:local});
+  const all = (await read()).items;
+  assert.equal(all.length, 7);
+  assert.equal((await read('?queue')).items.length, 3);
+  for (const record of all) {
+    assert.equal(record.device, record.publicIssue ? 'iPhone · Safari' : '');
+    assert.ok(!JSON.stringify(record).includes(network));
+  }
+});
+
+test('Only the private relay can acknowledge a pending public issue, including after close', async t => {
+  const {send,read} = fixture(t);
+  await send({...edit, publicIssue:true}, {cf:local});
+  await send(edit);
+  const [shared, privateNote] = (await read()).items;
+  for (const query of ['?queue','?review']) {
+    assert.equal((await send(undefined, {query})).status, 403);
+    assert.equal((await send({id:shared.id, issue:42}, {query})).status, 403);
+  }
+  t.mock.timers.tick(1000);
+  assert.equal((await (await send()).json()).open, false);
+  assert.equal((await send(edit)).status, 410);
+  const ack = (id, issue) => send({id, issue}, {query:'?review',auth:true});
+  assert.equal((await ack(privateNote.id, 42)).status, 409);
+  assert.equal((await ack(shared.id, 42)).status, 200);
+  assert.equal((await ack(shared.id, 42)).status, 200);
+  assert.equal((await ack(shared.id, 43)).status, 409);
+  assert.deepEqual(await read('?queue'), {items:[], closed:true});
+  assert.equal((await read()).items[0].issue, 42);
 });

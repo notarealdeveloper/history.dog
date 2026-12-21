@@ -66,3 +66,9 @@ print: book-pdf
 .PHONY: connect
 connect:
 	bash connect.sh
+
+include deploy/inbox.mk
+
+.PHONY: configure-inbox
+configure-inbox:
+	python3 -I deploy/configure_inbox.py $(WRANGLER)

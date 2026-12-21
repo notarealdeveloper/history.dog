@@ -1,0 +1,11 @@
+[Unit]
+Description=Post public history.dog reader suggestions to GitHub
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=3min
+WorkingDirectory=%h/.local/share/history-dog-inbox
+Environment=GH_PROMPT_DISABLED=1
+UnsetEnvironment=GH_TOKEN GITHUB_TOKEN GH_DEBUG
+ExecStart=/usr/bin/env python3 -I -u inbox.py post
