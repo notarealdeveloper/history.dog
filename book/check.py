@@ -201,6 +201,13 @@ assert "bark softly and carry a big stick" in family["petie"]["sections"]["Portr
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
 assert "leave the stick outside" in stories["petie"]["caption"]
 assert family["charles"]["name"] == "Charles Hancock Mahan"
+correspondent = family["mickey"]["name"]
+assert correspondent == "Michael “Micky” Clegg Wilkes"
+assert correspondent in album["sitters"] and correspondent in stories["mick"]["html"]
+assert bookends()["caption"][0] == f"{correspondent}, 1923."
+assert "Mahan Wilkes" not in " ".join(pages)
+for published in [site / "index.html", *site.glob("*.js"), *site.glob("wiki/*.html")]:
+    assert "Mahan Wilkes" not in published.read_text(), published
 diarists = [key for key, story in stories.items() if "card" in story]
 assert diarists == ["charles", "mickey"] == [key for key in family if key in diarists]
 for slug in ("jack", "archie"):
@@ -213,7 +220,7 @@ for name in ("mickey", "charles"):
     assert stories[name]["card"] == mounted_portrait(side)
     assert compact(family[name]["name"]) in compact(pages[labels[name]-1])
     assert f"portrait-{side}.tex" in log
-assert "He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met." in family["charles"]["lead"]
+assert "He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don't believe they ever met." in family["charles"]["lead"]
 assert ("No known pictures of Charles have yet been found. The portrait here is a reconstruction, "
         "though the family says they're pretty sure they have some pictures of him somewhere."
         in family["charles"]["sections"]["Portraits and depictions"])
@@ -262,7 +269,7 @@ assert compact("".join(ends["quote"])) in compact(pages[-2])
 assert ends["caption"] == [line.strip() for line in pages[1].splitlines() if line.strip()][-4:]
 assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
 assert [line.strip() for line in pages[1].splitlines() if line.strip()][-4:] == [
-    "Michael Mahan Wilkes, 1923.",
+    f"{correspondent}, 1923.",
     "During the stock market bubble",
     "of the late 1990s before the crash,",
     "he was known simply as Mickey.",

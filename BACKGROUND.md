@@ -24,7 +24,7 @@ descriptions of the eras instead.
 | Sitting | Who’s in it | Details to carry forward |
 | --- | --- | --- |
 | 1898 | Petie Mahan Clegg | Smooth coat, freckled muzzle, monocle and chain, mustache, worn campaign hat and knotted neckerchief. |
-| 1923 | Michael “Mickey” Mahan Wilkes | Tweed cap, waistcoat and tie. At the station he looks as if he runs the rail yard. |
+| 1923 | Michael “Micky” Clegg Wilkes | Tweed cap, waistcoat and tie. At the station he looks as if he runs the rail yard. |
 | 1948 | Charles Hancock Mahan, called Charlie | Round glasses and a pinstriped double-breasted suit. Hard light across a black-and-white portrait. |
 | 1973 | Yogi Clegg Wilkes & Whiskers Hancock Mahan | Yogi on the left, smooth cinnamon head and white blaze. Whiskers on the right, shaggy white face. Wide floral collars in warm garden light. |
 | 1998 | Jack Hancock Mahan | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
@@ -89,9 +89,9 @@ is said to have mortally wounded in the trenches. He never spoke to
 his family about it. Keep this account distinct from
 Mick’s letter about the soldier with a wife and twin girls.
 
-The nameplate reads Michael “Mickey” Mahan Wilkes. The [letter headed
-“Dearest Pipes”](book/mick.tex) is attributed to Michael “Micky” Clegg
-Wilkes and signed Mick. [Piper](book/piper.tex), surname unknown, was
+The nameplate reads Michael “Micky” Clegg Wilkes. He signed the
+[letter headed “Dearest Pipes”](book/mick.tex) as Mick.
+[Piper](book/piper.tex), surname unknown, was
 a fellow Jack Russell who lived near his childhood home in Wilmington,
 North Carolina. She was believed to be his fiancée. She wrote “Oh, Mickey,
 you’re so fine” when they first met. He carried her note in his pocket

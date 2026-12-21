@@ -109,7 +109,7 @@ Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 
 3. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
    Historians doubt that Charles and Mickey ever met. Both likenesses
-   of Charles are reconstructions. He wears round spectacles. Michael “Mickey” Mahan Wilkes wears
+   of Charles are reconstructions. He wears round spectacles. Michael “Micky” Clegg Wilkes wears
    a muddy helmet. Keep the family caption exactly as printed.
 
    > This generation was known to hunt in trenches and to have endured great hardships.
@@ -138,7 +138,7 @@ Give each diarist his own heading and mounted portrait. Begin with
 breed in memoriam” and closes with the possibility that the two soldiers
 could have been brothers. Close the entry with “The note ends here.”
 
-Next comes [Michael “Mickey” Mahan Wilkes](book/mickey.tex). His diary faces
+Next comes [Michael “Micky” Clegg Wilkes](book/mickey.tex). His diary faces
 his portrait. He kept in his pocket the note that Piper had written
 him when they first met.
 
@@ -362,3 +362,18 @@ from the manuscript. The original lower row stays out of both editions.
 > Only refine the silhouette of Piper in the two main upper panels of this full 1086 x 1448 vintage comic. Piper is the adult black-and-white Jack Russell woman on the LEFT of both panels in a mint-green dress and pink bow. Redraw her with a visibly leaner, more slender, light and graceful figure. Give her narrower upper arms, shoulders and torso, petite cap sleeves, more slender neck and trim belted dress, keeping her skirt modest and flared. Leave open air around her arms and between her torso and Mickey, so the slimmer silhouette reads at a glance. Keep the proportions natural and the design sweet and charming. Maintain exactly the same expression on her beautiful black-and-white terrier face, black patch, white blaze, black floppy ears, pink bow, stylish long eyelashes, stance, gaze, dress style and ice cream. Especially keep her face in the SAME place relative to the frame. No other changes. Keep Mickey intact and exactly as drawn, in the same location. Preserve the header, all lettering, balloons and line breaks, borders, lower two panels, vintage printed halftones, ice cream parlor background and the full 3:4 page.
 
 > Tiny repair to the top RIGHT story panel ONLY of this vertical comic page. Just underneath the balloon "LET'S TAKE THE LONG WAY." Piper in the pink bow has her paw on Mickey's red sleeve but the arm is disconnected. Draw the missing slim WHITE arm from Piper's little GREEN sleeve on the viewer's right through the crook of Mickey's red elbow, so they are walking arm-in-arm and she is clearly holding his arm. The arm should extend from her sleeve diagonally down and to the right behind his elbow and up, and leave her small white paw on his red sleeve as now. Make this one tiny connection in the gap between her sleeve and his arm. Absolutely preserve Piper's slim proportions, black-and-white coat, pink bow, Mickey and his cap, all expressions, other characters, balloons, ink, vintage halftones, frame and lettering. No other changes anywhere. Return the entire same 3:4 page with the same pixel layout.
+
+### Michael “Micky” Clegg Wilkes’s nameplate
+
+The right-hand plaque on the [WWI portrait](include/mahan-brothers-trench-era-portraits.png)
+uses the same full name as the letter. This correction supersedes the
+earlier caption. Keep the familiar spelling “Mickey” in Piper’s letter
+and the comic. The built-in image editor supplied the new lettering.
+Only the area inside the plaque changed on the original print.
+Refresh [the shared web print](site/plates/silent.webp) after any edit.
+
+> Correct the right-hand nameplate ONLY in this 1536 by 1024 mounted portrait. Replace the lettering directly below the dog in the steel helmet on the RIGHT with exactly these four words on one line:
+>
+> Michael “Micky” Clegg Wilkes
+>
+> IMPORTANT SPELLING: Micky has FIVE letters M I C K Y, there is NO E between K and Y. The next word is Clegg, spelled C L E G G. Use the double quotation marks around Micky with no parentheses. Center the name inside the same fine double rule, matching the type size, bold dark brown serif, paper grain and age of the left-hand plaque. Leave the complete label and all borders in exactly the original positions. Keep both photographs, “Charles Hancock Mahan” on the left, “The Silent Generation” and the italic footnote exactly unchanged. Return the entire 3:2 card with no cropping and no new text.

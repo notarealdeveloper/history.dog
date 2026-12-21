@@ -69,8 +69,11 @@ first met. Mickey kept it in his pocket throughout the war.
 Petie grew up in New York City and visited the family farm near Waxhaw.
 Print Petie’s current article in the founding era and point the index back
 to it. The earlier Roosevelt clipping stays in include/ as source material.
-Preserve the different names on Mickey’s portrait and letter. Introduce
-Piper’s note as a letter from Mickey’s girlfriend and possible fiancée.
+Use Michael “Micky” Clegg Wilkes on the trench nameplate and in all
+full-name credits. Preserve “Mickey” in familiar usage, including Piper’s
+letter and the comic, and “Mick” in his signature. Keep the existing
+mickey links. Introduce Piper’s note as a letter from Mickey’s girlfriend
+and possible fiancée.
 Keep the photographer’s stick joke in the caption and “bark softly and
 carry a big stick” in Petie’s encyclopedia entry.
 
