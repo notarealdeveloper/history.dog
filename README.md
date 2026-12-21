@@ -10,7 +10,7 @@ reasons.”
 Run `make book` to typeset *The Russell Dynasty* and open `build/history-dog.pdf`
 in your default viewer. Use `make book-pdf` to build without opening it.
 A full TeX Live installation supplies LuaLaTeX, latexmk, EB Garamond and
-TeX Gyre Heros. The pictures are already in [include/](include/).
+TeX Gyre Heros and TeX Gyre Chorus. The pictures are already in [include/](include/).
 
 The reading order is at the end of [master.tex](master.tex). The macros
 above it set the type, page layout, contents and links. Edit the prose in
@@ -22,6 +22,8 @@ above it set the type, page layout, contents and links. Edit the prose in
 - `\Chapter{dateline}{heading}` opens the facing page. Write ordinary
   paragraphs below it. Use `\Entry` for a dated item and `\Annotation`
   for a note at the foot of the page.
+- The [letter from Pipes to Mick](book/piper.tex) uses the `Letter` environment.
+  Each source line occupies one ruled line. Use `\TurnSheet` to start the facing page.
 - `\Sitting{name}{text}` takes the next square from the family panorama.
   The first sitting is in 1898. Each successive one advances 25 years.
 

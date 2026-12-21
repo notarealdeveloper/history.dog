@@ -95,6 +95,41 @@
         {\color{rust!30!paper}\hrule height .35pt}\smallskip
     \repeat}
 
+% Folded correspondence. Each source line occupies one ruled line.
+\newfontfamily\LetterHand{texgyrechorus-mediumitalic.otf}
+\definecolor{stationery}{HTML}{F4EAD1}
+\definecolor{pen}{HTML}{243E60}
+\newcommand{\LetterSheet}{%
+    \thispagestyle{empty}%
+    \begin{tikzpicture}[remember picture,overlay]
+        \begin{scope}[shift={(current page.north west)},x=1pt,y=-1pt]
+            \foreach \row in {0,...,18}
+                \draw[pen!27!stationery,line width=.35pt]
+                    (23,{78+23*\row}) -- (410,{78+23*\row});
+            \foreach \fold in {193,386}{
+                \draw[ink!13!stationery,line width=1pt] (0,\fold) -- (434,\fold);
+                \draw[white!75!stationery,line width=.7pt] (0,\fold+1) -- (434,\fold+1);
+            }
+            % A little poppy between the two strokes of the letterhead.
+            \foreach \side in {-1,1}
+                \draw[rust!65!stationery] (217+\side*17,40) -- (217+\side*93,40);
+            \begin{scope}[shift={(217,40)}]
+                \foreach \angle in {15,105,195,285}
+                    \fill[rotate=\angle,rust!88!stationery] (4,0) ellipse (5 and 6);
+                \fill[ink] (0,0) circle (2.8);
+            \end{scope}
+        \end{scope}
+    \end{tikzpicture}\ignorespaces}
+\newcommand{\TurnSheet}{\clearpage\LetterSheet}
+\newenvironment{Letter}[2]{%
+    \clearpage\ListPage{#1}{#2}%
+    \pagecolor{stationery}\color{pen}\LetterHand\Size{14}{23}%
+    \raggedright\setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}\setlength{\topskip}{14pt}%
+    \obeylines\let\EndLine\par\def\par{\strut\EndLine}%
+    \LetterSheet
+}{\clearpage\pagecolor{paper}}
+
 % The panorama consists of adjoining squares. Its height is one print.
 \newsavebox{\Strip}
 \newcounter{sitting}
@@ -151,6 +186,7 @@
 \input{book/petie}
 \Book{Two wars}
 \input{book/diary}
+\input{book/piper}
 \input{book/air-and-sea}
 \Book{Operation Retriever}
 \input{book/retriever}
