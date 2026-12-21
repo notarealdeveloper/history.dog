@@ -157,3 +157,5 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-head details,.article-search,.wiki-links,.appearance,.contents,.article-tabs,.onward,.wiki-footer{display:none}
  .wiki-layout{display:block}
 }
+
+.article-tabs button[data-edit]{color:var(--link)}

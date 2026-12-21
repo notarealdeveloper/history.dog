@@ -83,6 +83,8 @@ async function checkGenerations() {
   const papers = Object.entries(stories);
   const eras = [...new Set(papers.map(([,story]) => story.era).filter(Boolean))];
   if (groups.length !== eras.length || tiles.length !== eras.length) throw Error('Expected one thumbnail and one column per era');
+  if (document.querySelector('#eras a[href="#album"]') || !document.querySelector('.album-link[href="#album"]')) throw Error('The album belongs before the eras');
+  if (document.querySelector('#expand-photo') || document.querySelector('#eras a[href="#comics"]')) throw Error('Unexpected duplicate control');
   for (const [index,era] of eras.entries()) {
     const [id,story] = papers.find(([,paper]) => paper.era === era);
     const expected = story.snapshots?.map(photo=>'plates/'+photo.file) || ['plates/'+id+'.webp'];
@@ -95,7 +97,7 @@ async function checkGenerations() {
     }
     if (group.querySelector('h3 a')?.textContent !== era || !tile.hasAttribute('aria-current')) throw Error('Check selected era '+era);
     for (const [key,paper] of papers) {
-      if ((paper.era || eras[0]) !== era) continue;
+      if (paper.era !== era || key==='comics') continue;
       const hash = (paper.caption?'#story/':'#')+key;
       if (!group.querySelector('a[href="'+hash+'"]')) throw Error('Missing paper '+key+' in '+era);
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>History.dog — From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</title>
-<meta name="description" content="Four generations of the Russell Dynasty, from Petie Mahan Clegg to Jack Hancock Mahan and Archie Hancock Mahan.">
+<meta name="description" content="Four eras of the Russell Dynasty, from Petie Mahan Clegg to Jack Hancock Mahan and Archie Hancock Mahan.">
 <meta name="theme-color" content="#f6f1e6">
 <meta property="og:title" content="History.dog — From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive">
 <meta property="og:description" content="A largely uncorroborated history of a very distinguished family of dogs.">
@@ -14,6 +14,8 @@
 <link rel="preload" href="fonts/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="plates/petie.webp" as="image">
 <link rel="stylesheet" href="archive.css">
+<link rel="stylesheet" href="edit.css">
+<script type="module" src="edit.js"></script>
 <script src="stories.js" defer></script>
 <script src="family.js" defer></script>
 <script src="archive.js" defer></script>
@@ -48,11 +50,10 @@
  <div class="intro">
    <div class="eyebrow" id="category">The Founding Patriarch</div>
    <h1 id="title" aria-live="polite">Petie Mahan<br>Clegg</h1>
-   <div class="facts lifespan"><span id="date">Early 1990s (exact date unknown) – Circa 2010 (date unknown)</span><i></i><svg class="ico"><use href="#pin"/></svg><span id="place">Waxhaw, North Carolina</span></div>
-   <p id="summary">An explorer, a statesman, and an early advocate of big stick diplomacy.</p>
+   <div class="facts lifespan"><span id="date">Circa some time between the early 1990s and the late 2000s (exact date unknown).</span><i></i><svg class="ico"><use href="#pin"/></svg><span id="place">Waxhaw, North Carolina</span></div>
+   <p id="summary">Petie was a celebrated outdoorsman. This came as a surprise to the people who had grown up with him in New York City.</p>
    <div class="actions">
      <button class="read" data-panel="story"><svg class="ico"><use href="#book"/></svg><span id="read-label">Read his story</span></button>
-     <button id="expand-photo" class="secondary"><svg class="ico"><use href="#expand"/></svg>View image</button>
    </div>
  </div>
  <div class="display" id="display">
@@ -89,9 +90,12 @@
  </section>
  <section class="papers" aria-labelledby="papers-title">
   <div class="bar"><h2 id="papers-title">The family papers</h2><span class="divider"></span>
-   <a class="book-link" href="https://github.com/notarealdeveloper/history.dog/releases/latest/download/history-dog.pdf"><svg class="ico"><use href="#book"/></svg>Book (PDF)</a>
+   <a class="book-link" href="history-dog.pdf"><svg class="ico"><use href="#book"/></svg>Book (PDF)</a>
   </div>
-  <nav aria-labelledby="papers-title"><ol id="eras"></ol></nav>
+  <nav aria-labelledby="papers-title">
+    <a class="album-link" href="#album"><span>The family album</span>Six sittings</a>
+    <ol id="eras"></ol>
+  </nav>
  </section>
  <section class="papers" id="comic-shelf" aria-labelledby="comic-title" hidden>
   <div class="bar"><h2 id="comic-title"></h2><span class="divider"></span>
@@ -101,7 +105,7 @@
   <div class="comic-grid"></div>
  </section>
 </main>
-<footer class="wrap"><span>history.dog</span><span id="archive-name">From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</span><button data-panel="about">About the archive</button></footer>
+<footer class="wrap"><span>history.dog</span><span id="archive-name">From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</span><button data-edit="hero/petie" id="edit-hero">Edit this page</button><button data-panel="about">About the archive</button></footer>
 <dialog id="info" aria-labelledby="panel-title"><div class="sheet"><div class="d-top"><span id="panel-label"></span><button class="dismiss" aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></div><div id="inside"></div></div></dialog>
 <dialog id="comic-viewer" aria-label="Enlarged comic">
  <button class="dismiss" aria-label="Close comic"><svg class="ico"><use href="#close"/></svg></button>

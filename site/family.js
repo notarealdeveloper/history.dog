@@ -10,16 +10,15 @@ const family = {
       0.72
     ],
     "facts": {
-      "Born": "Early 1990s (exact date unknown)",
-      "Died": "Circa 2010 (date unknown)",
+      "Dates": "Circa some time between the early 1990s and the late 2000s (exact date unknown).",
       "Raised in": "New York City",
       "Coat": "Smooth"
     },
-    "lead": "Petie Mahan Clegg was an American explorer, the founding patriarch of The Russell Dynasty and an early advocate of Big Stick diplomacy. He advised young terriers to “speak softly and carry a big stick.” Clegg was the first Jack Russell Terrier in the family known to have sat for a portrait.",
+    "lead": "Petie Mahan Clegg was an American explorer, the founding patriarch of The Russell Dynasty and an early advocate of Big Stick diplomacy. He advised young terriers to “speak softly and carry a big stick.”",
     "sections": {
-      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw in Union County, North Carolina.",
-      "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine (“Cat”), whose surname is unknown, described the account as metaphorical. In a postscript she objected to the term used to describe her.",
-      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. Archie later depicted Clegg as a banker in “Safe Deposit.”"
+      "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
+      "Family traditions": "A volume of local reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Catherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
+      "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle."
     },
     "references": {
       "lead": [
@@ -52,10 +51,10 @@ const family = {
       "Service": "Western Front",
       "Generation": "The Silent Generation"
     },
-    "lead": "Charles Hancock Mahan, also known as Charlie, was a member of The Russell Dynasty who died tragically young in the Great War and whose diary has inspired a generation. He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don't believe they ever met.",
+    "lead": "Charles Hancock Mahan, known as Charlie, was a member of The Russell Dynasty who died tragically young in the Great War. His diary has inspired a generation. He and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met.",
     "sections": {
-      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
-      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
+      "War diary": "Mahan addressed the only surviving entry to a Dachshund he is said to have mortally wounded on the Western Front. He did not know the man’s name. The entry begins “To the German breed in memoriam.”\n\nMahan never spoke to his family about the encounter.",
+      "Portraits and depictions": "Both portraits of Charles are reconstructions. The family is fairly certain it has a photograph of him somewhere.\n\nIn “Safe Deposit,” Charles entrusts a steak to the banker Petie Mahan Clegg."
     },
     "references": {
       "lead": [
@@ -89,10 +88,10 @@ const family = {
       "Childhood home": "Wilmington, North Carolina",
       "Service": "Western Front"
     },
-    "lead": "Michael “Micky” Clegg Wilkes was a member of The Russell Dynasty from Wilmington, North Carolina. He died tragically young in the Great War. His diary has inspired a generation. Historians doubt that Wilkes and Charles Hancock Mahan ever met.",
+    "lead": "Michael “Micky” Clegg Wilkes was a member of The Russell Dynasty from Wilmington, North Carolina. He died tragically young in the Great War. His diary has inspired a generation.",
     "sections": {
-      "Wartime correspondence": "Throughout the war Wilkes carried in his pocket a note Piper had written when they first met. She is believed to have been his fiancée.\n\nHis letter to her repeats a passage from his diary about the sound of his spade striking a soldier. From the soldier’s wallet, Wilkes learned that he had a wife and twin daughters. He signed the letter “Mick.”",
-      "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nThe family account reads, “Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey’s presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him.”"
+      "Wartime correspondence": "Wilkes carried a note from Piper in his pocket throughout the war. They had just met when she wrote it. By the time he wrote the letter that survives, she was believed to be his fiancée.\n\nA passage about the sound of a spade occurs twice, once in his diary and once in the letter. Only in the letter does he say what made the sound. He signed it “Mick.”",
+      "Portrayals": "Archie Hancock Mahan drew Wilkes and Piper arm in arm in “The Long Way Home.”\n\nThe family has issued a single statement on the resemblance between Wilkes and the mascot of Pets.com. “Mickey was around before the crash. That goddamn puppet was not in any way based on him.”"
     },
     "references": {
       "lead": [
@@ -134,9 +133,9 @@ const family = {
     },
     "lead": "Piper, known as Pipes, was a Jack Russell Terrier who lived near the childhood home of Michael “Micky” Clegg Wilkes in Wilmington, North Carolina. She is believed to have been his fiancée. Neither of their surviving letters gives her surname.",
     "sections": {
-      "Correspondence": "Piper wrote Wilkes a note when they first met. It begins “Oh, Mickey, you’re so fine” and asks him to take her home. Wilkes carried it in his pocket throughout the First World War.",
-      "Letter from the Western Front": "In a letter addressed to “Dearest Pipes,” Wilkes described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.",
-      "In popular culture": "Archie Hancock Mahan drew Piper as a black-and-white Jack Russell with a pink bow. In “The Long Way Home,” she takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way. The archive attributes the strip to Dirty Bitch Magazine. Its fourth panel is redacted."
+      "Correspondence": "Piper wrote Wilkes a note the evening they met. He carried it in his pocket throughout the war. She signed it “Always, Piper.”",
+      "Letter from the Western Front": "Wilkes opened his letter with “Dearest Pipes.” In it he described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.\n\nHe, too, signed off “Always.”",
+      "In popular culture": "In “The Long Way Home,” Archie Hancock Mahan drew Piper taking Mickey’s arm outside an ice cream parlor. The strip ran in Dirty Bitch Magazine. The fourth panel has never appeared in a family edition."
     },
     "references": {
       "lead": [
@@ -176,10 +175,10 @@ const family = {
     },
     "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell Terrier and American airman. In 1944 his brother, Yogi Clegg Wilkes, and Captain Buddy Tillotson rescued him off the Scottish coast in Operation Retriever.",
     "sections": {
-      "Operation Retriever": "A fishing vessel relayed Mahan’s distress call. Wilkes recognized the two short barks and prolonged third bark his brother used to have the screen door opened at home. Mahan repeated the signal on hearing a tin opener aboard the rescue launch. Tillotson spotted him beside an overturned dinghy.",
-      "Later depictions": "Mahan appears between his rescuers in a photograph taken aboard the launch. Archie’s comic strip “Fluff Dry!” depicts Tillotson drying Mahan on deck. The sun sets and the stars appear while Tillotson works.",
-      "Family photographs": "Mahan sits on the right and his brother on the left in Tillotson’s 1973 garden photograph. Their positions are reversed in the wartime portraits.",
-      "St. Christopher medal": "Mahan always wore what he called a St. Christopher medal. He is not believed to have been Catholic. The figure on the medal bore little resemblance to traditional depictions of the saint."
+      "Operation Retriever": "A fishing boat relayed two short barks and a long, indignant third. Wilkes recognized his brother’s request to be let in. Mahan repeated the signal when he heard a tin opener aboard the launch. Tillotson sighted him beside an overturned dinghy.",
+      "Later depictions": "Mahan appears between his rescuers in a photograph taken shortly after he was brought aboard. Archie’s “Fluff Dry!” covers the next several hours, during which the captain attempted to dry him.",
+      "Family photographs": "In the garden portrait of 1973 the brothers have changed places. Mahan is on the right.",
+      "St. Christopher medal": "Mahan always wore what he called a St. Christopher medal. Neither his religion nor the identity of the figure on the medal has been established."
     },
     "references": {
       "lead": [
@@ -229,8 +228,8 @@ const family = {
     "sections": {
       "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
       "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
-      "Quotations": "The archive credits Wilkes with the three-word review “My dog? Skip!” of the film My Dog Skip (2000). He also reportedly said, “I never said most of the things I said.”",
-      "Cryonics rumor": "After Wilkes’s death, rumors circulated that his family had him cryogenically frozen by a human to whom he had been particularly close. These allegations have not been substantiated. No receipt from a licensed veterinarian has been found."
+      "Quotations": "Wilkes reviewed the film My Dog Skip (2000) in three words. “My dog? Skip!” Asked about the numerous sayings attributed to him, he replied, “I never said most of the things I said.”",
+      "Cryonics rumor": "Wilkes is said to have been cryogenically preserved at the request of a human to whom he was particularly close. No receipt from a licensed veterinarian has been found."
     },
     "references": {
       "lead": [
@@ -275,10 +274,10 @@ const family = {
       "Command": "Rescue launch",
       "Title": "Golden Retriever"
     },
-    "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of the airman Whiskers Hancock Mahan off the Scottish coast. The family archive attributes his title of Golden Retriever to a retroactive promotion for leading the mission.",
+    "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of Whiskers Hancock Mahan off the Scottish coast. His promotion to Golden Retriever was made retroactive to birth.",
     "sections": {
-      "Operation Retriever": "Tillotson recorded Mahan’s position on his shirt cuff. He and Yogi Clegg Wilkes shared one of two tins of soup Tillotson had reportedly stolen from Campbell’s headquarters. Mahan’s response to the opening of the second tin enabled the crew to locate him.\n\nTillotson spent the return voyage drying Mahan with heated towels. Archie later adapted the incident for his comic strip “Fluff Dry!”",
-      "Post-war years": "Tillotson took the brothers on Sunday drives in his Volkswagen camper. The archive holds two of his photographs from 1973.\n\nThe Woodstock Fetch reported the abundance of sticks in “Wood Stock Full” (1969). His friends recounted several episodes in which he hallucinated after eating mushrooms. In one account, he jumped into a pond and waited for a stick to fetch him."
+      "Operation Retriever": "Tillotson took down the airman’s position on his shirt cuff. He and Yogi Clegg Wilkes located Mahan with the aid of two tins of Campbell’s soup, one red flare and a tin opener.\n\nAfter bringing Mahan aboard, Tillotson spent the voyage home drying him with warm towels. He continued for half an hour after docking.",
+      "Post-war years": "Tillotson drove the brothers into the country on Sundays. Two of his photographs survive. In neither does he appear, despite the purchase of a camera with a self-timer.\n\nFriends recalled that on one occasion, after eating mushrooms, the captain jumped into a pond and waited for a stick to fetch him."
     },
     "references": {
       "lead": [
@@ -306,19 +305,19 @@ const family = {
   },
   "jack": {
     "name": "Jack Hancock Mahan",
-    "role": "Subject of the fifth family portrait",
+    "role": "The first of the creative types",
     "portrait": [
       "album"
     ],
     "facts": {
       "Sitting": "1998",
-      "Setting": "Living room",
-      "Clothing": "Plaid shirt and dark pullover"
+      "Pastime": "Long walks",
+      "Residence": "See map"
     },
-    "lead": "Jack Hancock Mahan was a Jack Russell Terrier and the subject of the fifth portrait in the family album of The Russell Dynasty. According to the family papers, he was the first member of the dynasty to describe himself as a “creative type.”",
+    "lead": "Jack Hancock Mahan was the first member of The Russell Dynasty to describe himself as a creative type. He was also the first for whom a map of his own street was thought necessary.",
     "sections": {
-      "Walks": "Known for his absent-mindedness, Jack frequently lost his way on long walks and relied on others to direct him home.\n\nThe cartoonist Archie Hancock Mahan drew a map of their street to help him. Jack returned late that evening. He explained that he had been standing across the street looking at the drawing.",
-      "Portrait": "Jack appears in profile in a wood-paneled living room. His portrait follows the joint sitting of Yogi Clegg Wilkes and Whiskers Hancock Mahan. It is the last photograph in the panorama dated to the twentieth century."
+      "Walks": "Mahan was in the habit of setting out each afternoon without a particular destination in mind. On the return journey he was at much the same disadvantage.\n\nArchie Hancock Mahan drew him a map, with a likeness of Jack in the window of the last house. On its first outing the map brought him to within the width of the street.",
+      "Portrait": "Mahan sat for the fifth portrait in the family album. He is looking to his right. The front door was on his left."
     },
     "references": {
       "lead": [
@@ -347,11 +346,11 @@ const family = {
       "Occupation": "Cartoonist",
       "Known for": "Archie Comics"
     },
-    "lead": "Archie Hancock Mahan was a Jack Russell Terrier and cartoonist best known for Archie Comics, a series of comic strips featuring members of The Russell Dynasty. Like Jack Hancock Mahan, he pursued creative interests in the post-war years. He never served in the military.",
+    "lead": "Archie Hancock Mahan was a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
     "sections": {
-      "Archie Comics": "In “Safe Deposit,” Petie Mahan Clegg sneaks away and eats the steak Charles Hancock Mahan has just deposited. In “Small Change,” Captain Buddy Tillotson brings the same banker a tennis ball. “The Long Way Home” depicts Piper and Mickey outside an ice cream parlor.",
-      "Adaptations of Operation Retriever": "Two strips draw on the rescue of Whiskers Hancock Mahan. In “Supper Time!” a girl with a bowl cut interrupts an attempt to summon Mahan with a tin of Campbell’s soup. In “Fluff Dry!” Captain Buddy Tillotson spends hours drying Mahan on the deck of the rescue launch. By nightfall Yogi Clegg Wilkes has lost patience with both of them.",
-      "Other drawings": "Archie drew a map of his street to help Jack find his way home. It depicts each house individually, with Jack visible in the front window of the last house."
+      "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
+      "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
+      "Other drawings": "For Jack Hancock Mahan he drew a map of the street where they lived. It is his only known work of cartography."
     },
     "references": {
       "lead": [

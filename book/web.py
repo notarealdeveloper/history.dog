@@ -246,6 +246,7 @@ def read_stories():
                 if key in stories:
                     raise ValueError(f"Repeated story ID {key!r} in {path}")
                 story["section"] = section
+                story["source"] = path.relative_to(ROOT).as_posix()
                 if era:
                     story["era"] = era
                 story["html"] = space_sentences(story["html"])

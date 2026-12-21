@@ -203,6 +203,7 @@
 }{\clearpage\pagecolor{paper}}
 
 % The panorama consists of adjoining squares. Its height is one print.
+\tikzset{signature paper/.style={blend mode=multiply,fill={rgb,255:red,248;green,237;blue,222}}}
 \newsavebox{\Strip}
 \newcounter{sitting}
 \newcommand{\Album}[2]{%
@@ -213,9 +214,16 @@
 \NewDocumentCommand{\Sitting}{o m m}{%
     \par\vfill\noindent
     \begin{minipage}[c]{\ht\Strip}
+        \begin{tikzpicture}[inner sep=0pt,outer sep=0pt]
+        \node[anchor=south west] at (0,0) {%
         \IfValueTF{#1}{\image{#1}}{%
             \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
-                 {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}}%
+                 {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}}};
+        % The sixth square contains the same signed print as the fourth era.
+        \ifnum\value{sitting}=5\relax
+            \fill[signature paper] (0,0) rectangle (\linewidth,.169\linewidth);
+        \fi
+        \end{tikzpicture}%
     \end{minipage}\hfill
     \begin{minipage}[c]{.65\linewidth}
         \raggedright
@@ -229,7 +237,15 @@
     \par\vfill\noindent\makebox[\linewidth]{%
     \begin{tikzpicture}[inner sep=0pt,outer sep=0pt]
         \node[rotate=3] at (0,0) {\image[width=.55\linewidth]{#1}};
-        \node[rotate=-3] at (3.2,-6.5) {\image[width=.55\linewidth]{#3}};
+        \node[rotate=-3] (second) at (3.2,-6.5) {\image[width=.55\linewidth]{#3}};
+        % Keep the signed prints intact. Match only the paper under Archie's name.
+        \def\thisprint{#3}\def\archieprint{archie-portrait}%
+        \ifx\thisprint\archieprint
+            \begin{scope}[shift={(second.south west)},rotate=-3]
+                \fill[signature paper]
+                    (0,0) rectangle (.55\linewidth,.093\linewidth);
+            \end{scope}
+        \fi
     \end{tikzpicture}}\par\vfill}
 
 % The comics and encyclopedia each open on their own title page.
@@ -269,11 +285,12 @@
     \clearpage
     \thispagestyle{empty}%
     \pdfbookmark[2]{#2}{wiki.#1}\phantomsection\label{dog:#1}%
-    \sbox{\Screenshot}{\image[width=.935\paperwidth,height=.90\paperheight,
+    \sbox{\Screenshot}{\image[width=.895\paperwidth,height=.90\paperheight,
         keepaspectratio]{build/wiki/#1.png}}%
+    \ifodd\value{page}\relax\def\Gutter{9pt}\else\def\Gutter{-9pt}\fi
     \begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
         % Align every masthead and let shorter articles leave room below.
-        \node[anchor=north] (article) at ([yshift=-.04\paperheight]current page.north)
+        \node[anchor=north] (article) at ([xshift=\Gutter,yshift=-.04\paperheight]current page.north)
             {\usebox{\Screenshot}};
         \begin{scope}[shift={(article.north west)},x=\wd\Screenshot,y=-\ht\Screenshot]
             \input{build/wiki/#1.tex}
@@ -286,11 +303,16 @@
 % Cloth covers
 \newcommand{\Cloth}{%
     \clearpage\thispagestyle{empty}\pagecolor{pine}\color{paper}%
+    \ifodd\value{page}\relax
+        \def\BorderLeft{17pt}\def\BorderRight{0pt}%
+    \else
+        \def\BorderLeft{0pt}\def\BorderRight{-17pt}%
+    \fi
     \begin{tikzpicture}[remember picture,overlay]
         \foreach \inset in {17,20}{
             \draw[brass,line width=.5pt]
-                ([shift={(\inset pt,\inset pt)}]current page.south west)
-                rectangle ([shift={(-\inset pt,-\inset pt)}]current page.north east);
+                ([xshift=\BorderLeft,shift={(\inset pt,\inset pt)}]current page.south west)
+                rectangle ([xshift=\BorderRight,shift={(-\inset pt,-\inset pt)}]current page.north east);
         }
     \end{tikzpicture}\par}
 \newcommand{\Cover}[1]{%
@@ -347,12 +369,12 @@
 \begingroup\Size{13}{16}
 \input{book/postwar}
 \endgroup
-\Era{The Millenials}
+\Era{The Millennials}
 \input{book/millenials}
 \input{book/comics}
 \clearpage
 \renewcommand{\CurrentBook}{The Encyclopedia}
 \ListPage{encyclopedia}{\CurrentBook}
 \input{build/encyclopedia}
-\BackCover{“It ain’t over ’til it’s over.”}{-Yogi}
+\BackCover{“It ain’t over ’til it’s over.”}{—Yogi}
 \end{document}

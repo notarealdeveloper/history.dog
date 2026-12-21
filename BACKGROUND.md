@@ -2,13 +2,13 @@
 
 From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
 
-Dogs often change their names to the name of a human for “professional reasons.”
+Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.”
 Keep each dog’s name as it appears on the print.
 
 Read alongside the [working prompt](PROMPT.md) and [original requests](ORIGINAL-PROMPTS.md).
 The family album and the war stories tell time differently. Charlie and
 Mickey were hunting in the trenches at about the same time. Historians
-doubt they ever met. No photograph of Charles has turned up, though the
+are divided as to whether the two ever met. No photograph of Charles has turned up, though the
 family thinks they have some somewhere. His two likenesses are reconstructions.
 Keep the family’s own titles, including “The Silent Generation” for WWI.
 
@@ -41,7 +41,7 @@ Archie was another post-war creative type. He never served in the
 military. He drew the family’s personal stories in *Archie Comics* and
 made [a street map](book/millenials.tex) for Jack. The album prints of
 [Jack](include/jack-portrait.png) and [Archie](include/archie-portrait.png)
-open “The Millenials”.
+open “The Millennials”.
 
 The two loose prints of [Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
 and [Mickey](include/mickeys-1923-jazz-age-portrait.png) come from the first
@@ -53,7 +53,7 @@ are kept separately from the public artwork.
 
 ## Petie’s entry in the encyclopedia
 
-Petie’s lifespan is recorded as **Early 1990s (exact date unknown) – Circa 2010 (date unknown)**.
+The date under Petie’s portrait reads “Circa some time between the early 1990s and the late 2000s (exact date unknown).”
 
 Petie Mahan Clegg grew up in New York City. His stories of the outdoors
 led many who knew him to suppose he’d been raised on his family’s farm
@@ -101,7 +101,7 @@ forget also appears in “Dearest Pipes.” Read his letter first.
 Mickey’s tweed-cap portrait carries the original 1923 date. The family
 places him in the pets.com era and expressly denies he inspired the mascot.
 
-These are the family’s own fictional [encyclopedia pages](site/wiki/index.html).
+These are the family’s own [encyclopedia pages](site/wiki/index.html).
 Petie’s original clipping follows Roosevelt’s dates. His current entry uses
 the lifespan recorded above. The story of the screen door survives in
 the entries for Yogi and Whiskers.
@@ -125,8 +125,8 @@ the final photograph.
 
 The search borrows the drifting dinghy and engine trouble from Lewis
 Gilbert’s [*The Sea Shall Not Have Them* (1954)](https://www.rottentomatoes.com/m/the-sea-shall-not-have-then).
-Buddy’s stolen soup and the editors’ claim about Campbell’s are part of
-the family fiction. Buddy fires a flare and Yogi tries the tin opener.
+Buddy fires a flare and Yogi tries the tin opener. The editors wrote
+to Campbell’s, who asked for the date of the theft.
 Whiskers answers the second signal and gets the second tin of soup.
 
 After the last photograph, Buddy spends the trip home drying Whiskers
@@ -143,5 +143,5 @@ dog in the red headband only as “Unknown female.” The second album supplies
 the garden print of Yogi and Whiskers. Both images were filed under 1973.
 The family credits Captain Buddy Tillotson with both photographs.
 Yogi’s one-liners and the friends’ stories about Buddy’s hallucinations
-belong to the post-war years. “Wood Stock Full” and *The Woodstock Fetch*
-(1969) are fictional.
+belong to the post-war years. See “Wood Stock Full” in *The Woodstock Fetch*
+(1969).

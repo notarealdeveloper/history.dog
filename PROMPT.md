@@ -62,7 +62,7 @@ extra space after full stops. Keep the two letters on ruled paper.
 1. The Founding Patriarch opens with Petie.
 2. The Silent Generation opens with Charles’s diary, followed by Mickey’s papers.
 3. The Greatest Generation follows Whiskers, Yogi and Buddy through the rescue and their Sunday drives.
-4. The Millenials pairs Jack and Archie in [The way home](book/millenials.tex) before the comics.
+4. The Millennials pairs Jack and Archie in [The way home](book/millenials.tex) before the comics.
 
 Two more prints fill out the family album. In the
 [closer photograph of Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
@@ -93,7 +93,7 @@ For example, follow Whiskers from his flying jacket to the blanket in the last p
 
 ### Petie Mahan Clegg
 
-Early 1990s (exact date unknown) – Circa 2010 (date unknown)
+Circa some time between the early 1990s and the late 2000s (exact date unknown).
 
 1. [The founding patriarch](include/sepia-portrait-of-petie-mahan-clegg-1.png).
    Open with the sepia portrait. Keep the battered
@@ -104,11 +104,18 @@ Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 ### Two wars
 
 2. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
-   Historians doubt that Charles and Mickey ever met. Both likenesses
+   Historians are divided as to whether Charles and Mickey ever met. Both likenesses
    of Charles are reconstructions. He wears round spectacles. Michael “Micky” Clegg Wilkes wears
    a muddy helmet. Keep the family caption exactly as printed.
 
    > This generation was known to hunt in trenches and to have endured great hardships.
+
+   Keep the inscription on the original photograph. Open the web feature
+   and the facing page of the book with these two paragraphs.
+
+   > Famous for their war diaries, this generation endured hardships unknown to future generations.
+   >
+   > Charles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met.
 
 3. [The Greatest Generation](include/wartime-terriers-the-greatest-generation.png).
    Whiskers Hancock Mahan, the wire-haired airman in shearling, sits on the
@@ -217,7 +224,7 @@ In the lower left, give Piper a close-up as she says “I'm so dirty, I was
 thinking you could... clean my pipes.” The lower right panel is solid
 black with “[REDACTED]¹” in white. Set this footnote beneath the strip.
 
-> ¹ This comic is from the archive of a short lived publication known as *Dirty Bitch Magazine*.
+> ¹ First published in the short-lived *Dirty Bitch Magazine*.
 
 Use the [page layout](book/the-long-way.html) to typeset the new row
 and the [comic transcript](book/comics.tex) as the lettering source.

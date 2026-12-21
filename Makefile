@@ -3,14 +3,14 @@ PORT ?= 8080
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
 .PHONY: preview deploy check
-preview: screenshots
+preview: screenshots web-book
 	python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site
 
-deploy: screenshots
+deploy: web-book
 	$(WRANGLER) deploy
 
-check: archive
-	@set -e; cd site; for file in index.html *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
+check: web-book
+	@set -e; cd site; for file in index.html *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
@@ -39,6 +39,7 @@ screenshots: archive
 archive:
 	python3 -B book/web.py
 	python3 -B book/encyclopedia.py
+	python3 -B book/edit_catalog.py
 
 .PHONY: test
 test: book-pdf
@@ -47,3 +48,17 @@ test: book-pdf
 	node --check site/wiki.js
 	node --check site/family.js
 	node --check site/stories.js
+	node --test tests/edits.mjs
+
+.PHONY: web-book edition print
+web-book:
+	cp history-dog.pdf site/history-dog.pdf
+
+# Preserve the press original under build/. Keep the reading copy under the
+# Workers asset size limit, with its bookmarks and internal links intact.
+edition: test
+	python3 -B book/reading.py build/history-dog.pdf build/reading.pdf
+	cp build/reading.pdf history-dog.pdf
+
+print: book-pdf
+	python3 -B book/letter.py build/history-dog.pdf build/history-dog-letter.pdf

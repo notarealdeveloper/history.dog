@@ -1,0 +1,30 @@
+#edit-dialog{
+  color-scheme:light;width:min(36rem,94vw);max-width:94vw;max-height:92dvh;
+  padding:clamp(18px,4vw,32px);border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 15px 70px #18100944;font:1rem/1.45 "DM Sans",sans-serif;
+}
+#edit-dialog [hidden],#edit-dialog .edit-status:empty{display:none}
+#edit-dialog .edit-head,#edit-dialog .edit-actions{display:flex;align-items:center;gap:.75rem}
+#edit-dialog .edit-head{border-bottom:1px solid var(--line);padding-bottom:.7rem}
+#edit-dialog h2{margin:0;flex:1;border:0;color:#143b32;font:1.55rem/1.18 var(--title);text-wrap:balance}
+#edit-dialog .edit-head button{width:40px;height:40px;border:1px solid var(--line);font:normal 1.6rem/1 Arial,sans-serif;border-radius:50%}
+#edit-dialog label,#edit-dialog h3{display:block;margin:1rem 0 .35rem;font:bold .95rem/1.4 "DM Sans",sans-serif}
+#edit-dialog small{color:var(--quiet);font-weight:400}
+#edit-dialog textarea,#edit-dialog select{
+  display:block;width:100%;min-width:0;border:1px solid #9e9078;border-radius:3px;
+  color:var(--ink);background:#fffdf7;padding:.6rem;margin-top:.35rem;font:1rem/1.5 var(--body);
+}
+#edit-dialog select{font-family:"DM Sans",sans-serif;text-overflow:ellipsis}
+#edit-dialog textarea{resize:vertical}
+#edit-dialog .edit-status{margin-top:1rem}
+#edit-dialog .edit-review p{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.55 var(--body)}
+#edit-dialog .edit-review p:first-of-type{color:var(--quiet)}
+#edit-dialog .edit-disclosure{font-size:.91rem;color:var(--quiet);margin:1rem 0}
+#edit-dialog .edit-actions{justify-content:flex-end;flex-wrap:wrap}
+#edit-dialog .edit-actions button,#edit-dialog .edit-actions a{min-height:44px;padding:.65rem 1rem;font-weight:bold;border-radius:4px}
+#edit-dialog [type=submit],#edit-dialog .edit-actions a{background:#143b32;color:#fffdf7}
+#edit-dialog button:hover,#edit-dialog a:hover{color:var(--accent);text-decoration:none}
+#edit-dialog [type=submit]:hover,#edit-dialog .edit-actions a:hover{background:#24574b;color:white}
+#edit-dialog button:disabled{opacity:.55;cursor:default}
+#edit-dialog .edit-status a{color:var(--accent);text-decoration:underline}
+@media(max-width:385px){#edit-dialog .edit-actions button,#edit-dialog .edit-actions a{padding-inline:.55rem;font-size:.95rem}}

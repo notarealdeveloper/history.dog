@@ -6,7 +6,7 @@ from base64 import b64encode
 from html import escape
 from shutil import copyfile
 
-from web import ROOT, mounted_portrait, quote_html, read_stories, space_sentences, write
+from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 
 def tex(text):
@@ -38,7 +38,8 @@ def portrait(dog, stories):
         x, y, size = window
     style = f"width:{100/size:.4f}%;left:{-100*x/size:.4f}%;top:{-100*y/size:.4f}%"
     alt = escape(dog.get("alt", ""))
-    photo = f'<span class="crop"><img src="../plates/{filename}" alt="{alt}" style="{style}"></span>'
+    paper = ' data-paper="ivory"' if key == 'album' and name == 'Archie Hancock Mahan' else ''
+    photo = f'<span class="crop"{paper}><img src="../plates/{filename}" alt="{alt}" style="{style}"></span>'
     return photo
 
 
@@ -85,7 +86,9 @@ def page(title, body, family, *, slug=None):
 <link rel="icon" href="../terrier.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../archive.css">
 <link rel="stylesheet" href="../wiki.css">
+<link rel="stylesheet" href="../edit.css">
 <script src="../family.js" defer></script>
+<script type="module" src="../edit.js"></script>
 <script src="../wiki.js" defer></script>
 </head>
 <body id="top">
@@ -121,11 +124,11 @@ def page(title, body, family, *, slug=None):
     <h1>{escape(title)}</h1>
     <div class="article-tabs">
       <nav><span>{tab}</span>{companion}</nav>
-      <nav><span>Read</span><a href="{REPOSITORY}/blob/master/book/family.json">View source</a>
+      <nav><span>Read</span><button type="button" data-edit="wiki{('/' + slug) if slug else ''}">Edit</button>
         <a class="history" href="{REPOSITORY}/commits/master/book/family.json">View history</a>
         <details class="tools"><summary>Tools</summary>
           <nav><a href="index.html">Family index</a><a href="../index.html#find">Search the archive</a>
-          <a href="{REPOSITORY}/releases/latest/download/history-dog.pdf">Download book (PDF)</a>
+          <a href="../history-dog.pdf">Download book (PDF)</a>
           <button type="button" id="print">Print this page</button></nav>
         </details>
       </nav>
@@ -231,10 +234,7 @@ def web_article(dog, image, stories, following, family):
 
 
 def web_directory(directory):
-    introduction = space_sentences(
-        '<b>The Russell Dynasty</b> is the collective name for the Jack Russells in the '
-        'family archive. The archive attributes differences in surname to the practice '
-        'of adopting a human’s name for “professional reasons.”')
+    introduction = space_sentences(bookends()["surnames"])
     return (f'<p>{introduction}</p><h2>Biographical articles</h2>'
             '<div class="directory">' + "\n".join(directory) + '</div>')
 

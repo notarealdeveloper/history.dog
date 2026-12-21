@@ -3,10 +3,10 @@
 From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
 
 Follow **The Russell Dynasty** through two world wars and a rescue off the Scottish
-coast. Dogs often change their names to the name of a human for “professional
-reasons.”
+coast. Differences in surname are due to the common practice among the
+Russells of adopting a human’s name for “professional reasons.”
 
-[Read the illustrated book (PDF)](https://github.com/notarealdeveloper/history.dog/releases/latest/download/history-dog.pdf)
+[Read the illustrated book (PDF)](history-dog.pdf)
 or browse the [family encyclopedia](https://history.dog/wiki/) and
 [Archie’s comics](https://history.dog/#comics).
 
@@ -82,7 +82,7 @@ Run `make screenshots` to preview the printable articles in `build/wiki/`.
 [The capture script](book/screenshots.mjs) uses a temporary local Chrome
 profile and reads those same HTML files at twice the display resolution.
 Set `CHROME` to the browser executable if it is outside the usual paths.
-The book, preview and deploy targets capture the articles automatically.
+The book and preview targets capture the articles automatically.
 The printed globe links to the first article in `book/family.json`, Petie’s.
 The family index lives on the website. Run `make test` with
 Poppler installed to check the PDF text, screenshot alignment, links and JavaScript.
@@ -133,13 +133,43 @@ open with their story. Only the first story of each era enters the
 homepage rotation. A pair of `\Snapshots` can open an era too, as in
 [Jack and Archie’s story](book/millenials.tex).
 
+## Reader corrections
+
+Readers can edit a passage, cite a source and review the proposed wording.
+The editors receive a public [GitHub issue](https://github.com/notarealdeveloper/history.dog/issues)
+with a link, the source path, the original passage and the proposed change.
+Treat the JSON as reader-supplied text. Compare it with the current source
+before accepting a correction. A suggestion never changes the live site.
+
+[The catalog](book/edit_catalog.py) is rebuilt by `make archive`.
+On a static preview, visitors finish submitting a prefilled issue on GitHub.
+For direct submission, configure the history-dog Worker with a fine-grained
+GitHub token restricted to this repository and **Issues → Read and write**.
+Enter it at the private prompt of `npx wrangler secret put GITHUB_ISSUES_TOKEN`
+after deploying. Never put it in site/, wrangler.jsonc or a commit.
+On history.dog, `GET /api/edits` reports whether direct posting is configured.
+The Worker checks the original against the published catalog and accepts
+up to four submissions per minute per Cloudflare location.
+
+## Prepare an edition
+
+Run `make edition` with PyMuPDF 1.26 or later installed. It runs the tests and writes
+[history-dog.pdf](history-dog.pdf), the linked reading copy, in the repository
+root. Commit this file together with the manuscript and generated web files.
+The full-resolution press original stays in `build/history-dog.pdf`.
+
+For the copy shop, run `make print` with PyMuPDF installed. Print
+`build/history-dog-letter.pdf` in color at 100% on US Letter, double-sided,
+flipping on the long edge. Trim to 6 × 8 inches along the crop marks before
+binding at the left. The book has extra space on the binding side.
+
 ## Publish
 
-Cloudflare Workers serves [site/](site/) directly. With Node.js, npm and
-Wrangler access to the domain, run `make deploy`. Supply account selection
-and authentication through Wrangler outside the checkout. Run `make check`
-to compare the live HTTPS files with the local edition.
+From the checked-out edition, run `make deploy` with Node.js, npm and
+Wrangler access to history.dog. This publishes the Worker, committed site
+and root reading copy. Keep authentication and account selection outside
+the checkout. Run `make check` to compare the live files with this edition.
 
-For a new edition, attach the rebuilt `build/history-dog.pdf` to the latest
-GitHub release for the same commit. The book link uses the stable filename
-`history-dog.pdf`. Only the web files in `site/` go to Cloudflare.
+Use `gh release create TAG history-dog.pdf --target "$(git rev-parse HEAD)" --title "The Russell Dynasty" --notes "From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"`
+with an unused book tag from the published commit. Attach the same copy
+that readers get at [history.dog/history-dog.pdf](https://history.dog/history-dog.pdf).

@@ -28,7 +28,7 @@ destinations = {name: int(n) for n, name in re.findall(
     r'(\d+)\s+\[.*?\]\s+"(.+)"', pdf_output("pdfinfo", "-dests"))}
 urls = pdf_output("pdfinfo", "-url")
 log = (ROOT / "build/history-dog.log").read_text()
-assert not re.search(r"Overfull|Missing character|Warning:", log)
+assert not re.search(r"Overfull|Missing character|Warning:|occurred when .* was incomplete", log)
 labels = {}
 aux = (ROOT / "build/history-dog.aux").read_text()
 for key, number, target in re.findall(r"\\newlabel\{paper:(.*?)\}\{\{\}\{(\d+)\}\{\}\{(.*?)\}", aux):
@@ -54,7 +54,7 @@ eras = {}
 for key, paper in stories.items():
     if "era" in paper:
         eras.setdefault(paper["era"], key)
-assert list(eras) == ["The Founding Patriarch", "The Silent Generation", "The Greatest Generation", "The Millenials"]
+assert list(eras) == ["The Founding Patriarch", "The Silent Generation", "The Greatest Generation", "The Millennials"]
 for number, (title, key) in zip(("I", "II", "III", "IV"), eras.items()):
     assert compact("ERA " + number + title) in compact(pages[labels[key]-1]), title
 assert not any("PLATE" in compact(page) for page in pages)
@@ -100,9 +100,9 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
         assert "Kindly strike" not in text and "contributing to a cookbook" not in text
-        assert 'Petie "tearing me apart" was entirely metaphorical,' in text
-        assert '<p>-Catherine (“Cat”), Surname Unknown.</p>' in html
-        assert 'P.S. Please refrain from referring to me as "pussy"' in text
+        assert 'Petie “tearing me apart” was entirely metaphorical,' in text
+        assert '<p>—Catherine (“Cat”), surname unknown</p>' in html
+        assert 'P.S. Please refrain from referring to me as “pussy”' in text
         assert paper["caption"].startswith("The first known portrait of Petie Mahan Clegg.")
         assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
     if key == "charles":
@@ -115,15 +115,15 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert [line.strip() for line in pages[start+1].splitlines() if line.strip()][-2:] == [
             "Charles Hancock Mahan", "Western Front"]
     if key == "sea":
-        assert "Campbell's Corporation" in text and "source material." in text
+        assert "Campbell Soup Company" in text and "date of the theft." in text
     if key == "rescue":
-        assert "Dammit man, he's been dry for hours! His hair is always like that." in text
+        assert "Dammit, man, he’s been dry for hours! His hair is always like that." in text
     if key == "mickey":
         excerpt = re.search(r'<div class="diary-leaf"><p>(.*?)</p>', paper["html"])[1]
         assert excerpt in stories["mick"]["html"] and "Piper" in text
         assert "card" in paper and "in his pocket" in text and "when they first met" in text
         assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
-        assert text.endswith("Excerpt from Micky's diary, in a letter to Piper.")
+        assert text.endswith("From Micky’s diary. He copied these lines into his letter to Piper.")
     if key == "piper":
         heading = "A letter from Piper, Mickey’s girlfriend and possible fiancée"
         assert paper["heading"] == heading and text.startswith("Oh, Mickey")
@@ -138,9 +138,9 @@ spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 assert album["replacements"]["Charles “Charlie” Hancock Mahan"] == "charlie-before-the-war.png"
-assert "the family's personal stories in his famous series, Archie Comics." in album["html"]
-assert "He and his mind would often wander on long walks, frequently getting lost and needed some help to get back home." in album["html"]
-assert "Dot Com Bubble, circa pets.com era before the crash." in album["html"]
+assert "the private lives of his relatives in Archie Comics." in album["html"]
+assert "On long walks Jack’s mind would wander. So would Jack." in re.sub("<[^>]+>", "", album["html"])
+assert "The pets.com years, before the crash." in album["html"]
 for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
     if name in album["replacements"]:
         filename = album["replacements"][name]
@@ -179,7 +179,7 @@ assert re.findall("“([^”]+)”", re.sub("<[^>]+>", "", strips["fluff-dry"]))
 ending = [
     "“I'm so dirty, I was thinking you could... clean my pipes.”",
     "[REDACTED]¹",
-    "¹ This comic is from the archive of a short lived publication known as Dirty Bitch Magazine.",
+    "¹ First published in the short-lived Dirty Bitch Magazine.",
 ]
 long_way = strips["the-long-way"]
 transcript = re.search(r"<p>(.*)</p>", long_way)[1]
@@ -240,10 +240,17 @@ for name in diarists:
     assert stories[name]["card"] == mounted_portrait(side)
     assert compact(family[name]["name"]) in compact(pages[labels[name]-1])
     assert f"portrait-{side}.tex" in log
-assert "He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don't believe they ever met." in family["charles"]["lead"]
-assert ("No known pictures of Charles have yet been found. The portrait here is a reconstruction, "
-        "though the family says they're pretty sure they have some pictures of him somewhere."
-        in family["charles"]["sections"]["Portraits and depictions"])
+opening = "Famous for their war diaries, this generation endured hardships unknown to future generations."
+meeting = "Charles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met."
+assert opening + r"\n\n" + meeting in (site / "archive.js").read_text()
+intro = re.findall(r"<p>(.*?)</p>", stories["silent"]["html"])
+assert [re.sub("<[^>]+>", "", p) for p in intro[:2]] == [opening, meeting]
+assert "Historians are divided" in family["charles"]["lead"]
+assert "Both portraits of Charles are reconstructions." in family["charles"]["sections"]["Portraits and depictions"]
+assert family["petie"]["facts"]["Dates"] in home
+assert "Circa 2010" not in home
+assert 'id="expand-photo"' not in home
+assert 'href="#album"' in home
 
 # The 2x browser capture is embedded as a single image. Validate what Chrome
 # actually displayed and match each PNG to the image in the assembled PDF.
@@ -296,12 +303,13 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
 assert encyclopedia + len(family) == len(pages)-2
 assert len(set(article_tops.values())) == 1 and 0 < article_tops["jack"] < page_height / 16, article_tops
 ends = bookends()
-assert ends["surnames"].endswith("This accounts for the six surnames adopted by the various members of the family.")
+assert ends["surnames"] == "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.”"
+assert ends["surnames"] in (site / "wiki/index.html").read_text()
 assert compact(ends["surnames"]) in compact(pages[2])
 assert (site / "plates" / ends["portrait"]).read_bytes() == (ROOT / "include" / ends["portrait"]).read_bytes()
 assert compact("".join(ends["quote"])) in compact(pages[-2])
 assert ends["caption"] == [line.strip() for line in pages[1].splitlines() if line.strip()][-4:]
-assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
+assert compact("“It ain’t over ’til it’s over.” —Yogi") in compact(pages[-2])
 assert [line.strip() for line in pages[1].splitlines() if line.strip()][-4:] == [
     f"{correspondent}, 1923.",
     "During the stock market bubble",

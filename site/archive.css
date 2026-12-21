@@ -23,7 +23,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .wrap{width:min(87.5%,1280px);margin:auto}
 .symbols{width:0;height:0;position:absolute}
 .ico{height:1.3em;width:1.3em;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
-.mast,.brand,.nav,.utilities,.find,.menu,.actions,.read,.secondary,.facts,.bar,.controls,.d-top,.v-nav,.viewer-bar,footer{display:flex;align-items:center}
+.mast,.brand,.nav,.utilities,.find,.menu,.actions,.read,.facts,.bar,.controls,.d-top,.v-nav,.viewer-bar,footer{display:flex;align-items:center}
 .mast{height:clamp(83px,7vw,106px);gap:clamp(24px,3vw,54px);border-bottom:1px solid #a89b85;position:relative;z-index:4}
 .brand{margin-right:auto;color:var(--ink);font:700 clamp(2rem,2.65vw,2.75rem)/1 var(--title);letter-spacing:-.065em;padding-bottom:5px}
 .brand img{width:1.4em;margin:0 .33em 0 0}
@@ -47,15 +47,14 @@ h1.long{font-size:clamp(3.15rem,5.15vw,4.8rem);line-height:1.04}
 .facts i{height:15px;width:1px;background:var(--line);margin-inline:9px}
 .facts .ico{width:1.06em;height:1.06em}
 #date{white-space:nowrap;font-family:var(--mono);font-size:.94em}
-.facts.lifespan{flex-wrap:wrap}
-.facts.lifespan #date{flex-basis:100%;white-space:normal;text-wrap:balance}
+.facts.lifespan{flex-wrap:wrap;max-width:40ch}
+.facts.lifespan #date{flex:0 0 100%;line-height:1.5;white-space:normal;text-wrap:balance}
 .facts.lifespan i{display:none}
-#summary{max-width:min(92%,25em);font:400 clamp(1.05rem,1.37vw,1.24rem)/1.6 var(--body);margin:1.4em 0 1.65em;color:#403930;text-wrap:pretty}
+#summary{white-space:pre-line;max-width:min(92%,25em);font:400 clamp(1.05rem,1.37vw,1.24rem)/1.6 var(--body);margin:1.4em 0 1.65em;color:#403930;text-wrap:pretty}
 .actions{gap:28px}
-.read,.secondary{gap:10px;justify-content:center;font-size:.98rem;font-weight:bold;min-height:48px}
+.read{gap:10px;justify-content:center;font-size:.98rem;font-weight:bold;min-height:48px}
 .read{background:var(--accent);color:#fffaf1;border-radius:4px;padding:0 23px;transition:background .18s}
 .read:hover{background:#732b1b;color:white}
-.secondary{font-weight:400}
 .display{display:grid;place-items:center;position:relative;min-width:0;--size:clamp(370px,min(36.2vw,57svh),532px);height:var(--size);touch-action:pan-y pinch-zoom}
 .mount{height:var(--size);aspect-ratio:1/1;max-width:89%;position:relative;transform:rotate(3.4deg);box-shadow:0 2px 3px #45290d38,0 12px 20px -5px #45290d3d,0 27px 40px -19px #40271152;background:#e5ceb1;cursor:zoom-in;border-radius:3px}
 .mount:hover{transform:rotate(1deg) scale(1.012)}
@@ -83,7 +82,7 @@ h1.long{font-size:clamp(3.15rem,5.15vw,4.8rem);line-height:1.04}
 .step:hover,.dismiss:hover{border-color:var(--accent);background:#943d2610}
 .film{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,1.3vw,20px)}
 .tile{text-align:center;display:block}
-.photo{position:relative;aspect-ratio:2;background:#e7dfcf;border:1px solid #27170918;box-shadow:1px 3px 5px #321c1124}
+.photo{position:relative;aspect-ratio:1.55;background:#e7dfcf;border:1px solid #27170918;box-shadow:1px 3px 5px #321c1124}
 .photo img{width:0;object-fit:cover;object-position:50% 25%}
 .tile:first-child img{object-position:50% 43%}
 .tile[aria-current] .photo:after{content:'';position:absolute;inset:-5px;border:2px solid var(--accent);border-radius:1px}
@@ -148,7 +147,7 @@ dialog::backdrop{background:#1d160ec2}
  .caption{font-size:.85rem}.nav,.find{font-size:.95rem}
 }
 @media(max-width:840px){
- .mast{height:75px}.nav{gap:23px}.actions{gap:15px}.read,.secondary{font-size:.9rem;gap:7px}
+ .mast{height:75px}.nav{gap:23px}.actions{gap:15px}.read{font-size:.9rem;gap:7px}
  .display{--size:39vw}.stamp{width:79px;right:-5%}.facts i{margin-inline:4px}.eyebrow{font-size:.77rem;gap:10px}.eyebrow:before{width:28px}
  .facts{font-size:.875rem}.caption{font-size:.81rem}
  .find span{display:none}
@@ -165,15 +164,15 @@ dialog::backdrop{background:#1d160ec2}
  .display[data-layout]{height:auto;padding:8px 0}.display[data-layout] .mount{width:min(96%,470px)}
  .stamp{width:min(20vw,94px);right:max(2.7%,calc(50% - var(--size) * .602));top:2%}
  .intro{padding:0;text-align:center;width:100%;margin-top:33px}
- .eyebrow,.facts,.actions{justify-content:center}.eyebrow:after{content:'';height:1px;width:28px;background:var(--accent)}
+ .facts.lifespan{margin-inline:auto}.eyebrow,.facts,.actions{justify-content:center}.eyebrow:after{content:'';height:1px;width:28px;background:var(--accent)}
  h1,h1.long{font-size:clamp(2.3rem,8.9vw,3.15rem);line-height:1.06;margin:11px 0 12px;letter-spacing:-.054em;text-wrap:balance}h1 br{display:none}
  .facts{font-size:.86rem;gap:5px}#date{font-size:.84rem}.facts i{margin-inline:5px}
  #summary{font-size:1rem;line-height:1.55;max-width:27em;width:100%;margin:16px auto 19px;text-wrap:pretty}
- .actions{gap:22px}.secondary,.read{min-height:45px;font-size:.92rem}
+ .actions{gap:22px}.read{min-height:45px;font-size:.92rem}
  .bar{gap:14px;margin:0 0 14px}.bar h2{font-size:1.44rem}
  .count{font-size:.8rem;margin-right:1px}.step{height:36px;width:36px}.controls{gap:5px}
  .film{gap:9px}
- .photo{aspect-ratio:1.4}
+ .photo{aspect-ratio:1.47}
  .caption{font-size:clamp(.72rem,2.9vw,.875rem);margin-top:9px;text-wrap:balance}
  .tile[aria-current] .photo:after{inset:-4px}
  footer{gap:4px 8px;font-size:.82rem;justify-content:space-between}footer span:first-child{font-size:1.22rem}footer span:nth-child(2){display:none}
@@ -270,7 +269,7 @@ summary{color:var(--accent);cursor:pointer}
 }
 
 /* The four era titles and their numbers follow the manuscript. */
-#eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:.85rem 2px;padding:0;margin:0;list-style:none;counter-reset:era;text-align:center}
+#eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem 2px;padding:0;margin:0;list-style:none;counter-reset:era;text-align:center}
 #eras li{counter-increment:era;display:grid;grid-row:span 2;grid-template-rows:subgrid}
 #eras h3 a,.era-heading{display:block;color:var(--paper);background:#143b32;text-align:center;text-wrap:balance;font:1.42rem/1.22 var(--title);padding:1rem .8rem 1.2rem}
 #eras h3 a{height:100%}
@@ -287,3 +286,29 @@ summary{color:var(--accent);cursor:pointer}
 .frontispiece{margin:1.6rem 0;padding:1.5rem 0;border-block:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;gap:1.3rem;container-type:inline-size}
 .frontispiece img{width:12rem;aspect-ratio:1;box-shadow:2px 3px 8px #321c1138;transform:rotate(-2deg)}
 .frontispiece figcaption{text-align:center;color:var(--accent);font:italic min(1rem,5.3cqw)/1.55 var(--body)}
+
+/* Each signature sits on the same warm stock, including the loose print. */
+#plate,#big,.photo,.snapshots a,.album-print,[data-paper=ivory]{position:relative;isolation:isolate}
+:is(#plate,#big,.photo,.snapshots a):has(>img[src$="archie-portrait.png"])::before,
+.sitting:last-of-type .album-print::after,[data-paper=ivory]::after{
+ content:"";position:absolute;inset:auto 0 0 auto;width:50%;height:16.9%;
+ pointer-events:none;background:#f8edde;mix-blend-mode:multiply;z-index:1
+}
+.snapshots a:has(>img[src$="archie-portrait.png"])::before,.sitting:last-of-type .album-print::after,[data-paper=ivory]::after{width:100%}
+.photo:has(img+img) img{object-position:50% 50%}
+#big:has(img+img){aspect-ratio:2;flex:none;width:min(100%,calc((100dvh - 160px)*2));height:auto}
+#big:has(img+img) img{width:50%;height:100%;object-fit:cover}
+.view-area.zoomed #big:has(img+img){width:max(150vw,1150px)}
+.album-link{display:flex;align-items:baseline;gap:1.1rem;color:var(--accent);padding:0 0 1.2rem}
+.album-link span{font: .8rem var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--quiet)}
+.album-link:hover{text-decoration:underline;text-underline-offset:4px}
+#inside .story-photo{max-width:24rem;margin:0 auto 1.4em}
+#inside .source:has(+p:not(.source)){text-wrap:pretty}
+#eras div a:hover,#eras div a:focus-visible{text-decoration:underline}
+@media(max-width:560px){
+ .album-link{justify-content:center;gap:.85rem}
+ #eras{row-gap:1.2rem}
+ #eras div{margin-top:-.65rem}
+ .facts.lifespan{max-width:100%}
+ .caption{font-size:clamp(.68rem,3.02vw,.88rem)}
+}

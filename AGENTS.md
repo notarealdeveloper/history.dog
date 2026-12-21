@@ -23,7 +23,7 @@ Keep them out of the four generation thumbnails.
 Number the four eras in the order of the \Era calls in master.tex. Give
 each a green and gold title above its opening picture. Use “The Founding
 Patriarch”, “The Silent Generation”, “The Greatest Generation” and “The
-Millenials” with that spelling. Keep the operation and the post-war years
+Millennials”. Preserve the original millenials URLs as aliases. Keep the operation and the post-war years
 in the third era. Open the fourth with Jack Hancock Mahan and Archie
 Hancock Mahan. Keep the signed prints and Archie’s byline in their
 familiar short forms. Use blank lines
@@ -35,17 +35,18 @@ Each sitting has a name and one rust-colored italic caption. Petie’s reads
 Use the era alone for the next three and full descriptions for Jack and Archie.
 Use the sitting order for the original strip. A replacement such as
 \Sitting[charlie-before-the-war] takes its own square and advances the
-strip. Charles’s portraits are reconstructions. Historians doubt that
-he and Mickey ever met.
+strip. Charles’s portraits are reconstructions. Historians are divided as
+to whether he and Mickey ever met.
 Keep the original panorama chronology in the individual biographies.
-Keep the generated PDF and TeX intermediates under build/.
+Keep the press original and TeX intermediates under build/. Commit the
+reading copy at history-dog.pdf in the repository root.
 
 Read PROMPT.md and BACKGROUND.md before extending the family archive.
 ORIGINAL-PROMPTS.md preserves Jason’s revisions. Petie is the final spelling.
 Keep selected images in include/ and the web edition in site/.
 
 Serve history.dog independently using the history-dog Worker in wrangler.jsonc.
-Publish only site/. Keep the terrier mark, favicon, local fonts and licenses.
+Publish worker.js and the assets in site/. Keep the terrier mark, favicon, local fonts and licenses.
 Keep credentials, account selection and local authorization profiles outside Git.
 
 Place “The Generations” between the main photograph and “The family
@@ -136,7 +137,7 @@ and rolls his eyes when he delivers the last line after dark.
 Keep the original family reference photos outside the public checkout.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
-site/plates/album.jpg and site/wiki/ files. Commit those with their sources.
-Run make test to check the PDF and site before publishing. Use make preview
+site/plates/album.jpg, site/edit-catalog.json and site/wiki/ files. Commit those with their sources.
+Use make edition to test and refresh the reading copy before publishing. Use make preview
 for local testing, make deploy for Cloudflare and make check for comparisons
 over public HTTPS. Attach history-dog.pdf to the matching GitHub release.

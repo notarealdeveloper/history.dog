@@ -3,12 +3,12 @@ const $ = s => document.querySelector(s);
 const icon = name => '<svg class="ico" aria-hidden="true"><use href="#'+name+'"/></svg>';
 const petieDates = $('#date').textContent;
 const plates = [
-  {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
-  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:family.charles.name+' and '+family.mickey.name+' hunted in the trenches at the same time. Historians doubt they ever met. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'In a reconstruction, '+family.charles.name+' wears round spectacles beside a dugout. '+family.mickey.name+' wears a muddy steel helmet in the trenches.'},
-  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
-  {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
-  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
-  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around a wet but smiling Whiskers Hancock Mahan.'}
+  {id:'petie',label:'The Founding Patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
+  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914–1918',place:'Western Front',layout:'wide',summary:'Famous for their war diaries, this generation endured hardships unknown to future generations.\n\nCharles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met.',alt:'In a reconstruction, '+family.charles.name+' wears round spectacles beside a dugout. '+family.mickey.name+' wears a muddy steel helmet in the trenches.'},
+  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939–1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. On one occasion in 1944, both came home by boat.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
+  {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"A fishing vessel puts a call through to Captain Buddy Tillotson.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
+  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi Clegg Wilkes and Captain Buddy Tillotson set out in search of Whiskers.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
+  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Whiskers is brought aboard. Captain Buddy Tillotson is promoted to Golden Retriever.',alt:'Yogi and Captain Tillotson tuck a blanket around a wet but smiling Whiskers Hancock Mahan.'}
 ];
 const papers = Object.entries(stories);
 const openers = papers.filter(([,paper],i)=>paper.era && paper.era!==papers[i-1]?.[1].era);
@@ -16,11 +16,11 @@ const openers = papers.filter(([,paper],i)=>paper.era && paper.era!==papers[i-1]
 const pairs = {
  millenials:{
   category:family.jack.name+' and '+family.archie.name,
-  summary:'Jack often got lost on long walks. Archie, who drew the family’s adventures in Archie Comics, drew Jack a map of the way home.'
+  summary:'Jack had a habit of losing his way on walks. Archie drew him a map of their street. It was the only drawing he ever made for an audience of one.'
  }
 };
 const items = openers.map(([id,{era,snapshots}])=>snapshots
- ? {id,label:era,title:era.replace(' ','|'),layout:'pair',...pairs[id]}
+ ? {id,label:era,title:era,layout:'pair',...pairs[id]}
  : plates.find(plate=>plate.id===id));
 const picture = id=>'plates/'+id+'.webp';
 function photos(item){
@@ -61,6 +61,7 @@ function select(index,write=true,up=false){
  $('.facts').hidden=!it.date;
  $('.facts').classList.toggle('lifespan',it.date===petieDates);
  $('#read-label').textContent=it.action||'Read the story';
+ $('#edit-hero').dataset.edit='hero/'+it.id;
  $('#which').textContent=('0'+(current+1)).slice(-2);
  $('#plate').replaceChildren(...prints(it));
  $('#mount').setAttribute('aria-label','Enlarge '+title(current));
@@ -81,11 +82,10 @@ const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
 const wikiLink = ([key,dog])=>'<a href="wiki/'+key+'.html">'+dog.name+'</a>';
 
-// The album comes before the first era, the encyclopedia after the last.
-$('#eras').innerHTML=openers.map(([id,{era}],index)=>{
- const links=papers.filter(([key,paper])=>!(paper.caption && key===id) && (paper.era||openers[0][1].era)===era)
+// The album introduces all four eras. Comics have their own shelf.
+$('#eras').innerHTML=openers.map(([id,{era}])=>{
+ const links=papers.filter(([key,paper])=>paper.era===era && key!=='comics')
                    .map(([key])=>paperLink(key));
- if(index===openers.length-1)links.push('<a href="wiki/index.html">The Encyclopedia</a>');
  return '<li><h3><a href="'+readingLink(id)+'">'+era+'</a></h3><div>'+links.join('')+'</div></li>';
 }).join('');
 
@@ -93,7 +93,7 @@ $('#eras').innerHTML=openers.map(([id,{era}],index)=>{
 function paperIndex(section){
  const groups=new Map();
  for(const [id,paper] of papers){
-  if(paper.caption || paper.section!==section)continue;
+  if(paper.caption || paper.section!==section || id==='comics')continue;
   const name=family[paper.owner||id]?.name || paper.section;
   if(!groups.has(name))groups.set(name,[]);
   groups.get(name).push(paperLink(id));
@@ -152,15 +152,15 @@ function reading(id){
   }
   html+='</div>';
  }
- if(it && index<0){
+ if(it){
   const link=document.createElement('a');
   link.href=picture(id);link.className='story-photo';link.target='_blank';link.rel='noopener';
   link.append(...prints(it));
   html+=link.outerHTML;
  }
- if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
+ if(it)html+='<p class="source">'+story.caption+'</p>';
  html+=story.html;
- if(it)html+=paperIndex(story.section);
+ if(it && index>=0)html+=paperIndex(story.section);
  else if(owner){
   html+='<nav aria-label="Personal papers"><h3 class="papers-by">'+owner.name+'</h3>';
   html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('')+'</nav>';
@@ -168,17 +168,16 @@ function reading(id){
  const profiles=withSource(id);
  if(profiles.length)html+='<h3>The Encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
  html+='<div class="story-controls">';
- if(index>=0)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
- else if(story.section===stories.silent.section){
+ if(index<0 && story.section===stories.silent.section){
   html+='<a href="#story/silent">The Silent Generation</a>';
  }
  else if(id==='comics')html+='<a href="wiki/index.html">The Encyclopedia</a>';
- html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
+ html+='<button data-edit="story/'+id+'">Edit</button><button data-copy>'+icon('copy')+'Copy link</button></div>';
  const next=papers[papers.findIndex(([key])=>key===id)+1];
  if(next){
   const [key,paper]=next;
-  const name=paper.card?family[key].name:paper.section;
-  html+=storyLink(key,'Next · '+name,paper.title);
+  const name=paper.card?family[key].name:paper.era&&key==='comics'?'Archie Comics':paper.section;
+  html+=storyLink(key,'Next · '+name,paper.introduction||paper.title);
  }
  return html;
 }
@@ -196,10 +195,9 @@ function openPanel(kind,id){
     '<figure class="frontispiece"><a href="'+portrait+'" target="_blank" rel="noopener">'+
     '<img src="'+portrait+'" alt="Mickey in his tweed cap, waistcoat and tie"></a>'+
     '<figcaption>'+bookends.caption.join('<br>')+'</figcaption></figure>'+
-    '<p>'+bookends.surnames+' Every member of the dynasty is a Russell.</p>'+
-    '<h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+
-    storyLink('call',plates.find(it=>it.id==='call').label,stories.call.title)+
-    '<blockquote><p>'+words+'</p><cite>'+credit+'</cite></blockquote>';
+    '<p>'+bookends.surnames+'</p>'+
+    storyLink('album',stories.album.title,'The family album')+
+   '<blockquote><p>'+words+'</p><cite>'+credit+'</cite></blockquote><div class="story-controls"><button data-edit="about">Edit</button></div>';
  }else if(kind==='find'){
    content='<h2 id="panel-title">Search the archive</h2><input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
  }
@@ -232,6 +230,8 @@ function runSearch(){
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
 }
 function route(){
+ if (location.hash==='#millennials' || location.hash==='#generation/millennials')
+  history.replaceState(null,'',location.hash.replace('millennials','millenials'));
  const hash=location.hash.slice(1);
  const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
  const id=page>=0?'comics':hash.replace(/^story\//,'');
@@ -266,8 +266,7 @@ info.addEventListener('close',()=>{
 });
 inside.addEventListener('click',async event=>{
  const b=event.target.closest('button');if(!b)return;
- if('view' in b.dataset){info.close();select(+b.dataset.view,true,true);showViewer()}
- else if(b.matches('.comic-page>button')){
+ if(b.matches('.comic-page>button')){
   const dialog=$('#comic-viewer');
   dialog.querySelector('.comic-art').replaceChildren(b.querySelector('img').cloneNode());
   dialog.showModal();
@@ -301,7 +300,7 @@ function showViewer(){
  }));
  if(!viewer.open)viewer.showModal();zoom(false)
 }
-$('#expand-photo').onclick=$('#mount').onclick=showViewer;
+$('#mount').onclick=showViewer;
 $('#toggle-zoom').onclick=$('#big').onclick=()=>zoom(!$('.zoomed'));
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dismiss').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
 $('.view-area').onclick=e=>{if(e.target===$('.view-area'))viewer.close()};
