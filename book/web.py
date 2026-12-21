@@ -57,11 +57,12 @@ def mounted_portrait(side):
             f'<span class="nameplate" style="--left:{label+64}"></span></span>')
 
 
-QUOTATION = re.compile(r"\\Quotation\{([^{}]+)\}\{([^{}]+)\}")
+QUOTATION = re.compile(r"\\Quotation\*?\{([^{}]+)\}\{([^{}]+)\}")
 
 
-def quote_html(words, credit):
-    return f'<blockquote><p>{inline(words)}</p><cite>{inline(credit)}</cite></blockquote>'
+def quote_html(words, credit, small=False):
+    style = ' class="small-quote"' if small else ""
+    return f'<blockquote{style}><p>{inline(words)}</p><cite>{inline(credit)}</cite></blockquote>'
 
 
 def paragraphs(body):
@@ -78,7 +79,9 @@ def paragraphs(body):
         elif caption := re.fullmatch(r"\\Caption\{(.*)\}", block, re.S):
             yield f'<p class="source">{inline(caption[1])}</p>'
         elif quotation := QUOTATION.fullmatch(block):
-            yield quote_html(*quotation.groups())
+            yield quote_html(*quotation.groups(), small=block.startswith(r"\Quotation*"))
+        elif signed := re.fullmatch(r"\\Signed\{([^{}]+)\}\{([^{}]+)\}", block):
+            yield f'<p class="signed">{inline(signed[1])}<br>{inline(signed[2])}</p>'
         elif block.startswith(r"\Subhead"):
             heading, *records = block.splitlines()
             title = re.fullmatch(r"\\Subhead\{(.*)\}", heading)[1]
@@ -109,14 +112,16 @@ def letter(source):
     ).groups()
     body = body.removesuffix(r"\end{Letter}").replace(r"\TurnSheet", "")
     body, _, note = body.partition(r"\LetterNote")
-    html = f'<h3 class="letter-heading">{inline(attribution)}</h3>' if attribution else ""
-    html += '<div class="letter">'
+    html = '<div class="letter">'
     for stanza in re.split(r"\n\s*\n", body.strip()):
         html += "<p>" + "<br>".join(map(inline, stanza.splitlines())) + "</p>"
     html += "</div>"
     if note:
         html += f'<p class="source">{inline(note.strip()[1:-1])}</p>'
-    return key, {"title": plain(title), "html": html}
+    story = {"title": plain(title), "html": html}
+    if attribution:
+        story["heading"] = plain(attribution)
+    return key, story
 
 
 def album(source):
@@ -193,16 +198,16 @@ def papers(source, owner=None):
     elif source.startswith(r"\Comics{"):
         yield comics(source)
     elif r"\Chapter{" in source:
-        for spread in re.split(r"(?=^\\(?:Photograph|Clipping)\{)", source, flags=re.M):
+        for spread in re.split(r"(?=^\\Photograph\{)", source, flags=re.M):
             if not spread.strip():
                 continue
             opening, title, body = re.split(r"\\Chapter\{[^}]*\}\{([^}]*)\}", spread)
             story = {"title": plain(title)}
-            if opening.startswith((r"\Photograph", r"\Clipping")):
+            if opening.startswith(r"\Photograph"):
                 key, image, caption = re.fullmatch(
-                    r"\\(?:Photograph|Clipping)\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
+                    r"\\Photograph\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
                 ).groups()
-                story["article" if opening.startswith(r"\Clipping") else "image"] = image
+                story["image"] = image
                 story["caption"] = plain(caption)
             else:
                 key = owner or re.search(r"\\ListPage\{(.*?)\}", opening)[1]
@@ -260,9 +265,10 @@ def bookends():
     front = (ROOT / "book/front.tex").read_text(encoding="utf-8")
     master = (ROOT / "master.tex").read_text(encoding="utf-8")
     portrait, caption = re.search(r"\\Frontispiece\{([\w-]+)\}\s*\{([^{}]+)\}", front).groups()
+    surnames = re.search(r"\\newcommand\{\\Surnames\}\{([^{}]+)\}", front)[1]
     quote = re.search(r"^\\BackCover\{([^{}]+)\}\{([^{}]+)\}", master, re.M).groups()
     return {"portrait": portrait + ".png", "caption": list(map(inline, caption.split(r"\\"))),
-            "quote": list(map(inline, quote))}
+            "surnames": inline(surnames), "quote": list(map(inline, quote))}
 
 
 def main():

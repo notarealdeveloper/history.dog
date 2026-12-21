@@ -35,6 +35,8 @@
 \newcommand{\image}[2][width=\linewidth]{\includegraphics[#1]{#2}}
 \newcommand{\OtherHand}[1]{\textsc{#1}}
 \newcommand{\Speech}[1]{\par “#1”\par}
+\newcommand{\Signed}[2]{%
+    \par\nobreak\vspace{.75\baselineskip}\noindent #1\\*#2\par}
 \newcommand{\Subhead}[1]{\par\medskip\noindent\Mark{#1}\par\nobreak\smallskip}
 % Keep the correspondent's quotation marks and separate the signature and P.S.
 \newcommand{\Entry}[2]{%
@@ -103,8 +105,6 @@
     \vfill
     \href{https://history.dog/\##1}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#2}}\par
     \vfill\usebox{\PhotographCaption}\par\endgroup}
-\newcommand{\Clipping}[4]{%
-    \clearpage\ListPage{#1}{#3}\Article[#1]{#2}{#4}}
 \newcommand{\Chapter}[2]{%
     \clearpage\setlength{\parskip}{0pt}\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{7pt}\Prose\noindent\ignorespaces}
@@ -160,12 +160,16 @@
 \newfontfamily\LetterHand{texgyrechorus-mediumitalic.otf}
 \definecolor{stationery}{HTML}{F4EAD1}
 \definecolor{pen}{HTML}{243E60}
-\newcommand{\LetterSheet}{%
+\NewDocumentCommand{\LetterSheet}{o}{%
     \thispagestyle{empty}%
     \begin{tikzpicture}[remember picture,overlay]
         \begin{scope}[shift={(current page.north west)},x=1pt,y=-1pt]
-            \node[text=pen] at (217,19) {\hyperlink{contents}{\normalfont\Size{10.5}{12}\CurrentBook\quad·\quad\Correspondent}};
-            \foreach \row in {0,...,18}
+            \IfValueTF{#1}{%
+                \node[align=center,text=pine,font=\normalfont\bfseries\Size{18}{20}]
+                    at (217,36) {#1};
+                \def\FirstRule{1}\def\PoppyHeight{72}%
+            }{\def\FirstRule{0}\def\PoppyHeight{40}}%
+            \foreach \row in {\FirstRule,...,18}
                 \draw[pen!27!stationery,line width=.35pt]
                     (23,{78+23*\row}) -- (410,{78+23*\row});
             \foreach \fold in {193,386}{
@@ -173,12 +177,13 @@
                 \draw[white!75!stationery,line width=.7pt] (0,\fold+1) -- (434,\fold+1);
             }
             % A little poppy between the two strokes of the letterhead.
-            \foreach \side in {-1,1}
-                \draw[rust!65!stationery] (217+\side*17,40) -- (217+\side*93,40);
-            \begin{scope}[shift={(217,40)}]
+            \begin{scope}[shift={(217,\PoppyHeight)}]
+                \foreach \side in {-1,1}
+                    \draw[rust!65!stationery] (\side*17,0) -- (\side*93,0);
                 \foreach \angle in {15,105,195,285}
                     \fill[rotate=\angle,rust!88!stationery] (4,0) ellipse (5 and 6);
                 \fill[ink] (0,0) circle (2.8);
+                \node {\hyperlink{contents}{\phantom{\rule{60pt}{15pt}}}};
             \end{scope}
         \end{scope}
     \end{tikzpicture}\ignorespaces}
@@ -187,15 +192,14 @@
     \colorbox{paper}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
         \normalfont\itshape\Size{12}{15}\color{ink}#1}}}
 \newcommand{\TurnSheet}{\clearpage\LetterSheet}
-% An optional heading occupies the first rule, above the correspondence.
+% A titled sheet reserves one line for the poppy below the heading.
 \NewDocumentEnvironment{Letter}{m m !o}{%
     \clearpage\ListPage{#1}{#2}%
     \pagecolor{stationery}\color{pen}\LetterHand\Size{14}{23}%
     \raggedright\setlength{\parindent}{0pt}%
     \setlength{\parskip}{0pt}\setlength{\topskip}{14pt}%
     \obeylines\let\EndLine\par\def\par{\strut\EndLine}%
-    \LetterSheet\IfValueT{#3}{\makebox[\linewidth][c]{%
-        \normalfont\bfseries\Size{12.5}{15}\color{pine}#3}}%
+    \IfValueTF{#3}{\LetterSheet[#3]}{\LetterSheet}%
 }{\clearpage\pagecolor{paper}}
 
 % The panorama consists of adjoining squares. Its height is one print.
@@ -242,27 +246,17 @@
                 \clipbox{0pt {\dimexpr\height-\width*#1\relax} 0pt 0pt}{\image{site/comics/#2.png}}%
             \fi}}\par}
 
-% One encyclopedia article per dog. The portrait window is a square
-% measured from the upper left in units of the source photograph’s width.
-\newcommand{\Portrait}[4]{%
-    \resizebox{\linewidth}{!}{%
-        \clipbox{{#2\width} {\dimexpr\height-#3\width-#4\width\relax}
-                 {\dimexpr\width-#2\width-#4\width\relax} {#3\width}}{\image{#1}}}}
 % The printed directory follows the same order as the web index.
-\newcommand{\FamilyIndex}[4]{%
+\newcommand{\FamilyIndex}[1]{%
     \thispagestyle{empty}
     \begingroup\centering
-    {\color{pine}\Size{23}{26}#1\par
-     \bfseries\Size{30}{34}#2\par}\smallskip
-    {\color{rust}\itshape\Size{17}{21}#3\par}
-    \vfill\begin{minipage}{.69\linewidth}
-        \Portrait{three-canine-heroes-safe-aboard-3}{.32}{.19}{.34}%
-    \end{minipage}\par\medskip
-    \Caption{Whiskers Hancock Mahan, 1944.}\vfill
+    {\color{pine}\Size{36}{40}\bfseries\CurrentBook\par}
+    \medskip{\color{brass}\rule{.25\linewidth}{.6pt}\par}
+    \vfill\hyperref[directory]{\image[width=.72\linewidth]{build/wiki/globe.png}}\par\vfill
     \href{https://history.dog/wiki/}{\Mark{history.dog/wiki}}\par\endgroup
     \clearpage\phantomsection\label{directory}%
     \Heading{Family index}\Rule
-    #4\vfill}
+    #1\vfill}
 \newcommand{\IndexDog}[3]{%
     \vfill\Listing{wiki.#1.2}{\textbf{#2}}{\pageref*{dog:#1}}%
     {\noindent\color{rust}\itshape\Size{12}{14}#3\par}}
@@ -272,22 +266,21 @@
 \newcommand{\ArticleLink}[5]{%
     \node[anchor=north west] at (#1,#2)
         {\hyperref[#5]{\phantom{\rule{#3\wd\Screenshot}{#4\ht\Screenshot}}}};}
-\newcommand{\Article}[3][]{%
-    \if\relax\detokenize{#1}\relax\clearpage\fi
+\newcommand{\Article}[2]{%
+    \clearpage
     \thispagestyle{empty}%
-    \pdfbookmark[2]{#3}{wiki.#2}\phantomsection\label{dog:#2}%
+    \pdfbookmark[2]{#2}{wiki.#1}\phantomsection\label{dog:#1}%
     \sbox{\Screenshot}{\image[width=.935\paperwidth,height=.90\paperheight,
-        keepaspectratio]{build/wiki/#2.png}}%
+        keepaspectratio]{build/wiki/#1.png}}%
     \begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
-        \node (article) at ([yshift=6pt]current page.center) {\usebox{\Screenshot}};
+        % Align every masthead and let shorter articles leave room below.
+        \node[anchor=north] (article) at ([yshift=-.04\paperheight]current page.north)
+            {\usebox{\Screenshot}};
         \begin{scope}[shift={(article.north west)},x=\wd\Screenshot,y=-\ht\Screenshot]
-            \input{build/wiki/#2.tex}
+            \input{build/wiki/#1.tex}
         \end{scope}
         \node[text=pine] at ([yshift=17pt]current page.south)
-            {\href{https://history.dog/wiki/#2}{\Label{history.dog/wiki/#2}}%
-             \if\relax\detokenize{#1}\relax\else
-                \quad\href{https://history.dog/\##1}{\Mark{Family papers}}%
-             \fi
+            {\href{https://history.dog/wiki/#1}{\Label{history.dog/wiki/#1}}%
              \quad\textcolor{rust}{\hyperref[directory]{\Label{\thepage}}}};
     \end{tikzpicture}\par}
 
@@ -313,10 +306,10 @@
     \thispagestyle{empty}\null\vfill
     {\centering\image[width=.78\linewidth]{#1}\par}\bigskip
     \Caption{#2}\vfill\null}
-\newcommand{\Quotation}[2]{%
+\NewDocumentCommand{\Quotation}{s m m}{%
     \par\medskip{\centering\setlength{\parskip}{0pt}%
-    {\Size{19}{22}\itshape #1\par}\nobreak\smallskip
-    {\Size{13}{16}#2\par}}}
+    {\IfBooleanTF{#1}{\Size{14}{17}}{\Size{19}{22}}\itshape #2\par}\nobreak\smallskip
+    {\IfBooleanTF{#1}{\Size{11.5}{14}}{\Size{13}{16}}#3\par}}}
 \newcommand{\BackCover}[2]{%
     \Cloth\centering\null\vfill\Quotation{#1}{#2}
     \vfill{\color{brass}\href{https://history.dog/}{\Label{history.dog}}\par}}
@@ -339,7 +332,9 @@
 \endgroup
 \Era{The Silent Generation}
 \input{book/diary}
+\begingroup\Size{13}{16}
 \input{book/charles}
+\endgroup
 \begin{PersonalPapers}{mickey}{Michael “Micky” Clegg Wilkes}
 \input{book/mickey}
 \input{book/mick}
@@ -357,8 +352,8 @@
 \input{book/millenials}
 \input{book/comics}
 \clearpage
-\ListPage{encyclopedia}{The family encyclopedia}
-\renewcommand{\CurrentBook}{The family encyclopedia}
+\renewcommand{\CurrentBook}{The Encyclopedia}
+\ListPage{encyclopedia}{\CurrentBook}
 \input{build/encyclopedia}
 \BackCover{“It ain’t over ’til it’s over.”}{-Yogi}
 \end{document}

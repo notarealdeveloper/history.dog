@@ -4,7 +4,6 @@ const icon = name => '<svg class="ico" aria-hidden="true"><use href="#'+name+'"/
 const petieDates = $('#date').textContent;
 const plates = [
   {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
-  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read his story',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'Petie Mahan Clegg’s entry in the family encyclopedia.'},
   {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:family.charles.name+' and '+family.mickey.name+' hunted in the trenches at the same time. Historians doubt they ever met. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'In a reconstruction, '+family.charles.name+' wears round spectacles beside a dugout. '+family.mickey.name+' wears a muddy steel helmet in the trenches.'},
   {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
   {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
@@ -23,7 +22,7 @@ const pairs = {
 const items = openers.map(([id,{era,snapshots}])=>snapshots
  ? {id,label:era,title:era.replace(' ','|'),layout:'pair',...pairs[id]}
  : plates.find(plate=>plate.id===id));
-const picture = id=>'plates/'+id+(stories[id].article?'.png':'.webp');
+const picture = id=>'plates/'+id+'.webp';
 function photos(item){
  return stories[item.id].snapshots?.map(({file,alt})=>({src:'plates/'+file,alt}))
      || [{src:picture(item.id),alt:item.alt}];
@@ -86,7 +85,7 @@ const wikiLink = ([key,dog])=>'<a href="wiki/'+key+'.html">'+dog.name+'</a>';
 $('#eras').innerHTML=openers.map(([id,{era}],index)=>{
  const links=papers.filter(([key,paper])=>!(paper.caption && key===id) && (paper.era||openers[0][1].era)===era)
                    .map(([key])=>paperLink(key));
- if(index===openers.length-1)links.push('<a href="wiki/index.html">The family encyclopedia</a>');
+ if(index===openers.length-1)links.push('<a href="wiki/index.html">The Encyclopedia</a>');
  return '<li><h3><a href="'+readingLink(id)+'">'+era+'</a></h3><div>'+links.join('')+'</div></li>';
 }).join('');
 
@@ -133,14 +132,14 @@ function reading(id){
  const index=items.findIndex(it=>it.id===id);
  const it=plates.find(plate=>plate.id===id);
  const owner=family[story.owner];
- $('#panel-label').textContent=story.section;
+ $('#panel-label').textContent=story.heading?story.title:story.section;
  let html='';
  if(index>=0){
   $('#panel-label').textContent='The Russell Dynasty';
   html='<div class="era-heading" style="counter-reset:era '+(index+1)+'">'+story.era+'</div>';
  }
- html+='<h2 id="panel-title">'+(story.card?family[id].name:story.title)+'</h2>';
- if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
+ const title=story.card?family[id].name:story.heading||story.title;
+ html+='<h2 id="panel-title"'+(story.heading?' class="letter-heading"':'')+'>'+title+'</h2>';
  if(story.card)html+=story.card+story.intro+'<h3>'+story.title+'</h3>';
  if(story.snapshots){
   html+='<div class="snapshots">';
@@ -157,7 +156,6 @@ function reading(id){
   html+=link.outerHTML;
  }
  if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
- if(story.article)html+='<p><a href="wiki/'+story.article+'.html">Read the encyclopedia article</a></p>';
  html+=story.html;
  if(it)html+=paperIndex(story.section);
  else if(owner){
@@ -165,13 +163,13 @@ function reading(id){
   html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('')+'</nav>';
  }
  const profiles=withSource(id);
- if(profiles.length)html+='<h3>Family encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
+ if(profiles.length)html+='<h3>The Encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
  html+='<div class="story-controls">';
  if(index>=0)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
  else if(story.section===stories.silent.section){
   html+='<a href="#story/silent">The Silent Generation</a>';
  }
- else if(id==='comics')html+='<a href="wiki/index.html">The family encyclopedia</a>';
+ else if(id==='comics')html+='<a href="wiki/index.html">The Encyclopedia</a>';
  html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
  const next=papers[papers.findIndex(([key])=>key===id)+1];
  if(next){
@@ -195,9 +193,7 @@ function openPanel(kind,id){
     '<figure class="frontispiece"><a href="'+portrait+'" target="_blank" rel="noopener">'+
     '<img src="'+portrait+'" alt="Mickey in his tweed cap, waistcoat and tie"></a>'+
     '<figcaption>'+bookends.caption.join('<br>')+'</figcaption></figure>'+
-    '<p>Dogs often change their names to the name of a human for “professional reasons.” This accounts for the six surnames on the door. Every member of the dynasty is a Russell.</p>'+
-    '<p>The story begins with Petie, the one member of the family who could reasonably have been mistaken for Theodore Roosevelt.</p>'+
-    '<p>Real family dogs inspired these imagined photographs. The uniforms, expeditions and service records are inventions. The <a href="wiki/index.html">family encyclopedia</a> is a parody. The names of the generations follow family tradition.</p>'+
+    '<p>'+bookends.surnames+' Every member of the dynasty is a Russell.</p>'+
     '<h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+
     storyLink('call',plates.find(it=>it.id==='call').label,stories.call.title)+
     '<blockquote><p>'+words+'</p><cite>'+credit+'</cite></blockquote>';
@@ -219,15 +215,15 @@ function runSearch(){
  let results='';
  for(const [key,dog] of people.slice().sort(([,a],[,b])=>named(b)-named(a))){
   const text=[dog.name,dog.role,...Object.values(dog.facts),dog.lead,...Object.entries(dog.sections).flat()].join(' ');
-  if(matches(text))results+='<a class="result" href="wiki/'+key+'.html"><span><strong>'+dog.name+'</strong><small>Family encyclopedia · '+dog.role+'</small></span></a>';
+  if(matches(text))results+='<a class="result" href="wiki/'+key+'.html"><span><strong>'+dog.name+'</strong><small>The Encyclopedia · '+dog.role+'</small></span></a>';
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
-  const text=[paper.title,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
+  const text=[paper.title,paper.heading,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate?' · '+plate.label:''));
  }
- if(words.length && matches(['About the archive',...bookends.caption,...bookends.quote].join(' '))){
+ if(words.length && matches(['About the archive',...bookends.caption,bookends.surnames,...bookends.quote].join(' '))){
   results+='<a class="result" href="#about"><img src="plates/'+bookends.portrait+'" alt=""><span><strong>About the archive</strong><small>Mickey’s portrait and Yogi’s last word</small></span></a>';
  }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
@@ -236,6 +232,7 @@ function route(){
  const hash=location.hash.slice(1);
  const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
  const id=page>=0?'comics':hash.replace(/^story\//,'');
+ if(id==='biography'){location.replace('wiki/petie.html');return}
  if(hash==='about'){openPanel('about');return}
  if(hash==='find'){openPanel('find');return}
  if(page>=0 || (Object.hasOwn(stories,id) && qid()<0)){

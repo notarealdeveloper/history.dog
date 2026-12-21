@@ -9,7 +9,6 @@ import {pathToFileURL} from 'node:url';
 import {StringDecoder} from 'node:string_decoder';
 
 const family = JSON.parse(readFileSync('book/family.json', 'utf8'));
-const clippings = JSON.parse(readFileSync('build/clippings.json', 'utf8'));
 const width = 760;
 const scale = 2;
 const output = 'build/wiki';
@@ -172,14 +171,6 @@ async function capture(chrome) {
     const file = join(output,slug);
     const png = Buffer.from(data,'base64');
     save(file+'.png',png);
-    if (clippings[slug]) {
-      const plate = 'site/plates/'+clippings[slug];
-      save(plate+'.png',png);
-      // The first edition linked the WebP directly. Keep those bookmarks current.
-      const webp = await tab('Page.captureScreenshot',{format:'webp',quality:94,
-        captureBeyondViewport:true,clip:{x:0,y:0,width,height:page.height,scale:1}});
-      save(plate+'.webp',Buffer.from(webp.data,'base64'));
-    }
     save(file+'.tex',printLinks(page));
     save(file+'.txt',page.text);
     console.log(slug+' · '+width+' × '+page.height+' at '+scale+'×');
@@ -188,6 +179,21 @@ async function capture(chrome) {
   const {exceptionDetails} = await tab('Runtime.evaluate',{
     expression:'('+checkGenerations.toString()+')()',awaitPromise:true});
   if (exceptionDetails) throw Error(exceptionDetails.exception.description);
+
+  // Capture the same globe, including its terrier, on transparent paper.
+  await openPage('site/wiki/index.html');
+  await tab('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});
+  const logo = await tab('Runtime.evaluate',{expression:`(async () => {
+    const globe = document.querySelector('.wordmark img');
+    document.body.replaceChildren(globe);
+    document.body.style.cssText = 'margin:0;background:transparent';
+    globe.style.cssText = 'display:block;width:100vw;height:100vw';
+    await globe.decode();
+  })()`,awaitPromise:true});
+  if (logo.exceptionDetails) throw Error(logo.exceptionDetails.exception.description);
+  const globe = await tab('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
+    clip:{x:0,y:0,width,height:width,scale:1}});
+  save(join(output,'globe.png'),Buffer.from(globe.data,'base64'));
 }
 
 const profile = mkdtempSync(join(tmpdir(),'history-dog-'));

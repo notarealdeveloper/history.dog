@@ -10,12 +10,14 @@ Preserve the names on the photographs.
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
-photographs in include/ directly. Keep the seven illustrated spreads in order
+photographs in include/ directly. Keep the illustrated spreads in order
 with a story on each facing page. Use the short-margin signed Petie
 print (sepia-portrait-of-petie-mahan-clegg-1) on the cover. Preserve the
 four explicit lines under Mickey’s frontispiece in book/front.tex.
-The website’s About panel takes that portrait and its caption from
-the frontispiece and Yogi’s closing words from \BackCover in master.tex.
+The website’s About panel takes that portrait, caption and \Surnames
+from book/front.tex and Yogi’s closing words from \BackCover in master.tex.
+Keep the family’s voice throughout. Leave out commentary explaining
+the premise or comparing Petie with historical figures.
 Keep them out of the four generation thumbnails.
 
 Number the four eras in the order of the \Era calls in master.tex. Give
@@ -28,8 +30,9 @@ familiar short forms. Use blank lines
 for paragraph breaks and keep the ruling of the letters intact.
 
 Put “Six sittings” immediately after the contents to introduce the family.
-Each sitting has a name and one rust-colored italic caption. Use the era
-alone for the first four and the full descriptions for Jack and Archie.
+Each sitting has a name and one rust-colored italic caption. Petie’s reads
+“Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy.”
+Use the era alone for the next three and full descriptions for Jack and Archie.
 Use the sitting order for the original strip. A replacement such as
 \Sitting[charlie-before-the-war] takes its own square and advances the
 strip. Charles’s portraits are reconstructions. Historians doubt that
@@ -50,41 +53,56 @@ papers”. Show only the four era openings there. Use the manuscript
 order for the thumbnails, arrow controls,
 full-screen viewer and green headings under “The family papers”. Put
 the links immediately beneath their heading. Pair Jack and Archie in
-the fourth thumbnail. Keep the biography and three rescue photographs
+the fourth thumbnail. Keep the three rescue photographs
 in the reader with working links from the book and older bookmarks.
 
 Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
 Cite the manuscript IDs under each section in references. Number citations
-in order of first mention. Use the full encyclopedia name from WORDMARK
+in order of first mention. Title the section “The Encyclopedia”.
+Keep the full masthead on each article, using WORDMARK
 in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The
-book uses full browser screenshots with clickable citations. Run
+book opens this section with the masthead’s globe, then the index, then
+the articles in family.json order, starting with Petie. Use full browser
+screenshots with clickable citations. Align their
+top edges at four percent of the page height. Leave extra room below
+shorter entries. Use the charcoal study of Piper for her portrait in
+the article and index. Run
 `make screenshots` to inspect them under build/wiki/.
+Edit the puzzle globe in book/globe.svg. Clip the seams and highlights
+to the same outline. The archive build embeds site/terrier.svg into the
+standalone site/globe.svg used for every masthead and the printed opener.
 
 In The Silent Generation, lead with Charles Hancock Mahan’s portrait and
 diary. Follow with Mickey’s mounted portrait and diary, “Dearest Pipes”
 and then Piper’s note. Use \Diarist for both openings. Keep
 the paired trench photograph intact. Piper wrote the note when they
-first met. Mickey kept it in his pocket throughout the war.
+first met. Mickey kept it in his pocket throughout the war. End Charles’s
+diary with \Signed for the name and place on separate lines.
 Petie grew up in New York City and visited the family farm near Waxhaw.
-Print Petie’s current article in the founding era and point the index back
-to it. The earlier Roosevelt clipping stays in include/ as source material.
+Keep the founding era to the portrait, the legend and Catherine’s letter.
+Direct old biography bookmarks to Petie’s article. The earlier Roosevelt
+clipping stays in include/ as source material.
 Use Michael “Micky” Clegg Wilkes on the trench nameplate and in all
 full-name credits. Preserve “Mickey” in familiar usage, including Piper’s
 letter and the comic, and “Mick” in his signature. Keep the existing
 mickey links. Introduce Piper’s note as a letter from Mickey’s girlfriend
-and possible fiancée.
-Keep the photographer’s stick joke in the caption and “bark softly and
-carry a big stick” in Petie’s encyclopedia entry.
+and possible fiancée. Leave the running title off the stationery. Center
+the large two-line heading above the poppy and leave space before the first line.
+Keep the photographer’s stick joke in the caption and “speak softly and
+carry a big stick” with Big Stick diplomacy in Petie’s encyclopedia lead.
 
 Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
 Retriever, Yogi and Captain Buddy Tillotson rescue Whiskers. Keep a single
 encyclopedia entry for him and retain /wiki/brother as a link to it.
+Introduce the captain as “Captain Buddy Tillotson of Camp Bell” in his
+article. Keep Campbell’s soup in the rescue story and comic.
 The St. Christopher medal was Whiskers’s own description. Leave both
 his religion and the identity of the figure in doubt.
 
 Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
-Yogi’s four one-liners there. The first loose print reads “Yogi & Unknown
+Yogi’s four one-liners there. Set the review of My Dog Skip first and use
+\Quotation* for the three smaller lines that follow. The first loose print reads “Yogi & Unknown
 female, post-war era.” The garden portrait still reads “Yogi & Whiskers.”
 Publish both with the story.
 

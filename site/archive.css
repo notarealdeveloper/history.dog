@@ -100,7 +100,7 @@ dialog::backdrop{background:#1d160ec2}
 .d-top{position:sticky;top:0;z-index:2;justify-content:space-between;background:#f9f5ed;padding:19px 0 12px;margin-bottom:8px}
 #inside h2{font:400 clamp(2.1rem,4vw,3.2rem)/1.06 var(--title);letter-spacing:-.045em;margin-bottom:20px}
 #inside h3{font:400 1.6rem/1.2 var(--title);letter-spacing:-.025em;margin-top:1.2em}
-#inside .letter-heading{font-size:1.22rem;color:#143b32;text-wrap:balance}
+#inside .letter-heading{font:400 clamp(1.85rem,4vw,2.45rem)/1.14 var(--title);color:#143b32;text-wrap:balance;margin-bottom:2rem;letter-spacing:-.025em}
 .sentence-gap{word-spacing:.2em}
 #summary{word-spacing:.035em}
 #inside p{margin:1.08em 0;font:1.05rem/1.76 var(--body);text-wrap:pretty}
@@ -200,6 +200,9 @@ dialog::backdrop{background:#1d160ec2}
 blockquote{text-align:center;margin:2rem auto}
 blockquote p,#inside blockquote p{font:italic 1.8rem/1.35 var(--title);margin-bottom:.3em}
 blockquote cite{font:1rem/1.4 var(--body)}
+#inside .small-quote p{font-size:1.28rem}
+#inside .small-quote cite{font-size:.925rem}
+#inside .signed{margin-top:2.3em;line-height:1.45}
 .book-link:hover{text-decoration:underline}
 #inside .story-controls a{display:flex;align-items:center}
 #inside details{padding:12px 0;border-block:1px solid var(--line);margin:18px 0}
@@ -244,7 +247,7 @@ summary{color:var(--accent);cursor:pointer}
 }
 #inside .footnote{border-top:1px solid var(--line);padding-top:1em;font:normal .94rem/1.55 var(--body)}
 
-/* Archie’s pages, kept separate from the seven photographic plates. */
+/* Archie’s pages, kept separate from the photographic plates. */
 .comic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:clamp(16px,2vw,30px);counter-reset:page}
 .comic-grid a{counter-increment:page;font:clamp(1.05rem,1.6vw,1.42rem)/1.25 var(--title)}
 .comic-grid span{display:flex;gap:.55em;margin-top:.75em;text-wrap:balance}

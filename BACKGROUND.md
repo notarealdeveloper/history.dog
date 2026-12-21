@@ -58,7 +58,7 @@ Petie’s lifespan is recorded as **Early 1990s (exact date unknown) – Circa 2
 Petie Mahan Clegg grew up in New York City. His stories of the outdoors
 led many who knew him to suppose he’d been raised on his family’s farm
 near Waxhaw, North Carolina. The family credits Petie with founding
-the whole dynasty, some insist entirely unassisted.
+the Russell Dynasty and advocating Big Stick diplomacy.
 
 The following notes describe the original clipping. The dates and exploits in his [mock Wikipedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
 borrow from Theodore Roosevelt. The article calls Petie an early advocate

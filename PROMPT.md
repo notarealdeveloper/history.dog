@@ -45,10 +45,11 @@ black and white to the warm colors of a family album and finally to daylight
 on Archie's face. The handwriting changes hands, too.
 
 In [Six sittings](book/album.tex), use [Charlie before the war](include/charlie-before-the-war.png)
-for the third square. Keep the other five original pictures. Use the
-family’s own era labels for Petie, Mickey, Charlie, and Yogi & Whiskers.
-Use one reddish italic caption per portrait. The first four give only
-the era. Jack and Archie keep their full descriptions in the same style.
+for the third square. Keep the other five original pictures. Use one
+reddish italic caption per portrait. Petie’s reads “Founding Patriarch
+of the Russell Dynasty, and advocate of Big Stick Diplomacy.” Use the
+family’s own era labels for Mickey, Charlie, and Yogi & Whiskers.
+Jack and Archie keep their full descriptions in the same style.
 Let Mickey’s caption end “before the crash.” Jack and his mind both
 wander. Archie draws the family’s personal stories.
 
@@ -80,10 +81,10 @@ Close that panel with Yogi’s back-cover quotation.
 Lead with the large photograph. Put *The Generations* immediately
 below it, before *The family papers*. Each thumbnail selects one era.
 Show Petie first, then the two wartime pairs and finally Jack and Archie.
-Keep the biography and the rescue photographs with their stories. In
+Keep the rescue photographs with their stories. In
 *The family papers*, use each green era heading once, above its links.
 
-## The seven illustrated spreads
+## The illustrated spreads
 
 Keep the [public album](site/index.html) in this order. A visitor should
 be able to enlarge a picture, read its inscription and story as text,
@@ -95,26 +96,21 @@ For example, follow Whiskers from his flying jacket to the blanket in the last p
 Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 
 1. [The founding patriarch](include/sepia-portrait-of-petie-mahan-clegg-1.png).
-   Open with the sepia portrait dated 1898 in his biography. Keep the battered
+   Open with the sepia portrait. Keep the battered
    campaign hat, neckerchief, monocle and handwritten name in the frame.
-2. [The encyclopedia entry](site/wiki/petie.html).
-   Tell the story of Petie’s childhood in New York City. His hunting
-   stories led many people to suppose he grew up on the farm near Waxhaw.
-   Let the night doorman give the game away. Close with the family’s
-   extraordinary claim about the founding of the dynasty, including “[sic?]”.
-   Use the current article screenshot. Keep [the original clipping](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
-   as a source for the history of this story.
+   Face it with [A question of appetite](book/petie.tex) and Catherine’s
+   letter to the editor. Turn straight to The Silent Generation.
 
 ### Two wars
 
-3. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
+2. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
    Historians doubt that Charles and Mickey ever met. Both likenesses
    of Charles are reconstructions. He wears round spectacles. Michael “Micky” Clegg Wilkes wears
    a muddy helmet. Keep the family caption exactly as printed.
 
    > This generation was known to hunt in trenches and to have endured great hardships.
 
-4. [The Greatest Generation](include/wartime-terriers-the-greatest-generation.png).
+3. [The Greatest Generation](include/wartime-terriers-the-greatest-generation.png).
    Whiskers Hancock Mahan, the wire-haired airman in shearling, sits on the
    left. Yogi Clegg Wilkes, the smooth-haired sailor, sits on the right.
 
@@ -124,11 +120,11 @@ Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 
 Keep these three photographs together and in order.
 
-5. [The distress call](include/wartime-canine-rescue-call-1.png).
+4. [The distress call](include/wartime-canine-rescue-call-1.png).
    The Greatest Generation planning Operation Retriever.
-6. [Full speed ahead](include/canine-rescue-crew-in-rough-seas-2.png).
+5. [Full speed ahead](include/canine-rescue-crew-in-rough-seas-2.png).
    Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.
-7. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
+6. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
    Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."
 
 ## The family papers and encyclopedia
@@ -136,7 +132,9 @@ Keep these three photographs together and in order.
 Give each diarist his own heading and mounted portrait. Begin with
 [Charles Hancock Mahan](book/charles.tex). His entry opens “To the German
 breed in memoriam” and closes with the possibility that the two soldiers
-could have been brothers. Close the entry with “The note ends here.”
+could have been brothers. Keep the Frankfurters and Hamburgers paragraph
+between the comparison to a Frankfurter and “But now, for the first time”.
+Leave a blank line before his signature, with “Western Front” on its own line.
 
 Next comes [Michael “Micky” Clegg Wilkes](book/mickey.tex). His diary faces
 his portrait. He kept in his pocket the note that Piper had written
@@ -145,7 +143,9 @@ him when they first met.
 File [Mick to Pipes](book/mick.tex) before [Pipes to Mick](book/piper.tex)
 under Mickey in The Silent Generation. Preserve the letters in full,
 including the line breaks in Piper’s. Keep the attribution separate
-from Mick’s signature.
+from Mick’s signature. Omit the running header on both letters. Give
+Piper’s letter a large two-line heading with the poppy between it and
+“Oh, Mickey”.
 
 Open [Air and sea](book/air-and-sea.tex) with Yogi’s brother, Whiskers Hancock Mahan. Give
 Whiskers and Yogi one sentence apiece and introduce their close buddy,
@@ -160,7 +160,14 @@ Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
 Give each dog a [family encyclopedia article](book/family.json) in the
 manner of Petie’s clipping. Use a portrait or signature, known facts, a
 short account of the dog’s part in the story and links back to the evidence.
-Use the name **The Dynamic Read-Writable Free Encyclopedic Repository of the Modern State of Human Knowledge**.
+Call the section **The Encyclopedia**. Retain the full masthead
+**The Dynamic Read-Writable Free Encyclopedic Repository of the Modern State of Human Knowledge**
+on the individual articles. Open the section in print with the terrier
+globe, followed by the family index and [Petie’s article](site/wiki/petie.html).
+Mention Big Stick diplomacy in his opening paragraph. He advised young
+terriers to “speak softly and carry a big stick.” Begin Buddy’s article
+with “Captain Buddy Tillotson of Camp Bell commanded Operation Retriever”.
+Align the top edges of the screenshots across all nine articles.
 Give every dog a real /wiki/ page with a neutral lead, an infobox,
 cross-references and numbered sources. Use screenshots of these pages for
 the printed edition. Keep the accounts of the letters and portraits distinct.
@@ -172,7 +179,7 @@ Pair [Yogi and the unknown female](include/yogi-unknown-female.png) with
 [the garden portrait of Yogi and Whiskers](include/yogi-whiskers-garden.png).
 Buddy was behind the camera. Include the friends’ tale of the mushrooms,
 the pond and the stick. Then give Yogi his review of *My Dog Skip* and
-his remarks about lies, disputed quotations and the fork in the road.
+his remarks about lies, disputed quotations and the fork in the road in smaller type.
 His “It ain’t over ’til it’s over.” goes on the back cover.
 
 In Yogi’s encyclopedia entry, leave the cryonics rumor unsubstantiated.
@@ -377,3 +384,15 @@ Refresh [the shared web print](site/plates/silent.webp) after any edit.
 > Michael “Micky” Clegg Wilkes
 >
 > IMPORTANT SPELLING: Micky has FIVE letters M I C K Y, there is NO E between K and Y. The next word is Clegg, spelled C L E G G. Use the double quotation marks around Micky with no parentheses. Center the name inside the same fine double rule, matching the type size, bold dark brown serif, paper grain and age of the left-hand plaque. Leave the complete label and all borders in exactly the original positions. Keep both photographs, “Charles Hancock Mahan” on the left, “The Silent Generation” and the italic footnote exactly unchanged. Return the entire 3:2 card with no cropping and no new text.
+
+### Piper’s encyclopedia portrait
+
+Use [Piper’s charcoal study](include/piper-charcoal.png) on her
+[article](site/wiki/piper.html) and in the index. The built-in generator
+used the top row of [The Long Way Home](include/the-long-way-original.png)
+for the placement of her markings. Keep every article aligned at the
+top in the printed edition, including Jack’s shorter entry.
+
+> Make a single square, exquisitely observed charcoal study of Piper, an attractive real adult female smooth-coated black-and-white Jack Russell Terrier, from life. The reference shows her as the little black-and-white dog in the pink bow. Borrow only her asymmetrical fur markings and appealing expression. Draw an entirely natural, anatomically correct, slender real dog. Both folded V-shaped button ears have soft black fur. One bold inky-black irregular patch surrounds the eye on the viewer’s LEFT and joins that ear, the opposite eye is in white fur. Clean white blaze, bright dark almond-shaped eyes with little lifted highlights, short fine white muzzle, black nose, a few fine whiskers, slim white neck and shoulders. A slight inquisitive tilt to her head. Three-quarter view looking a little to the right at a person just out of sight, gentle, intelligent, affectionate and attentive. Mouth closed, relaxed.
+>
+> A sensitive early twentieth-century British animal portraitist's charcoal sketch on pale warm off-white, fine tooth laid paper. Rich velvety compressed charcoal in the ear shadows; precise broken strokes in the short fur and sharp black nose; soft rubbed gray shadows and delicate contours, visible directional charcoal lines, lightest areas lifted out with a kneaded eraser. Fade out the shoulders in a few loose gestural strokes. Simple nearly blank paper behind her with a quiet patch of soft smoky graphite tone for contrast. Readable as a small encyclopedia portrait, head centered, both whole ears inside the square, generous breathing room above. Show just the sheet edge to edge, straight on. No bow, no jewelry or collar, no clothes, no human features, no anthropomorphism, no cartoon, no speech bubbles, no color, no other characters, no text, no signature, no frame.

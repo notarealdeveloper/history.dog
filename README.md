@@ -28,13 +28,12 @@ above it set the type, page layout, contents and links. Edit the prose in
 - `\Book{title}` groups spreads in the contents and sets the running title.
 - `\Photograph{web-id}{image-stem}{title}{caption}` places the picture on
   the left and links it to the matching gallery entry.
-- `\Clipping{web-id}{dog-id}{title}{name}` gives an article a place in
-  the story. The index points to that page. See [Petie](book/petie.tex).
 - `\Chapter{dateline}{heading}` opens the facing page. Write ordinary
   paragraphs below it. Use `\Entry` for a dated item and `\Annotation`
   for a note at the foot of the page.
 - The [letter from Pipes to Mick](book/piper.tex) uses the `Letter` environment.
-  An optional heading in square brackets after the title appears above the first line in both editions.
+  An optional heading in square brackets after the title appears above
+  the poppy in print and becomes the main heading in the web reader.
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
   `PersonalPapers` keeps Mickey’s diary and the two letters together after Charles’s diary.
@@ -42,10 +41,12 @@ above it set the type, page layout, contents and links. Edit the prose in
   portrait. Use `right` for Mickey and `left` for Charles. The crop centers
   in [book/web.py](book/web.py) drive both the page and the web reader.
 - `\DiaryLeaf{text}` sets a handwritten entry on lined paper.
+- `\Signed{name}{place}` leaves space for a two-line sign-off.
 - `\Snapshots{file}{description}{file}{description}` pairs two prints from
   `include/`. Use PNG file stems, as in [Sunday drives](book/postwar.tex).
   The web edition uses the descriptions for alternate text and search.
-- `\Quotation{words}{attribution}` sets a quotation. In an encyclopedia article,
+- `\Quotation{words}{attribution}` sets a quotation. Use `\Quotation*` for the
+  smaller quotations that follow the featured one. In an encyclopedia article,
   set `quotations` to the story ID to reuse its quotations in order.
 - `\Sitting{name}{caption}` takes the next square from the family panorama.
   Use `\Sitting[image-stem]{name}{caption}` to substitute an individual
@@ -66,12 +67,13 @@ For a portrait use the picture ID and the left edge, top edge and side of a
 square as fractions of the image width. For a solo sitting use `["album"]`.
 The article name selects its matching heading in *Six sittings*. For a
 shared portrait, add the joint heading as a second value. The sitting order determines the
-portrait and the original panorama year in the encyclopedia. Piper’s letter supplies her signature.
+portrait and the original panorama year in the encyclopedia. Piper’s
+[charcoal portrait](include/piper-charcoal.png) uses the whole square.
 
 Use `make archive` to refresh the HTML articles, search and reader.
 [book/web.py](book/web.py) reads the manuscript in order and translates
 the formatting macros. [About the archive](https://history.dog/#about)
-uses Mickey’s frontispiece from [book/front.tex](book/front.tex) and the
+uses Mickey’s frontispiece and surname note from [book/front.tex](book/front.tex) and the
 back-cover quotation in [master.tex](master.tex).
 [book/encyclopedia.py](book/encyclopedia.py) builds
 the directory and a separate page for each dog under [site/wiki/](site/wiki/).
@@ -81,8 +83,14 @@ Run `make screenshots` to preview the printable articles in `build/wiki/`.
 profile and reads those same HTML files at twice the display resolution.
 Set `CHROME` to the browser executable if it is outside the usual paths.
 The book, preview and deploy targets capture the articles automatically.
-Petie’s screenshot also appears in his biography. Run `make test` with
-Poppler installed to check the PDF text, screenshots, links and JavaScript.
+The terrier globe and the family index introduce the articles. Their
+order comes from `book/family.json`. Petie comes first. Run `make test` with
+Poppler installed to check the PDF text, screenshot alignment, links and JavaScript.
+
+Edit [the puzzle globe](book/globe.svg) to change its silhouette, seams
+or lettering. `make archive` embeds [the terrier](site/terrier.svg) in
+[the standalone logo](site/globe.svg). The book captures that same mark
+on transparent paper in `build/wiki/globe.png`.
 
 ## Add a comic
 

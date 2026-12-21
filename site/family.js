@@ -15,19 +15,17 @@ const family = {
       "Raised in": "New York City",
       "Coat": "Smooth"
     },
-    "lead": "Petie Mahan Clegg was an American explorer and the founding patriarch of The Russell Dynasty. He was the first Jack Russell Terrier in the family known to have sat for a portrait.",
+    "lead": "Petie Mahan Clegg was an American explorer, the founding patriarch of The Russell Dynasty and an early advocate of Big Stick diplomacy. He advised young terriers to “speak softly and carry a big stick.” Clegg was the first Jack Russell Terrier in the family known to have sat for a portrait.",
     "sections": {
-      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw in Union County, North Carolina. He credited the night doorman with letting him out for early hunts.",
+      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw in Union County, North Carolina.",
       "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine (“Cat”), whose surname is unknown, described the account as metaphorical. In a postscript she objected to the term used to describe her.",
-      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. An advocate of big stick diplomacy, Clegg advised young terriers to “bark softly and carry a big stick.” Archie later depicted Clegg as a banker in “Safe Deposit.”"
+      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. Archie later depicted Clegg as a banker in “Safe Deposit.”"
     },
     "references": {
       "lead": [
         "petie"
       ],
-      "Early life": [
-        "biography"
-      ],
+      "Early life": [],
       "Family traditions": [
         "petie"
       ],
@@ -38,7 +36,6 @@ const family = {
     },
     "sources": [
       "petie",
-      "biography",
       "album",
       "comics"
     ]
@@ -123,6 +120,13 @@ const family = {
   "piper": {
     "name": "Piper",
     "role": "Correspondent of Michael “Micky” Clegg Wilkes",
+    "portrait": [
+      "piper-charcoal",
+      0,
+      0,
+      1
+    ],
+    "alt": "Charcoal sketch of Piper, a black-and-white Jack Russell with one dark eye patch.",
     "facts": {
       "Surname": "Unknown",
       "Nickname": "Pipes",
@@ -271,7 +275,7 @@ const family = {
       "Command": "Rescue launch",
       "Title": "Golden Retriever"
     },
-    "lead": "Captain Buddy Tillotson commanded Operation Retriever, the 1944 rescue of the airman Whiskers Hancock Mahan off the Scottish coast. The family archive attributes his title of Golden Retriever to a retroactive promotion for leading the mission.",
+    "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of the airman Whiskers Hancock Mahan off the Scottish coast. The family archive attributes his title of Golden Retriever to a retroactive promotion for leading the mission.",
     "sections": {
       "Operation Retriever": "Tillotson recorded Mahan’s position on his shirt cuff. He and Yogi Clegg Wilkes shared one of two tins of soup Tillotson had reportedly stolen from Campbell’s headquarters. Mahan’s response to the opening of the second tin enabled the crew to locate him.\n\nTillotson spent the return voyage drying Mahan with heated towels. Archie later adapted the incident for his comic strip “Fluff Dry!”",
       "Post-war years": "Tillotson took the brothers on Sunday drives in his Volkswagen camper. The archive holds two of his photographs from 1973.\n\nThe Woodstock Fetch reported the abundance of sticks in “Wood Stock Full” (1969). His friends recounted several episodes in which he hallucinated after eating mushrooms. In one account, he jumped into a pond and waited for a stick to fetch him."

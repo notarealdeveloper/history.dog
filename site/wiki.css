@@ -19,7 +19,7 @@ a:hover,button:hover{text-decoration:underline}
 .wiki-head{display:flex;align-items:center;gap:1.25rem;min-height:88px;font-size:14px}
 .wordmark{display:flex;align-items:center;gap:.6rem;text-align:center;white-space:nowrap}
 .wordmark,.wordmark:hover{color:var(--text);text-decoration:none}
-.wordmark svg{width:65px;flex:none}
+.wordmark img{width:65px;flex:none}
 .wordmark span span{display:block;font:small-caps 19px/1.06 var(--book-serif);letter-spacing:.15px}
 .wordmark span span:nth-child(2){font-size:21px}
 .wordmark span span:last-child{margin-top:.35em;font:14px/1.2 var(--book-serif);letter-spacing:0}
@@ -107,7 +107,7 @@ article blockquote p,article blockquote cite{font:inherit}
 @media(min-width:641px) and (max-width:850px){
  .wiki-head{min-height:74px}
  .wiki-layout{padding:6px 0 14px}
- .wordmark svg{width:53px}
+ .wordmark img{width:53px}
  .wordmark span span{font-size:16px}
  .wordmark span span:nth-child(2){font-size:18px}
  .wordmark span span:last-child{font-size:12px}
@@ -130,7 +130,7 @@ article blockquote p,article blockquote cite{font:inherit}
 @media(max-width:640px){
  .wiki-head{display:grid;grid-template-columns:30px 1fr;gap:.5rem;padding:.65rem 0}
  .wordmark{justify-content:center;padding-right:30px}
- .wordmark svg{width:48px}
+ .wordmark img{width:48px}
  .wordmark span span,.wordmark span span:nth-child(2){font-size:clamp(13px,3.8vw,17px)}
  .wordmark span span:last-child{font-size:clamp(10px,2.85vw,12px)}
  .article-search{margin:0;grid-column:1 / -1;max-width:none}

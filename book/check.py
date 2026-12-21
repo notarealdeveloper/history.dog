@@ -3,6 +3,7 @@
 import json
 import re
 import struct
+from base64 import b64decode
 from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
@@ -44,11 +45,10 @@ assert home.index('id="display"') < home.index('id="collection"') < home.index('
 gallery = re.findall(r"\{id:'(\w+)'", (site / "archive.js").read_text())
 assert gallery == [key for key, paper in stories.items() if "caption" in paper]
 for key in gallery:
-    suffix = "png" if "article" in stories[key] else "webp"
-    assert labels[key] % 2 == 0 and (site / f"plates/{key}.{suffix}").is_file(), key
+    assert labels[key] % 2 == 0 and (site / f"plates/{key}.webp").is_file(), key
     assert f"https://history.dog/#{key}" in urls
-    if "article" not in stories[key]:
-        assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
+    assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
+assert "biography" not in stories and labels["silent"] == labels["petie"] + 2
 
 eras = {}
 for key, paper in stories.items():
@@ -77,7 +77,10 @@ assert garden["alt"].startswith("Yogi & Whiskers")
 assert "Wood Stock Full" in postwar["html"] and "The Woodstock Fetch" in postwar["html"]
 for photo in postwar["snapshots"] + stories["millenials"]["snapshots"]:
     assert (ROOT / "include" / photo["file"]).read_bytes() == (site / "plates" / photo["file"]).read_bytes()
-for words, credit in postwar["quotations"]:
+assert postwar["quotations"][0][0] == "“My dog? Skip!”"
+for number, (words, credit) in enumerate(postwar["quotations"]):
+    block = '<blockquote class="small-quote">' if number else '<blockquote>'
+    assert block + "<p>" + words in re.sub(r"</?span[^>]*>", "", postwar["html"])
     assert compact(words + credit) in compact(pages[labels["postwar"]]), words
     assert words + credit in unescape(re.sub("<[^>]+>", "", postwar["html"]))
 
@@ -89,7 +92,8 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
     spread = "".join(pages[start:start+2])
     if "owner" in paper:
         assert paper["owner"] == "mickey" and paper["section"] == "The Silent Generation"
-        spread = re.sub("The Silent Generation.*?Wilkes", "", spread)
+        if key != paper["owner"]:
+            assert "The Silent Generation" not in spread
     # Check each paragraph independently of the portrait and running heads.
     for block in re.findall(r"<p[^>]*>(.*?)</p>", html):
         expected = unescape(re.sub("<[^>]+>", " ", block))
@@ -101,11 +105,15 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert 'P.S. Please refrain from referring to me as "pussy"' in text
         assert paper["caption"].startswith("The first known portrait of Petie Mahan Clegg.")
         assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
-    if key == "biography":
-        assert "PLATE" not in compact(pages[start]) and "The encyclopedia entry" not in pages[start]
-        assert "raised in New York City" in text and "“bitches” [sic?]" in text
     if key == "charles":
-        assert "Frankfurter" in text and text.strip().endswith("The note ends here.")
+        paragraphs = [re.sub("<[^>]+>", "", p) for p in re.findall(r"<p>(.*?)</p>", paper["html"])]
+        index = next(i for i, p in enumerate(paragraphs) if p.endswith("resemblance to a Frankfurter."))
+        assert paragraphs[index + 1].startswith("Frankfurters, like Hamburgers")
+        assert paragraphs[index + 1].endswith("I therefore fear I saw you more as food than a man.")
+        assert paragraphs[index + 2].startswith("But now, for the first time, I see you are a man like me.")
+        assert paper["html"].endswith('<p class="signed">Charles Hancock Mahan<br>Western Front</p>')
+        assert [line.strip() for line in pages[start+1].splitlines() if line.strip()][-2:] == [
+            "Charles Hancock Mahan", "Western Front"]
     if key == "sea":
         assert "Campbell's Corporation" in text and "source material." in text
     if key == "rescue":
@@ -117,8 +125,8 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
     if key == "piper":
         heading = "A letter from Piper, Mickey’s girlfriend and possible fiancée"
-        for version in (text, spread):
-            assert compact(version).index(compact(heading)) < compact(version).index(compact("Oh, Mickey"))
+        assert paper["heading"] == heading and text.startswith("Oh, Mickey")
+        assert compact(spread).startswith(compact(heading + " Oh, Mickey"))
         assert "Oh, Mickey, you're so fine." in text and "Always," in text
     if key == "mick":
         assert "Piper was believed to be his fiancée." in text
@@ -197,7 +205,10 @@ for index, comic in enumerate(comics):
         assert image.is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
-assert "bark softly and carry a big stick" in family["petie"]["sections"]["Portraits"]
+assert "Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy." in blocks[0]
+assert "Big Stick diplomacy" in family["petie"]["lead"]
+assert "speak softly and carry a big stick" in family["petie"]["lead"]
+assert family["buddy"]["lead"].startswith("Captain Buddy Tillotson of Camp Bell commanded Operation Retriever")
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
 assert "leave the stick outside" in stories["petie"]["caption"]
 assert family["charles"]["name"] == "Charles Hancock Mahan"
@@ -229,18 +240,23 @@ assert ("No known pictures of Charles have yet been found. The portrait here is 
 # actually displayed and match each PNG to the image in the assembled PDF.
 images = {int(p): (int(w), int(h)) for p, w, h in re.findall(
     r"^\s*(\d+)\s+\d+\s+image\s+(\d+)\s+(\d+)", pdf_output("pdfimages", "-list"), re.M)}
-clippings = {paper["article"]: key for key, paper in stories.items() if "article" in paper}
 directory = labels["encyclopedia"] + 1
-assert compact(" ".join(WORDMARK)) in compact(pages[directory-2])
-next_page = directory + 1
-for slug, dog in family.items():
-    if slug in clippings:
-        key = clippings[slug]
-        page = labels[key]
-        assert (site / f"plates/{key}.png").read_bytes() == (ROOT / f"build/wiki/{slug}.png").read_bytes()
-    else:
-        page = next_page
-        next_page += 1
+globe = (site / "globe.svg").read_text()
+embedded = re.search(r'href="data:image/svg\+xml;base64,([^"]+)"', globe)
+assert embedded and b64decode(embedded[1]) == (site / "terrier.svg").read_bytes()
+for slug in ("index", *family):
+    assert 'src="../globe.svg"' in (site / f"wiki/{slug}.html").read_text()
+assert images[directory-1] == struct.unpack(">II", (ROOT / "build/wiki/globe.png").read_bytes()[16:24])
+for filename in ("index.html", "piper.html"):
+    assert 'src="../plates/piper-charcoal.webp"' in (site / "wiki" / filename).read_text()
+assert (site / "plates/piper-charcoal.webp").is_file()
+assert "The Encyclopedia" in pages[directory-2] and "The Encyclopedia" in pages[2]
+assert "Encyclopedic Repository" not in pages[directory-2]
+assert "<h1>The Encyclopedia</h1>" in (site / "wiki/index.html").read_text()
+assert next(iter(family)) == "petie"
+article_tops = {}
+page_width, page_height = map(float, re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", pdf_output("pdfinfo")).groups())
+for page, (slug, dog) in enumerate(family.items(), start=directory + 1):
     assert compact(dog["name"]) in compact(pages[directory-1]), slug
     assert destinations[f"wiki.{slug}.2"] == page, slug
     target = re.search(r"\\newlabel\{dog:" + slug + r"\}\{\{\}\{\d+\}\{\}\{(.*?)\}", aux)[1]
@@ -248,6 +264,12 @@ for slug, dog in family.items():
     assert f"https://history.dog/wiki/{slug}" in urls
     stem = ROOT / "build/wiki" / slug
     assert images[page] == struct.unpack(">II", stem.with_suffix(".png").read_bytes()[16:24])
+    # Sample down the middle until the cream paper gives way to the screenshot.
+    column = check_output(["pdftoppm", "-singlefile", "-f", str(page), "-r", "72",
+                           "-x", str(int(page_width/2)), "-W", "1", "-H", str(int(page_height/8)),
+                           "build/history-dog.pdf"]).split(b"\n", 3)[-1]
+    article_tops[slug] = next(row for row, pixel in enumerate(struct.iter_unpack("3s", column))
+                              if pixel[0] != column[:3])
     printed = compact(stem.with_suffix(".txt").read_text())
     assert compact(byline) in printed, slug
     assert compact(" ".join(WORDMARK)) in printed
@@ -262,8 +284,11 @@ for slug, dog in family.items():
     assert re.findall(r'index.html#(?:story/)?([a-z-]+)"', references) == sources, slug
     for source in sources:
         assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
-assert next_page == len(pages)-1
+assert directory + len(family) == len(pages)-2
+assert len(set(article_tops.values())) == 1 and 0 < article_tops["jack"] < page_height / 16, article_tops
 ends = bookends()
+assert ends["surnames"].endswith("This accounts for the six surnames adopted by the various members of the family.")
+assert compact(ends["surnames"]) in compact(pages[2])
 assert (site / "plates" / ends["portrait"]).read_bytes() == (ROOT / "include" / ends["portrait"]).read_bytes()
 assert compact("".join(ends["quote"])) in compact(pages[-2])
 assert ends["caption"] == [line.strip() for line in pages[1].splitlines() if line.strip()][-4:]

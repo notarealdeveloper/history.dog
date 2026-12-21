@@ -2,6 +2,7 @@
 
 import json
 import re
+from base64 import b64encode
 from html import escape
 from shutil import copyfile
 
@@ -36,7 +37,8 @@ def portrait(dog, stories):
     else:
         x, y, size = window
     style = f"width:{100/size:.4f}%;left:{-100*x/size:.4f}%;top:{-100*y/size:.4f}%"
-    photo = f'<span class="crop"><img src="../plates/{filename}" alt="" style="{style}"></span>'
+    alt = escape(dog.get("alt", ""))
+    photo = f'<span class="crop"><img src="../plates/{filename}" alt="{alt}" style="{style}"></span>'
     return photo
 
 
@@ -100,24 +102,7 @@ def page(title, body, family, *, slug=None):
     </nav>
   </details>
   <a class="wordmark" href="index.html">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <radialGradient id="globe" cx=".39" cy=".32" r=".69">
-          <stop stop-color="#fff"/><stop offset=".7" stop-color="#d1d3d5"/>
-          <stop offset="1" stop-color="#83878d"/>
-        </radialGradient>
-      </defs>
-      <path fill="url(#globe)" stroke="#909498" stroke-width=".6" d="M4 21Q8 10 20 6L22 10Q17 16 24 15L25 13L32 16L36 10L40 12L41 5Q48 6 53 13L49 17L55 20L59 17A30 30 0 1 1 4 21Z"/>
-      <g stroke="#797d83" fill="none" stroke-width=".8">
-        <path d="M4 21Q11 25 17 24C19 24 14 19 19 19S19 25 21 25L40 25C41 25 37 20 42 20S42 25 44 25L59 20M3 39L12 42C15 42 11 47 17 47S16 42 20 42H35C38 42 34 37 39 37S39 42 42 42L60 38M12 54Q30 58 53 52"/>
-        <path d="M14 10L12 28C12 31 8 25 8 31S13 31 13 34Q14 47 22 60M26 14L26 32C26 35 32 29 32 35S27 35 27 38L29 61M42 8L48 29C48 33 54 26 54 32S49 32 48 36Q48 50 39 60"/>
-      </g>
-      <g font-family="serif" font-size="10" fill="#202122">
-        <text x="4" y="20" transform="rotate(20 9 16)">Λ</text><text x="15" y="37">Ω</text>
-        <text x="30" y="23">R</text><text x="29" y="53">д</text><text x="48" y="50">Σ</text>
-      </g>
-      <image href="../terrier.svg" x="31" y="26" width="15" height="11"/>
-    </svg>
+    <img src="../globe.svg" alt="">
     <span>{wordmark}</span>
   </a>
   <form role="search" class="article-search" action="../index.html#find">
@@ -261,29 +246,27 @@ def main():
     wiki.mkdir(exist_ok=True)
     (ROOT / "build").mkdir(exist_ok=True)
     copyfile(ROOT / ("include/" + stories["album"]["image"] + ".jpg"), ROOT / "site/plates/album.jpg")
+    # SVGs used as images cannot fetch external artwork. Embed the site's terrier.
+    globe = (ROOT / "book/globe.svg").read_text()
+    terrier = b64encode((ROOT / "site/terrier.svg").read_bytes()).decode("ascii")
+    write(ROOT / "site/globe.svg", globe.replace("../site/terrier.svg", "data:image/svg+xml;base64," + terrier))
     articles, directory = [], []
     ids = list(family)
-    clippings = {story["article"]: key for key, story in stories.items() if "article" in story}
-    if clippings.keys() - family.keys():
-        raise ValueError("A clipping must refer to a dog in the family index")
-    write(ROOT / "build/clippings.json", json.dumps(clippings) + "\n")
     for index, (slug, dog) in enumerate(family.items()):
         if not re.fullmatch("[a-z-]+", slug):
             raise ValueError(f"Check article ID and sources for {slug}")
         dog["sources"] = source_ids(dog, stories)
         photo = portrait(dog, stories)
-        if slug not in clippings:
-            articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
+        articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
         next_id = ids[(index+1) % len(ids)]
         following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
         body = web_article(dog, photo, stories, following, family)
         write(wiki / (slug + ".html"), page(dog["name"], body, family, slug=slug))
         directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
                          f'<small>{escape(dog["role"])}</small></span></a>')
-    write(wiki / "index.html", page("The Russell Dynasty", web_directory(directory), family))
+    write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
     index = "\n".join(rf"    \IndexDog{{{slug}}}{{{tex(dog['name'])}}}{{{tex(dog['role'])}}}" for slug, dog in family.items())
-    heading = r"\FamilyIndex" + "".join("{" + tex(part) + "}" for part in WORDMARK)
-    write(ROOT / "build/encyclopedia.tex", heading + "{\n" + index + "\n}\n" + "\n".join(articles) + "\n")
+    write(ROOT / "build/encyclopedia.tex", "\\FamilyIndex{\n" + index + "\n}\n" + "\n".join(articles) + "\n")
     data = json.dumps(family, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
 
