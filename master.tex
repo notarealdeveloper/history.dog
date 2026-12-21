@@ -29,7 +29,7 @@
 \newcommand{\Size}[2]{\fontsize{#1}{#2}\selectfont}
 \newcommand{\Label}[1]{{\sffamily\bfseries\Size{8}{10}\textls[160]{\MakeUppercase{#1}}}}
 \newcommand{\Rule}{\par\noindent{\color{rust!65!paper}\rule{\linewidth}{.45pt}}\par}
-\newcommand{\Heading}[1]{{\color{pine}\Size{28}{30}\noindent #1\par}}
+\newcommand{\Heading}[1]{{\color{pine}\bfseries\Size{28}{30}\noindent #1\par}}
 \newcommand{\Caption}[1]{{\centering\itshape\Size{13}{16}#1\par}}
 \newcommand{\Mark}[1]{{\color{rust}\Label{#1}}}
 \newcommand{\image}[2][width=\linewidth]{\includegraphics[#1]{#2}}
@@ -50,7 +50,7 @@
 
 % Each book supplies its running title and a group in the contents.
 \newcommand{\Book}[1]{%
-    \clearpage\renewcommand{\CurrentBook}{#1}%
+    \clearpage\setlength{\parskip}{0pt}\renewcommand{\CurrentBook}{#1}%
     \pdfbookmark[0]{#1}{part.\thepage}%
     \addtocontents{toc}{\protect\GroupTitle{#1}}}
 \newcommand{\GroupTitle}[1]{\par\smallskip\noindent\Mark{#1}\par\nobreak}
@@ -69,6 +69,7 @@
 \makeatother
 
 % A photograph on the left, its story on the right.
+\newcommand{\Prose}{\setlength{\parskip}{4pt plus 1pt minus 1pt}}
 \newcounter{plate}
 \newsavebox{\PlateCaption}
 \newlength{\PhotoHeight}
@@ -87,8 +88,8 @@
     \href{https://history.dog/\##2}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#3}}\par
     \vfill\usebox{\PlateCaption}\par\endgroup}
 \newcommand{\Chapter}[2]{%
-    \clearpage\noindent\Mark{#1}\par\smallskip
-    \Heading{#2}\vspace{12pt}\noindent\ignorespaces}
+    \clearpage\setlength{\parskip}{0pt}\noindent\Mark{#1}\par\smallskip
+    \Heading{#2}\vspace{7pt}\Prose\noindent\ignorespaces}
 
 \newcommand{\DiaryLeaf}[1]{%
     \par\vfill\noindent\makebox[\linewidth]{%
@@ -275,8 +276,9 @@
     {\centering\image[width=.78\linewidth]{#1}\par}\bigskip
     \Caption{#2}\vfill\null}
 \newcommand{\Quotation}[2]{%
-    \par\medskip{\centering{\Size{19}{22}\itshape #1\par}\smallskip
-    {\Size{14}{17}#2\par}}}
+    \par\medskip{\centering\setlength{\parskip}{0pt}%
+    {\Size{19}{22}\itshape #1\par}\nobreak\smallskip
+    {\Size{13}{16}#2\par}}}
 \newcommand{\BackCover}[2]{%
     \Cloth\centering\null\vfill\Quotation{#1}{#2}
     \vfill{\color{brass}\href{https://history.dog/}{\Label{history.dog}}\par}}
@@ -286,7 +288,10 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{document}
-\Size{14}{18}
+\Size{13.5}{17}
+\nonfrenchspacing
+\setlength{\emergencystretch}{1.5em}
+\setlength{\xspaceskip}{.47em plus .12em minus .08em}
 \input{book/front}
 \Book{The family album}
 \input{book/album}
