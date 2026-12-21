@@ -68,14 +68,19 @@
 
 % A photograph on the left, its story on the right.
 \newcounter{plate}
+\newsavebox{\PlateCaption}
+\newlength{\PhotoHeight}
 \newcommand{\Plate}[4]{%
     \clearpage\stepcounter{plate}\ListPage{#1}{#3}%
     \begingroup\centering
     \Mark{Plate \Roman{plate}}\par\smallskip
     {\Size{23}{25}\color{pine}#3\par}
+    \sbox{\PlateCaption}{\parbox{\linewidth}{\Caption{#4}}}%
+    \setlength{\PhotoHeight}{\dimexpr\textheight-\pagetotal-\ht\PlateCaption-\dp\PlateCaption-2\baselineskip\relax}%
+    \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi
     \vfill
-    \href{https://history.dog/\##1}{\image[width=\linewidth,height=.74\textheight,keepaspectratio]{#2}}\par
-    \vfill\Caption{#4}\endgroup}
+    \href{https://history.dog/\##1}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#2}}\par
+    \vfill\usebox{\PlateCaption}\par\endgroup}
 \newcommand{\Chapter}[2]{%
     \clearpage\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{12pt}\noindent\ignorespaces}
