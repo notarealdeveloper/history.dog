@@ -66,6 +66,7 @@ for key in (*personal, "charles", "greatest"):
 postwar = stories["postwar"]
 assert labels["rescue"] + 2 == labels["postwar"] == labels["millenials"] - 2 == labels["comics"] - 4
 assert "quotations" not in stories["greatest"]
+assert "St. Christopher medal" in stories["greatest"]["html"]
 camper, garden = postwar["snapshots"]
 assert camper["alt"].startswith("Yogi & Unknown female, post-war era.") and "Whiskers" not in camper["alt"]
 assert garden["alt"].startswith("Yogi & Whiskers")
@@ -90,7 +91,10 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         expected = unescape(re.sub("<[^>]+>", " ", block))
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
-        assert "Union County" in text and "contributing to a cookbook" not in text
+        assert "Kindly strike" not in text and "contributing to a cookbook" not in text
+        assert 'Petie "tearing me apart" was entirely metaphorical,' in text
+        assert '<p>-Catherine (“Cat”), Surname Unknown.</p>' in html
+        assert 'P.S. Please refrain from referring to me as "pussy"' in text
         assert paper["caption"].startswith("The first known portrait of Petie Mahan Clegg.")
         assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
     if key == "biography":
@@ -108,6 +112,9 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert "card" in paper and "in his pocket" in text and "when they first met" in text
         assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
     if key == "piper":
+        heading = "A letter from Piper, Mickey’s girlfriend and possible fiancée"
+        for version in (text, spread):
+            assert compact(version).index(compact(heading)) < compact(version).index(compact("Oh, Mickey"))
         assert "Oh, Mickey, you're so fine." in text and "Always," in text
     if key == "mick":
         assert "Piper was believed to be his fiancée." in text
@@ -178,6 +185,9 @@ for index, comic in enumerate(comics):
     assert (site / "comics" / f"{key}.png").is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
+assert "bark softly and carry a big stick" in family["petie"]["sections"]["Portraits"]
+assert "stick outside" not in (site / "wiki/petie.html").read_text()
+assert "leave the stick outside" in stories["petie"]["caption"]
 assert family["charles"]["name"] == "Charles Hancock Mahan"
 assert list(family).index("mickey") < list(family).index("charles")
 for name in ("mickey", "charles"):

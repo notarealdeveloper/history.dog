@@ -27,7 +27,7 @@ def space_sentences(html):
             return match[0]
         return match[1] + '<span class="sentence-gap"> </span>'
 
-    return re.sub(r'<[^>]*>|([.!?][”’"]?) (?=(?:<a [^>]+>)?[A-Z“])', gap, html)
+    return re.sub(r'<[^>]*>|\bSt\. |([.!?][”’"]?) (?=(?:<a [^>]+>)?[A-Z“])', gap, html)
 
 
 def inline(text):
@@ -88,7 +88,9 @@ def paragraphs(body):
                 yield f"<dt>{inline(label)}</dt><dd>{inline(value)}</dd>"
             yield "</dl>"
         elif entry := re.fullmatch(r"\\Entry\{(.*?)\}\{(.*)\}", block, re.S):
-            yield f"<h3>{inline(entry[1])}</h3><p>{inline(entry[2])}</p>"
+            yield f"<h3>{inline(entry[1])}</h3>"
+            for paragraph in entry[2].split(r"\par"):
+                yield "<p>" + "<br>".join(map(inline, paragraph.split(r"\\"))) + "</p>"
         elif note := re.fullmatch(r"\\Annotation\{(.*)\}", block, re.S):
             yield f'<p class="source">{inline(note[1])}</p>'
         elif speech := re.fullmatch(r"\\Speech\{(.*)\}", block, re.S):
@@ -101,10 +103,13 @@ def paragraphs(body):
 
 def letter(source):
     heading, body = source.split("\n", 1)
-    key, title = re.fullmatch(r"\\begin\{Letter\}\{(.*?)\}\{(.*?)\}", heading).groups()
+    key, title, attribution = re.fullmatch(
+        r"\\begin\{Letter\}\{(.*?)\}\{(.*?)\}(?:\[(.*?)\])?", heading
+    ).groups()
     body = body.removesuffix(r"\end{Letter}").replace(r"\TurnSheet", "")
     body, _, note = body.partition(r"\LetterNote")
-    html = '<div class="letter">'
+    html = f'<h3 class="letter-heading">{inline(attribution)}</h3>' if attribution else ""
+    html += '<div class="letter">'
     for stanza in re.split(r"\n\s*\n", body.strip()):
         html += "<p>" + "<br>".join(map(inline, stanza.splitlines())) + "</p>"
     html += "</div>"

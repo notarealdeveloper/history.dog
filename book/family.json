@@ -7,8 +7,8 @@
     "lead": "Petie Mahan Clegg was an American explorer and the founding patriarch of The Russell Dynasty. He was the first Jack Russell Terrier in the family known to have sat for a portrait.",
     "sections": {
       "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with letting him out for early hunts.",
-      "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine of Union County disputed the word “stray.”",
-      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. An advocate of big stick diplomacy, Clegg was reportedly asked by the photographer to leave his stick outside. Archie later depicted Clegg as a banker in “Safe Deposit.”"
+      "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine (“Cat”), whose surname is unknown, described the account as metaphorical. In a postscript she objected to the term used to describe her.",
+      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. An advocate of big stick diplomacy, Clegg advised young terriers to “bark softly and carry a big stick.” Archie later depicted Clegg as a banker in “Safe Deposit.”"
     },
     "references": {
       "lead": ["petie"],
@@ -75,13 +75,15 @@
     "sections": {
       "Operation Retriever": "A fishing vessel relayed Mahan’s distress call. Wilkes recognized the two short barks and prolonged third bark his brother used to have the screen door opened at home. Mahan repeated the signal on hearing a tin opener aboard the rescue launch. Tillotson spotted him beside an overturned dinghy.",
       "Later depictions": "Mahan appears between his rescuers in a photograph taken aboard the launch. Archie’s comic strip “Fluff Dry!” depicts Tillotson drying Mahan on deck. The sun sets and the stars appear while Tillotson works.",
-      "Family photographs": "Mahan sits on the right and his brother on the left in Tillotson’s 1973 garden photograph. Their positions are reversed in the wartime portraits."
+      "Family photographs": "Mahan sits on the right and his brother on the left in Tillotson’s 1973 garden photograph. Their positions are reversed in the wartime portraits.",
+      "St. Christopher medal": "Mahan always wore what he called a St. Christopher medal. He is not believed to have been Catholic. The figure on the medal bore little resemblance to traditional depictions of the saint."
     },
     "references": {
       "lead": ["greatest"],
       "Operation Retriever": ["call", "sea"],
       "Later depictions": ["rescue", "comics"],
-      "Family photographs": ["album", "postwar"]
+      "Family photographs": ["album", "postwar"],
+      "St. Christopher medal": ["greatest"]
     }
   },
   "yogi": {
@@ -93,13 +95,15 @@
     "sections": {
       "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
       "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
-      "Quotations": "The archive credits Wilkes with the three-word review “My dog? Skip!” of the film My Dog Skip (2000). He also reportedly said, “I never said most of the things I said.”"
+      "Quotations": "The archive credits Wilkes with the three-word review “My dog? Skip!” of the film My Dog Skip (2000). He also reportedly said, “I never said most of the things I said.”",
+      "Cryonics rumor": "After Wilkes’s death, rumors circulated that his family had him cryogenically frozen by a human to whom he had been particularly close. These allegations have not been substantiated. No receipt from a licensed veterinarian has been found."
     },
     "references": {
       "lead": ["greatest", "rescue"],
       "Operation Retriever": ["call", "sea"],
       "Post-war years": ["album", "postwar", "comics"],
-      "Quotations": ["postwar"]
+      "Quotations": ["postwar"],
+      "Cryonics rumor": []
     }
   },
   "buddy": {

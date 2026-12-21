@@ -33,6 +33,7 @@ above it set the type, page layout, contents and links. Edit the prose in
   paragraphs below it. Use `\Entry` for a dated item and `\Annotation`
   for a note at the foot of the page.
 - The [letter from Pipes to Mick](book/piper.tex) uses the `Letter` environment.
+  An optional heading in square brackets after the title appears above the first line in both editions.
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
   `PersonalPapers` keeps Mickey’s diary and the two letters before Charles.

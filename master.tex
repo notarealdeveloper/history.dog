@@ -36,7 +36,11 @@
 \newcommand{\OtherHand}[1]{\textsc{#1}}
 \newcommand{\Speech}[1]{\par “#1”\par}
 \newcommand{\Subhead}[1]{\par\medskip\noindent\Mark{#1}\par\nobreak\smallskip}
-\newcommand{\Entry}[2]{\Subhead{#1}\noindent#2\par}
+% Keep the correspondent's quotation marks and separate the signature and P.S.
+\newcommand{\Entry}[2]{%
+    \Subhead{#1}\begingroup\addfontfeatures{RawFeature=-tlig}%
+    \setlength{\parindent}{0pt}\setlength{\parskip}{.65\baselineskip}%
+    \noindent\ignorespaces#2\par\endgroup}
 \newcommand{\Annotation}[1]{\par\vfill\Rule\smallskip
     {\itshape\Size{12}{14}\noindent#1\par}}
 \newcommand{\Record}[2]{\par\noindent\strut\makebox[.47\linewidth][l]{\Mark{#1}}#2\par}
@@ -183,13 +187,15 @@
     \colorbox{paper}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
         \normalfont\itshape\Size{12}{15}\color{ink}#1}}}
 \newcommand{\TurnSheet}{\clearpage\LetterSheet}
-\newenvironment{Letter}[2]{%
+% An optional heading occupies the first rule, above the correspondence.
+\NewDocumentEnvironment{Letter}{m m !o}{%
     \clearpage\ListPage{#1}{#2}%
     \pagecolor{stationery}\color{pen}\LetterHand\Size{14}{23}%
     \raggedright\setlength{\parindent}{0pt}%
     \setlength{\parskip}{0pt}\setlength{\topskip}{14pt}%
     \obeylines\let\EndLine\par\def\par{\strut\EndLine}%
-    \LetterSheet
+    \LetterSheet\IfValueT{#3}{\makebox[\linewidth][c]{%
+        \normalfont\bfseries\Size{12.5}{15}\color{pine}#3}}%
 }{\clearpage\pagecolor{paper}}
 
 % The panorama consists of adjoining squares. Its height is one print.
