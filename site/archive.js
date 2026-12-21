@@ -284,8 +284,8 @@ $('#expand-photo').onclick=$('#mount').onclick=showViewer;
 $('#toggle-zoom').onclick=$('#big').onclick=()=>zoom(!$('.zoomed'));
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dismiss').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
 $('.view-area').onclick=e=>{if(e.target===$('.view-area'))viewer.close()};
-$('#prev-big').onclick=$('#prev').onclick=()=>select(current-1);
-$('#next-big').onclick=$('#next').onclick=()=>select(current+1);
+$('#prev-big').onclick=$('#prev').onclick=()=>select(current-1,true,true);
+$('#next-big').onclick=$('#next').onclick=()=>select(current+1,true,true);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape')closeNav();

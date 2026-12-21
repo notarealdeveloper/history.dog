@@ -34,6 +34,9 @@ for key, number, target in re.findall(r"\\newlabel\{paper:(.*?)\}\{\{\}\{(\d+)\}
     assert destinations[target] == int(number), (key, target)
     labels[key] = int(number)
 
+home = (site / "index.html").read_text()
+assert home.index('id="display"') < home.index('id="collection"') < home.index('id="papers-title"')
+
 gallery = re.findall(r"\{id:'(\w+)'", (site / "archive.js").read_text())
 assert gallery == [key for key, paper in stories.items() if "caption" in paper]
 for key in gallery:

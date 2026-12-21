@@ -81,7 +81,6 @@ h1.long{font-size:clamp(3.15rem,5.15vw,4.8rem);line-height:1.04}
 .step,.dismiss,#toggle-zoom,.menu{width:40px;height:40px;flex:none;align-items:center;justify-content:center}
 .step,.dismiss,#toggle-zoom{display:flex;border-radius:50%;border:1px solid #b7aa96}
 .step:hover,.dismiss:hover{border-color:var(--accent);background:#943d2610}
-.gallery{padding-top:clamp(16px,2vw,28px)}
 .film{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,1.3vw,20px)}
 .tile{text-align:center;display:block}
 .photo{position:relative;aspect-ratio:2;background:#e7dfcf;border:1px solid #27170918;box-shadow:1px 3px 5px #321c1124}
@@ -176,7 +175,6 @@ dialog::backdrop{background:#1d160ec2}
  .photo{aspect-ratio:1.4}
  .caption{font-size:clamp(.72rem,2.9vw,.875rem);margin-top:9px;text-wrap:balance}
  .tile[aria-current] .photo:after{inset:-4px}
- .gallery{padding-top:14px}
  footer{gap:4px 8px;font-size:.82rem;justify-content:space-between}footer span:first-child{font-size:1.22rem}footer span:nth-child(2){display:none}
  .viewer-bar{gap:4px}.viewer-bar strong{font-size:1.06rem}.viewer-bar a{font-size:.84rem}
  .d-top{font-size:.77rem;letter-spacing:.08em}
@@ -195,7 +193,7 @@ dialog::backdrop{background:#1d160ec2}
 }
 
 /* Correspondence, album and encyclopedia links */
-.papers{margin-bottom:3rem}
+.gallery,.papers{margin-bottom:3rem}
 .book-link,#inside a:not(.result){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .book-link{display:flex;align-items:center;gap:.5em;font-weight:bold}
 blockquote{text-align:center;margin:2rem auto}
