@@ -132,7 +132,7 @@ const family = {
     "sections": {
       "Correspondence": "Piper wrote Wilkes a note when they first met. It begins “Oh, Mickey, you’re so fine” and asks him to take her home. Wilkes carried it in his pocket throughout the First World War.",
       "Letter from the Western Front": "In a letter addressed to “Dearest Pipes,” Wilkes described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.",
-      "In popular culture": "In Archie’s comic strip “The Long Way Home,” Piper takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way."
+      "In popular culture": "In Archie’s comic strip “The Long Way Home,” Piper takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way. The archive attributes the strip to Dirty Bitch Magazine. Its fourth panel is redacted."
     },
     "references": {
       "lead": [
