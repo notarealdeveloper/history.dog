@@ -72,8 +72,8 @@ h2{font-size:1.5em;margin:1em 0 .28em;overflow:hidden;scroll-margin-top:1em}
 .infobox{float:right;box-sizing:border-box;border:1px solid var(--border);background:var(--pale);margin:0 0 1em 1.65em;width:min(22em,35%);padding:5px 8px 9px;text-align:center;font-size:.875em;line-height:1.45}
 .infobox strong{display:block;font-size:1.22em;margin-bottom:.35em}
 .infobox .crop,.infobox .signature,.infobox .portrait-card{width:88%;max-width:238px;margin:0 auto .4em}
-.infobox dl{display:grid;grid-template-columns:35% 1fr;gap:.45em .6em;text-align:left;margin:.8em 0 0;overflow-wrap:anywhere}
-.infobox dt{font-weight:700}
+.infobox dl{display:grid;grid-template-columns:minmax(min-content,35%) 1fr;gap:.45em .6em;text-align:left;margin:.8em 0 0;overflow-wrap:anywhere}
+.infobox dt{font-weight:700;overflow-wrap:normal}
 .infobox dd{margin:0}
 .crop,.signature{display:block;position:relative;aspect-ratio:1;overflow:hidden}
 .crop img{position:absolute;max-width:none;aspect-ratio:auto;height:auto;object-fit:fill}

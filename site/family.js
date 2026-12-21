@@ -19,7 +19,7 @@ const family = {
     "sections": {
       "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with letting him out for early hunts.",
       "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine of Union County disputed the word “stray.”",
-      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. The photographer reportedly asked the proponent of big stick diplomacy to leave his stick outside. Archie later depicted Clegg as a banker in “Safe Deposit.”"
+      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. An advocate of big stick diplomacy, Clegg was reportedly asked by the photographer to leave his stick outside. Archie later depicted Clegg as a banker in “Safe Deposit.”"
     },
     "references": {
       "lead": [
@@ -296,7 +296,7 @@ const family = {
   },
   "jack": {
     "name": "Jack",
-    "role": "Jack in the fifth family portrait",
+    "role": "Subject of the fifth family portrait",
     "portrait": [
       "album",
       "Jack"
