@@ -45,7 +45,9 @@ on Archie's face. The handwriting changes hands, too.
 
 In [Six sittings](book/album.tex), keep the original pictures and use the
 family’s own era labels for Petie, Mickey, Charlie, and Yogi & Whiskers.
-Leave Jack and Archie undated. The original years guide the artwork.
+Use one reddish italic caption per portrait. The first four give only
+the era. Jack and Archie keep their full descriptions in the same style.
+The original years guide the artwork.
 
 Two more prints fill out the family album. In the
 [closer photograph of Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)

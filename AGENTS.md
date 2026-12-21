@@ -6,11 +6,13 @@ of The Russell Dynasty. Preserve the names on the photographs.
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
-photographs in include/ directly. Put “Six sittings” immediately after the contents to introduce the family.
-Keep the seven plates in gallery order
-with a story on each facing page. The six album portraits are consecutive
-squares in a single strip. In “Six sittings” use only the optional era
-labels written in book/album.tex. The order selects the portrait.
+photographs in include/ directly. Keep the seven plates in gallery order
+with a story on each facing page.
+
+Put “Six sittings” immediately after the contents to introduce the family.
+Each sitting has a name and one rust-colored italic caption. Use the era
+alone for the first four and the full descriptions for Jack and Archie.
+The sitting order selects consecutive squares from the original strip.
 Keep the original panorama chronology in the individual biographies.
 Keep the generated PDF and TeX intermediates under build/.
 

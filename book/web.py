@@ -107,15 +107,14 @@ def letter(source):
 def album(source):
     title, image = re.match(r"\\Album\{(.*?)\}\s*\{(.*?)\}", source).groups()
     html = ""
-    sittings = re.findall(r"\\Sitting(?:\[([^\]]*)\])?\{([^}]*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}", source, re.S)
+    sittings = re.findall(r"\\Sitting\{([^}]*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}", source, re.S)
     names = []
-    for index, (era, name, text) in enumerate(sittings):
+    for index, (name, caption) in enumerate(sittings):
         names.append(plain(name))
-        label = f'<p class="era">{inline(era)}</p>' if era else ""
         html += (
             '<section class="sitting"><span class="album-print">'
             f'<img src="plates/album.jpg" alt="" style="width:{100 * len(sittings)}%;left:{-100 * index}%">'
-            f'</span><h3>{inline(name)}</h3>{label}<p>{inline(text)}</p></section>'
+            f'</span><h3>{inline(name)}</h3><p class="sitting-caption">{inline(caption)}</p></section>'
         )
     return "album", {"title": plain(title), "image": image, "sitters": names, "html": html}
 
@@ -149,14 +148,14 @@ def papers(source, owner=None):
     elif source.startswith(r"\Comics{"):
         yield comics(source)
     elif r"\Chapter{" in source:
-        for spread in re.split(r"(?=^\\Plate\{)", source, flags=re.M):
+        for spread in re.split(r"(?=^\\Plate\*?\{)", source, flags=re.M):
             if not spread.strip():
                 continue
             opening, title, body = re.split(r"\\Chapter\{[^}]*\}\{([^}]*)\}", spread)
             story = {"title": plain(title)}
             if opening.startswith(r"\Plate"):
                 key, image, caption = re.fullmatch(
-                    r"\\Plate\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
+                    r"\\Plate\*?\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
                 ).groups()
                 story["image"] = image
                 story["caption"] = plain(caption)

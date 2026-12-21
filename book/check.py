@@ -60,7 +60,9 @@ for key in (*gallery, "charles", *personal):
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
         assert "Union County" in text and "contributing to a cookbook" not in text
+        assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
     if key == "biography":
+        assert "PLATE" not in compact(pages[start]) and "The encyclopedia entry" not in pages[start]
         assert "raised in New York City" in text and "“bitches” [sic?]" in text
     if key == "charles":
         assert "Frankfurter" in text and text.strip().endswith("The note ends here.")
@@ -82,7 +84,8 @@ spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 for name, block in zip(album["sitters"], blocks):
-    assert unescape(re.search(r"<h3>(.*?)</h3>", block)[1]) == name
+    heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">([^<]+)</p>$', block).groups()
+    assert unescape(heading) == name and caption.strip() and block.count("<p") == 1
     text = unescape(re.sub("<[^>]+>", " ", block))
     assert compact(text) in compact(spread), name
     assert not re.search(r"\b\d{4}\b", text), name

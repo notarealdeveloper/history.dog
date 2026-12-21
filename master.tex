@@ -72,16 +72,19 @@
 \newcounter{plate}
 \newsavebox{\PlateCaption}
 \newlength{\PhotoHeight}
-\newcommand{\Plate}[4]{%
-    \clearpage\stepcounter{plate}\ListPage{#1}{#3}%
+% A starred plate keeps its contents link and uses the heading space for the print.
+\NewDocumentCommand{\Plate}{s m m m m}{%
+    \clearpage\stepcounter{plate}\ListPage{#2}{#4}%
     \begingroup\centering
-    \Mark{Plate \Roman{plate}}\par\smallskip
-    {\Size{23}{25}\color{pine}#3\par}
-    \sbox{\PlateCaption}{\parbox{\linewidth}{\Caption{#4}}}%
-    \setlength{\PhotoHeight}{\dimexpr\textheight-\pagetotal-\ht\PlateCaption-\dp\PlateCaption-2\baselineskip\relax}%
-    \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi
+    \sbox{\PlateCaption}{\parbox{\linewidth}{\Caption{#5}}}%
+    \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PlateCaption-\dp\PlateCaption-\baselineskip\relax}%
+    \IfBooleanF{#1}{%
+        \Mark{Plate \Roman{plate}}\par\smallskip
+        {\Size{23}{25}\color{pine}#4\par}
+        \addtolength{\PhotoHeight}{\dimexpr-\pagetotal-\baselineskip\relax}%
+        \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi}%
     \vfill
-    \href{https://history.dog/\##1}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#2}}\par
+    \href{https://history.dog/\##2}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#3}}\par
     \vfill\usebox{\PlateCaption}\par\endgroup}
 \newcommand{\Chapter}[2]{%
     \clearpage\noindent\Mark{#1}\par\smallskip
@@ -182,7 +185,7 @@
     \ListPage{album}{#1}\Heading{#1}%
     \sbox{\Strip}{\image[height=1.38in]{#2}}}
 \newcommand{\AlbumPage}[1]{\vfill\clearpage\Heading{#1}}
-\NewDocumentCommand{\Sitting}{o m m}{%
+\newcommand{\Sitting}[2]{%
     \par\vfill\noindent
     \begin{minipage}[c]{\ht\Strip}
         \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
@@ -190,9 +193,8 @@
     \end{minipage}\hfill
     \begin{minipage}[c]{.65\linewidth}
         \raggedright
-        {\Size{17}{19}\color{pine}#2\par}
-        \IfValueT{#1}{{\itshape\Size{11.5}{13}\color{rust}\rightskip=.11\linewidth plus 1fil #1\par}\smallskip}
-        \Size{11.5}{14}#3\par
+        {\Size{17}{19}\color{pine}#1\par}
+        {\itshape\Size{11.5}{13}\color{rust}#2\par}
     \end{minipage}\par\stepcounter{sitting}}
 
 % Each comic fills a page. The web reader also offers the dialogue as text.

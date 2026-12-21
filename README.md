@@ -22,7 +22,8 @@ above it set the type, page layout, contents and links. Edit the prose in
 
 - `\Book{title}` groups spreads in the contents and sets the running title.
 - `\Plate{web-id}{image-stem}{title}{caption}` places the picture on the
-  left and links it to the matching gallery entry.
+  left and links it to the matching gallery entry. Use `\Plate*` for a
+  full-size clipping with a caption. Its title still appears in the contents.
 - `\Chapter{dateline}{heading}` opens the facing page. Write ordinary
   paragraphs below it. Use `\Entry` for a dated item and `\Annotation`
   for a note at the foot of the page.
@@ -37,8 +38,8 @@ above it set the type, page layout, contents and links. Edit the prose in
   line from the named letter as a faint impression.
 - `\Quotation{words}{attribution}` sets a quotation. In an encyclopedia article,
   set `quotations` to the story ID to reuse its quotations in order.
-- `\Sitting[era]{name}{text}` takes the next square from the family panorama.
-  Omit the optional brackets for an undated portrait, as in Jack’s sitting.
+- `\Sitting{name}{caption}` takes the next square from the family panorama.
+  The caption prints in rust italics, whether it gives an era or a longer description.
 
 Click a running title to return to the contents.
 
