@@ -1,7 +1,8 @@
 # [history.dog](https://history.dog/)
 
-The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive follows
-**The Russell Dynasty** through two world wars and a rescue off the Scottish
+From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
+
+Follow **The Russell Dynasty** through two world wars and a rescue off the Scottish
 coast. Dogs often change their names to the name of a human for “professional
 reasons.”
 
@@ -69,7 +70,10 @@ portrait and the original panorama year in the encyclopedia. Piper’s letter su
 
 Use `make archive` to refresh the HTML articles, search and reader.
 [book/web.py](book/web.py) reads the manuscript in order and translates
-the formatting macros. [book/encyclopedia.py](book/encyclopedia.py) builds
+the formatting macros. [About the archive](https://history.dog/#about)
+uses Mickey’s frontispiece from [book/front.tex](book/front.tex) and the
+back-cover quotation in [master.tex](master.tex).
+[book/encyclopedia.py](book/encyclopedia.py) builds
 the directory and a separate page for each dog under [site/wiki/](site/wiki/).
 
 Run `make screenshots` to preview the printable articles in `build/wiki/`.

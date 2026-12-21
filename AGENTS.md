@@ -1,7 +1,11 @@
 # history.dog
 
-The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive is the home
-of The Russell Dynasty. Preserve the names on the photographs.
+Credit The Russell Dynasty in both editions with this exact line,
+including the capital T in “The”.
+
+From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
+
+Preserve the names on the photographs.
 
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
@@ -10,6 +14,9 @@ photographs in include/ directly. Keep the seven illustrated spreads in order
 with a story on each facing page. Use the short-margin signed Petie
 print (sepia-portrait-of-petie-mahan-clegg-1) on the cover. Preserve the
 four explicit lines under Mickey’s frontispiece in book/front.tex.
+The website’s About panel takes that portrait and its caption from
+the frontispiece and Yogi’s closing words from \BackCover in master.tex.
+Keep them out of the four generation thumbnails.
 
 Number the four eras in the order of the \Era calls in master.tex. Give
 each a green and gold title above its opening picture. Use “The Founding

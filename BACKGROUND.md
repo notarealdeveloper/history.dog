@@ -1,6 +1,7 @@
 # The Russell Dynasty
 
-The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive keeps the family papers.
+From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
+
 Dogs often change their names to the name of a human for “professional reasons.”
 Keep each dog’s name as it appears on the print.
 

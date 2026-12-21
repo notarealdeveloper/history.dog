@@ -52,7 +52,7 @@ def source_ids(dog, stories):
 
 
 REPOSITORY = "https://github.com/notarealdeveloper/history.dog"
-ARCHIVE = "Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
+ARCHIVE = "The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
 WORDMARK = ("The Dynamic Read-Writable Free", "Encyclopedic Repository",
             "of the Modern State of Human Knowledge")
 
@@ -145,7 +145,7 @@ def page(title, body, family, *, slug=None):
         </details>
       </nav>
     </div>
-    <p class="byline">From the <a href="../index.html">{ARCHIVE}</a></p>
+    <p class="byline">From <a href="../index.html">{ARCHIVE}</a></p>
     {body}
   </main>
   <aside class="appearance">

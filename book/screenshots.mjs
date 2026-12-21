@@ -172,7 +172,14 @@ async function capture(chrome) {
     const file = join(output,slug);
     const png = Buffer.from(data,'base64');
     save(file+'.png',png);
-    if (clippings[slug]) save('site/plates/'+clippings[slug]+'.png',png);
+    if (clippings[slug]) {
+      const plate = 'site/plates/'+clippings[slug];
+      save(plate+'.png',png);
+      // The first edition linked the WebP directly. Keep those bookmarks current.
+      const webp = await tab('Page.captureScreenshot',{format:'webp',quality:94,
+        captureBeyondViewport:true,clip:{x:0,y:0,width,height:page.height,scale:1}});
+      save(plate+'.webp',Buffer.from(webp.data,'base64'));
+    }
     save(file+'.tex',printLinks(page));
     save(file+'.txt',page.text);
     console.log(slug+' · '+width+' × '+page.height+' at '+scale+'×');

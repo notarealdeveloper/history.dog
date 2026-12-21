@@ -188,7 +188,19 @@ function openPanel(kind,id){
  if(kind==='story'){
    content=reading(id);
  }else if(kind==='about'){
-   content='<h2 id="panel-title">About the archive</h2><p>'+$('#archive-name').textContent+' is the home of <em>The Russell Dynasty</em>.</p><p>Dogs often change their names to the name of a human for “professional reasons.” This accounts for the six surnames on the door. Every member of the dynasty is a Russell.</p><p>The story begins with Petie, the one member of the family who could reasonably have been mistaken for Theodore Roosevelt.</p><p>Real family dogs inspired these imagined photographs. The uniforms, expeditions and service records are inventions. The <a href="wiki/index.html">family encyclopedia</a> is a parody. The names of the generations follow family tradition.</p><h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+storyLink('call',plates.find(it=>it.id==='call').label,stories.call.title);
+   const [words,credit]=bookends.quote;
+   const portrait='plates/'+bookends.portrait;
+   content='<h2 id="panel-title">About the archive</h2>'+
+    '<p><em>The Russell Dynasty</em><br>'+$('#archive-name').textContent+'</p>'+
+    '<figure class="frontispiece"><a href="'+portrait+'" target="_blank" rel="noopener">'+
+    '<img src="'+portrait+'" alt="Mickey in his tweed cap, waistcoat and tie"></a>'+
+    '<figcaption>'+bookends.caption.join('<br>')+'</figcaption></figure>'+
+    '<p>Dogs often change their names to the name of a human for “professional reasons.” This accounts for the six surnames on the door. Every member of the dynasty is a Russell.</p>'+
+    '<p>The story begins with Petie, the one member of the family who could reasonably have been mistaken for Theodore Roosevelt.</p>'+
+    '<p>Real family dogs inspired these imagined photographs. The uniforms, expeditions and service records are inventions. The <a href="wiki/index.html">family encyclopedia</a> is a parody. The names of the generations follow family tradition.</p>'+
+    '<h3>Operation Retriever</h3><p>Three photographs tell the story of a rescue off Scotland in 1944. Start with the phone call and follow the launch out to sea.</p>'+
+    storyLink('call',plates.find(it=>it.id==='call').label,stories.call.title)+
+    '<blockquote><p>'+words+'</p><cite>'+credit+'</cite></blockquote>';
  }else if(kind==='find'){
    content='<h2 id="panel-title">Search the archive</h2><input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
  }
@@ -215,12 +227,16 @@ function runSearch(){
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate?' · '+plate.label:''));
  }
+ if(words.length && matches(['About the archive',...bookends.caption,...bookends.quote].join(' '))){
+  results+='<a class="result" href="#about"><img src="plates/'+bookends.portrait+'" alt=""><span><strong>About the archive</strong><small>Mickey’s portrait and Yogi’s last word</small></span></a>';
+ }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
 }
 function route(){
  const hash=location.hash.slice(1);
  const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
  const id=page>=0?'comics':hash.replace(/^story\//,'');
+ if(hash==='about'){openPanel('about');return}
  if(hash==='find'){openPanel('find');return}
  if(page>=0 || (Object.hasOwn(stories,id) && qid()<0)){
   const paper=stories[id];

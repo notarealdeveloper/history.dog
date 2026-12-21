@@ -1,4 +1,4 @@
-# history.dog — The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
+# history.dog — From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
 
 Tell the history of **The Russell Dynasty** through the photographs
 and papers the family kept. Give them the gravity of one of those nineteenth-century
@@ -72,6 +72,8 @@ he has traded his steel helmet for a tweed cap. Keep the same eyes.
 Use the [other signed print](include/sepia-portrait-of-petie-mahan-clegg-1.png)
 on the book cover. It has less paper below the signature. Set the caption
 on the facing leaf as four lines, exactly as in [book/front.tex](book/front.tex).
+Repeat the facing leaf in [About the archive](https://history.dog/#about).
+Close that panel with Yogi’s back-cover quotation.
 
 ## The Generations
 

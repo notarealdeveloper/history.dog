@@ -18,7 +18,7 @@ check: archive
 
 .PHONY: db
 db:
-	@printf '%s\n' '{"version":1,"kind":"website","title":"The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive","path":"site/index.html","url":"https://history.dog/"}'
+	@printf '%s\n' '{"version":1,"kind":"website","title":"From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive","path":"site/index.html","url":"https://history.dog/"}'
 
 .PHONY: book book-pdf
 book: book-pdf
@@ -32,6 +32,8 @@ book-pdf: screenshots
 .PHONY: screenshots
 screenshots: archive
 	node book/screenshots.mjs
+	@# Refresh reader dimensions if a comic was just typeset at a new size.
+	@if test -n "$$(find site/comics -name '*.png' -newer site/stories.js -print)"; then python3 -B book/web.py; fi
 
 .PHONY: archive
 archive:

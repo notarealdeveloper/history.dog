@@ -7,8 +7,8 @@ from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
-from encyclopedia import WORDMARK, source_ids
-from web import ROOT, mounted_portrait, read_stories
+from encyclopedia import ARCHIVE, WORDMARK, source_ids
+from web import ROOT, bookends, mounted_portrait, read_stories
 
 
 def compact(text):
@@ -35,6 +35,10 @@ for key, number, target in re.findall(r"\\newlabel\{paper:(.*?)\}\{\{\}\{(\d+)\}
     labels[key] = int(number)
 
 home = (site / "index.html").read_text()
+byline = "From " + ARCHIVE
+assert f'id="archive-name">{byline}</span>' in home
+assert byline in pdf_output("pdfinfo")
+assert compact(byline).casefold() in compact(pages[0]).casefold()
 assert home.index('id="display"') < home.index('id="collection"') < home.index('id="papers-title"')
 
 gallery = re.findall(r"\{id:'(\w+)'", (site / "archive.js").read_text())
@@ -137,6 +141,8 @@ for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
         assert f'width:{100 * len(blocks)}%;left:{-100 * position}%' in block
     heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">(.*?)</p>$', block).groups()
     assert unescape(heading) == name and caption.strip() and block.count("<p") == 1
+    if name.startswith("Charles "):
+        assert re.sub("<[^>]+>", "", caption) == "Before the war. Date unknown."
     text = unescape(re.sub("<[^>]+>", " ", block))
     assert compact(text) in compact(spread), name
     assert not re.search(r"\b\d{4}\b", text), name
@@ -182,7 +188,13 @@ for index, comic in enumerate(comics):
     assert f'alt="{escape(comic["alt"])}"' in strips[key], key
     assert destinations[f"comic.{key}.2"] == labels["comics"] + index
     assert f"https://history.dog/#comics/{key}" in urls
-    assert (site / "comics" / f"{key}.png").is_file()
+    image = site / "comics" / f"{key}.png"
+    if "aspectRatio" not in comic:
+        with image.open("rb") as png:
+            width, height = struct.unpack(">II", png.read(24)[16:])
+        assert f'width="{width}" height="{height}"' in strips[key], key
+    else:
+        assert image.is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
 assert "bark softly and carry a big stick" in family["petie"]["sections"]["Portraits"]
@@ -230,6 +242,7 @@ for slug, dog in family.items():
     stem = ROOT / "build/wiki" / slug
     assert images[page] == struct.unpack(">II", stem.with_suffix(".png").read_bytes()[16:24])
     printed = compact(stem.with_suffix(".txt").read_text())
+    assert compact(byline) in printed, slug
     assert compact(" ".join(WORDMARK)) in printed
     html = unescape((site / "wiki" / (slug + ".html")).read_text())
     for paragraph in [dog["lead"], *dog["sections"].values()]:
@@ -243,6 +256,10 @@ for slug, dog in family.items():
     for source in sources:
         assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
 assert next_page == len(pages)-1
+ends = bookends()
+assert (site / "plates" / ends["portrait"]).read_bytes() == (ROOT / "include" / ends["portrait"]).read_bytes()
+assert compact("".join(ends["quote"])) in compact(pages[-2])
+assert ends["caption"] == [line.strip() for line in pages[1].splitlines() if line.strip()][-4:]
 assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
 assert [line.strip() for line in pages[1].splitlines() if line.strip()][-4:] == [
     "Michael Mahan Wilkes, 1923.",

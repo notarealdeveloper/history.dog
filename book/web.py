@@ -6,6 +6,7 @@ alongside their print definitions in master.tex.
 
 import json
 import re
+import struct
 from html import escape
 from pathlib import Path
 from shutil import copyfile
@@ -168,6 +169,13 @@ def comics(source):
                 f'{image} style="aspect-ratio:{page["aspectRatio"]}"></button>'
             )
         else:
+            # Reserve the full page, including any footnote, before a deep
+            # link scrolls past it. A new layout gets its first PNG in Chrome.
+            source = ROOT / "site" / path
+            if source.exists():
+                with source.open("rb") as png:
+                    width, height = struct.unpack(">II", png.read(24)[16:])
+                image += f' width="{width}" height="{height}"'
             art = f'<a href="{path}" target="_blank" rel="noopener">{image}></a>'
         pages.append(page)
         html += (
@@ -247,6 +255,16 @@ def write(path, data):
         path.write_text(data, encoding="utf-8")
 
 
+def bookends():
+    """Read the frontispiece and back cover without adding them to the era list."""
+    front = (ROOT / "book/front.tex").read_text(encoding="utf-8")
+    master = (ROOT / "master.tex").read_text(encoding="utf-8")
+    portrait, caption = re.search(r"\\Frontispiece\{([\w-]+)\}\s*\{([^{}]+)\}", front).groups()
+    quote = re.search(r"^\\BackCover\{([^{}]+)\}\{([^{}]+)\}", master, re.M).groups()
+    return {"portrait": portrait + ".png", "caption": list(map(inline, caption.split(r"\\"))),
+            "quote": list(map(inline, quote))}
+
+
 def main():
     stories = read_stories()
     build = ROOT / "build"
@@ -266,9 +284,12 @@ def main():
             layouts.append(page["id"])
             write(build / (page["id"] + ".html"), layout)
     write(build / "comic-layouts.json", json.dumps(layouts) + "\n")
+    ends = bookends()
+    copyfile(ROOT / "include" / ends["portrait"], ROOT / "site/plates" / ends["portrait"])
     data = json.dumps(stories, ensure_ascii=False, indent=2)
     (ROOT / "site/stories.js").write_text(
-        f"// Generated from the book by book/web.py.\nconst stories = {data};\n", encoding="utf-8"
+        f"// Generated from the book by book/web.py.\nconst bookends = {json.dumps(ends, ensure_ascii=False)};\n"
+        f"const stories = {data};\n", encoding="utf-8"
     )
 
 

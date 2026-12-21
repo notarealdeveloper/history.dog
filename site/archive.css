@@ -250,7 +250,8 @@ summary{color:var(--accent);cursor:pointer}
 .comic-grid span{display:flex;gap:.55em;margin-top:.75em;text-wrap:balance}
 .comic-grid span::before{content:counter(page,decimal-leading-zero);color:var(--accent);font:.75rem/1 var(--mono);margin-top:.42em}
 .comic-grid a>div{display:grid;align-items:center;aspect-ratio:3/4}
-.comic-grid img,.comic-page img{width:100%;aspect-ratio:auto 3/4;background:#e7dfcf;box-shadow:1px 3px 7px #321c112e}
+.comic-grid img,.comic-page img{width:100%;height:auto;background:#e7dfcf;box-shadow:1px 3px 7px #321c112e}
+.comic-grid img{aspect-ratio:auto 3/4}
 .comic-grid img,.comic-page img,.comic-art img{object-fit:cover;object-position:top}
 .comic-grid a:hover img{box-shadow:1px 5px 12px #321c1144}
 #info:has(.comic-page){width:min(900px,95vw)}
@@ -277,3 +278,8 @@ summary{color:var(--accent);cursor:pointer}
 #inside .era-heading+h2{font-size:clamp(1.65rem,4vw,2.2rem);letter-spacing:-.025em}
 @media(max-width:1110px){#eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#eras{grid-template-columns:1fr}#eras div a{padding-block:.5em}}
+
+/* The book’s frontispiece in About the archive. */
+.frontispiece{margin:1.6rem 0;padding:1.5rem 0;border-block:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;gap:1.3rem;container-type:inline-size}
+.frontispiece img{width:12rem;aspect-ratio:1;box-shadow:2px 3px 8px #321c1138;transform:rotate(-2deg)}
+.frontispiece figcaption{text-align:center;color:var(--accent);font:italic min(1rem,5.3cqw)/1.55 var(--body)}

@@ -17,7 +17,7 @@ const family = {
     },
     "lead": "Petie Mahan Clegg was an American explorer and the founding patriarch of The Russell Dynasty. He was the first Jack Russell Terrier in the family known to have sat for a portrait.",
     "sections": {
-      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with letting him out for early hunts.",
+      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw in Union County, North Carolina. He credited the night doorman with letting him out for early hunts.",
       "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine (“Cat”), whose surname is unknown, described the account as metaphorical. In a postscript she objected to the term used to describe her.",
       "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. An advocate of big stick diplomacy, Clegg advised young terriers to “bark softly and carry a big stick.” Archie later depicted Clegg as a banker in “Safe Deposit.”"
     },
@@ -95,7 +95,7 @@ const family = {
     "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell Terrier and First World War diarist from Wilmington, North Carolina. Historians doubt that Wilkes and fellow trench diarist Charles Hancock Mahan ever met.",
     "sections": {
       "Wartime correspondence": "Throughout the war Wilkes carried in his pocket a note Piper had written when they first met. She is believed to have been his fiancée.\n\nHis letter to her repeats a passage from his diary about the sound of his spade striking a soldier. From the soldier’s wallet, Wilkes learned that he had a wife and twin daughters. The letter is signed “Mick” and attributed to Michael “Micky” Clegg Wilkes.",
-      "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nHis family disputes claims that he inspired the Pets.com mascot. They attribute the resemblance to coincidence and insist “that that goddamn puppet was not in any way based on him.”"
+      "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nThe family account reads, “Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey’s presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him.”"
     },
     "references": {
       "lead": [
