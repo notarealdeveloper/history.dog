@@ -60,10 +60,10 @@ const stories = {
     "section": "Operation Retriever"
   },
   "rescue": {
-    "title": "Safe aboard",
+    "title": "A dry towel",
     "image": "three-canine-heroes-safe-aboard-3",
     "caption": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”",
-    "html": "<p>The captain lay flat on the deck, reached over the gunwale and took a firm hold of the back of the jacket. For a moment the two hung there, looking at one another. Then the sea lifted Yogi’s brother the last six inches.</p><p>Yogi found a blanket. He tucked it in at the neck and sat on one corner to keep it from blowing away.</p><p>Whiskers asked the three of them to hold still. For the length of time required to take the photograph, they did.</p><h3>Extract from the launch log</h3><dl class=\"log\"><dt>Brothers recovered</dt><dd>One</dd><dt>Blankets issued</dt><dd>One</dd><dt>Dry blankets returned</dt><dd>None</dd></dl><h3>On returning to port</h3><p>The captain opened the cabin door. Yogi’s brother stood on the threshold for some time, looking up at him. He had never had anybody open it on the first bark.</p><p class=\"source\">The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
+    "html": "<p>Yogi’s brother was safely aboard and wrapped in a blanket when Whiskers took this photograph. As soon as he lowered the camera, Captain Buddy Tillotson got a good look at him.</p><p>“Good God, man, you’re soaked through.”</p><p>Buddy put a towel over the airman’s head and rubbed him briskly. A muffled voice thanked him. He lifted a corner of the towel to see how he was getting on.</p><p>Every hair stood straight up.</p><p>There was a little stove in the cabin. Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other.</p><p>Twice Yogi thought he saw Whiskers make an effort to get up. On each occasion he was merely turning over to have the other side done.</p><p>They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station.</p><p>Yogi caught him by the sleeve.</p><p>“Dammit man, he's been dry for hours! His hair is always like that.”</p><p class=\"source\">The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
     "section": "Operation Retriever"
   },
   "album": {

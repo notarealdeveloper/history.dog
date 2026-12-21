@@ -39,7 +39,7 @@ for key in gallery:
     assert f"https://history.dog/#{key}" in urls
     assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
-for key in ("charles", "piper", "mick", "greatest", "sea"):
+for key in ("charles", "piper", "mick", "greatest", "sea", "rescue"):
     paper = stories[key]
     text = unescape(re.sub("<[^>]+>", " ", paper["html"]))
     start = labels[key] - 1
@@ -55,6 +55,8 @@ for key in ("charles", "piper", "mick", "greatest", "sea"):
         assert "Frankfurter" in text and "The note ends here." in text
     if key == "sea":
         assert "Campbell's Corporation" in text and "source material." in text
+    if key == "rescue":
+        assert "Dammit man, he's been dry for hours! His hair is always like that." in text
     if key == "mick":
         assert "Piper was believed to be his fiancée." in text
 

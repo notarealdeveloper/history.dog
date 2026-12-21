@@ -105,5 +105,9 @@ Buddy’s stolen soup and the editors’ claim about Campbell’s are part of
 the family fiction. Whiskers’s first signal is a flare. The second is
 a tin opener. Yogi’s brother answers only the second.
 
+After the last photograph, Buddy spends the trip home drying Whiskers
+with towels warmed over the cabin stove. Yogi knows the wire-haired
+airman has been dry for hours. Whiskers is quite happy to turn over.
+
 See the [three plates and the family index](site/archive.js) and
 [the account in the book](book/retriever.tex).

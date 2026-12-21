@@ -117,7 +117,7 @@ const family = {
     "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell of the Greatest Generation. An American airman, he was on leave in Scotland with Yogi Clegg Wilkes when a call came through from the North Atlantic.",
     "sections": {
       "Operation Retriever": "Whiskers took the first photograph while Captain Buddy Tillotson was still on the telephone. He went aboard with the captain and Yogi. When a red flare failed to locate the missing dog, Whiskers tried the tin opener on Buddy’s second tin of soup. The response was immediate.",
-      "The three photographs": "Whiskers asked the captain and the two brothers to hold still for the final exposure. All three obliged. His place behind the camera accounts for his absence from every surviving picture of the operation.",
+      "The three photographs": "Whiskers took the final photograph of the captain and the two brothers. On seeing his wiry coat, Buddy spent the voyage home rubbing him dry with warm towels. Whiskers occasionally turned over.",
       "The garden portrait": "In the 1973 garden portrait Whiskers is on the right. In their wartime portraits he occupies the left."
     },
     "sources": [
@@ -145,7 +145,7 @@ const family = {
     "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell who went to sea. He considered flying a perfectly reasonable way of getting from one boat to another. His friend Whiskers Hancock Mahan took to the air.",
     "sections": {
       "Recognition of the signal": "Yogi’s brother lived in the country. When he visited, two short barks and a prolonged third meant that somebody ought to open the screen door. In Scotland in 1944, Yogi heard the end of the third bark over a telephone and identified the caller.",
-      "At the wheel": "Yogi steered Captain Tillotson’s launch to the position written on the captain’s cuff. Remembering how his mother called his brother in from the far pasture, he suggested that Whiskers try the tin opener. The long third bark gave him a bearing. Once his brother was aboard, Yogi tucked a blanket around him and sat on one corner to keep it in place.",
+      "At the wheel": "Yogi steered Captain Tillotson’s launch to the position written on the captain’s cuff. Remembering how his mother called his brother in from the far pasture, he suggested that Whiskers try the tin opener. The long third bark gave him a bearing. Back at the pier Yogi finally persuaded the captain to stop drying Whiskers. He was familiar with the airman’s coat.",
       "Family album": "In the garden portrait Yogi sits on the left. The white blaze down his face distinguishes him from Whiskers."
     },
     "sources": [
@@ -173,7 +173,7 @@ const family = {
     "lead": "Captain Buddy Tillotson commanded the rescue of Yogi Clegg Wilkes’s rural brother off the Scottish coast in 1944. He appears in a Glengarry cap in the photographs taken by Whiskers Hancock Mahan.",
     "sections": {
       "Navigation": "The captain took down the position twice, once on the pad beside the telephone and once on his shirt cuff. The launch proceeded to the position on the cuff.",
-      "Recovery": "Buddy had stolen two tins of Campbell’s soup from Campbell’s headquarters. The crew ate the first. Opening the second brought an answering bark. Buddy spotted the swimmer beside the overturned dinghy and caught him by the jacket. The sea lifted Yogi’s brother the last six inches.",
+      "Recovery": "Buddy had stolen two tins of Campbell’s soup from Campbell’s headquarters. The crew ate the first. Opening the second brought an answering bark. Buddy brought the swimmer aboard and then spent several hours trying to dry the photographer. Yogi eventually explained that Whiskers’s coat always looked like that.",
       "Promotion": "For leading Operation Retriever, the captain was promoted to Golden Retriever. The promotion was made retroactive, which accounts for the title on his birth certificate."
     },
     "sources": [
@@ -201,7 +201,7 @@ const family = {
     "sections": {
       "The screen door": "At home he gave two short barks, paused long enough for someone in the kitchen to put down a cup, then drew out a third. Yogi usually let him finish. Otherwise he finished in the kitchen.",
       "At sea": "A fishing vessel relayed his call. His brother recognized his voice over the telephone. At sea he answered the sound of a tin opener with the same three barks. Captain Buddy Tillotson brought him aboard. In Whiskers’s photograph he is the smiling dog in the blanket.",
-      "Return to port": "When the captain opened the cabin door, the rescued dog stood looking up at him. Nobody had ever opened a door for him on the first bark."
+      "Return to port": "Of the two dogs the captain undertook to dry that afternoon, Yogi’s brother was the only one who had been overboard."
     },
     "sources": [
       "greatest",

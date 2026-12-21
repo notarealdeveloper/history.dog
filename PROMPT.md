@@ -112,6 +112,9 @@ Captain Buddy Tillotson. Let the three photographs tell the rest.
 In [the search at sea](book/retriever.tex) the three dogs share the first
 tin of stolen Campbell’s soup. The sound of opening the second helps them
 find Yogi’s brother. Preserve the editors’ footnote as part of the joke.
+Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
+
+> Dammit man, he's been dry for hours! His hair is always like that.
 
 Give each dog a [family encyclopedia article](book/family.json) in the
 manner of Petie’s clipping. Use a portrait or signature, known facts, a
