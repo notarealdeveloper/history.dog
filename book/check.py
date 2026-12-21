@@ -39,7 +39,7 @@ for key in gallery:
     assert f"https://history.dog/#{key}" in urls
     assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
-for key in ("charles", "piper", "mick", "greatest", "sea", "rescue"):
+for key in ("petie", "charles", "piper", "mick", "greatest", "sea", "rescue"):
     paper = stories[key]
     text = unescape(re.sub("<[^>]+>", " ", paper["html"]))
     start = labels[key] - 1
@@ -51,8 +51,10 @@ for key in ("charles", "piper", "mick", "greatest", "sea", "rescue"):
     for block in re.findall(r"<p[^>]*>(.*?)</p>", paper["html"]):
         expected = unescape(re.sub("<[^>]+>", " ", block))
         assert compact(expected) in compact(spread), (key, expected)
+    if key == "petie":
+        assert "Union County" in text and "contributing to a cookbook" not in text
     if key == "charles":
-        assert "Frankfurter" in text and "The note ends here." in text
+        assert "Frankfurter" in text and text.strip().endswith("The note ends here.")
     if key == "sea":
         assert "Campbell's Corporation" in text and "source material." in text
     if key == "rescue":
@@ -61,7 +63,7 @@ for key in ("charles", "piper", "mick", "greatest", "sea", "rescue"):
         assert "Piper was believed to be his fiancée." in text
 
 album = stories["album"]
-spread = "".join(pages[labels["album"]-1:labels["encyclopedia"]-1])
+spread = "".join(pages[labels["album"]-1:labels["comics"]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 for name, block in zip(album["sitters"], blocks):
@@ -71,9 +73,18 @@ for name, block in zip(album["sitters"], blocks):
     assert not re.search(r"\b\d{4}\b", text), name
 assert not re.search(r"\b\d{4}\b", spread)
 
+comics = stories["comics"]["pages"]
+assert len(comics) == labels["encyclopedia"] - labels["comics"]
+for index, comic in enumerate(comics):
+    key = comic["id"]
+    assert destinations[f"comic.{key}.2"] == labels["comics"] + index
+    assert f"https://history.dog/#comics/{key}" in urls
+    assert (site / "comics" / f"{key}.png").is_file()
+
 family = json.loads((ROOT / "book/family.json").read_text())
 for index, (slug, dog) in enumerate(family.items()):
-    page = labels["encyclopedia"] + index
+    page = labels["encyclopedia"] + 1 + index
+    assert compact(dog["name"]) in compact(pages[labels["encyclopedia"]-1])
     assert destinations[f"wiki.{slug}.2"] == page, slug
     assert f"https://history.dog/wiki/{slug}" in urls
     html = unescape((site / "wiki" / (slug + ".html")).read_text())

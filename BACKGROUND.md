@@ -27,6 +27,11 @@ descriptions of the eras instead.
 | 1998 | Jack | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
 | 2023 | Archie | Narrow white blaze, teal collar, white tag, green field jacket. He inherited an alarming amount of Petie’s judgmental squint. |
 
+Jack was the first creative type in the dynasty. He was absent-minded,
+often getting lost on long walks and needing help to find his way home.
+Archie was another post-war creative type. He never served in the
+military. He drew the other family dogs in his famous *Archie Comics*.
+
 The two loose prints of [Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
 and [Mickey](include/mickeys-1923-jazz-age-portrait.png) come from the first
 album. The long strip comes from the second sitting. The family supplied
@@ -67,10 +72,9 @@ and Mickey as keeper of the keeper of the field diary.
 
 ## The Silent Generation’s papers
 
-[Charles’s undated note](book/charles.tex) is a family adaptation of a
-passage from Erich Maria Remarque’s *All Quiet on the Western Front*.
-Charles is said to have mortally wounded a Dachshund in the trenches.
-He never spoke to his family about it. Keep this account distinct from
+[Charles’s undated note](book/charles.tex) addresses the Dachshund he
+is said to have mortally wounded in the trenches. He never spoke to
+his family about it. Keep this account distinct from
 Mick’s letter about the soldier with a wife and twin girls.
 
 The nameplate reads Michael “Mickey” Mahan Wilkes. The [letter headed
@@ -82,7 +86,7 @@ North Carolina. She was believed to be his fiancée.
 These are the family’s own fictional [encyclopedia pages](site/wiki/index.html).
 Petie’s original clipping follows Roosevelt’s dates. His current entry uses
 the lifespan recorded above. The story of the screen door survives in
-the entries for Yogi and his brother.
+the entries for Yogi and Whiskers.
 
 ## Operation Retriever
 
@@ -95,17 +99,17 @@ Captain Buddy Tillotson commands the launch. His Glengarry cap and tartan
 recall the Scottish origins of Golden Retrievers. The family regards
 “Golden Retriever” as the title he earned for leading this mission.
 
-In 1944 Yogi recognizes the voice of his rural brother over the telephone.
+In 1944 Yogi recognizes his brother Whiskers Hancock Mahan over the telephone.
 Two short barks and a long, indignant third once got him through a screen
 door. This time they bring a rescue launch. Buddy takes the position, Yogi
-steers, and Whiskers takes the photographs. That puts Whiskers behind the
-camera when the captain and Yogi wrap Yogi’s brother in a blanket.
+steers and Whiskers is the smiling airman in the blanket between them in
+the final photograph.
 
 The search borrows the drifting dinghy and engine trouble from Lewis
 Gilbert’s [*The Sea Shall Not Have Them* (1954)](https://www.rottentomatoes.com/m/the-sea-shall-not-have-then).
 Buddy’s stolen soup and the editors’ claim about Campbell’s are part of
-the family fiction. Whiskers’s first signal is a flare. The second is
-a tin opener. Yogi’s brother answers only the second.
+the family fiction. Buddy fires a flare and Yogi tries the tin opener.
+Whiskers answers the second signal and gets the second tin of soup.
 
 After the last photograph, Buddy spends the trip home drying Whiskers
 with towels warmed over the cabin stove. Yogi knows the wire-haired

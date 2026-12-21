@@ -28,6 +28,15 @@ links from stories follow the reading order. In The Silent Generation,
 group the two letters under Mickey’s correspondence. Preserve the different
 names on the portrait and letter. Describe Piper as believed to be his fiancée.
 
+Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
+Retriever, Yogi and Captain Buddy Tillotson rescue Whiskers. Keep a single
+encyclopedia entry for him and retain /wiki/brother as a link to it.
+
+Keep the album headings in the sitters’ full recorded names. The comic
+pages belong to Archie’s post-war work. Keep them separate from the seven
+photographic plates. Use book/comics.tex for the order, titles, image
+descriptions and dialogue. Print and serve the same art from site/comics/.
+
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg and site/wiki/ files. Commit those with their sources.
 Run make test to check the PDF and site before publishing. Use make preview

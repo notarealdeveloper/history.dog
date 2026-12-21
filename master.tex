@@ -170,6 +170,14 @@
         \Size{11.5}{14}#3\par
     \end{minipage}\par\stepcounter{sitting}}
 
+% Each comic fills a page. The web reader also offers the dialogue as text.
+\newcommand{\Comics}[1]{%
+    \clearpage\ListPage{comics}{#1}\renewcommand{\CurrentBook}{#1}}
+\newcommand{\Comic}[4]{%
+    \clearpage\pdfbookmark[2]{#2}{comic.#1}%
+    \noindent\href{https://history.dog/\#comics/#1}{%
+        \image[width=\linewidth,height=.99\textheight,keepaspectratio]{site/comics/#1.png}}\par}
+
 % One encyclopedia article per dog. The portrait window is a square
 % measured from the upper left in units of the source photograph’s width.
 \newcommand{\Portrait}[4]{%
@@ -179,8 +187,18 @@
 \newcommand{\Autograph}[1]{%
     \parbox[c][\linewidth][c]{\linewidth}{\centering\color{pen}\LetterHand\Size{18}{23}Always,\\-#1}}
 \newcommand{\Fact}[2]{\par\smallskip{\sffamily\Size{9}{11}\textbf{#1}\enspace #2\par}}
+% The printed directory follows the same order as the web index.
+\newcommand{\FamilyIndex}[1]{%
+    \Heading{Family index}\Rule\vfill
+    {\centering\begin{minipage}{.4\linewidth}
+        \Portrait{three-canine-heroes-safe-aboard-3}{.32}{.19}{.34}%
+    \end{minipage}\par\smallskip}
+    \Caption{Whiskers Hancock Mahan, 1944.}\vfill
+    #1\vfill}
+\newcommand{\IndexDog}[2]{%
+    \Listing{wiki.#1.2}{#2}{\pageref*{dog:#1}}}
 \newenvironment{Article}[6]{%
-    \clearpage\pdfbookmark[2]{#2}{wiki.#1}%
+    \clearpage\pdfbookmark[2]{#2}{wiki.#1}\label{dog:#1}%
     \noindent\href{https://history.dog/wiki/#1}{{\Size{23}{26}\color{pine}#2}}\par
     \Rule\medskip
     \noindent\begin{minipage}{.645\linewidth}
@@ -231,7 +249,9 @@
 \Size{14}{18}
 \input{book/front}
 \Book{The founding patriarch}
+\begingroup\Size{13}{16}
 \input{book/petie}
+\endgroup
 \Book{The Silent Generation}
 \input{book/diary}
 \input{book/charles}
@@ -245,6 +265,7 @@
 \input{book/retriever}
 \Book{The family album}
 \input{book/album}
+\input{book/comics}
 \clearpage
 \ListPage{encyclopedia}{The family encyclopedia}
 \renewcommand{\CurrentBook}{The family encyclopedia}

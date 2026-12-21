@@ -124,7 +124,8 @@ def main():
                          f'<small>{escape(dog["role"])}</small></span></a>')
     body = '<p class="byline">The family index &amp; biographical articles</p>\n  ' + "\n  ".join(directory)
     write(wiki / "index.html", page("The family encyclopedia", body))
-    write(ROOT / "build/encyclopedia.tex", "\n".join(articles) + "\n")
+    index = "\n".join(rf"    \IndexDog{{{slug}}}{{{tex(dog['name'])}}}" for slug, dog in family.items())
+    write(ROOT / "build/encyclopedia.tex", "\\FamilyIndex{\n" + index + "\n}\n" + "\n".join(articles) + "\n")
     data = json.dumps(family, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
 

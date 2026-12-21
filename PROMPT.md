@@ -58,7 +58,7 @@ he has traded his steel helmet for a tweed cap. Keep the same eyes.
 Keep the [public album](site/index.html) in this order. A visitor should
 be able to enlarge a picture, read its inscription and story as text,
 and find the same dog in another picture through search or the family index.
-For example, follow Whiskers from his flying jacket to his photographs of Operation Retriever.
+For example, follow Whiskers from his flying jacket to the blanket in the last photograph of Operation Retriever.
 
 ### Petie Mahan Clegg
 
@@ -95,7 +95,7 @@ Keep these three photographs together and in order.
 5. [The distress call](include/wartime-canine-rescue-call-1.png).
    The Greatest Generation planning Operation Retriever.
 6. [Full speed ahead](include/canine-rescue-crew-in-rough-seas-2.png).
-   Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.
+   Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.
 7. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
    Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."
 
@@ -103,19 +103,19 @@ Keep these three photographs together and in order.
 
 Keep [Charles’s note](book/charles.tex) with his field diary. The entry
 opens “To the German breed in memoriam” and closes with the possibility
-that the two soldiers could have been brothers. Credit the adaptation.
+that the two soldiers could have been brothers. Close the entry with “The note ends here.”
 
 File [Pipes to Mick](book/piper.tex) and [Mick to Pipes](book/mick.tex)
 under Michael “Mickey” Mahan Wilkes in The Silent Generation. Preserve the
 letters in full, including the line breaks in Piper’s. Keep the attribution
 separate from Mick’s signature.
 
-Open [Air and sea](book/air-and-sea.tex) with Yogi’s rural brother. Give
+Open [Air and sea](book/air-and-sea.tex) with Yogi’s brother, Whiskers Hancock Mahan. Give
 Whiskers and Yogi one sentence apiece and introduce their close buddy,
 Captain Buddy Tillotson. Let the three photographs tell the rest.
-In [the search at sea](book/retriever.tex) the three dogs share the first
+In [the search at sea](book/retriever.tex) Yogi and Buddy share the first
 tin of stolen Campbell’s soup. The sound of opening the second helps them
-find Yogi’s brother. Preserve the editors’ footnote as part of the joke.
+find Whiskers, who gets the second tin. Preserve the editors’ footnote as part of the joke.
 Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
 
 > Dammit man, he's been dry for hours! His hair is always like that.
@@ -124,3 +124,15 @@ Give each dog a [family encyclopedia article](book/family.json) in the
 manner of Petie’s clipping. Use a portrait or signature, known facts, a
 short account of the dog’s part in the story and links back to the evidence.
 Keep Jack and Archie in the family record through their album sittings.
+
+## Archie Comics
+
+Archie never served in the military. Like Jack, he was a creative type.
+His post-war comics put the dogs of The Russell Dynasty into the suburban
+world of four-color American humor comics. Keep the dogs recognizable by
+the same features they have in their portraits. Use four panels to set up
+a familiar bit of family history and give somebody else the last word.
+
+In [the first four pages](book/comics.tex), Charles tries to bank a bone
+with Petie, Mickey and Piper ask Jack to take the long way home, and
+Whiskers, Yogi and Buddy revisit the tin opener and the warm towels.

@@ -208,3 +208,17 @@ summary{color:var(--accent);cursor:pointer}
  #inside .letter p{font-size:1rem}
 }
 #inside .footnote{border-top:1px solid var(--line);padding-top:1em;font:normal .94rem/1.55 var(--body)}
+
+/* Archie’s pages, kept separate from the seven photographic plates. */
+.comic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,30px);counter-reset:page}
+.comic-grid a{counter-increment:page;font:clamp(1.05rem,1.6vw,1.42rem)/1.25 var(--title)}
+.comic-grid span{display:flex;gap:.55em;margin-top:.75em;text-wrap:balance}
+.comic-grid span::before{content:counter(page,decimal-leading-zero);color:var(--accent);font:.75rem/1 var(--mono);margin-top:.42em}
+.comic-grid img,.comic-page img{width:100%;aspect-ratio:auto 3/4;background:#e7dfcf;box-shadow:1px 3px 7px #321c112e}
+.comic-grid a:hover img{box-shadow:1px 5px 12px #321c1144}
+#info:has(.comic-page){width:min(900px,95vw)}
+.comic-page{scroll-margin-top:5.25rem}
+.comic-page>a{display:block;margin:1em 0;cursor:zoom-in}
+@media(max-width:740px){
+ .comic-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.6rem}
+}

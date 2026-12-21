@@ -84,7 +84,7 @@ def letter(source):
 def album(source):
     title, image = re.match(r"\\Album\{(.*?)\}\s*\{(.*?)\}", source).groups()
     html = ""
-    sittings = re.findall(r"\\Sitting(?:\[([^\]]*)\])?\{([^}]*)\}\s*\{([^}]*)\}", source, re.S)
+    sittings = re.findall(r"\\Sitting(?:\[([^\]]*)\])?\{([^}]*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}", source, re.S)
     names = []
     for index, (era, name, text) in enumerate(sittings):
         names.append(plain(name))
@@ -97,11 +97,34 @@ def album(source):
     return "album", {"title": plain(title), "image": image, "sitters": names, "html": html}
 
 
+def comics(source):
+    title = re.match(r"\\Comics\{([^}]+)\}", source)[1]
+    pages = []
+    html = ""
+    for block in re.split(r"^\\Comic(?=\{)", source, flags=re.M)[1:]:
+        key, heading, alt, dialogue = re.fullmatch(
+            r"\{([a-z-]+)\}\{([^}]+)\}\s*\{([^}]+)\}\s*\{(.*)\}", block.strip(), re.S
+        ).groups()
+        path = f"comics/{key}.png"
+        if not (ROOT / "site" / path).is_file():
+            raise FileNotFoundError(path)
+        pages.append({"id": key, "title": plain(heading), "alt": plain(alt)})
+        html += (
+            f'<section class="comic-page"><h3>{inline(heading)}</h3>'
+            f'<a href="{path}" target="_blank" rel="noopener">'
+            f'<img src="{path}" alt="{escape(plain(alt))}"></a>'
+            f'<details><summary>Read the dialogue</summary><p>{inline(dialogue)}</p></details></section>'
+        )
+    return "comics", {"title": plain(title), "pages": pages, "html": html}
+
+
 def papers(source):
     if source.startswith(r"\begin{Letter}"):
         yield letter(source)
     elif source.startswith(r"\Album{"):
         yield album(source)
+    elif source.startswith(r"\Comics{"):
+        yield comics(source)
     elif r"\Chapter{" in source:
         for spread in re.split(r"(?=^\\Plate\{)", source, flags=re.M):
             if not spread.strip():

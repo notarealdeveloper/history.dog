@@ -10,7 +10,7 @@ deploy: archive
 	$(WRANGLER) deploy
 
 check: archive
-	@set -e; cd site; for file in index.html *.js *.css *.svg plates/* fonts/* wiki/*.html; do \
+	@set -e; cd site; for file in index.html *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \

@@ -14,10 +14,10 @@ const items = [
   {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The founding patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:'An explorer, a statesman, and an early advocate of big stick diplomacy. He was repeatedly asked to leave the stick outside.',alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
   {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'Waxhaw, North Carolina',action:'Read the entry',layout:'tall',summary:'A stolen boat, six missing boots, and the only known interruption to the Milwaukee speech. The family’s encyclopedia entry survives in full.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
   {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
-  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea. In 1944 they sailed together under Captain Buddy Tillotson.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
+  {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
   {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
-  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Whiskers H. Mahan en route to the retrieval of Yogi's rural brother.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
-  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around Yogi’s wet but smiling brother.'}
+  {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
+  {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around a wet but smiling Whiskers Hancock Mahan.'}
 ];
 const img = i=>'plates/'+items[i].id+'.webp';
 const title = i=>items[i].title.replace('|',' ');
@@ -71,8 +71,8 @@ function paperIndex(section){
   const name=family[paper.owner||id]?.name || paper.section;
   if(!groups.has(name))groups.set(name,{section:paper.section,links:[]});
   groups.get(name).links.push(paperLink(id));
-  if(id==='album')groups.get(name).links.push('<a href="wiki/index.html">The family encyclopedia</a>');
  }
+ groups.get(stories.album.section)?.links.push('<a href="wiki/index.html">The family encyclopedia</a>');
  return [...groups].map(([name,group])=>{
    const label=section?'':'<small>'+(name===group.section?'The Russell Dynasty':group.section)+'</small>';
    return '<div>'+label+'<h3 class="papers-by">'+name+'</h3>'+group.links.join('')+'</div>';
@@ -80,6 +80,23 @@ function paperIndex(section){
 }
 $('#paper-index').innerHTML=paperIndex();
 $('#total').textContent=String(items.length).padStart(2,'0');
+
+// The shelf and the reader follow the same page order as the book.
+const comicPages=stories.comics?.pages || [];
+if(comicPages.length){
+ $('#comic-title').textContent=stories.comics.title;
+ const grid=$('.comic-grid');
+ for(const page of comicPages){
+  const link=document.createElement('a');
+  link.href='#comics/'+page.id;
+  const image=document.createElement('img');
+  image.loading='lazy';image.alt='';image.src='comics/'+page.id+'.png';
+  const name=document.createElement('span');
+  name.textContent=page.title;
+  link.append(image,name);grid.append(link);
+ }
+ $('#comic-shelf').hidden=false;
+}
 
 function result(i,heading=title(i),description=items[i].category+' · '+items[i].date){
  return '<button class="result" data-goto="'+i+'"><img src="'+img(i)+'" alt=""><span><strong>'+heading+'</strong><small>'+description+'</small></span></button>'
@@ -108,6 +125,9 @@ function reading(id){
  html+='<div class="story-controls">';
  if(it)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
  else if(story.section===stories.silent.section)html+='<a href="#story/silent">The Silent Generation</a>';
+ else if(story.section===stories.album.section){
+  for(const [key,entry] of papers)if(key!==id && entry.section===story.section)html+=paperLink(key);
+ }
  html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
  if(it && index+1<items.length)html+=result(index+1,'Next in the archive',title(index+1));
  return html;
@@ -150,13 +170,19 @@ function runSearch(){
 }
 function route(){
  const hash=location.hash.slice(1);
- const id=hash.replace(/^story\//,'');
+ const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
+ const id=page>=0?'comics':hash.replace(/^story\//,'');
  if(hash==='find'){openPanel('find');return}
- if(Object.hasOwn(stories,id) && readingLink(id)===location.hash){
+ if(page>=0 || (Object.hasOwn(stories,id) && readingLink(id)===location.hash)){
   const paper=stories[id];
   const index=items.findIndex(it=>it.id===id || (!paper.caption && stories[it.id].section===paper.section));
   if(index>=0)select(index,false);
   openPanel('story',id);
+  if(page>=0){
+   const section=inside.querySelectorAll('.comic-page')[page];
+   section.querySelector('a').focus({preventScroll:true});
+   section.scrollIntoView({block:'start'});
+  }
  }else{
   if(info.open)info.close();
   select(Math.max(0,qid()),false);

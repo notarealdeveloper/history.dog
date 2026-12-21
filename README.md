@@ -6,7 +6,8 @@ coast. Dogs often change their names to the name of a human for “professional
 reasons.”
 
 [Read the illustrated book (PDF)](https://github.com/notarealdeveloper/history.dog/releases/latest/download/history-dog.pdf)
-or [browse the family encyclopedia](https://history.dog/wiki/).
+or browse the [family encyclopedia](https://history.dog/wiki/) and
+[Archie’s comics](https://history.dog/#comics).
 
 ## Build the book
 
@@ -53,6 +54,14 @@ the formatting macros. [book/encyclopedia.py](book/encyclopedia.py) builds
 the printed articles and the HTML pages. The generated website is checked
 in so readers can open it directly. Run `make test` with Node.js and Poppler
 to check the PDF text and destinations, article links and JavaScript.
+
+## Add a comic
+
+Put a full-page PNG in [site/comics/](site/comics/). Add a `\Comic` in
+[book/comics.tex](book/comics.tex) with the filename stem, title, short
+description and dialogue. Separate turns with `\par`. The same order
+sets the printed pages, thumbnails and web reader. Each filename gives
+the comic its own link, such as [The Long Way Home](https://history.dog/#comics/the-long-way).
 
 ## Preview the website
 
