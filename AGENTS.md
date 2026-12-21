@@ -69,8 +69,12 @@ Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
 and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
 tennis ball. Keep Petie’s “Ten is balls.” as three words.
 
-Keep the first two panels of “The Long Way Home” in all views. Retain
-the untouched original PNG. In “Supper Time!” the girl in glasses gets
+Keep the masthead and first two panels of “The Long Way Home” intact.
+Use the original in include/ for Piper’s close-up. The black fourth
+panel contains only “[REDACTED]¹”. Keep the magazine footnote below it.
+Edit the last three lines in book/comics.tex and the page layout in
+book/the-long-way.html. Render the complete PNG with `make screenshots`.
+In “Supper Time!” the girl in glasses gets
 the last word about Campbell’s soup.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,

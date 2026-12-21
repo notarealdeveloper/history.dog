@@ -9,6 +9,7 @@ import re
 from html import escape
 from pathlib import Path
 from shutil import copyfile
+from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,13 @@ def plain(text):
 
 def space_sentences(html):
     """Preserve real, wrappable spaces and give sentence boundaries extra room."""
-    return re.sub(r'([.!?][”’"]?) (?=(?:<a [^>]+>)?[A-Z“])', r'\1<span class="sentence-gap"> </span>', html)
+    # Consume tags intact so punctuation inside an alt or title stays plain text.
+    def gap(match):
+        if match[1] is None:
+            return match[0]
+        return match[1] + '<span class="sentence-gap"> </span>'
+
+    return re.sub(r'<[^>]*>|([.!?][”’"]?) (?=(?:<a [^>]+>)?[A-Z“])', gap, html)
 
 
 def inline(text):
@@ -137,9 +144,16 @@ def comics(source):
             r"\{([a-z-]+)\}\{([^}]+)\}\s*\{([^}]+)\}\s*\{(.*)\}", block.strip(), re.S
         ).groups()
         path = f"comics/{key}.png"
-        if not (ROOT / "site" / path).is_file():
-            raise FileNotFoundError(path)
         page = {"id": key, "title": plain(heading), "alt": plain(alt)}
+        layout = ROOT / "book" / f"{key}.html"
+        if layout.exists():
+            # The last three turns supply the lettering on the new row.
+            balloon, redaction, note = map(inline, dialogue.split(r"\par")[-3:])
+            page["layout"] = Template(layout.read_text()).substitute(
+                balloon=balloon.removeprefix("“").removesuffix("”").replace(", ", ",<br>", 1),
+                redaction=redaction, footnote=note)
+        elif not (ROOT / "site" / path).is_file():
+            raise FileNotFoundError(path)
         image = f'<img src="{path}" alt="{escape(plain(alt))}"'
         if height:
             page["aspectRatio"] = f"{width} / {height}"
@@ -241,6 +255,12 @@ def main():
         for snapshot in story.get("snapshots", []):
             filename = snapshot["file"]
             copyfile(ROOT / "include" / filename, ROOT / "site/plates" / filename)
+    layouts = []
+    for page in stories["comics"]["pages"]:
+        if layout := page.pop("layout", None):
+            layouts.append(page["id"])
+            write(build / (page["id"] + ".html"), layout)
+    write(build / "comic-layouts.json", json.dumps(layouts) + "\n")
     data = json.dumps(stories, ensure_ascii=False, indent=2)
     (ROOT / "site/stories.js").write_text(
         f"// Generated from the book by book/web.py.\nconst stories = {data};\n", encoding="utf-8"

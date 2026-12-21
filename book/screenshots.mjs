@@ -108,11 +108,31 @@ async function capture(chrome) {
   const {sessionId} = await send('Target.attachToTarget',{targetId,flatten:true});
   const tab = (method,params) => send(method,params,sessionId);
   await tab('Page.enable');
+  async function openPage(file) {
+    const loaded = receive('Page.loadEventFired');
+    await tab('Page.navigate',{url:pathToFileURL(file).href});
+    await loaded;
+  }
+  // Lay out the comic at the original print's native pixel size.
+  for (const id of JSON.parse(readFileSync('build/comic-layouts.json', 'utf8'))) {
+    await tab('Emulation.setDeviceMetricsOverride',{width:640,height:480,deviceScaleFactor:1,mobile:false});
+    await openPage('build/'+id+'.html');
+    const {result,exceptionDetails} = await tab('Runtime.evaluate',{
+      expression:`(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map(img => img.decode()));
+        return document.body.getBoundingClientRect().toJSON();
+      })()`,awaitPromise:true,returnByValue:true});
+    if (exceptionDetails) throw Error(id+': '+exceptionDetails.exception.description);
+    const {width,height} = result.value;
+    const {data} = await tab('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
+      clip:{x:0,y:0,width,height:Math.ceil(height),scale:1}});
+    save('site/comics/'+id+'.png',Buffer.from(data,'base64'));
+    console.log(id+' · '+width+' × '+Math.ceil(height));
+  }
   await tab('Emulation.setDeviceMetricsOverride',{width,height:640,deviceScaleFactor:scale,mobile:false});
   for (const [slug,dog] of Object.entries(family)) {
-    const loaded = receive('Page.loadEventFired');
-    await tab('Page.navigate',{url:pathToFileURL('site/wiki/'+slug+'.html').href});
-    await loaded;
+    await openPage('site/wiki/'+slug+'.html');
     const {result,exceptionDetails} = await tab('Runtime.evaluate',{
       expression:'('+measure.toString()+')()',awaitPromise:true,returnByValue:true});
     if (exceptionDetails) throw Error(slug+': '+exceptionDetails.exception.description);

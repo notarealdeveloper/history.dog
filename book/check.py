@@ -3,7 +3,7 @@
 import json
 import re
 import struct
-from html import unescape
+from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
@@ -132,7 +132,7 @@ for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
 assert not re.search(r"\b\d{4}\b", spread)
 
 comics = stories["comics"]["pages"]
-assert next(p for p in comics if p["id"] == "the-long-way")["aspectRatio"] == "1086 / 808"
+assert "aspectRatio" not in next(p for p in comics if p["id"] == "the-long-way")
 dialogue = unescape(re.sub("<[^>]+>", "", stories["comics"]["html"]))
 assert "Let’s take the long way." in dialogue and "Campbell’s soup!" in dialogue
 assert "Guys stop it this joke isn't funny." in dialogue and "What took you so long?" not in dialogue
@@ -140,11 +140,29 @@ comic_ids = [page["id"] for page in comics]
 assert comic_ids.index("small-change") == comic_ids.index("safe-deposit") + 1
 sections = re.findall(r'<section class="comic-page">(.*?)</section>', stories["comics"]["html"])
 strips = dict(zip(comic_ids, sections, strict=True))
+ending = [
+    "“I'm so dirty, I was thinking you could... clean my pipes.”",
+    "[REDACTED]¹",
+    "¹ This comic is from the archive of a short lived publication known as Dirty Bitch Magazine.",
+]
+long_way = strips["the-long-way"]
+transcript = re.search(r"<p>(.*)</p>", long_way)[1]
+lines = [unescape(re.sub("<[^>]+>", "", line)).strip() for line in transcript.split("<br>")]
+assert lines[-3:] == ending
+assert lines[:2] == ["“Walk me home, Mickey?”", "“Sure, Pipes!”"]
+assert "Let’s take the long way." in lines[2]
+layout = (ROOT / "build/the-long-way.html").read_text()
+for text in ending:
+    assert text.strip("“”") in " ".join(unescape(re.sub("<[^>]+>", " ", layout)).replace(" .", ".").split())
+source = (ROOT / "include/the-long-way-original.png").read_bytes()
+comic = (site / "comics/the-long-way.png").read_bytes()
+assert comic[16:20] == source[16:20] and comic[20:24] > source[20:24]
 assert "Petie tiptoes away with the steak." in strips["safe-deposit"]
 assert re.findall("“([^”]+)”", strips["small-change"]) == ["Just a ten?", "How do you mean?", "Ten is balls."]
 assert len(comics) == labels["encyclopedia"] - labels["comics"]
 for index, comic in enumerate(comics):
     key = comic["id"]
+    assert f'alt="{escape(comic["alt"])}"' in strips[key], key
     assert destinations[f"comic.{key}.2"] == labels["comics"] + index
     assert f"https://history.dog/#comics/{key}" in urls
     assert (site / "comics" / f"{key}.png").is_file()

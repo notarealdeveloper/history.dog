@@ -87,6 +87,11 @@ from the top and the full image width in pixels. The same order
 sets the printed pages, thumbnails and web reader. Each filename gives
 the comic its own link, such as [The Long Way Home](https://history.dog/#comics/the-long-way).
 
+[The Long Way Home](book/the-long-way.html) combines the original top
+row with a close-up of Piper, a redaction and an editorial footnote.
+Its final three transcript lines supply the lettering. Run `make screenshots`
+to render the [complete page](site/comics/the-long-way.png) for print and web.
+
 ## Preview the website
 
 Run `make preview` with Python 3, then open [the album](http://127.0.0.1:8080/).

@@ -177,8 +177,17 @@ Follow it with [Small Change](site/comics/small-change.png). Buddy puts
 a single tennis ball on the counter. Keep the first panel silent and
 give the last line to Petie.
 
-Show only the first two panels of *The Long Way Home*, ending with Piper’s
-suggestion. In *Supper Time!* keep the Campbell’s soup joke. A girl in
+Keep the masthead and top two panels of [The Long Way Home](include/the-long-way-original.png).
+In the lower left, give Piper a close-up as she says “I'm so dirty, I was
+thinking you could... clean my pipes.” The lower right panel is solid
+black with “[REDACTED]¹” in white. Set this footnote beneath the strip.
+
+> ¹ This comic is from the archive of a short lived publication known as *Dirty Bitch Magazine*.
+
+Use the [page layout](book/the-long-way.html) to typeset the new row
+and the [comic transcript](book/comics.tex) as the lettering source.
+
+In *Supper Time!* keep the Campbell’s soup joke. A girl in
 glasses walks in and says “Guys stop it this joke isn't funny.”
 *Fluff Dry!* revisits the warm towels from Operation Retriever.
 

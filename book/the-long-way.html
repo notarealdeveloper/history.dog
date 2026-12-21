@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The Long Way Home</title>
+<style>
+@font-face{font-family:Lettering;src:url(../site/fonts/DMSans_700Bold.woff)}
+@font-face{font-family:Typewriter;src:url(../site/fonts/DMMono_400Regular.woff)}
+@font-face{font-family:Lora;src:url(../site/fonts/Lora_400Regular.woff)}
+@font-face{font-family:Lora;font-style:italic;src:url(../site/fonts/Lora_400Regular_Italic.woff)}
+body{background:#fff4df;margin:0;color:#191410;width:max-content}
+img{display:block}
+header{height:808px;overflow:hidden}
+main,footer{contain:inline-size}
+main{display:grid;grid-template-columns:515px 1fr;gap:14px;margin:8px;height:610px}
+.piper{position:relative;overflow:hidden}
+.piper::after{content:"";position:absolute;inset:0;border:4px solid #14100d}
+.piper img{position:absolute;top:-918px;left:-33px;width:2596px}
+svg{position:absolute;inset:0}
+.line{position:absolute;top:35px;left:68px;width:379px;text-align:center;
+  font:39px/1.04 Lettering;letter-spacing:-.5px;text-transform:uppercase;
+  transform:skew(-9deg);text-wrap:balance;-webkit-text-stroke:1px}
+.redacted{display:grid;place-items:center;background:#000;color:white;
+  font:62px Typewriter;letter-spacing:.5px;-webkit-text-stroke:1.6px}
+footer{font:30px/1.25 Lora;text-align:center;text-wrap:balance;padding:10px 25px 20px}
+</style>
+<!-- The masthead and opening pair retain their original pixels. The close-up
+     below comes from the left-hand panel of the same print. -->
+<header><img src="../include/the-long-way-original.png" alt="Piper asks Mickey to walk her home."></header>
+<main>
+  <div class="piper">
+    <img src="../include/the-long-way-original.png" alt="Piper with her ice cream cone">
+    <svg viewBox="0 0 515 610" aria-hidden="true">
+      <path fill="#fffcf5" stroke="#17120e" stroke-width="4" d="M 191,220 C 48,214 14,176 14,118 Q 14,9 258,9 C 445,9 501,50 501,118 Q 501,232 235,222 L 207,292 Z"/>
+    </svg>
+    <div class="line">$balloon</div>
+  </div>
+  <div class="redacted">$redaction</div>
+</main>
+<footer>$footnote</footer>
+</html>
