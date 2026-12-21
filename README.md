@@ -163,7 +163,30 @@ For the copy shop, run `make print` with PyMuPDF installed. Print
 flipping on the long edge. Trim to 6 × 8 inches along the crop marks before
 binding at the left. The book has extra space on the binding side.
 
-## Publish
+## Publish on push
+
+Each push to `master` runs [Publish history.dog](https://github.com/notarealdeveloper/history.dog/actions/workflows/deploy.yml).
+The job rebuilds the web reader, tests the editor and deploys the Worker, site
+and committed `history-dog.pdf`. It then compares the public files with the
+build. The job has read-only access to the repository. Keep running `make edition`
+for changes to the printed book and commit the PDF alongside them.
+
+**Connect once** on a laptop with [GitHub CLI](https://cli.github.com/).
+Follow [Cloudflare’s setup instructions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+to get the account ID and a dedicated Edit Cloudflare Workers token. Limit
+the token to the account that owns the Worker and the history.dog zone.
+Run `make connect` in a private terminal. It prompts for missing settings
+through GitHub CLI, leaves existing secrets alone and checks the first deployment.
+Do not share token values in chat, files or command arguments.
+
+Alternatively, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in
+[Actions secrets](https://github.com/notarealdeveloper/history.dog/settings/secrets/actions).
+Then run `make connect` or use **Run workflow** on `master`. Until both
+settings exist, the job only builds and tests. The workflow never posts issues
+and never publishes a GitHub release. Keep the optional reader-submission
+credential in the Worker, separate from these deployment settings.
+
+## Manual publishing
 
 From the checked-out edition, run `make deploy` with Node.js, npm and
 Wrangler access to history.dog. This publishes the Worker, committed site

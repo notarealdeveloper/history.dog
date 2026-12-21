@@ -62,3 +62,7 @@ edition: test
 
 print: book-pdf
 	python3 -B book/letter.py build/history-dog.pdf build/history-dog-letter.pdf
+
+.PHONY: connect
+connect:
+	bash connect.sh
