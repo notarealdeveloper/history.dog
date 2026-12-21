@@ -6,13 +6,23 @@ of The Russell Dynasty. Preserve the names on the photographs.
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
-photographs in include/ directly. Keep the seven plates in gallery order
+photographs in include/ directly. Keep the seven gallery items in order
 with a story on each facing page.
+
+Number the four eras in the order of the \Era calls in master.tex. Give
+each a green and gold title above its opening picture. Use “The Founding
+Patriarch”, “The Silent Generation”, “The Greatest Generation” and “The
+Millenials” with that spelling. Keep the operation and the post-war years
+in the third era. Open the fourth with Jack and Archie. Use blank lines
+for paragraph breaks and keep the ruling of the letters intact.
 
 Put “Six sittings” immediately after the contents to introduce the family.
 Each sitting has a name and one rust-colored italic caption. Use the era
 alone for the first four and the full descriptions for Jack and Archie.
-The sitting order selects consecutive squares from the original strip.
+Use the sitting order for the original strip. A replacement such as
+\Sitting[charlie-before-the-war] takes its own square and advances the
+strip. Charles’s portraits are reconstructions. Historians doubt that
+he and Mickey ever met.
 Keep the original panorama chronology in the individual biographies.
 Keep the generated PDF and TeX intermediates under build/.
 
@@ -26,14 +36,20 @@ Keep credentials, account selection and local authorization profiles outside Git
 
 Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
-Link articles with manuscript IDs so page numbers, web links and the reverse
-links from stories follow the reading order. In The Silent Generation,
+Cite the manuscript IDs under each section in references. Number citations
+in order of first mention. Use the full encyclopedia name from WORDMARK
+in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The
+book uses full browser screenshots with clickable citations. Run
+`make screenshots` to inspect them under build/wiki/.
+
+In The Silent Generation,
 follow Charles with Mickey’s diary, “Dearest Pipes” and then Piper’s note.
 Keep Mickey’s individual trench portrait in the encyclopedia and omit it
 from his diary. Piper wrote the note when they first met. He kept it in
 his pocket throughout the war. Keep the paired trench photograph intact.
 Petie grew up in New York City and visited the family farm near Waxhaw.
-The older clipping and its transcript remain part of the collection.
+Print Petie’s current article in the founding era and point the index back
+to it. The earlier Roosevelt clipping stays in include/ as source material.
 Preserve the different names on Mickey’s portrait and letter. Describe Piper as believed to be his fiancée.
 
 Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
@@ -43,15 +59,19 @@ encyclopedia entry for him and retain /wiki/brother as a link to it.
 Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
 Yogi’s four one-liners there. The first loose print reads “Yogi & Unknown
 female, post-war era.” The garden portrait still reads “Yogi & Whiskers.”
-Publish both with the story and keep the seven gallery plates in order.
+Publish both with the story and keep the seven gallery items in order.
 
 Keep the album headings in the sitters’ full recorded names. The comic
 pages belong to Archie’s post-war work. Keep them separate from the seven
-photographic plates. Use book/comics.tex for the order, titles, image
+gallery items. Use book/comics.tex for the order, titles, image
 descriptions and dialogue. Print and serve the same art from site/comics/.
 Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
 and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
 tennis ball. Keep Petie’s “Ten is balls.” as three words.
+
+Keep the first two panels of “The Long Way Home” in all views. Retain
+the untouched original PNG. In “Supper Time!” the girl in glasses gets
+the last word about Campbell’s soup.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg and site/wiki/ files. Commit those with their sources.

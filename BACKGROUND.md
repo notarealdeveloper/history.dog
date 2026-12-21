@@ -6,7 +6,9 @@ Keep each dog’s name as it appears on the print.
 
 Read alongside the [working prompt](PROMPT.md) and [original requests](ORIGINAL-PROMPTS.md).
 The family album and the war stories tell time differently. Charlie and
-Mickey have separate sittings in the album and share a trench in the war.
+Mickey were hunting in the trenches at about the same time. Historians
+doubt they ever met. No photograph of Charles has turned up, though the
+family thinks they have some somewhere. His two likenesses are reconstructions.
 Keep the family’s own titles, including “The Silent Generation” for WWI.
 
 ## How to recognize the family
@@ -27,10 +29,18 @@ descriptions of the eras instead.
 | 1998 | Jack | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
 | 2023 | Archie | Narrow white blaze, teal collar, white tag, green field jacket. He inherited an alarming amount of Petie’s judgmental squint. |
 
+The strip records the original artwork. For Charlie’s square in “Six sittings”
+use [the pre-war reconstruction](include/charlie-before-the-war.png), with
+wire spectacles, a high collar, a cravat and a sepia finish. The family
+dates Mickey’s sitting to the pets.com era before the crash.
+
 Jack was the first creative type in the dynasty. He was absent-minded,
 often getting lost on long walks and needing help to find his way home.
 Archie was another post-war creative type. He never served in the
-military. He drew the other family dogs in his famous *Archie Comics*.
+military. He drew the family’s personal stories in *Archie Comics* and
+made [a street map](book/millenials.tex) for Jack. The album prints of
+[Jack](include/jack-portrait.png) and [Archie](include/archie-portrait.png)
+open “The Millenials”.
 
 The two loose prints of [Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
 and [Mickey](include/mickeys-1923-jazz-age-portrait.png) come from the first
@@ -118,7 +128,7 @@ After the last photograph, Buddy spends the trip home drying Whiskers
 with towels warmed over the cabin stove. Yogi knows the wire-haired
 airman has been dry for hours. Whiskers is quite happy to turn over.
 
-See the [three plates and the family index](site/archive.js) and
+See the [three photographs and the family index](site/archive.js) and
 [the account in the book](book/retriever.tex).
 
 ## Sunday drives

@@ -43,11 +43,24 @@ Yogi and Whiskers share a sitting. The photographs go from worn sepia through
 black and white to the warm colors of a family album and finally to daylight
 on Archie's face. The handwriting changes hands, too.
 
-In [Six sittings](book/album.tex), keep the original pictures and use the
+In [Six sittings](book/album.tex), use [Charlie before the war](include/charlie-before-the-war.png)
+for the third square. Keep the other five original pictures. Use the
 family’s own era labels for Petie, Mickey, Charlie, and Yogi & Whiskers.
 Use one reddish italic caption per portrait. The first four give only
 the era. Jack and Archie keep their full descriptions in the same style.
-The original years guide the artwork.
+Let Mickey’s caption end “before the crash.” Jack and his mind both
+wander. Archie draws the family’s personal stories.
+
+## Reading order
+
+Open each era with its large title and a Roman numeral in the order
+given in [master.tex](master.tex). Let the paragraphs breathe, with
+extra space after full stops. Keep the two letters on ruled paper.
+
+1. The Founding Patriarch opens with Petie.
+2. The Silent Generation brings together the separate papers of Charles and Mickey.
+3. The Greatest Generation follows Whiskers, Yogi and Buddy through the rescue and their Sunday drives.
+4. The Millenials pairs Jack and Archie in [The way home](book/millenials.tex) before the comics.
 
 Two more prints fill out the family album. In the
 [closer photograph of Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
@@ -69,17 +82,19 @@ Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 1. [The founding patriarch](include/sepia-portrait-of-petie-mahan-clegg-1.png).
    Open with the sepia portrait dated 1898 in his biography. Keep the battered
    campaign hat, neckerchief, monocle and handwritten name in the frame.
-2. [The encyclopedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png).
+2. [The encyclopedia entry](site/wiki/petie.html).
    Tell the story of Petie’s childhood in New York City. His hunting
    stories led many people to suppose he grew up on the farm near Waxhaw.
    Let the night doorman give the game away. Close with the family’s
    extraordinary claim about the founding of the dynasty, including “[sic?]”.
-   Preserve the period clipping and its transcript as the family found them.
+   Use the current article screenshot. Keep [the original clipping](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
+   as a source for the history of this story.
 
 ### Two wars
 
 3. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
-   Charles Mahan wears round spectacles. Michael “Mickey” Mahan Wilkes wears
+   Historians doubt that Charles and Mickey ever met. Both likenesses
+   of Charles are reconstructions. He wears round spectacles. Michael “Mickey” Mahan Wilkes wears
    a muddy helmet. Keep the family caption exactly as printed.
 
    > This generation was known to hunt in trenches and to have endured great hardships.
@@ -129,7 +144,10 @@ Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
 Give each dog a [family encyclopedia article](book/family.json) in the
 manner of Petie’s clipping. Use a portrait or signature, known facts, a
 short account of the dog’s part in the story and links back to the evidence.
-Keep Jack and Archie in the family record through their album sittings.
+Use the name **The Dynamic Read-Writable Free Encyclopedic Repository of the Modern State of Human Knowledge**.
+Give every dog a real /wiki/ page with a neutral lead, an infobox,
+cross-references and numbered sources. Use screenshots of these pages for
+the printed edition. Keep the accounts of the letters and portraits distinct.
 
 ## The post-war years
 
@@ -157,8 +175,10 @@ Follow it with [Small Change](site/comics/small-change.png). Buddy puts
 a single tennis ball on the counter. Keep the first panel silent and
 give the last line to Petie.
 
-Mickey and Piper take the long way home. The last two strips revisit
-the tin opener and the warm towels from Operation Retriever.
+Show only the first two panels of *The Long Way Home*, ending with Piper’s
+suggestion. In *Supper Time!* keep the Campbell’s soup joke. A girl in
+glasses walks in and says “Guys stop it this joke isn't funny.”
+*Fluff Dry!* revisits the warm towels from Operation Retriever.
 
 ## Restoring the individual trench portraits
 
@@ -176,3 +196,16 @@ The result is [Yogi & Unknown female, post-war era.](include/yogi-unknown-female
 The exact prompt follows.
 
 > Edit ONLY the handwritten caption along the bottom margin of this square vintage snapshot. Replace "Yogi & Whiskers" with the following exact text: "Yogi & Unknown female, post-war era." Capital U in Unknown, lowercase f in female, comma after female, hyphen in post-war, period after era, no quotation marks. Keep the entire caption clearly legible in the same thin faded bluish-purple ballpoint cursive handwriting, in a single centered line on the original aged ivory paper, slightly smaller to fit. Preserve the entire photograph above the handwritten margin as exactly as possible including both dogs, faces, clothing, tinted glasses, red headband, 1970s camper van, lighting, proportions, film grain, crop and worn paper edges. Keep the square print and original layout. No other changes.
+
+## Charlie before the war
+
+The built-in image generator used the revised album’s 1948 Charlie portrait
+for [the pre-war reconstruction](include/charlie-before-the-war.png).
+
+> Revise this supplied square portrait of Charlie for an archival family album. Show this EXACT same smooth-haired Jack Russell terrier as he might have been photographed in 1905–1910, before the First World War. Keep his individual face, alert thoughtful dark eyes, asymmetric dark patches, white blaze, little freckles, folded ears, and dignified three-quarter gaze to the left. Retain the idea of small ROUND spectacles, but give him slender Edwardian wire rims instead of the thick modern acetate frames. Replace the 1940s broad pinstripes, lapels, necktie, and tie bar completely. He is a civilian gentleman in a very dark plain wool Edwardian frock coat, a subtle brocade waistcoat, high white starched detachable wing collar, and a neatly knotted dark silk cravat with a tiny pearl stickpin. Leave enough room to see the waistcoat. Absolutely no military dress, hat or props. Looks like a genuine pre-war studio cabinet photograph, rich warm brown sepia platinum print on subtly worn ivory card stock, very fine silver grain and mild edge fading, soft painterly mottled studio backdrop, diffuse north-window light from the upper left. Keep the composition square, a single centered head-and-shoulders photograph with even continuity at all four edges and a pale antique card strip across the bottom one sixth, exactly like the original. Only lettering: the single word “Charlie” centered on that bottom strip, legibly handwritten in flowing dark sepia fountain-pen ink. No dates, logos, other lettering, titles, or extra borders. Fill the entire square with the mounted photograph.
+
+## Supper Time
+
+The built-in image generator revised [Supper Time!](site/comics/supper-time.png).
+
+> Edit the uploaded original four-panel comic page “SUPPER TIME!” by Archie. Preserve the entire title banner, the same 2×2 panel layout, gutters, same characters, bright colors, vintage printed halftone dots, bold inking, style and 3:4 portrait dimensions. Keep the first three panels remarkably faithful, with these precise edits. First panel: retain “WHISKERS IS LATE FOR SUPPER AGAIN!” but the red and white can in Yogi's hands must be recognizable as Campbell's soup. Second panel: Buddy says “SHALL I GO FIND HIM?” Yogi holding the tin opener replies in his balloon “SAVE YOUR LEGS, BUDDY. I’VE GOT CAMPBELL’S SOUP!” Letter CAMPBELL’S with emphasis. Third panel: retain the action of the can opener with “KRRR-CHUNK!” and prominently show the red-and-white can with the full words “Campbell's SOUP” clearly lettered across it, recognizable red and white soup label. Lower right panel: replace the scene with the funny anticlimax of a slightly nerdy human young woman walking into the same turquoise kitchen through the open screen door. She has big round dark-rimmed eyeglasses, a ponytail, a collared blouse under a sweater, a deadpan exasperated expression. She is the focus, walking in, one hand on the door, the other lifted to stop the gag. On opposite edges, Buddy the golden retriever in red plaid with the tam and Yogi the brown-and-white terrier in navy sailor suit turn sheepishly toward her. Absolutely NO shaggy white terrier in this final panel. No occupant in the middle chair. There is exactly ONE large speech balloon with a tail pointing clearly to the human girl's mouth, saying exactly “GUYS STOP IT THIS JOKE ISN’T FUNNY.” Keep this wording and the period. No "What took you so long?" or additional dialogue anywhere. Keep the girl fully human, NOT a dog or dog hybrid. All text professionally lettered in the same bold hand as the original. Preserve the original title SUPPER TIME! and by Archie.
