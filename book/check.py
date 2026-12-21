@@ -113,6 +113,8 @@ spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 assert album["replacements"]["Charles “Charlie” Mahan"] == "charlie-before-the-war.png"
+assert "the family's personal stories in his famous series, Archie Comics." in album["html"]
+assert "He and his mind would often wander on long walks, frequently getting lost and needed some help to get back home." in album["html"]
 assert "Dot Com Bubble, circa pets.com era before the crash." in album["html"]
 for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
     if name in album["replacements"]:
