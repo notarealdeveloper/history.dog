@@ -35,7 +35,9 @@ are kept separately from the public artwork.
 
 ## Petie’s entry in the encyclopedia
 
-Petie Mahan Clegg (1858–1919) was a Jack Russell terrier from Waxhaw,
+Petie’s lifespan is recorded as **Early 1990s (exact date unknown) – Circa 2010 (date unknown)**.
+
+Petie Mahan Clegg was a Jack Russell terrier from Waxhaw,
 North Carolina. The dates and exploits in his [mock Wikipedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
 borrow from Theodore Roosevelt. The article calls Petie an early advocate
 of big stick diplomacy. He was repeatedly asked to leave the stick outside.

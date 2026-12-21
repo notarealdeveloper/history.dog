@@ -56,7 +56,9 @@ be able to enlarge a picture, read its inscription and story as text,
 and find the same dog in another picture through search or the family index.
 For example, follow Whiskers from his flying jacket to his photographs of Operation Retriever.
 
-### Petie Mahan Clegg (1858–1919)
+### Petie Mahan Clegg
+
+Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 
 1. [The founding patriarch](include/sepia-portrait-of-petie-mahan-clegg-1.png).
    Open with the sepia portrait dated 1898 in his biography. Keep the battered
