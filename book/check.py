@@ -40,7 +40,7 @@ for key in gallery:
     assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
 personal = [key for key, paper in stories.items() if paper.get("owner") == "mickey"]
-assert personal == ["mickey", "piper", "mick"]
+assert personal == ["mickey", "mick", "piper"]
 previous = "charles"
 for key in personal:
     assert labels[key] == labels[previous] + 2, key
@@ -73,6 +73,8 @@ for key in (*gallery, "charles", *personal):
     if key == "mickey":
         excerpt = re.search(r'<div class="diary-leaf"><p>(.*?)</p>', paper["html"])[1]
         assert excerpt in stories["mick"]["html"] and "Piper" in text
+        assert "card" not in paper and "in his pocket" in text and "when they first met" in text
+        assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
     if key == "piper":
         assert "Oh, Mickey, you're so fine." in text and "Always," in text
     if key == "mick":

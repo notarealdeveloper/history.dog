@@ -37,29 +37,25 @@ const stories = {
   },
   "charles": {
     "title": "From Charles’s diary",
-    "portrait": "left",
     "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
     "html": "<p>Charles Mahan is said to have mortally wounded a Dachshund in the trenches. Like many men of the Silent Generation, he never told his family about this matter.</p><p>To the German breed in memoriam:</p><p>“Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too. But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response. It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I'd known of your people was your physical resemblance to a Frankfurter. But now, for the first time, I see you are a man like me. I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship. Forgive me, comrade. We always see it too late. Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy? If we threw away these rifles and this uniform, you could be my brother.</p><p>The note ends here.</p>",
     "section": "The Silent Generation"
   },
   "mickey": {
     "title": "From Mickey’s diary",
-    "portrait": "right",
-    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
-    "impression": "piper",
-    "html": "<p>Mickey kept a letter from Piper folded inside his diary. She was a fellow Jack Russell who lived near his childhood home in Wilmington, North Carolina, and was believed to be his fiancée.</p><div class=\"diary-leaf\"><p>That sound. Oh that sound. I fear its memory will never leave me.</p><span aria-hidden=\"true\">Oh, Mickey, you're so fine.</span></div><p class=\"source\">Mickey used these very words in his letter to Pipes. Below them, in reverse, one can just make out the first line of her letter. The ink must still have been damp.</p>",
-    "section": "The Silent Generation",
-    "owner": "mickey"
-  },
-  "piper": {
-    "title": "Pipes to Mick",
-    "html": "<div class=\"letter\"><p>Oh, Mickey, you're so fine.<br>You're so fine, you blow my mind.</p><p>You've been around all night<br>And that's a little long.</p><p>You think you've got the right<br>But I think you've got it wrong.</p><p>Why can't you say goodnight?<br>So you can take me home, Mickey.</p><p>Now when you take me by the—<br>Who's ever gonna know?</p><p>Every time you move, I let a little more show.<br>There's something we can use<br>So don't say no, Mickey.</p><p>So come on and give it to me anyway you can<br>Anyway you want to do it, I'll take it like a man.<br>But please, baby, please<br>Don't leave me in the damp, Mickey.</p><p>Oh, Mickey, what a pity<br>You don't understand?</p><p>You take me by the heart when you take me by the hand.<br>Oh, Mickey, you're so pretty<br>Can't you understand?</p><p>It's guys like you, Mickey<br>Oh, what you do Mickey, do Mickey<br>Don't break my heart, Mickey.</p><p>Always,<br>-Piper</p></div>",
+    "html": "<p>When Mickey wrote home from the trenches, he began his letter “Dearest Pipes.”</p><p>Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina. She was believed to be his fiancée.</p><p>Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met. It began, “Oh, Mickey, you’re so fine.”</p><div class=\"diary-leaf\"><p>That sound. Oh that sound. I fear its memory will never leave me.</p></div><p class=\"source\">Mickey used these very words in his letter to Pipes.</p>",
     "section": "The Silent Generation",
     "owner": "mickey"
   },
   "mick": {
     "title": "Mick to Pipes",
     "html": "<div class=\"letter\"><p>Dearest Pipes,</p><p>By the time this note finds you, I’m afraid I may have succumbed to the boundless cruelty of the German winter. We’ve been confined to the trenches for a fortnight. The Krauts are relentless. One feels that there is not a moment to rest... yet there are long stretches of time in which nothing seems to happen.</p><p>Each day its the same. We’ll kill a couple of theirs; they’ll kill a couple of ours. But one gets the sense that neither side wants the madness to continue. Just last night I killed one of them. He came at me with his bayonet, and without a thought, I felt my spade swing at him, unbidden, as if it were controlled by a dark force somewhere deep within me.</p><p>God, it sliced right through him.</p><p>That sound. Oh that sound. I fear its memory will never leave me. He fell into my lap when it was over. I saw his wallet in the pocket of his uniform, and for some reason... damn the reason... I thought to open it. He had a family. Twin girls, and a wife with a broach hauntingly similar the one your mother left you. I fear I shall not make it home to you, my love. I pray we may we find one another in the afterlife.</p><p>Always,<br>Mick</p></div><p class=\"source\">Michael “Micky” Clegg Wilkes wrote this letter to Piper (surname unknown), a fellow Jack Russell who lived near his childhood home in Wilmington, North Carolina. Piper was believed to be his fiancée.</p>",
+    "section": "The Silent Generation",
+    "owner": "mickey"
+  },
+  "piper": {
+    "title": "Pipes to Mick",
+    "html": "<div class=\"letter\"><p>Oh, Mickey, you're so fine.<br>You're so fine, you blow my mind.</p><p>You've been around all night<br>And that's a little long.</p><p>You think you've got the right<br>But I think you've got it wrong.</p><p>Why can't you say goodnight?<br>So you can take me home, Mickey.</p><p>Now when you take me by the—<br>Who's ever gonna know?</p><p>Every time you move, I let a little more show.<br>There's something we can use<br>So don't say no, Mickey.</p><p>So come on and give it to me anyway you can<br>Anyway you want to do it, I'll take it like a man.<br>But please, baby, please<br>Don't leave me in the damp, Mickey.</p><p>Oh, Mickey, what a pity<br>You don't understand?</p><p>You take me by the heart when you take me by the hand.<br>Oh, Mickey, you're so pretty<br>Can't you understand?</p><p>It's guys like you, Mickey<br>Oh, what you do Mickey, do Mickey<br>Don't break my heart, Mickey.</p><p>Always,<br>-Piper</p></div>",
     "section": "The Silent Generation",
     "owner": "mickey"
   },

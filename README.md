@@ -34,8 +34,7 @@ above it set the type, page layout, contents and links. Edit the prose in
 - `\TrenchPortrait{left}` places one photograph and its original nameplate
   on the restored mount. Use `right` for Mickey. The crop centers
   in [book/web.py](book/web.py) drive both the page and the web reader.
-- `\DiaryLeaf{piper}{text}` sets a handwritten entry and picks up the first
-  line from the named letter as a faint impression.
+- `\DiaryLeaf{text}` sets a handwritten entry on lined paper.
 - `\Quotation{words}{attribution}` sets a quotation. In an encyclopedia article,
   set `quotations` to the story ID to reuse its quotations in order.
 - `\Sitting{name}{caption}` takes the next square from the family panorama.

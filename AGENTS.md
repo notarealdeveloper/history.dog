@@ -28,9 +28,10 @@ Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
 Link articles with manuscript IDs so page numbers, web links and the reverse
 links from stories follow the reading order. In The Silent Generation,
-put Mickey’s portrait, diary entry and both letters directly after Charles.
-Use the original faces and nameplates on complete individual mounts in
-the diaries and encyclopedia. Keep the paired trench photograph intact.
+follow Charles with Mickey’s diary, “Dearest Pipes” and then Piper’s note.
+Keep Mickey’s individual trench portrait in the encyclopedia and omit it
+from his diary. Piper wrote the note when they first met. He kept it in
+his pocket throughout the war. Keep the paired trench photograph intact.
 Petie grew up in New York City and visited the family farm near Waxhaw.
 The older clipping and its transcript remain part of the collection.
 Preserve the different names on Mickey’s portrait and letter. Describe Piper as believed to be his fiancée.

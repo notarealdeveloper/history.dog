@@ -107,11 +107,11 @@ Keep [Charles’s note](book/charles.tex) with his field diary. The entry
 opens “To the German breed in memoriam” and closes with the possibility
 that the two soldiers could have been brothers. Close the entry with “The note ends here.”
 
-Give [Mickey](book/mickey.tex) a matching portrait and a diary entry
-immediately after Charles. Preserve the first line of Piper’s letter
-in reverse as an ink impression on the page.
+[Mickey’s diary](book/mickey.tex) follows Charles’s entry. Save his
+individual portrait for the encyclopedia. He kept in his pocket the
+note that Piper had written him when they first met.
 
-File [Pipes to Mick](book/piper.tex) and [Mick to Pipes](book/mick.tex)
+File [Mick to Pipes](book/mick.tex) before [Pipes to Mick](book/piper.tex)
 under Michael “Mickey” Mahan Wilkes in The Silent Generation. Preserve the
 letters in full, including the line breaks in Piper’s. Keep the attribution
 separate from Mick’s signature.

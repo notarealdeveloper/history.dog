@@ -5,21 +5,22 @@ import re
 from html import escape
 from shutil import copyfile
 
-from web import ROOT, quote_html, read_stories, write
+from web import ROOT, mounted_portrait, quote_html, read_stories, write
 
 
 def tex(text):
     return re.sub(r"([&%#$\{\}_])", r"\\\1", text)
 
 
-def portrait(slug, dog, stories):
-    """Return the same square on the printed page and the web."""
-    if side := stories.get(slug, {}).get("portrait"):
-        return rf"\input{{build/portrait-{side}.tex}}", stories[slug]["card"]
+def portrait(dog, stories):
+    """Return the same portrait on the printed page and the web."""
     if "portrait" not in dog:
         name = dog["name"]
         return rf"\Autograph{{{tex(name)}}}", f'<span class="signature">Always,<br>-{escape(name)}</span>'
     key, *window = dog["portrait"]
+    if key == "silent" and len(window) == 1:
+        side, = window
+        return rf"\input{{build/portrait-{side}.tex}}", mounted_portrait(side)
     filename = key + ".webp"
     if key == "album":
         name, = window
@@ -116,7 +117,7 @@ def main():
     for index, (slug, dog) in enumerate(family.items()):
         if not re.fullmatch("[a-z-]+", slug) or not dog["sources"]:
             raise ValueError(f"Check article ID and sources for {slug}")
-        picture, photo = portrait(slug, dog, stories)
+        picture, photo = portrait(dog, stories)
         articles.extend(article(slug, dog, picture, stories))
         next_id = ids[(index+1) % len(ids)]
         following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'

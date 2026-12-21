@@ -16,6 +16,7 @@
   "charles": {
     "name": "Charles Mahan",
     "role": "Keeper of the field diary",
+    "portrait": ["silent", "left"],
     "facts": {"Also known as": "Charlie", "Service": "Western Front", "Distinguishing feature": "Round spectacles"},
     "lead": "Charles Mahan was a Jack Russell of the Silent Generation. He went hunting in the trenches with Michael “Mickey” Mahan Wilkes.",
     "sections": {
@@ -27,16 +28,17 @@
   "mickey": {
     "name": "Michael “Mickey” Mahan Wilkes",
     "role": "Wartime diarist",
+    "portrait": ["silent", "right"],
     "facts": {"Also known as": "Mick, Micky", "Childhood home": "Wilmington, NC", "Service": "Western Front"},
-    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell who hunted with Charles Mahan in the trenches. He carried a letter from Piper folded inside his diary.",
+    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell who hunted with Charles Mahan in the trenches. Throughout the war he carried in his pocket the note Piper had written him when they first met.",
     "sections": {
       "From the diary": "Mickey wrote of a sound that he feared would stay with him for the rest of his life. In a letter to Pipes he told her what it was.",
       "Letter from the trenches": "The letter signed “Mick” is attributed to Michael “Micky” Clegg Wilkes. He had killed a soldier with his spade. In the man’s wallet he saw his twin girls and his wife. Her brooch resembled one Piper’s mother had left her.",
-      "Wilmington": "Piper lived near his childhood home and was believed to be his fiancée. In her own letter she called him Mickey.",
+      "Wilmington": "Piper lived near his childhood home and was believed to be his fiancée. Her note began, “Oh, Mickey, you’re so fine.”",
       "After the war": "During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.",
       "The pets.com mascot": "Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey's presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him."
     },
-    "sources": ["silent", "mickey", "piper", "mick", "album"]
+    "sources": ["silent", "mickey", "mick", "piper", "album"]
   },
   "piper": {
     "name": "Piper",
@@ -44,11 +46,11 @@
     "facts": {"Surname": "Unknown", "Also known as": "Pipes", "Home": "Wilmington, NC"},
     "lead": "Piper, known to Mick as Pipes, was a Jack Russell who lived near Michael Wilkes’s childhood home in Wilmington, North Carolina. She was believed to be his fiancée.",
     "sections": {
-      "Correspondence": "Piper’s letter to Mickey asks why, having stayed all night, he cannot say goodnight and take her home. Her chief objection to being left outside appears to have been the damp. She signed the letter “Always, -Piper.”",
+      "Correspondence": "When they first met, Piper wrote Mickey a note beginning “Oh, Mickey, you’re so fine.” He kept it in his pocket throughout the war. Her chief objection to being left outside appears to have been the damp. She signed the letter “Always, -Piper.”",
       "The brooch": "Mick’s letter from the trenches opens “Dearest Pipes.” He tells her of a soldier’s wife whose brooch bore a haunting resemblance to the one Piper’s mother left her. His last wish in the letter is that he and Pipes should find each other again.",
       "Names": "Neither letter gives Piper’s surname. She called him Mickey. He signed himself Mick. The family filed his letter under Micky."
     },
-    "sources": ["mickey", "piper", "mick"]
+    "sources": ["mickey", "mick", "piper"]
   },
   "whiskers": {
     "name": "Whiskers Hancock Mahan",

@@ -78,8 +78,10 @@ The nameplate reads Michael “Mickey” Mahan Wilkes. The [letter headed
 “Dearest Pipes”](book/mick.tex) is attributed to Michael “Micky” Clegg
 Wilkes and signed Mick. [Piper](book/piper.tex), surname unknown, was
 a fellow Jack Russell who lived near his childhood home in Wilmington,
-North Carolina. She was believed to be his fiancée. Mickey kept her letter in his diary. His entry
-about the sound he could never forget also appears in “Dearest Pipes.”
+North Carolina. She was believed to be his fiancée. She wrote “Oh, Mickey,
+you’re so fine” when they first met. He carried her note in his pocket
+throughout the war. His diary entry about the sound he could never
+forget also appears in “Dearest Pipes.” Read his letter first.
 
 Mickey’s tweed-cap portrait carries the original 1923 date. The family
 places him in the pets.com era and expressly denies he inspired the mascot.

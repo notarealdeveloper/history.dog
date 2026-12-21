@@ -194,7 +194,6 @@ summary{color:var(--accent);cursor:pointer}
 #inside .letter p+p{margin-top:1.9rem}
 #inside .diary-leaf{clear:both;position:relative;width:min(92%,370px);aspect-ratio:278/214;margin:1.6em auto;container-type:inline-size;box-shadow:2px 2px 3px #34231820;background:linear-gradient(to right,transparent 11%,#90411e48 11% calc(11% + 1px),transparent calc(11% + 1px)),#f4ead1 repeating-linear-gradient(to top,transparent 0 calc(10.75% - 1px),#243e6033 calc(10.75% - 1px) 10.75%)}
 #inside .diary-leaf p{position:absolute;top:13%;left:15%;width:78%;color:#534940;transform:rotate(-1deg);margin:0;font:italic 5.15cqw/8.28cqw var(--body)}
-.diary-leaf span{position:absolute;right:10%;bottom:18%;font:italic 5.4cqw/1.4 var(--body);color:#243e6066;transform:rotate(3deg) scaleX(-1)}
 .portrait-card{display:block;position:relative;aspect-ratio:800/884;background:url(plates/portrait-mount.png) center/100% 100% no-repeat}
 #inside .portrait-card{width:min(220px,65%);margin:1em auto 1.5em}
 .result .portrait-card{width:82px;flex:none}

@@ -90,9 +90,7 @@
     \clearpage\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{12pt}\noindent\ignorespaces}
 
-% The impression comes from the first line of the folded letter.
-\newcommand{\DiaryLeaf}[2]{\Notebook{#2}{\input{build/greeting-#1.tex}}}
-\newcommand{\Notebook}[2]{%
+\newcommand{\DiaryLeaf}[1]{%
     \par\vfill\noindent\makebox[\linewidth]{%
     \begin{tikzpicture}[x=1pt,y=1pt]
         \fill[ink!10!paper] (2,-2) rectangle (280,212);
@@ -102,8 +100,6 @@
         \draw[rust!30!stationery,line width=.55pt] (31,0) -- (31,214);
         \node[anchor=base west,text=ink!85!stationery,text width=213pt,align=left] at (38,163)
             {\LetterHand\Size{16}{23}#1\par};
-        \node[anchor=base east,text=pen!36!stationery,rotate=-3] at (249,66)
-            {\reflectbox{\LetterHand\Size{16}{20}#2}};
     \end{tikzpicture}}\par\vfill}
 
 % Give each half of the 1536 by 1024 print a complete mount.
@@ -289,8 +285,8 @@
 \input{book/charles}
 \begin{PersonalPapers}{mickey}{Michael “Mickey” Mahan Wilkes}
 \input{book/mickey}
-\input{book/piper}
 \input{book/mick}
+\input{book/piper}
 \end{PersonalPapers}
 \Book{The Greatest Generation}
 \input{book/air-and-sea}

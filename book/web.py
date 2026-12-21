@@ -43,11 +43,6 @@ def mounted_portrait(side):
             f'<span class="nameplate" style="--left:{label+64}"></span></span>')
 
 
-def greeting(letter):
-    text = (ROOT / "book" / f"{letter}.tex").read_text(encoding="utf-8")
-    return text.split("\n", 1)[1].lstrip().splitlines()[0]
-
-
 QUOTATION = re.compile(r"\\Quotation\{([^{}]+)\}\{([^{}]+)\}")
 
 
@@ -64,9 +59,8 @@ def paragraphs(body):
 
     body = re.sub(r"\\footnote\{([^{}]*)\}", footnote, body)
     for block in re.split(r"\n\s*\n", body.strip()):
-        if leaf := re.fullmatch(r"\\DiaryLeaf\{([\w-]+)\}\{([^{}]*)\}", block, re.S):
-            yield (f'<div class="diary-leaf"><p>{inline(leaf[2])}</p>'
-                   f'<span aria-hidden="true">{inline(greeting(leaf[1]))}</span></div>')
+        if leaf := re.fullmatch(r"\\DiaryLeaf\{([^{}]*)\}", block, re.S):
+            yield f'<div class="diary-leaf"><p>{inline(leaf[1])}</p></div>'
         elif quotation := QUOTATION.fullmatch(block):
             yield quote_html(*quotation.groups())
         elif block.startswith(r"\Subhead"):
@@ -160,12 +154,9 @@ def papers(source, owner=None):
                 story["image"] = image
                 story["caption"] = plain(caption)
             else:
-                # A diary spread opens with a portrait and an introductory paragraph.
                 key = owner or re.search(r"\\ListPage\{(.*?)\}", opening)[1]
-                story["portrait"] = re.search(r"\\TrenchPortrait\{(left|right)\}", opening)[1]
-                story["card"] = mounted_portrait(story["portrait"])
-                if leaf := re.search(r"\\DiaryLeaf\{([\w-]+)\}", body):
-                    story["impression"] = leaf[1]
+                if portrait := re.search(r"\\TrenchPortrait\{(left|right)\}", opening):
+                    story["card"] = mounted_portrait(portrait[1])
                 body = opening.split("\n\n", 1)[1] + body
             if quotations := QUOTATION.findall(body):
                 story["quotations"] = quotations
@@ -205,12 +196,9 @@ def main():
     stories = read_stories()
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
-    for story in stories.values():
-        if side := story.get("portrait"):
-            photo, label = portrait_offsets(side)
-            write(build / f"portrait-{side}.tex", rf"\PortraitCard{{{photo}}}{{{label}}}" + "\n")
-        if letter := story.get("impression"):
-            write(build / f"greeting-{letter}.tex", greeting(letter) + "%\n")
+    for side in ("left", "right"):
+        photo, label = portrait_offsets(side)
+        write(build / f"portrait-{side}.tex", rf"\PortraitCard{{{photo}}}{{{label}}}" + "\n")
     data = json.dumps(stories, ensure_ascii=False, indent=2)
     (ROOT / "site/stories.js").write_text(
         f"// Generated from the book by book/web.py.\nconst stories = {data};\n", encoding="utf-8"
