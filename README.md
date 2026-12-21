@@ -36,7 +36,7 @@ above it set the type, page layout, contents and links. Edit the prose in
   An optional heading in square brackets after the title appears above the first line in both editions.
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
-  `PersonalPapers` keeps Mickey’s diary and the two letters before Charles.
+  `PersonalPapers` keeps Mickey’s diary and the two letters together after Charles’s diary.
 - `\Diarist{name}{side}` opens a section with a heading and a mounted
   portrait. Use `right` for Mickey and `left` for Charles. The crop centers
   in [book/web.py](book/web.py) drive both the page and the web reader.
@@ -62,8 +62,9 @@ each section a list of manuscript IDs. Their first appearance determines
 the citation numbers. Two newlines in a section start a new paragraph.
 
 For a portrait use the picture ID and the left edge, top edge and side of a
-square as fractions of the image width. For a sitting use the album and its
-caption name, as in `["album", "Jack"]`. The sitting order determines the
+square as fractions of the image width. For a solo sitting use `["album"]`.
+The article name selects its matching heading in *Six sittings*. For a
+shared portrait, add the joint heading as a second value. The sitting order determines the
 portrait and the original panorama year in the encyclopedia. Piper’s letter supplies her signature.
 
 Use `make archive` to refresh the HTML articles, search and reader.
@@ -91,7 +92,9 @@ the comic its own link, such as [The Long Way Home](https://history.dog/#comics/
 
 [The Long Way Home](book/the-long-way.html) combines the original top
 row with a close-up of Piper, a redaction and an editorial footnote.
-Its final three transcript lines supply the lettering. Run `make screenshots`
+Its final three transcript lines supply the lettering. The bubble uses
+[Balsamiq Sans Bold Italic](book/fonts/) to match the round hand lettering.
+Run `make screenshots`
 to render the [complete page](site/comics/the-long-way.png) for print and web.
 
 ## Preview the website

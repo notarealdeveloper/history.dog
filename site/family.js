@@ -43,6 +43,43 @@ const family = {
       "comics"
     ]
   },
+  "charles": {
+    "name": "Charles Hancock Mahan",
+    "role": "First World War diarist",
+    "portrait": [
+      "silent",
+      "left"
+    ],
+    "facts": {
+      "Nickname": "Charlie",
+      "Service": "Western Front",
+      "Generation": "The Silent Generation"
+    },
+    "lead": "Charles Hancock Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
+    "sections": {
+      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
+      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
+    },
+    "references": {
+      "lead": [
+        "silent"
+      ],
+      "War diary": [
+        "charles"
+      ],
+      "Portraits and depictions": [
+        "album",
+        "silent",
+        "comics"
+      ]
+    },
+    "sources": [
+      "silent",
+      "charles",
+      "album",
+      "comics"
+    ]
+  },
   "mickey": {
     "name": "Michael “Mickey” Mahan Wilkes",
     "role": "First World War diarist",
@@ -83,43 +120,6 @@ const family = {
       "comics"
     ]
   },
-  "charles": {
-    "name": "Charles Hancock Mahan",
-    "role": "First World War diarist",
-    "portrait": [
-      "silent",
-      "left"
-    ],
-    "facts": {
-      "Nickname": "Charlie",
-      "Service": "Western Front",
-      "Generation": "The Silent Generation"
-    },
-    "lead": "Charles Hancock Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
-    "sections": {
-      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
-      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
-    },
-    "references": {
-      "lead": [
-        "silent"
-      ],
-      "War diary": [
-        "charles"
-      ],
-      "Portraits and depictions": [
-        "album",
-        "silent",
-        "comics"
-      ]
-    },
-    "sources": [
-      "silent",
-      "charles",
-      "album",
-      "comics"
-    ]
-  },
   "piper": {
     "name": "Piper",
     "role": "Correspondent of Michael Wilkes",
@@ -132,7 +132,7 @@ const family = {
     "sections": {
       "Correspondence": "Piper wrote Wilkes a note when they first met. It begins “Oh, Mickey, you’re so fine” and asks him to take her home. Wilkes carried it in his pocket throughout the First World War.",
       "Letter from the Western Front": "In a letter addressed to “Dearest Pipes,” Wilkes described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.",
-      "In popular culture": "In Archie’s comic strip “The Long Way Home,” Piper takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way. The archive attributes the strip to Dirty Bitch Magazine. Its fourth panel is redacted."
+      "In popular culture": "Archie Hancock Mahan drew Piper as a black-and-white Jack Russell with a pink bow. In “The Long Way Home,” she takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way. The archive attributes the strip to Dirty Bitch Magazine. Its fourth panel is redacted."
     },
     "references": {
       "lead": [
@@ -301,20 +301,19 @@ const family = {
     ]
   },
   "jack": {
-    "name": "Jack",
+    "name": "Jack Hancock Mahan",
     "role": "Subject of the fifth family portrait",
     "portrait": [
-      "album",
-      "Jack"
+      "album"
     ],
     "facts": {
       "Sitting": "1998",
       "Setting": "Living room",
       "Clothing": "Plaid shirt and dark pullover"
     },
-    "lead": "Jack was a Jack Russell Terrier and the subject of the fifth portrait in the family album of The Russell Dynasty. According to the family papers, he was the first member of the dynasty to describe himself as a “creative type.”",
+    "lead": "Jack Hancock Mahan was a Jack Russell Terrier and the subject of the fifth portrait in the family album of The Russell Dynasty. According to the family papers, he was the first member of the dynasty to describe himself as a “creative type.”",
     "sections": {
-      "Walks": "Known for his absent-mindedness, Jack frequently lost his way on long walks and relied on others to direct him home.\n\nThe cartoonist Archie drew a map of their street to help him. Jack returned late that evening. He explained that he had been standing across the street looking at the drawing.",
+      "Walks": "Known for his absent-mindedness, Jack frequently lost his way on long walks and relied on others to direct him home.\n\nThe cartoonist Archie Hancock Mahan drew a map of their street to help him. Jack returned late that evening. He explained that he had been standing across the street looking at the drawing.",
       "Portrait": "Jack appears in profile in a wood-paneled living room. His portrait follows the joint sitting of Yogi Clegg Wilkes and Whiskers Hancock Mahan. It is the last photograph in the panorama dated to the twentieth century."
     },
     "references": {
@@ -334,18 +333,17 @@ const family = {
     ]
   },
   "archie": {
-    "name": "Archie",
+    "name": "Archie Hancock Mahan",
     "role": "Cartoonist and creator of Archie Comics",
     "portrait": [
-      "album",
-      "Archie"
+      "album"
     ],
     "facts": {
       "Sitting": "2023",
       "Occupation": "Cartoonist",
       "Known for": "Archie Comics"
     },
-    "lead": "Archie was a Jack Russell Terrier and cartoonist best known for Archie Comics, a series of comic strips featuring members of The Russell Dynasty. Like Jack, he pursued creative interests in the post-war years. He never served in the military.",
+    "lead": "Archie Hancock Mahan was a Jack Russell Terrier and cartoonist best known for Archie Comics, a series of comic strips featuring members of The Russell Dynasty. Like Jack Hancock Mahan, he pursued creative interests in the post-war years. He never served in the military.",
     "sections": {
       "Archie Comics": "In “Safe Deposit,” Petie Mahan Clegg sneaks away and eats the steak Charles Hancock Mahan has just deposited. In “Small Change,” Captain Buddy Tillotson brings the same banker a tennis ball. “The Long Way Home” depicts Piper and Mickey outside an ice cream parlor.",
       "Adaptations of Operation Retriever": "Two strips draw on the rescue of Whiskers Hancock Mahan. In “Supper Time!” a girl with a bowl cut interrupts an attempt to summon Mahan with a tin of Campbell’s soup. In “Fluff Dry!” Captain Buddy Tillotson spends hours drying Mahan on the deck of the rescue launch. By nightfall Yogi Clegg Wilkes has lost patience with both of them.",

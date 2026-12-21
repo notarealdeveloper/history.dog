@@ -146,6 +146,9 @@ async function capture(chrome) {
     const {result,exceptionDetails} = await tab('Runtime.evaluate',{
       expression:`(async () => {
         await document.fonts.ready;
+        for (const font of document.fonts) {
+          if (font.status === 'error') throw Error('Unable to load comic font '+font.family);
+        }
         await Promise.all([...document.images].map(img => img.decode()));
         return document.body.getBoundingClientRect().toJSON();
       })()`,awaitPromise:true,returnByValue:true});

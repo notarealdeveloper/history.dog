@@ -26,8 +26,8 @@ descriptions of the eras instead.
 | 1923 | Michael “Mickey” Mahan Wilkes | Tweed cap, waistcoat and tie. At the station he looks as if he runs the rail yard. |
 | 1948 | Charles Hancock Mahan, called Charlie | Round glasses and a pinstriped double-breasted suit. Hard light across a black-and-white portrait. |
 | 1973 | Yogi Clegg Wilkes & Whiskers Hancock Mahan | Yogi on the left, smooth cinnamon head and white blaze. Whiskers on the right, shaggy white face. Wide floral collars in warm garden light. |
-| 1998 | Jack | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
-| 2023 | Archie | Narrow white blaze, teal collar, white tag, green field jacket. He inherited an alarming amount of Petie’s judgmental squint. |
+| 1998 | Jack Hancock Mahan | Turned to the left in a wood-paneled living room. Plaid under a dark pullover. Only part of his face was visible in the reference, so some markings are inferred. |
+| 2023 | Archie Hancock Mahan | Narrow white blaze, teal collar, white tag, green field jacket. He inherited an alarming amount of Petie’s judgmental squint. |
 
 The strip records the original artwork. For Charlie’s square in “Six sittings”
 use [the pre-war reconstruction](include/charlie-before-the-war.png), with
@@ -79,9 +79,9 @@ of big stick diplomacy. He was repeatedly asked to leave the stick outside.
 
 ## The Silent Generation’s papers
 
-The mounted portrait of Mickey opens his section opposite his diary.
-Both letters follow. Charles’s portrait and diary come next. The men
-keep their original positions in the paired print.
+Charles Hancock Mahan’s mounted portrait and diary come first.
+Mickey’s portrait and diary follow, then his letter and Piper’s note.
+The men keep their original positions in the paired print.
 
 [Charles’s undated note](book/charles.tex) addresses the Dachshund he
 is said to have mortally wounded in the trenches. He never spoke to

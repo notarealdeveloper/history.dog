@@ -59,7 +59,7 @@ assert "sentence-gap" in stories["charles"]["html"]
 personal = [key for key, paper in stories.items() if paper.get("owner") == "mickey"]
 assert personal == ["mickey", "mick", "piper"]
 previous = "silent"
-for key in (*personal, "charles", "greatest"):
+for key in ("charles", *personal, "greatest"):
     assert labels[key] == labels[previous] + 2, key
     previous = key
 
@@ -189,7 +189,13 @@ assert "bark softly and carry a big stick" in family["petie"]["sections"]["Portr
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
 assert "leave the stick outside" in stories["petie"]["caption"]
 assert family["charles"]["name"] == "Charles Hancock Mahan"
-assert list(family).index("mickey") < list(family).index("charles")
+diarists = [key for key, story in stories.items() if "card" in story]
+assert diarists == ["charles", "mickey"] == [key for key in family if key in diarists]
+for slug in ("jack", "archie"):
+    name = family[slug]["name"]
+    assert name in album["sitters"] and name in stories["millenials"]["html"]
+    assert family[slug]["lead"].startswith(name + " ")
+    assert any(photo["alt"].startswith(name) for photo in stories["millenials"]["snapshots"])
 for name in ("mickey", "charles"):
     side = family[name]["portrait"][1]
     assert stories[name]["card"] == mounted_portrait(side)

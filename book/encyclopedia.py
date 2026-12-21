@@ -23,7 +23,9 @@ def portrait(dog, stories):
         return mounted_portrait(side)
     filename = key + ".webp"
     if key == "album":
-        name, = window
+        # A solo sitting already carries the subject's name. A joint sitting
+        # may supply its shared heading explicitly.
+        name = window[0] if window else dog["name"]
         sitters = stories[key]["sitters"]
         index = sitters.index(name)
         # The encyclopedia keeps the original panorama’s 25-year chronology.

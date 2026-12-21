@@ -38,7 +38,8 @@ Use the [six-panel family photograph, 1898–2023](include/clegg-family-1898-202
 as the guide to faces, handwriting and the passage of time. Start with
 Petie at forty in 1898. Advance the camera twenty-five years at each sitting.
 Dress each sitter as a person of forty or fifty in that year would dress. Read it from left
-to right. Petie Mahan Clegg, Mickey, Charlie, Yogi & Whiskers, Jack, Archie.
+to right. Petie Mahan Clegg, Mickey, Charlie, Yogi & Whiskers,
+Jack Hancock Mahan and Archie Hancock Mahan.
 Yogi and Whiskers share a sitting. The photographs go from worn sepia through
 black and white to the warm colors of a family album and finally to daylight
 on Archie's face. The handwriting changes hands, too.
@@ -58,7 +59,7 @@ given in [master.tex](master.tex). Let the paragraphs breathe, with
 extra space after full stops. Keep the two letters on ruled paper.
 
 1. The Founding Patriarch opens with Petie.
-2. The Silent Generation opens with Mickey’s papers, followed by Charles’s.
+2. The Silent Generation opens with Charles’s diary, followed by Mickey’s papers.
 3. The Greatest Generation follows Whiskers, Yogi and Buddy through the rescue and their Sunday drives.
 4. The Millenials pairs Jack and Archie in [The way home](book/millenials.tex) before the comics.
 
@@ -130,8 +131,12 @@ Keep these three photographs together and in order.
 
 ## The family papers and encyclopedia
 
-Give each diarist his own heading and mounted portrait. Open with
-[Michael “Mickey” Mahan Wilkes](book/mickey.tex). His diary faces
+Give each diarist his own heading and mounted portrait. Begin with
+[Charles Hancock Mahan](book/charles.tex). His entry opens “To the German
+breed in memoriam” and closes with the possibility that the two soldiers
+could have been brothers. Close the entry with “The note ends here.”
+
+Next comes [Michael “Mickey” Mahan Wilkes](book/mickey.tex). His diary faces
 his portrait. He kept in his pocket the note that Piper had written
 him when they first met.
 
@@ -139,11 +144,6 @@ File [Mick to Pipes](book/mick.tex) before [Pipes to Mick](book/piper.tex)
 under Mickey in The Silent Generation. Preserve the letters in full,
 including the line breaks in Piper’s. Keep the attribution separate
 from Mick’s signature.
-
-Follow the correspondence with [Charles Hancock Mahan](book/charles.tex).
-His entry opens “To the German breed in memoriam” and closes with the
-possibility that the two soldiers could have been brothers. Close the
-entry with “The note ends here.”
 
 Open [Air and sea](book/air-and-sea.tex) with Yogi’s brother, Whiskers Hancock Mahan. Give
 Whiskers and Yogi one sentence apiece and introduce their close buddy,
@@ -193,6 +193,8 @@ a single tennis ball on the counter. Keep the first panel silent and
 give the last line to Petie.
 
 Keep the masthead and top two panels of [The Long Way Home](include/the-long-way-original.png).
+Piper is a slender black-and-white Jack Russell with a pink bow and
+green dress. Match the upper balloons’ rounded lettering in her close-up.
 In the lower left, give Piper a close-up as she says “I'm so dirty, I was
 thinking you could... clean my pipes.” The lower right panel is solid
 black with “[REDACTED]¹” in white. Set this footnote beneath the strip.
@@ -328,3 +330,33 @@ Use the literal photographic face from the supplied reference inside
 the cartoon bowl cut. Leave the hair, black shirt, pose, dogs, kitchen
 and lettering as drawn. Only the face was transferred from the photograph.
 The [completed page](site/comics/supper-time.png) is shared by both editions.
+
+### Fluff Dry, sunset revision
+
+Use the [rescue launch edition](https://github.com/notarealdeveloper/history.dog/blob/0e7efa7e15ac9be06ebb485c1c1584ae034b4b9e/site/comics/fluff-dry.png)
+as the reference for the [finished strip](site/comics/fluff-dry.png).
+
+> Edit this exact 3:4 comic page “FLUFF DRY! by Archie” with the smallest possible changes. Keep its full header and fourth panel unchanged, the four identical panel frames, the old halftone printing on cream paper, the exact WWII launch deck, pink towels, cabin, and the same beloved cartoon dogs and poses. Change ONLY the time of day and the dialogue in the FIRST THREE panels. Make the sky, sea and deck visibly darker at each step in reading order.
+>
+> 1. Upper left. Sunset is ALREADY happening. Orange sun halfway below the ocean horizon just left of Buddy, warm peach sky and amber light on the wet deck. Buddy the golden retriever on the LEFT in his black cap with red pompom wraps wet little Whiskers in a pink towel. Buddy's oval balloon says exactly “HOLD STILL WHISKERS” in the same bold black hand lettering.
+> 2. Upper right. The sun has COMPLETELY disappeared below the horizon. Vermilion sliver of afterglow, purple twilight overhead, darker blue ocean, purple shadows. Keep Buddy lifting the towel above the fluffy white terrier. Remove the entire PFOOF sound effect and replace it with a simple cream oval speech balloon with a tail pointing down LEFT directly at Buddy's mouth. The only text is “NOT DONE YET”.
+> 3. Lower left. Late evening, dark indigo sky with scattered stars, dark navy water, golden lit portholes, cool shadows on the deck. No sun visible. Whiskers lies on his back silently as in the reference. Buddy is STILL drying him. Replace the old balloon entirely with one oval speech balloon reading “BE PATIENT” and its tail pointing LEFT to the GOLDEN RETRIEVER Buddy in the black hat, NOT the dog on his back.
+> 4. Lower right. Preserve the original night panel exactly as drawn, Yogi the sailor on the RIGHT shouting “BUDDY! HE’S BEEN DRY FOR HOURS! HIS HAIR IS ALWAYS LIKE THAT!” at the two dogs.
+>
+> Only Buddy speaks in panels one through three. No other lettering, time captions, sound effects, extra animals, or changes to faces, uniforms, masthead or composition. Keep all four edges of the page and all lettering visible.
+
+### Piper in The Long Way Home
+
+The built-in image generator revised the [source strip](https://github.com/notarealdeveloper/history.dog/blob/8db52ca6f182be083867f0233608e109d1dc1997/include/the-long-way-original.png)
+in three passes. The [revised print](include/the-long-way-original.png)
+supplies the masthead, top row and the close-up in the
+[finished page](site/comics/the-long-way.png). The final dialogue comes
+from the manuscript. The original lower row stays out of both editions.
+
+> Precise character design edit of the supplied vintage funny-animal comic page “The Long Way Home”. Change only Piper, the adult female Jack Russell wearing the PINK BOW and a GREEN DRESS, in all her appearances. Give Piper a distinctly BLACK AND WHITE smooth-haired Jack Russell coat. Replace ALL her ginger fur with rich soft ink-black on both of her folded ears and the same patch framing her eye, leaving her white blaze, gleaming expressive eyes with fine lashes, white face, muzzle, neck and paws. Subtle blue-black halftone highlights in her black fur. There must be no brown or tan on Piper. Keep her pretty and charming with a slightly slimmer, graceful build, narrower shoulders, slender arms and a trim silhouette in the same modest vintage green dress with white collar, puff sleeves and belt. Preserve her delighted sidelong glance and her smile. Keep her pose and the position and size of her head, eyes, bow and ice cream EXACTLY aligned with the original, especially the upper left panel which will also supply a close-up.
+>
+> Piper appears FOUR times, at far RIGHT of the yellow title banner, on the LEFT holding the ice cream in panel one, taking Mickey’s arm at LEFT in panel two, and as the small figure at bottom right next to Mickey. Ensure her consistent BLACK AND WHITE markings and bright pink bow throughout. Don't change Mickey (keep his original tan and white face and red cardigan), Jack, any other artwork, dialogue, text, ice cream shop, background, or framing. Match original 1086 by 1448 layout precisely. Same masthead and red lettering “THE LONG WAY HOME by Archie”, same black lettered balloons, poses, bold ink outlines, delicate halftone and warm printed paper. Return the entire 3:4 portrait page edge to edge with all four panels and all borders visible.
+
+> Only refine the silhouette of Piper in the two main upper panels of this full 1086 x 1448 vintage comic. Piper is the adult black-and-white Jack Russell woman on the LEFT of both panels in a mint-green dress and pink bow. Redraw her with a visibly leaner, more slender, light and graceful figure. Give her narrower upper arms, shoulders and torso, petite cap sleeves, more slender neck and trim belted dress, keeping her skirt modest and flared. Leave open air around her arms and between her torso and Mickey, so the slimmer silhouette reads at a glance. Keep the proportions natural and the design sweet and charming. Maintain exactly the same expression on her beautiful black-and-white terrier face, black patch, white blaze, black floppy ears, pink bow, stylish long eyelashes, stance, gaze, dress style and ice cream. Especially keep her face in the SAME place relative to the frame. No other changes. Keep Mickey intact and exactly as drawn, in the same location. Preserve the header, all lettering, balloons and line breaks, borders, lower two panels, vintage printed halftones, ice cream parlor background and the full 3:4 page.
+
+> Tiny repair to the top RIGHT story panel ONLY of this vertical comic page. Just underneath the balloon "LET'S TAKE THE LONG WAY." Piper in the pink bow has her paw on Mickey's red sleeve but the arm is disconnected. Draw the missing slim WHITE arm from Piper's little GREEN sleeve on the viewer's right through the crook of Mickey's red elbow, so they are walking arm-in-arm and she is clearly holding his arm. The arm should extend from her sleeve diagonally down and to the right behind his elbow and up, and leave her small white paw on his red sleeve as now. Make this one tiny connection in the gap between her sleeve and his arm. Absolutely preserve Piper's slim proportions, black-and-white coat, pink bow, Mickey and his cap, all expressions, other characters, balloons, ink, vintage halftones, frame and lettering. No other changes anywhere. Return the entire same 3:4 page with the same pixel layout.

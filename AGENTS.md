@@ -15,7 +15,9 @@ Number the four eras in the order of the \Era calls in master.tex. Give
 each a green and gold title above its opening picture. Use “The Founding
 Patriarch”, “The Silent Generation”, “The Greatest Generation” and “The
 Millenials” with that spelling. Keep the operation and the post-war years
-in the third era. Open the fourth with Jack and Archie. Use blank lines
+in the third era. Open the fourth with Jack Hancock Mahan and Archie
+Hancock Mahan. Keep the signed prints and Archie’s byline in their
+familiar short forms. Use blank lines
 for paragraph breaks and keep the ruling of the letters intact.
 
 Put “Six sittings” immediately after the contents to introduce the family.
@@ -52,9 +54,9 @@ in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The
 book uses full browser screenshots with clickable citations. Run
 `make screenshots` to inspect them under build/wiki/.
 
-In The Silent Generation, lead with Mickey’s full name and mounted
-portrait, his diary, “Dearest Pipes” and then Piper’s note. Charles Hancock Mahan’s
-own portrait and diary follow. Use \Diarist for both openings. Keep
+In The Silent Generation, lead with Charles Hancock Mahan’s portrait and
+diary. Follow with Mickey’s mounted portrait and diary, “Dearest Pipes”
+and then Piper’s note. Use \Diarist for both openings. Keep
 the paired trench photograph intact. Piper wrote the note when they
 first met. Mickey kept it in his pocket throughout the war.
 Petie grew up in New York City and visited the family farm near Waxhaw.
@@ -83,8 +85,10 @@ Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
 and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
 tennis ball. Keep Petie’s “Ten is balls.” as three words.
 
-Keep the masthead and first two panels of “The Long Way Home” intact.
-Use the original in include/ for Piper’s close-up. The black fourth
+Piper is a slender black-and-white Jack Russell with a pink bow and
+green dress in “The Long Way Home”. Keep the masthead and opening pair
+together. Use the same print in include/ for her close-up. Match the
+hand lettering with Balsamiq Sans Bold Italic. The black fourth
 panel contains only “[REDACTED]¹”. Keep the magazine footnote below it.
 Edit the last three lines in book/comics.tex and the page layout in
 book/the-long-way.html. Render the complete PNG with `make screenshots`.
