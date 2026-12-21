@@ -140,6 +140,12 @@ comic_ids = [page["id"] for page in comics]
 assert comic_ids.index("small-change") == comic_ids.index("safe-deposit") + 1
 sections = re.findall(r'<section class="comic-page">(.*?)</section>', stories["comics"]["html"])
 strips = dict(zip(comic_ids, sections, strict=True))
+assert "bowl cut" in strips["supper-time"] and "girl in glasses" not in strips["supper-time"]
+assert "rescue launch" in strips["fluff-dry"] and "backyard" not in strips["fluff-dry"]
+assert re.findall("“([^”]+)”", re.sub("<[^>]+>", "", strips["fluff-dry"])) == [
+    "Hold still, Whiskers!", "Could you do this side again?",
+    "Buddy! He’s been dry for hours! His hair is always like that!",
+]
 ending = [
     "“I'm so dirty, I was thinking you could... clean my pipes.”",
     "[REDACTED]¹",
