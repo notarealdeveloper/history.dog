@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>History.dog — The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</title>
-<meta name="description" content="A family history in seven pictures, from the adventures of Petie Mahan Clegg to the Scottish coast and Operation Retriever.">
+<meta name="description" content="Four generations of the Russell Dynasty, from Petie Mahan Clegg to Jack and Archie.">
 <meta name="theme-color" content="#f6f1e6">
 <meta property="og:title" content="History.dog — The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive">
 <meta property="og:description" content="A largely uncorroborated history of a very distinguished family of dogs.">
@@ -34,7 +34,7 @@
 <header class="mast wrap">
   <a class="brand" href="#petie" aria-label="History.dog home"><img src="terrier.svg" alt="">history<span>.</span>dog</a>
   <nav class="nav" id="primary" aria-label="Main navigation">
-    <a href="#collection" class="current" id="go-collection">Collection</a>
+    <a href="#collection" class="current" id="go-collection">The Generations</a>
     <a href="wiki/index.html">Family index</a>
     <button data-panel="about">About</button>
   </nav>
@@ -44,7 +44,7 @@
   </div>
 </header>
 <main class="wrap">
- <section class="feature" aria-label="Featured archive item" aria-roledescription="carousel">
+ <section class="feature" aria-label="Featured generation" aria-roledescription="carousel">
  <div class="intro">
    <div class="eyebrow" id="category">The Founding Patriarch</div>
    <h1 id="title" aria-live="polite">Petie Mahan<br>Clegg</h1>
@@ -57,7 +57,7 @@
  </div>
  <div class="display" id="display">
    <button class="mount" id="mount" aria-label="Enlarge photograph">
-     <img id="plate" fetchpriority="high" src="plates/petie.webp" alt="Petie Mahan Clegg in his battered campaign hat and monocle">
+     <span id="plate"><img fetchpriority="high" src="plates/petie.webp" alt="Petie Mahan Clegg in his battered campaign hat and monocle"></span>
      <span class="magnify"><svg class="ico"><use href="#zoom"/></svg></span>
    </button>
    <div class="stamp" aria-hidden="true">
@@ -78,11 +78,11 @@
  </div>
  </section>
  <section class="gallery" id="collection" aria-labelledby="col-title">
-   <div class="bar"><h2 id="col-title">The collection</h2><span class="divider"></span>
+   <div class="bar"><h2 id="col-title">The Generations</h2><span class="divider"></span>
     <div class="controls">
      <span class="count"><span id="which">01</span> / <span id="total"></span></span>
-     <button class="step" id="prev" aria-label="Previous item"><svg class="ico"><use href="#left"/></svg></button>
-     <button class="step" id="next" aria-label="Next item"><svg class="ico"><use href="#right"/></svg></button>
+     <button class="step" id="prev" aria-label="Previous generation"><svg class="ico"><use href="#left"/></svg></button>
+     <button class="step" id="next" aria-label="Next generation"><svg class="ico"><use href="#right"/></svg></button>
     </div>
    </div>
    <div class="film" id="film"></div>
@@ -91,8 +91,7 @@
   <div class="bar"><h2 id="papers-title">The family papers</h2><span class="divider"></span>
    <a class="book-link" href="https://github.com/notarealdeveloper/history.dog/releases/latest/download/history-dog.pdf"><svg class="ico"><use href="#book"/></svg>Book (PDF)</a>
   </div>
-  <nav aria-label="Eras"><ol id="eras"></ol></nav>
-  <div class="paper-index" id="paper-index"></div>
+  <nav aria-labelledby="papers-title"><ol id="eras"></ol></nav>
  </section>
  <section class="papers" id="comic-shelf" aria-labelledby="comic-title" hidden>
   <div class="bar"><h2 id="comic-title"></h2><span class="divider"></span>
@@ -108,7 +107,7 @@
  <div class="comic-art" tabindex="0"></div>
 </dialog>
 <dialog id="viewer" aria-label="Image viewer">
- <div class="viewer-bar"><strong id="v-title"></strong><button id="toggle-zoom" aria-label="Zoom in" title="Zoom in"><svg class="ico"><use href="#zoom"/></svg></button><a id="save-photo" download>Download</a><button class="dismiss" aria-label="Close image"><svg class="ico"><use href="#close"/></svg></button></div>
+ <div class="viewer-bar"><strong id="v-title"></strong><button id="toggle-zoom" aria-label="Zoom in" title="Zoom in"><svg class="ico"><use href="#zoom"/></svg></button><span id="save-photo" aria-label="Download photographs"></span><button class="dismiss" aria-label="Close image"><svg class="ico"><use href="#close"/></svg></button></div>
  <div class="view-area"><img alt="" id="big"></div>
  <div class="v-nav"><button class="step" id="prev-big" aria-label="Previous image"><svg class="ico"><use href="#left"/></svg></button><span id="v-count"></span><button class="step" id="next-big" aria-label="Next image"><svg class="ico"><use href="#right"/></svg></button></div>
 </dialog>

@@ -22,7 +22,7 @@ a:hover,button:hover{text-decoration:underline}
 .wordmark svg{width:65px;flex:none}
 .wordmark span span{display:block;font:small-caps 19px/1.06 var(--book-serif);letter-spacing:.15px}
 .wordmark span span:nth-child(2){font-size:21px}
-.wordmark span span:last-child{font:14px/1.2 var(--book-serif);letter-spacing:0}
+.wordmark span span:last-child{margin-top:.35em;font:14px/1.2 var(--book-serif);letter-spacing:0}
 .wiki-links{display:flex;gap:1rem;margin-left:auto;white-space:nowrap}
 .article-search{margin-left:2rem;display:flex;flex:1;max-width:495px;position:relative}
 .article-search input,.article-search button{height:34px;padding:0 13px;border:1px solid var(--border);color:var(--text);border-radius:2px 0 0 2px}

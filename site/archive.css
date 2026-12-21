@@ -179,15 +179,10 @@ dialog::backdrop{background:#1d160ec2}
 .papers{margin-bottom:3rem}
 .book-link,#inside a:not(.result){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .book-link{display:flex;align-items:center;gap:.5em;font-weight:bold}
-.paper-index{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5rem}
-@media(max-width:1050px){.paper-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
 blockquote{text-align:center;margin:2rem auto}
 blockquote p,#inside blockquote p{font:italic 1.8rem/1.35 var(--title);margin-bottom:.3em}
 blockquote cite{font:1rem/1.4 var(--body)}
-.paper-index h3{font:1.3rem/1.25 var(--title);margin-bottom:.55em}
-.paper-index a{display:block;width:fit-content;padding:.27em 0;color:var(--accent)}
-.paper-index a:hover,.book-link:hover{text-decoration:underline}
-.paper-index small{font:.76rem/1.4 var(--mono);color:var(--quiet);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:.5em}
+.book-link:hover{text-decoration:underline}
 #inside .story-controls a{display:flex;align-items:center}
 #inside details{padding:12px 0;border-block:1px solid var(--line);margin:18px 0}
 summary{color:var(--accent);cursor:pointer}
@@ -225,8 +220,6 @@ summary{color:var(--accent);cursor:pointer}
 #inside .sitting h3{margin:0}
 #inside .sitting .sitting-caption{margin:.3em 0;color:var(--accent);font:italic 1rem/1.4 var(--body);text-wrap:balance}
 @media(max-width:740px){
- .paper-index{grid-template-columns:1fr;gap:1rem}
- .paper-index>div+div{border-top:1px solid var(--line);padding-top:1.3rem}
  .book-link{font-size:.87rem}
  .album-print{width:5.5rem}
  #inside .letter p{font-size:1rem}
@@ -254,11 +247,15 @@ summary{color:var(--accent);cursor:pointer}
 }
 
 /* The four era titles and their numbers follow the manuscript. */
-#eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:2px;padding:0;margin:0 0 2rem;list-style:none;counter-reset:era}
-#eras li{counter-increment:era;display:grid}
-#eras a,.era-heading{color:var(--paper);background:#143b32;text-align:center;text-wrap:balance;font:1.42rem/1.22 var(--title);padding:1rem .8rem 1.2rem}
-#eras a::before,.era-heading::before{display:block;content:"Era " counter(era,upper-roman);font:.79rem/1.2 var(--mono);letter-spacing:.16em;color:#edcc91;text-transform:uppercase;margin:0 auto .65rem;background:linear-gradient(currentColor,currentColor) left center/24% 1px no-repeat,linear-gradient(currentColor,currentColor) right center/24% 1px no-repeat;max-width:11rem}
-#eras a:hover,#eras a:focus-visible{background:#255848}
+#eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:.85rem 2px;padding:0;margin:0;list-style:none;counter-reset:era;text-align:center}
+#eras li{counter-increment:era;display:grid;grid-row:span 2;grid-template-rows:subgrid}
+#eras h3 a,.era-heading{display:block;color:var(--paper);background:#143b32;text-align:center;text-wrap:balance;font:1.42rem/1.22 var(--title);padding:1rem .8rem 1.2rem}
+#eras h3 a{height:100%}
+#eras h3 a::before,.era-heading::before{display:block;content:"Era " counter(era,upper-roman);font:.79rem/1.2 var(--mono);letter-spacing:.16em;color:#edcc91;text-transform:uppercase;margin:0 auto .65rem;background:linear-gradient(currentColor,currentColor) left center/24% 1px no-repeat,linear-gradient(currentColor,currentColor) right center/24% 1px no-repeat;max-width:11rem}
+#eras h3 a:hover,#eras h3 a:focus-visible{background:#255848}
+#eras div a{display:block;width:fit-content;margin:auto;padding:.27em .6em;color:var(--accent)}
+#eras div a:hover{text-decoration:underline;text-underline-offset:4px}
 .era-heading{margin:.4rem 0 1.65rem;font-size:clamp(1.6rem,4vw,2.35rem)}
 #inside .era-heading+h2{font-size:clamp(1.65rem,4vw,2.2rem);letter-spacing:-.025em}
-@media(min-width:740px) and (max-width:1110px){#eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1110px){#eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#eras{grid-template-columns:1fr}#eras div a{padding-block:.5em}}
