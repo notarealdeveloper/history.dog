@@ -16,7 +16,7 @@ def export(directory, key):
         out.write('[\n')
         while through is None or after < through:
             query = '' if through is None else f'?after={after}&through={through}'
-            request = Request(url + query, headers={'Authorization': 'Bearer ' + key})
+            request = Request(url + query, headers={'User-Agent': 'history.dog wiki export', 'Authorization': 'Bearer ' + key})
             with urlopen(request, timeout=60) as response:
                 page = json.load(response)
             if through is None:
