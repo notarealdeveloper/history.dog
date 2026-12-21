@@ -88,6 +88,7 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
         assert "Union County" in text and "contributing to a cookbook" not in text
+        assert paper["caption"].startswith("The first known portrait of Petie Mahan Clegg.")
         assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
     if key == "biography":
         assert "PLATE" not in compact(pages[start]) and "The encyclopedia entry" not in pages[start]
@@ -224,6 +225,11 @@ for slug, dog in family.items():
         assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
 assert next_page == len(pages)-1
 assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
-assert compact("During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.") in compact(pages[1])
+assert [line.strip() for line in pages[1].splitlines() if line.strip()][-4:] == [
+    "Michael Mahan Wilkes, 1923.",
+    "During the stock market bubble",
+    "of the late 1990s before the crash,",
+    "he was known simply as Mickey.",
+]
 
-print(f"Verified {len(gallery)} gallery items in {len(eras)} eras, {len(stories)} papers and {len(family)} encyclopedia articles.")
+print(f"Verified {len(gallery)} illustrated spreads in {len(eras)} eras, {len(stories)} papers and {len(family)} encyclopedia articles.")

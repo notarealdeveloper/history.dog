@@ -6,8 +6,10 @@ of The Russell Dynasty. Preserve the names on the photographs.
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
-photographs in include/ directly. Keep the seven gallery items in order
-with a story on each facing page.
+photographs in include/ directly. Keep the seven illustrated spreads in order
+with a story on each facing page. Use the short-margin signed Petie
+print (sepia-portrait-of-petie-mahan-clegg-1) on the cover. Preserve the
+four explicit lines under Mickey’s frontispiece in book/front.tex.
 
 Number the four eras in the order of the \Era calls in master.tex. Give
 each a green and gold title above its opening picture. Use “The Founding
@@ -34,6 +36,13 @@ Serve history.dog independently using the history-dog Worker in wrangler.jsonc.
 Publish only site/. Keep the terrier mark, favicon, local fonts and licenses.
 Keep credentials, account selection and local authorization profiles outside Git.
 
+Show only the four era openings in “The Generations” above the main
+photograph. Use the manuscript order for the thumbnails, arrow controls,
+full-screen viewer and green headings under “The family papers”. Put
+the links immediately beneath their heading. Pair Jack and Archie in
+the fourth thumbnail. Keep the biography and three rescue photographs
+in the reader with working links from the book and older bookmarks.
+
 Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
 Cite the manuscript IDs under each section in references. Number citations
@@ -43,7 +52,7 @@ book uses full browser screenshots with clickable citations. Run
 `make screenshots` to inspect them under build/wiki/.
 
 In The Silent Generation, lead with Mickey’s full name and mounted
-portrait, his diary, “Dearest Pipes” and then Piper’s note. Charles’s
+portrait, his diary, “Dearest Pipes” and then Piper’s note. Charles Hancock Mahan’s
 own portrait and diary follow. Use \Diarist for both openings. Keep
 the paired trench photograph intact. Piper wrote the note when they
 first met. Mickey kept it in his pocket throughout the war.
@@ -59,11 +68,10 @@ encyclopedia entry for him and retain /wiki/brother as a link to it.
 Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
 Yogi’s four one-liners there. The first loose print reads “Yogi & Unknown
 female, post-war era.” The garden portrait still reads “Yogi & Whiskers.”
-Publish both with the story and keep the seven gallery items in order.
+Publish both with the story.
 
 Keep the album headings in the sitters’ full recorded names. The comic
-pages belong to Archie’s post-war work. Keep them separate from the seven
-gallery items. Use book/comics.tex for the order, titles, image
+pages belong to Archie’s post-war work. Keep them on their own shelf. Use book/comics.tex for the order, titles, image
 descriptions and dialogue. Print and serve the same art from site/comics/.
 Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
 and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
@@ -74,8 +82,11 @@ Use the original in include/ for Piper’s close-up. The black fourth
 panel contains only “[REDACTED]¹”. Keep the magazine footnote below it.
 Edit the last three lines in book/comics.tex and the page layout in
 book/the-long-way.html. Render the complete PNG with `make screenshots`.
-In “Supper Time!” the girl in glasses gets
-the last word about Campbell’s soup.
+In “Supper Time!” the girl with a brown bowl cut and a black T-shirt
+gets the last word about Campbell’s soup. Keep her hand down.
+In “Fluff Dry!” the hours pass on the deck of the wartime rescue launch.
+Whiskers rolls over at sunset and Yogi shouts the last line after dark.
+Keep the original family reference photos outside the public checkout.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg and site/wiki/ files. Commit those with their sources.

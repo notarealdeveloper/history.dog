@@ -13,11 +13,16 @@ const plates = [
 ];
 const papers = Object.entries(stories);
 const openers = papers.filter(([,paper],i)=>paper.era && paper.era!==papers[i-1]?.[1].era);
-const items = openers.map(([id,story])=>plates.find(plate=>plate.id===id) || {
- id, label:story.era, title:story.era.replace(' ','|'), layout:'pair',
- category:family.jack.name+' and '+family.archie.name,
- summary:'Jack had a habit of getting lost on long walks. Archie, who drew the family’s adventures in Archie Comics, drew his friend a map of the way home.'
-});
+// An era can open with a photograph or a pair of album prints.
+const pairs = {
+ millenials:{
+  category:family.jack.name+' and '+family.archie.name,
+  summary:'Jack often got lost on long walks. Archie, who drew the family’s adventures in Archie Comics, drew Jack a map of the way home.'
+ }
+};
+const items = openers.map(([id,{era,snapshots}])=>snapshots
+ ? {id,label:era,title:era.replace(' ','|'),layout:'pair',...pairs[id]}
+ : plates.find(plate=>plate.id===id));
 const picture = id=>'plates/'+id+(stories[id].article?'.png':'.webp');
 function photos(item){
  return stories[item.id].snapshots?.map(({file,alt})=>({src:'plates/'+file,alt}))
@@ -63,7 +68,6 @@ function select(index,write=true,up=false){
  if(it.layout) $('#display').dataset.layout=it.layout; else delete $('#display').dataset.layout;
  if(write){for(const el of [$('.intro'),$('#plate')]){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}}
  tiles.forEach(a=>a.removeAttribute('aria-current'));t.setAttribute('aria-current','true');
- if(film.scrollWidth>film.clientWidth+1)film.scrollLeft+=t.getBoundingClientRect().left-film.getBoundingClientRect().left-(film.clientWidth-t.offsetWidth)/2;
  if(viewer.open)showViewer();
  else if(up&&$('.feature').getBoundingClientRect().top<0)window.scrollTo(0,0);
 }
@@ -130,11 +134,10 @@ function reading(id){
  const it=plates.find(plate=>plate.id===id);
  const owner=family[story.owner];
  $('#panel-label').textContent=story.section;
- const era=openers.findIndex(([key])=>key===id);
  let html='';
- if(era>=0){
+ if(index>=0){
   $('#panel-label').textContent='The Russell Dynasty';
-  html='<div class="era-heading" style="counter-reset:era '+(era+1)+'">'+story.era+'</div>';
+  html='<div class="era-heading" style="counter-reset:era '+(index+1)+'">'+story.era+'</div>';
  }
  html+='<h2 id="panel-title">'+(story.card?family[id].name:story.title)+'</h2>';
  if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
@@ -210,7 +213,7 @@ function runSearch(){
   const plate=plates.find(it=>it.id===id);
   const text=[paper.title,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
-  if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="'+picture(id)+'" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
+  if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate?' · '+plate.label:''));
  }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
 }
@@ -272,6 +275,7 @@ function showViewer(){
   const a=document.createElement('a');
   a.href=image.src;a.download='history-dog-'+image.src.split('/').pop();
   a.textContent=pictures.length===1?'Download':image.alt.split(' ')[0];
+  a.setAttribute('aria-label','Download '+image.alt);
   return a;
  }));
  if(!viewer.open)viewer.showModal();zoom(false)

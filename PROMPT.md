@@ -68,7 +68,18 @@ his name is penciled across a generous strip of card. In
 [Mickey's 1923 portrait](include/mickeys-1923-jazz-age-portrait.png)
 he has traded his steel helmet for a tweed cap. Keep the same eyes.
 
-## The seven pictures at history.dog
+Use the [other signed print](include/sepia-portrait-of-petie-mahan-clegg-1.png)
+on the book cover. It has less paper below the signature. Set the caption
+on the facing leaf as four lines, exactly as in [book/front.tex](book/front.tex).
+
+## The Generations
+
+At the top of the site, each of the four thumbnails selects one era.
+Show Petie first, then the two wartime pairs and finally Jack and Archie.
+Keep the biography and the rescue photographs with their stories. In
+*The family papers*, use each green era heading once, above its links.
+
+## The seven illustrated spreads
 
 Keep the [public album](site/index.html) in this order. A visitor should
 be able to enlarge a picture, read its inscription and story as text,
@@ -187,9 +198,11 @@ black with “[REDACTED]¹” in white. Set this footnote beneath the strip.
 Use the [page layout](book/the-long-way.html) to typeset the new row
 and the [comic transcript](book/comics.tex) as the lettering source.
 
-In *Supper Time!* keep the Campbell’s soup joke. A girl in
-glasses walks in and says “Guys stop it this joke isn't funny.”
-*Fluff Dry!* revisits the warm towels from Operation Retriever.
+In *Supper Time!* keep the Campbell’s soup joke. The girl with a brown
+bowl cut and a black T-shirt walks in and says “Guys stop it this joke isn't funny.”
+In *Fluff Dry!* the sun sets on the deck of the rescue launch as Buddy
+works his way through the towels. Whiskers offers the other side.
+Yogi shouts the punchline when the stars come out.
 
 ## Restoring the individual trench portraits
 
@@ -215,7 +228,7 @@ for [the pre-war reconstruction](include/charlie-before-the-war.png).
 
 > Revise this supplied square portrait of Charlie for an archival family album. Show this EXACT same smooth-haired Jack Russell terrier as he might have been photographed in 1905–1910, before the First World War. Keep his individual face, alert thoughtful dark eyes, asymmetric dark patches, white blaze, little freckles, folded ears, and dignified three-quarter gaze to the left. Retain the idea of small ROUND spectacles, but give him slender Edwardian wire rims instead of the thick modern acetate frames. Replace the 1940s broad pinstripes, lapels, necktie, and tie bar completely. He is a civilian gentleman in a very dark plain wool Edwardian frock coat, a subtle brocade waistcoat, high white starched detachable wing collar, and a neatly knotted dark silk cravat with a tiny pearl stickpin. Leave enough room to see the waistcoat. Absolutely no military dress, hat or props. Looks like a genuine pre-war studio cabinet photograph, rich warm brown sepia platinum print on subtly worn ivory card stock, very fine silver grain and mild edge fading, soft painterly mottled studio backdrop, diffuse north-window light from the upper left. Keep the composition square, a single centered head-and-shoulders photograph with even continuity at all four edges and a pale antique card strip across the bottom one sixth, exactly like the original. Only lettering: the single word “Charlie” centered on that bottom strip, legibly handwritten in flowing dark sepia fountain-pen ink. No dates, logos, other lettering, titles, or extra borders. Fill the entire square with the mounted photograph.
 
-## Supper Time
+## Supper Time, first revision
 
 The built-in image generator revised [Supper Time!](site/comics/supper-time.png).
 
@@ -234,8 +247,8 @@ to make [the steak version](site/comics/safe-deposit.png).
 > Bottom right: close-up of Petie alone hiding behind the big steel vault door, eyes blissfully shut, mustache, monocle, red bow tie, pinstripes. He is visibly taking a huge bite out of the steak held in his paws, teeth and mouth sunk into the meat, little motion strokes for chewing. Make eating unmistakable. No Charles here, no dirt, no digging, no other gag. Absolutely no words, speech balloons, captions or sound effects in either bottom panel. Keep all borders visible.
 
 For [Small Change](site/comics/small-change.png), the built-in image generator
-used the same original page for Petie and [Fluff Dry!](site/comics/fluff-dry.png)
-for Buddy.
+used the same original page for Petie and the earlier garden version of
+*Fluff Dry!* for Buddy.
 
 > Create one new original full vintage humor comic page in this exact family series, matching the supplied pages' proportions, warm printed newsprint, clean black outlines, aged bright four-color halftone shading, gutter widths, and bold black hand-lettering. 3:4 vertical whole page with masthead and four framed panels in a 2 by 2 grid. All borders fully visible. Use the first reference SAFE DEPOSIT for Petie the banker and the bank interior, and the second reference FLUFF DRY! ONLY for the new customer, Buddy, the golden retriever with floppy ears in the red tartan shirt and black Scottish cap with a red pompom. Just these TWO characters. Petie is the same mustachioed Jack Russell with brown ears, gold monocle and chain, navy pinstripe suit, red bow tie. Keep Buddy on the LEFT and Petie on the RIGHT behind his mahogany bank counter. One bright lime yellow-green fuzzy TENNIS BALL with curved white seams is the deposit. It is the same single ball in every panel.
 > Masthead at top like the first reference with red italic block lettering black drop shadow on a suburban yellow landscape banner: “SMALL CHANGE” and the small byline “by Archie”.
@@ -244,3 +257,54 @@ for Buddy.
 > Lower left: closer view of baffled Buddy with head cocked and brow raised. ONE balloon with tail clearly pointing to Buddy on the LEFT saying exactly “HOW DO YOU MEAN?”
 > Lower right: Petie holds up the tennis ball and points to it with his free paw, delivering the punchline absolutely deadpan. Buddy stares at him blankly. ONE balloon with tail to Petie on the RIGHT, boldly saying exactly “TEN IS BALLS.” Spell it as three separate words TEN IS BALLS with a period. Never substitute "tennis" or "tennis balls".
 > Exactly those three speech balloons, no quotation marks printed, no captions, no other text. No bones, no steak, no towels, no Charles, no extra characters, no money.
+
+## Artwork revisions
+
+The following are the prompts used with the built-in image generator.
+Original reference photos stay outside the public edition. The earlier
+prints and strips are available in the repository’s history.
+
+### Supper Time with the family likenesses
+
+[Supper Time!](site/comics/supper-time.png) uses the original comic, the supplied face reference, the lawn photograph and [the rescue portrait](include/three-canine-heroes-safe-aboard-3.png).
+
+> Edit the first image, the original SUPPER TIME! comic, for the next printing of this family album. Reproduce the WHOLE vertical page in its original 3:4 aspect ratio, all borders visible, with the same masthead “SUPPER TIME! by Archie”, 2 x 2 panels, lettering, kitchen, outfits on the dogs, screen door, soup cans, and timing. Keep the vintage American four-color comic art, confident black brush line and fine printed halftone dots. Redraw the faces as recognizable cartoon portraits of this family throughout.
+>
+> In the LAST panel replace the girl in glasses with a cartoon of the exact person in photo 2. Keep her face large enough to recognize. Match the photo's pale oval face and jawline, distinctive blue-green eyes, straight light eyebrows, nose, mouth and dry unimpressed look with chin tilted slightly up. Give her a short, neat light brown BOWL CUT with a blunt fringe across her forehead and curved sides following the tops of her ears. No glasses or ponytail. Wear the black crew-neck T-shirt with a dark red graphic. She holds the door with one hand, other hand relaxed down by her side. No hand gesture or raised fingers of any kind. She alone delivers the punchline. Keep the two dogs reacting on opposite edges, the middle chair empty.
+>
+> Use photo 3 as the likeness guide for both Jack Russells. Yogi, in the foreground of the photo, wears the sailor outfit in the strip. Give him a slim, smooth white neck, cinnamon-brown face, narrow white blaze, a tapering muzzle with a little brown on the bridge, dark folded triangular ears and lively dark eyes. Whiskers, the terrier behind him, appears ONLY in the right end of the title banner. Give him wiry white whiskers and light tan ears and patches near his eyes. Buddy, the larger golden retriever on the RIGHT in reference 4, keeps his red tartan shirt and black tam with red pompom. Give him the broad gentle retriever face, realistic black nose, warm dark eyes and floppy feathered ears of that dog. Keep all dogs expressive, lively cartoons in the original style throughout the header and panels.
+>
+> Preserve all text EXACTLY. Top left Buddy says “WHISKERS IS LATE FOR SUPPER AGAIN!” Top right Buddy says “SHALL I GO FIND HIM?” and Yogi replies “SAVE YOUR LEGS, BUDDY. I’VE GOT CAMPBELL’S SOUP!” with CAMPBELL’S emphasized. Bottom left “KRRR-CHUNK!” with the opener and a red and white can marked “Campbell’s SOUP”. Bottom right the woman says “GUYS STOP IT THIS JOKE ISN’T FUNNY.” One balloon pointing to her. No other words or characters.
+
+### Fluff Dry at sea
+
+[Fluff Dry!](site/comics/fluff-dry.png) uses the earlier backyard strip, the lawn photograph and the rescue portrait.
+
+> Redraw the first reference comic “FLUFF DRY! by Archie” as a new edition aboard a WWII Royal Navy rescue launch in 1944. Keep the whole vertical vintage comic page, 3:4 proportions, bold red title with a black drop shadow and “by Archie”, clean black brush line, lively four-color halftone on cream newsprint, four framed panels in a 2 by 2 grid and bold hand-lettered balloons. Replace the suburban garden everywhere including the title strip with the ship and open sea. Show the same stretch of ship's deck, gray steel rail, life ring, cabin with portholes, ropes and ocean horizon from a consistent angle as the sun sets. Make the progression HIGH AFTERNOON SUN, LOWER GOLD SUN, ORANGE SUN TOUCHING HORIZON, THEN SUN GONE AND VIOLET DUSK very clear, and pile up more spent towels each panel. No written time captions.
+>
+> Give Whiskers the very recognizable actual face of the BACK DOG standing on grass in photo 2. He is a SMALL wire-haired white Jack Russell with dark button eyes, black nose, folded tan-brown ears, tan markings around his eyes, a wide white blaze, short wiry white beard and sweet pink-tongued grin. Keep markings visible even when fluffed. The smooth terrier in the foreground of photo 2 is Yogi, with his cinnamon brown face, narrow white stripe to his slim white muzzle and folded dark ears. Photo 3 establishes the ship's crew, LEFT Yogi the sailor in his white naval cap and navy uniform, CENTER freshly rescued Whiskers, RIGHT Captain Buddy the big golden retriever with long feathered ears, black Scottish tam with red pompom, navy coat and red tartan scarf. All three are expressive cartoons in the style of the first reference.
+>
+> Panel 1, bright sun high in blue sky. On deck Buddy kneels on the LEFT rubbing a small shivering wet Whiskers dry with the pink towel. A puddle under Whiskers and a rescue ring nearby. Buddy says “HOLD STILL, WHISKERS!”
+> Panel 2, sun lower over the sea. Buddy lifts the towel, Whiskers' wiry coat springs out, his marked face smiling, dry now. Red sound effect “PFOOF!” Two damp towels on deck.
+> Panel 3, glowing orange sun setting on the ocean. Many towels by Buddy. Whiskers rolls over happily offering the other side and HE says “COULD YOU DO THIS SIDE AGAIN?” Balloon tail points to Whiskers.
+> Panel 4, twilight, purple sky with first stars, sun completely gone, warm light in portholes. Now an enormous pile of towels. Buddy frozen mid-rub on the LEFT and Whiskers in the MIDDLE both look at YOGI, the exasperated brown and white terrier sailor on the RIGHT leaning in with his mouth wide open, yelling at BOTH of them. Give YOGI ALONE the final big jagged shouting balloon, with tail unmistakably pointing to his mouth on the RIGHT. Letter it EXACTLY: “BUDDY! HE’S BEEN DRY FOR HOURS! HIS HAIR IS ALWAYS LIKE THAT!” Do not add any other words or creatures. Keep all lettering and panel borders fully visible.
+
+### Charles Hancock Mahan’s nameplate
+
+Keep only the corrected left nameplate in the [trench portrait](include/mahan-brothers-trench-era-portraits.png).
+
+> Precise text correction only. Keep this entire original 1536 by 1024 landscape sepia mounted diptych as faithful as possible. Edit ONLY the text on the LEFT nameplate directly under the dog with round spectacles. Replace “Charles Mahan” with exactly “Charles Hancock Mahan” in one centered line, same dark brown bold serif type, at the same size as Mickey's name. Preserve the double hairline border around that plaque with exactly the same dimensions and position. Leave both photographs and the faces, framing, uniforms, tones, and aged tan card completely unchanged. Keep the RIGHT nameplate exactly Michael (“Mickey”) Mahan Wilkes. Keep the centered title “The Silent Generation” and the italic line “This generation was known to hunt in trenches and to have endured great hardships.” verbatim and in their original positions. No crop, no new text. The only new word on this card is Hancock.
+
+### Yogi’s lower jaw
+
+Use the lawn photograph of the real Yogi as the second reference for [the paired wartime portrait](include/wartime-terriers-the-greatest-generation.png). Keep the original print outside the area of the jaw and throat.
+
+> Very localized photo restoration of image 1, the 1536 × 1024 vintage sepia diptych. ONLY fix the lower jaw and throat of Yogi Clegg Wilkes, the smooth Jack Russell wearing a sailor cap in the RIGHT photograph. Use the actual smooth terrier in the FOREGROUND of photo 2 as the anatomical reference, ignoring the object he is carrying. The existing mouth has a strangely flat paper-thin chin pasted against an elongated almost human throat. Give this dog a convincing natural canine mandible with visible white fur and a little rounded depth below the closed dark lip line. Recess the join where the jaw meets the neck. Give the underside of the muzzle natural short white fur, a soft contact shadow and a believable, slightly fuller compact terrier throat, flowing naturally down to the sailor collar. Maintain the slender proportions of this real Jack Russell. Mouth closed and relaxed. No jowls, no grin, no open mouth.
+>
+> Make the repair subtle. The nose, eyes, ears, white blaze, tilt, gaze, head size and exact coordinates must stay identical. Match the original texture, sepia tone, grain and lighting. No change to cap, shoulders, sailor collar, ship, left photo of Whiskers, borders, layout, captions, text, paper or patina. Keep the entire mounted 3:2 card with all lettering and original corners. Absolutely no reframing. Output just the corrected first image.
+
+### Yogi’s lower jaw, second pass
+
+The second pass uses the first edit and the same lawn photograph.
+
+> Correct the anatomy of the RIGHT dog in this photo. He is missing his lower jaw. The line of his lips is now all the way at the bottom of his snout. Redraw a clearly visible, thick, rounded white-furred canine chin BELOW the existing dark lip line, adding about 30 pixels of lower jaw below the mouth. The jaw must protrude out over his throat in profile, as in the foreground Jack Russell in photo two. Give him a very slightly parted mouth so the lower jaw and upper jaw are distinct, with a narrow black gap, and a soft cast shadow from the solid jaw onto the neck. No teeth, no tongue. Let his throat broaden and relax into the collar. Keep him realistic and smooth haired like the dog in the foreground in photo 2. Keep every other part of the original first card in place. Don't move his nose, eyes, head, sailor cap, uniform or background. Preserve Whiskers on the left. Same entire landscape sepia diptych, 1536x1024, all text preserved.

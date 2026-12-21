@@ -77,6 +77,32 @@ async function measure() {
     width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,links};
 }
 
+// Exercise the same generation selector and reading links that visitors see.
+async function checkGenerations() {
+  const tiles = [...document.querySelectorAll('#film .tile')];
+  const groups = [...document.querySelectorAll('#eras > li')];
+  const papers = Object.entries(stories);
+  const eras = [...new Set(papers.map(([,story]) => story.era).filter(Boolean))];
+  if (groups.length !== eras.length || tiles.length !== eras.length) throw Error('Expected one thumbnail and one column per era');
+  for (const [index,era] of eras.entries()) {
+    const [id,story] = papers.find(([,paper]) => paper.era === era);
+    const expected = story.snapshots?.map(photo=>'plates/'+photo.file) || ['plates/'+id+'.webp'];
+    const tile = tiles[index], group = groups[index];
+    tile.click();
+    for (const frame of [tile, document.querySelector('#plate')]) {
+      const photos = [...frame.querySelectorAll('img')];
+      await Promise.all(photos.map(photo=>photo.decode()));
+      if (photos.map(photo=>photo.getAttribute('src')).join() !== expected.join()) throw Error('Check photos for '+era);
+    }
+    if (group.querySelector('h3 a')?.textContent !== era || !tile.hasAttribute('aria-current')) throw Error('Check selected era '+era);
+    for (const [key,paper] of papers) {
+      if ((paper.era || eras[0]) !== era) continue;
+      const hash = (paper.caption?'#story/':'#')+key;
+      if (!group.querySelector('a[href="'+hash+'"]')) throw Error('Missing paper '+key+' in '+era);
+    }
+  }
+}
+
 function printLinks(page) {
   const result = [];
   for (const {href,x,y,width,height} of page.links) {
@@ -148,6 +174,10 @@ async function capture(chrome) {
     save(file+'.txt',page.text);
     console.log(slug+' · '+width+' × '+page.height+' at '+scale+'×');
   }
+  await openPage('site/index.html');
+  const {exceptionDetails} = await tab('Runtime.evaluate',{
+    expression:'('+checkGenerations.toString()+')()',awaitPromise:true});
+  if (exceptionDetails) throw Error(exceptionDetails.exception.description);
 }
 
 const profile = mkdtempSync(join(tmpdir(),'history-dog-'));

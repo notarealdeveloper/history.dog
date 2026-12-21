@@ -76,7 +76,7 @@ h1.long{font-size:clamp(3.15rem,5.15vw,4.8rem);line-height:1.04}
 .bar h2{font:400 clamp(1.6rem,2vw,2.1rem)/1.2 var(--title);letter-spacing:-.036em}
 .divider{flex:1;height:1px;background:var(--line)}
 .controls{gap:9px}
-.count{font:normal .9rem/1 var(--mono);color:var(--quiet);margin-right:11px;letter-spacing:.04em}
+.count{font:normal .9rem/1 var(--mono);color:var(--quiet);margin-right:11px;letter-spacing:.04em;white-space:nowrap}
 #which{color:var(--accent)}
 .step,.dismiss,#toggle-zoom,.menu{width:40px;height:40px;flex:none;align-items:center;justify-content:center}
 .step,.dismiss,#toggle-zoom{display:flex;border-radius:50%;border:1px solid #b7aa96}
@@ -84,7 +84,7 @@ h1.long{font-size:clamp(3.15rem,5.15vw,4.8rem);line-height:1.04}
 .gallery{padding-top:clamp(16px,2vw,28px)}
 .film{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,1.3vw,20px)}
 .tile{text-align:center;display:block}
-.photo{position:relative;aspect-ratio:2.18;background:#e7dfcf;border:1px solid #27170918;box-shadow:1px 3px 5px #321c1124}
+.photo{position:relative;aspect-ratio:2;background:#e7dfcf;border:1px solid #27170918;box-shadow:1px 3px 5px #321c1124}
 .photo img{width:0;object-fit:cover;object-position:50% 25%}
 .tile:first-child img{object-position:50% 43%}
 .tile[aria-current] .photo:after{content:'';position:absolute;inset:-5px;border:2px solid var(--accent);border-radius:1px}
@@ -132,6 +132,7 @@ dialog::backdrop{background:#1d160ec2}
 .story-photo{display:block;margin:0 0 1.4rem}
 .story-photo img{width:100%;box-shadow:0 3px 8px #321c1126}
 
+.view-area.zoomed #big img{flex-grow:1}
 .view-area.zoomed #big{max-height:none;max-width:none;width:max(150vw,1150px);height:auto;flex:none;cursor:zoom-out}
 @media(prefers-reduced-motion:no-preference){
  .photo,.mount{transition:transform .24s ease}
@@ -181,6 +182,12 @@ dialog::backdrop{background:#1d160ec2}
  .d-top{font-size:.77rem;letter-spacing:.08em}
  .result img{width:69px}.result strong{font-size:1.14rem}
  #info{width:95%;max-width:95%;max-height:93dvh}.sheet{padding-inline:20px}
+}
+@media(max-width:450px){
+ .gallery .divider{display:none}
+ .gallery .count{position:absolute;clip-path:inset(50%)}
+ .gallery .controls{margin-left:auto}
+ .gallery .bar h2{font-size:clamp(1.19rem,5.8vw,1.44rem)}
 }
 @media(max-width:374px){
  .actions{gap:13px}.read{padding:0 12px}.facts{font-size:.79rem;gap:3px}.facts i{margin-inline:3px}#date{font-size:.77rem;white-space:nowrap}

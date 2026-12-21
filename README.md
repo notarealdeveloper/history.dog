@@ -22,7 +22,8 @@ above it set the type, page layout, contents and links. Edit the prose in
 [book/](book/). For a new spread, follow [the war diaries](book/diary.tex).
 
 - `\Era{title}` opens a numbered era in both editions. The order gives
-  the number and the first story gives the link on the homepage.
+  the number. The first story supplies both the thumbnail in *The
+  Generations* and the link in the green heading under *The family papers*.
 - `\Book{title}` groups spreads in the contents and sets the running title.
 - `\Photograph{web-id}{image-stem}{title}{caption}` places the picture on
   the left and links it to the matching gallery entry.
@@ -74,7 +75,7 @@ Run `make screenshots` to preview the printable articles in `build/wiki/`.
 profile and reads those same HTML files at twice the display resolution.
 Set `CHROME` to the browser executable if it is outside the usual paths.
 The book, preview and deploy targets capture the articles automatically.
-Petie’s screenshot also appears in the web gallery. Run `make test` with
+Petie’s screenshot also appears in his biography. Run `make test` with
 Poppler installed to check the PDF text, screenshots, links and JavaScript.
 
 ## Add a comic
@@ -103,11 +104,14 @@ Start with the [family history](BACKGROUND.md), the [working brief](PROMPT.md)
 and the [original prompts](ORIGINAL-PROMPTS.md). Keep source pictures in
 [include/](include/). Put the web version in [site/plates/](site/plates/).
 
-Add an entry to `items` in [site/archive.js](site/archive.js). The image
+Add an entry to `plates` in [site/archive.js](site/archive.js). The image
 filename is the entry’s `id` followed by `.webp`. The same ID gives the
 picture its address, as in [#rescue](https://history.dog/#rescue).
 Give the corresponding `\Photograph` in the manuscript the same ID. Include it in
-the relevant dogs’ references in `book/family.json`.
+the relevant dogs’ references in `book/family.json`. Supporting pictures
+open with their story. Only the first story of each era enters the
+homepage rotation. A pair of `\Snapshots` can open an era too, as in
+[Jack and Archie’s story](book/millenials.tex).
 
 ## Publish
 

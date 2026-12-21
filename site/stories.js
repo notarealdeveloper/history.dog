@@ -20,7 +20,7 @@ const stories = {
   "petie": {
     "title": "A question of appetite",
     "image": "sepia-portrait-of-petie-mahan-clegg-1",
-    "caption": "Possibly Waxhaw, NC, or New York, NY, early 1990s. The first known portrait of the Russell Dynasty. Smooth-haired and impeccably dressed, Petie was known for “chasing tail” and big stick diplomacy. The photographer asked him to leave the stick outside.",
+    "caption": "The first known portrait of Petie Mahan Clegg. Possibly Waxhaw, NC, or New York, NY, early 1990s. Smooth-haired and impeccably dressed, Petie was known for “chasing tail” and big stick diplomacy. The photographer asked him to leave the stick outside.",
     "html": "<p>According to family legend, Petie Mahan Clegg once ate a stray cat raw on an expedition to the family farm.</p><p>The ladies of the county published the story in a volume of local reminiscences.</p><p>Several of the contributors were surprised it was published uncensored, as they insisted that they knew firsthand that the terms “eating” and “cat” were simply euphemisms, and that this story in Petie's history would perhaps not be unsuited for a more adult variety of magazine.</p><h3>Letter to the editor</h3><p>Sir, I have owned my home in Union County since 1987.<span class=\"sentence-gap\"> </span>Kindly strike the word “stray.”<br> Catherine (“Cat”) of Union County</p><p class=\"source\">Some have speculated that the terms “eating” and “cat” are likely to be a euphemism for, let us say, “carnal activities,” though scholars disagree on the matter.</p>",
     "section": "The Founding Patriarch",
     "era": "The Founding Patriarch"
