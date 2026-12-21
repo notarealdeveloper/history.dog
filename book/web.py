@@ -109,16 +109,22 @@ def letter(source):
 def album(source):
     title, image = re.match(r"\\Album\{(.*?)\}\s*\{(.*?)\}", source).groups()
     html = ""
-    sittings = re.findall(r"\\Sitting\{([^}]*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}", source, re.S)
+    sittings = re.findall(r"\\Sitting(?:\[([a-z0-9-]+)\])?\{([^}]*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}", source, re.S)
     names = []
-    for index, (name, caption) in enumerate(sittings):
+    replacements = {}
+    for index, (stem, name, caption) in enumerate(sittings):
         names.append(plain(name))
+        if stem:
+            replacements[plain(name)] = stem + ".png"
+            picture = f'<img src="plates/{stem}.png" alt="" style="width:100%">'
+        else:
+            picture = f'<img src="plates/album.jpg" alt="" style="width:{100 * len(sittings)}%;left:{-100 * index}%">'
         html += (
-            '<section class="sitting"><span class="album-print">'
-            f'<img src="plates/album.jpg" alt="" style="width:{100 * len(sittings)}%;left:{-100 * index}%">'
-            f'</span><h3>{inline(name)}</h3><p class="sitting-caption">{inline(caption)}</p></section>'
+            f'<section class="sitting"><span class="album-print">{picture}</span>'
+            f'<h3>{inline(name)}</h3><p class="sitting-caption">{inline(caption)}</p></section>'
         )
-    return "album", {"title": plain(title), "image": image, "sitters": names, "html": html}
+    return "album", {"title": plain(title), "image": image, "sitters": names,
+                     "replacements": replacements, "html": html}
 
 
 def comics(source):
@@ -226,6 +232,8 @@ def main():
     for side in ("left", "right"):
         photo, label = portrait_offsets(side)
         write(build / f"portrait-{side}.tex", rf"\PortraitCard{{{photo}}}{{{label}}}" + "\n")
+    for filename in stories["album"]["replacements"].values():
+        copyfile(ROOT / "include" / filename, ROOT / "site/plates" / filename)
     for story in stories.values():
         for snapshot in story.get("snapshots", []):
             filename = snapshot["file"]

@@ -112,8 +112,15 @@ assert next(iter(stories)) == "album" and labels["album"] + 2 == labels[gallery[
 spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
+assert album["replacements"]["Charles “Charlie” Mahan"] == "charlie-before-the-war.png"
 assert "Dot Com Bubble, circa pets.com era before the crash." in album["html"]
-for name, block in zip(album["sitters"], blocks):
+for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
+    if name in album["replacements"]:
+        filename = album["replacements"][name]
+        assert f'plates/{filename}' in block and "album.jpg" not in block
+        assert (ROOT / "include" / filename).read_bytes() == (site / "plates" / filename).read_bytes()
+    else:
+        assert f'width:{100 * len(blocks)}%;left:{-100 * position}%' in block
     heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">(.*?)</p>$', block).groups()
     assert unescape(heading) == name and caption.strip() and block.count("<p") == 1
     text = unescape(re.sub("<[^>]+>", " ", block))

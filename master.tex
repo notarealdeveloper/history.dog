@@ -196,16 +196,18 @@
     \ListPage{album}{#1}\Heading{#1}%
     \sbox{\Strip}{\image[height=1.38in]{#2}}}
 \newcommand{\AlbumPage}[1]{\vfill\clearpage\Heading{#1}}
-\newcommand{\Sitting}[2]{%
+% A replacement print fills its own square and still advances the strip.
+\NewDocumentCommand{\Sitting}{o m m}{%
     \par\vfill\noindent
     \begin{minipage}[c]{\ht\Strip}
-        \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
-                 {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}%
+        \IfValueTF{#1}{\image{#1}}{%
+            \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
+                 {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}}%
     \end{minipage}\hfill
     \begin{minipage}[c]{.65\linewidth}
         \raggedright
-        {\Size{17}{19}\color{pine}#1\par}
-        {\itshape\Size{11.5}{13}\color{rust}#2\par}
+        {\Size{17}{19}\color{pine}#2\par}
+        {\itshape\Size{11.5}{13}\color{rust}#3\par}
     \end{minipage}\par\stepcounter{sitting}}
 
 % Two loose prints share the facing page, with the handwritten names visible.
