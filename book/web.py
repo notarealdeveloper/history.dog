@@ -81,29 +81,27 @@ def letter(source):
     return key, {"title": plain(title), "html": html}
 
 
-def album(source, master):
+def album(source):
     title, image = re.match(r"\\Album\{(.*?)\}\s*\{(.*?)\}", source).groups()
-    first = int(re.search(r"\\newcommand\{\\FirstSitting\}\{(\d+)\}", master)[1])
-    interval = int(re.search(r"\\newcommand\{\\SittingInterval\}\{(\d+)\}", master)[1])
     html = ""
-    years = {}
-    sittings = re.findall(r"\\Sitting\{(.*?)\}\s*\{(.*?)\}", source, re.S)
-    for index, (name, text) in enumerate(sittings):
-        year = first + interval * index
-        years[plain(name)] = year
+    sittings = re.findall(r"\\Sitting(?:\[([^\]]*)\])?\{([^}]*)\}\s*\{([^}]*)\}", source, re.S)
+    names = []
+    for index, (era, name, text) in enumerate(sittings):
+        names.append(plain(name))
+        label = f'<p class="era">{inline(era)}</p>' if era else ""
         html += (
             '<section class="sitting"><span class="album-print">'
             f'<img src="plates/album.jpg" alt="" style="width:{100 * len(sittings)}%;left:{-100 * index}%">'
-            f'</span><h3>{year} · {inline(name)}</h3><p>{inline(text)}</p></section>'
+            f'</span><h3>{inline(name)}</h3>{label}<p>{inline(text)}</p></section>'
         )
-    return "album", {"title": plain(title), "image": image, "years": years, "html": html}
+    return "album", {"title": plain(title), "image": image, "sitters": names, "html": html}
 
 
-def papers(source, master):
+def papers(source):
     if source.startswith(r"\begin{Letter}"):
         yield letter(source)
     elif source.startswith(r"\Album{"):
-        yield album(source, master)
+        yield album(source)
     elif r"\Chapter{" in source:
         for spread in re.split(r"(?=^\\Plate\{)", source, flags=re.M):
             if not spread.strip():
@@ -137,7 +135,7 @@ def read_stories():
             owner = None
         elif chapter := re.fullmatch(r"\\input\{(book/[^}]+)\}", line):
             path = ROOT / (chapter[1] + ".tex")
-            for key, story in papers(path.read_text(encoding="utf-8").strip(), master):
+            for key, story in papers(path.read_text(encoding="utf-8").strip()):
                 if key in stories:
                     raise ValueError(f"Repeated story ID {key!r} in {path}")
                 story["section"] = section

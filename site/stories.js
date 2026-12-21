@@ -69,15 +69,15 @@ const stories = {
   "album": {
     "title": "Six sittings",
     "image": "clegg-family-1898-2023",
-    "years": {
-      "Petie Mahan Clegg": 1898,
-      "Mickey": 1923,
-      "Charlie": 1948,
-      "Yogi & Whiskers": 1973,
-      "Jack": 1998,
-      "Archie": 2023
-    },
-    "html": "<section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:0%\"></span><h3>1898 · Petie Mahan Clegg</h3><p>Petie was forty when he sat for this portrait. The photographer offered to mend the hole in the hat with a little India ink. Petie declined.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-100%\"></span><h3>1923 · Mickey</h3><p>In civilian life Mickey wore a tweed cap. He kept his railway tickets in a little oilskin pouch.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-200%\"></span><h3>1948 · Charlie</h3><p>Charles took his glasses off for the first exposure. He put them back on to inspect the proof. The photographer took this one.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-300%\"></span><h3>1973 · Yogi &amp; Whiskers</h3><p>In the garden the two men have exchanged places. Yogi is on the left. For once the weather is fine.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-400%\"></span><h3>1998 · Jack</h3><p>Jack sat in the living room. A slight noise in the hall accounts for the fine profile.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-500%\"></span><h3>2023 · Archie</h3><p>The collar is new. The expression can be traced, without interruption, to the first sitting.</p></section>",
+    "sitters": [
+      "Petie Mahan Clegg",
+      "Mickey",
+      "Charlie",
+      "Yogi & Whiskers",
+      "Jack",
+      "Archie"
+    ],
+    "html": "<section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:0%\"></span><h3>Petie Mahan Clegg</h3><p class=\"era\">Early 1990s</p><p>Petie was forty when he sat for this portrait. The photographer offered to mend the hole in the hat with a little India ink. Petie declined.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-100%\"></span><h3>Mickey</h3><p class=\"era\">Dot Com Bubble, circa pets.com era before the market crash.</p><p>In civilian life Mickey wore a tweed cap. He kept his railway tickets in a little oilskin pouch.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-200%\"></span><h3>Charlie</h3><p class=\"era\">Before the war. Date unknown.</p><p>Charles took his glasses off for the first exposure. He put them back on to inspect the proof. The photographer took this one.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-300%\"></span><h3>Yogi &amp; Whiskers</h3><p class=\"era\">Yogi &amp; Whiskers in the Post-war suburban US.</p><p>In the garden the two men have exchanged places. Yogi is on the left. For once the weather is fine.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-400%\"></span><h3>Jack</h3><p>Jack sat in the living room. A slight noise in the hall accounts for the fine profile.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-500%\"></span><h3>Archie</h3><p>The collar is new. The expression can be traced, without interruption, to the first sitting.</p></section>",
     "section": "The family album"
   }
 };

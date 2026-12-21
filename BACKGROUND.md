@@ -13,8 +13,10 @@ Keep the family’s own titles, including “The Silent Generation” for WWI.
 
 The [panorama](include/clegg-family-1898-2023.jpg) has six square prints and
 seven dogs. Each sitting is twenty-five years after the previous one.
-The years date the portraits. The sitters are always about forty or fifty
-in human terms.
+These years describe the visual references for the original panorama.
+The sitters are always about forty or fifty in human terms. In the book
+and website, [Six sittings](book/album.tex) carries the family’s own
+descriptions of the eras instead.
 
 | Sitting | Who’s in it | Details to carry forward |
 | --- | --- | --- |

@@ -43,6 +43,10 @@ Yogi and Whiskers share a sitting. The photographs go from worn sepia through
 black and white to the warm colors of a family album and finally to daylight
 on Archie's face. The handwriting changes hands, too.
 
+In [Six sittings](book/album.tex), keep the original pictures and use the
+family’s own era labels for Petie, Mickey, Charlie, and Yogi & Whiskers.
+Leave Jack and Archie undated. The original years guide the artwork.
+
 Two more prints fill out the family album. In the
 [closer photograph of Petie](include/antique-dog-portrait-with-handwritten-caption-2.png)
 his name is penciled across a generous strip of card. In

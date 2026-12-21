@@ -60,6 +60,17 @@ for key in ("charles", "piper", "mick", "greatest", "sea", "rescue"):
     if key == "mick":
         assert "Piper was believed to be his fiancée." in text
 
+album = stories["album"]
+spread = "".join(pages[labels["album"]-1:labels["encyclopedia"]-1])
+blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
+assert len(blocks) == len(album["sitters"])
+for name, block in zip(album["sitters"], blocks):
+    assert unescape(re.search(r"<h3>(.*?)</h3>", block)[1]) == name
+    text = unescape(re.sub("<[^>]+>", " ", block))
+    assert compact(text) in compact(spread), name
+    assert not re.search(r"\b\d{4}\b", text), name
+assert not re.search(r"\b\d{4}\b", spread)
+
 family = json.loads((ROOT / "book/family.json").read_text())
 for index, (slug, dog) in enumerate(family.items()):
     page = labels["encyclopedia"] + index

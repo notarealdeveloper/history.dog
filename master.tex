@@ -151,24 +151,23 @@
 }{\clearpage\pagecolor{paper}}
 
 % The panorama consists of adjoining squares. Its height is one print.
-\newcommand{\FirstSitting}{1898}
-\newcommand{\SittingInterval}{25}
 \newsavebox{\Strip}
 \newcounter{sitting}
 \newcommand{\Album}[2]{%
     \ListPage{album}{#1}\Heading{#1}%
     \sbox{\Strip}{\image[height=1.38in]{#2}}}
 \newcommand{\AlbumPage}[1]{\vfill\clearpage\Heading{#1}}
-\newcommand{\Sitting}[2]{%
+\NewDocumentCommand{\Sitting}{o m m}{%
     \par\vfill\noindent
     \begin{minipage}[c]{\ht\Strip}
         \clipbox{{\dimexpr\ht\Strip*\value{sitting}\relax} 0pt
                  {\dimexpr\wd\Strip-\ht\Strip*(\value{sitting}+1)\relax} 0pt}{\usebox{\Strip}}%
     \end{minipage}\hfill
     \begin{minipage}[c]{.65\linewidth}
-        \raggedright\Mark{\the\numexpr\FirstSitting+\SittingInterval*\value{sitting}\relax}\par
-        {\Size{17}{19}\color{pine}#1\par}
-        \Size{11.5}{14}#2\par
+        \raggedright
+        {\Size{17}{19}\color{pine}#2\par}
+        \IfValueT{#1}{{\itshape\Size{11.5}{13}\color{rust}\rightskip=.11\linewidth plus 1fil #1\par}\smallskip}
+        \Size{11.5}{14}#3\par
     \end{minipage}\par\stepcounter{sitting}}
 
 % One encyclopedia article per dog. The portrait window is a square

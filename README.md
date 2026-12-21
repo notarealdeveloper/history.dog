@@ -29,8 +29,8 @@ above it set the type, page layout, contents and links. Edit the prose in
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
   `Correspondence` groups both letters under Mickey in The Silent Generation.
-- `\Sitting{name}{text}` takes the next square from the family panorama.
-  The first sitting is in 1898. Each successive one advances 25 years.
+- `\Sitting[era]{name}{text}` takes the next square from the family panorama.
+  Omit the optional brackets for an undated portrait, as in Jack’s sitting.
 
 Click a running title to return to the contents.
 
@@ -45,7 +45,7 @@ book looks up its page number. The website links directly to the story.
 For a portrait use the plate ID and the left edge, top edge and side of a
 square as fractions of the image width. For a sitting use the album and its
 caption name, as in `["album", "Jack"]`. The sitting order determines the
-portrait and date. Piper’s letter supplies her signature.
+portrait and the original panorama year in the encyclopedia. Piper’s letter supplies her signature.
 
 Use `make archive` to refresh the website and the book’s encyclopedia.
 [book/web.py](book/web.py) reads the manuscript in order and translates

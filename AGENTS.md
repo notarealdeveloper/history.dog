@@ -8,7 +8,9 @@ for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
 photographs in include/ directly. Keep the seven plates in gallery order
 with a story on each facing page. The six album portraits are consecutive
-squares in a single strip, beginning in 1898 and advancing 25 years.
+squares in a single strip. In “Six sittings” use only the optional era
+labels written in book/album.tex. The order selects the portrait.
+Keep the original panorama chronology in the individual biographies.
 Keep the generated PDF and TeX intermediates under build/.
 
 Read PROMPT.md and BACKGROUND.md before extending the family archive.

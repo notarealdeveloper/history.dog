@@ -199,6 +199,7 @@ summary{color:var(--accent);cursor:pointer}
 .album-print img{position:relative;max-width:none}
 #inside .sitting{display:flow-root;margin-top:1.8rem}
 #inside .sitting h3{margin:0}
+#inside .sitting .era{margin:.3em 0;color:var(--accent);font:italic 1rem/1.4 var(--body);text-wrap:balance}
 @media(max-width:740px){
  .paper-index{grid-template-columns:1fr;gap:1rem}
  .paper-index>div+div{border-top:1px solid var(--line);padding-top:1.3rem}

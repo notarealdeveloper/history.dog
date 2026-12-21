@@ -21,10 +21,12 @@ def portrait(dog, stories):
     filename = key + ".webp"
     if key == "album":
         name, = window
-        years = stories[key]["years"]
-        dog["facts"] = {"Sitting": str(years[name]), **dog["facts"]}
-        size = 1 / len(years)
-        x, y = list(years).index(name) * size, 0
+        sitters = stories[key]["sitters"]
+        index = sitters.index(name)
+        # The encyclopedia keeps the original panorama’s 25-year chronology.
+        dog["facts"] = {"Sitting": str(1898 + 25 * index), **dog["facts"]}
+        size = 1 / len(sitters)
+        x, y = index * size, 0
         filename = "album.jpg"
     else:
         x, y, size = window
