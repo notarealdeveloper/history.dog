@@ -153,6 +153,10 @@ In [Safe Deposit](book/comics.tex), Charles deposits a steak at Petie’s
 bank. Keep the last two panels silent. Petie tiptoes away and eats the
 steak behind the vault door.
 
+Follow it with [Small Change](site/comics/small-change.png). Buddy puts
+a single tennis ball on the counter. Keep the first panel silent and
+give the last line to Petie.
+
 Mickey and Piper take the long way home. The last two strips revisit
 the tin opener and the warm towels from Operation Retriever.
 

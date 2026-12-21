@@ -49,6 +49,9 @@ Keep the album headings in the sitters’ full recorded names. The comic
 pages belong to Archie’s post-war work. Keep them separate from the seven
 photographic plates. Use book/comics.tex for the order, titles, image
 descriptions and dialogue. Print and serve the same art from site/comics/.
+Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
+and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
+tennis ball. Keep Petie’s “Ten is balls.” as three words.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg and site/wiki/ files. Commit those with their sources.

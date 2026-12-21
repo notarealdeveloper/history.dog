@@ -126,6 +126,12 @@ assert next(p for p in comics if p["id"] == "the-long-way")["aspectRatio"] == "1
 dialogue = unescape(re.sub("<[^>]+>", "", stories["comics"]["html"]))
 assert "Let’s take the long way." in dialogue and "Campbell’s soup!" in dialogue
 assert "Guys stop it this joke isn't funny." in dialogue and "What took you so long?" not in dialogue
+comic_ids = [page["id"] for page in comics]
+assert comic_ids.index("small-change") == comic_ids.index("safe-deposit") + 1
+sections = re.findall(r'<section class="comic-page">(.*?)</section>', stories["comics"]["html"])
+strips = dict(zip(comic_ids, sections, strict=True))
+assert "Petie tiptoes away with the steak." in strips["safe-deposit"]
+assert re.findall("“([^”]+)”", strips["small-change"]) == ["Just a ten?", "How do you mean?", "Ten is balls."]
 assert len(comics) == labels["encyclopedia"] - labels["comics"]
 for index, comic in enumerate(comics):
     key = comic["id"]
