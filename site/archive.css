@@ -312,3 +312,58 @@ summary{color:var(--accent);cursor:pointer}
  .facts.lifespan{max-width:100%}
  .caption{font-size:clamp(.68rem,3.02vw,.88rem)}
 }
+
+/* The same signed prints and captions as the encyclopedia's family index. */
+#biographies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3.2vw,48px)}
+#biographies a{display:flex;align-items:center;gap:clamp(12px,1.25vw,20px);padding:1rem 0;border-bottom:1px solid var(--line)}
+#biographies strong{display:block;font:400 clamp(1.12rem,1.55vw,1.4rem)/1.17 var(--title);letter-spacing:-.02em;text-wrap:balance}
+#biographies small{display:block;margin-top:.38rem;font-size:.9rem;line-height:1.35;color:var(--quiet);text-wrap:pretty}
+#biographies a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.likeness{flex:0 0 clamp(70px,6.6vw,96px)}
+.likeness .crop{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:2px;box-shadow:1px 2px 5px #321c1129}
+.likeness .crop img{position:absolute;max-width:none;height:auto}
+@media(min-width:681px) and (max-width:1000px){
+ #biographies a{flex-direction:column;justify-content:flex-start;text-align:center}
+ .likeness{width:5.5rem;flex-basis:auto}
+ #biographies small{text-wrap:balance}
+}
+@media(max-width:680px){
+ #biographies{grid-template-columns:1fr}
+ #biographies a{padding:.75rem 0;gap:1rem}
+ #encyclopedia .bar{gap:10px;margin-bottom:6px}
+ #encyclopedia h2{font-size:clamp(1.1rem,5.45vw,1.44rem)}
+ #encyclopedia .book-link{gap:.4em;white-space:nowrap}
+ #encyclopedia .book-link img{width:1.5rem;height:1.5rem}
+}
+@media(max-width:365px){#encyclopedia .book-link img{display:none}}
+
+/* Treat each illustrated paper as a spread. A narrow screen reads it in order. */
+#info.paper-reader{width:min(94vw,80rem);max-width:96vw;max-height:94dvh}
+.paper-reader .sheet{padding-inline:clamp(16px,3.75vw,56px)}
+#inside .spread+.spread{border-top:1px solid var(--line);padding-top:2rem;margin-top:2rem}
+#inside .illustration .source{text-align:center}
+#inside .prose>.source:first-child{text-align:center}
+#inside .sitting h3{font-size:clamp(1.22rem,2.05vw,1.62rem);text-wrap:balance}
+@media(min-width:840px){
+ .spread,.correspondence,.sittings{display:grid;gap:clamp(26px,3.45vw,56px);align-items:start}
+ .spread{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .correspondence{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
+ #inside .correspondence .letter{margin-top:0}
+ #inside .related{border-top:1px solid var(--line)}
+ #inside .related h3{margin-top:1em}
+ .paper-reader .sittings{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.25rem}
+ #inside .sitting{margin:0;padding-top:1.25rem;border-top:1px solid var(--line)}
+ .sitting .album-print{width:clamp(7rem,11vw,10rem);margin-bottom:0}
+ #inside .illustration .story-photo{max-width:none;margin-bottom:1rem}
+ #inside .illustration .portrait-card{margin-top:0;width:min(88%,26rem)}
+ #inside .prose>:first-child{margin-top:0}
+ #inside .prose>p:not(.source,.footnote){font-size:clamp(1.05rem,1.36vw,1.18rem);line-height:1.67}
+ #inside .prose .diary-leaf{width:min(95%,29rem)}
+ .correspondence .related{position:sticky;top:5.5rem}
+ #inside .story-controls{margin-top:1.8rem}
+}
+@media(max-width:839px){
+ #info.paper-reader{width:96vw;max-height:96dvh}
+ #inside .illustration .story-photo{max-width:31rem}
+ .paper-reader .d-top{padding-block:.6rem;margin-bottom:.35rem}
+}

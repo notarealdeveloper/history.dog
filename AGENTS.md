@@ -69,6 +69,11 @@ the links immediately beneath their heading. Pair Jack and Archie in
 the fourth thumbnail. Keep the three rescue photographs
 in the reader with working links from the book and older bookmarks.
 
+On the homepage put The Encyclopedia between The family papers and
+Archie Comics. Use the family.json article order, names, roles and
+article portraits. Keep wide readers arranged like illustrated spreads
+and let narrow screens follow the same content in one column.
+
 On mobile, keep “The Encyclopedia” directly beside Search in the header.
 Use the generation thumbnails and “About the archive” in the footer
 instead of a mobile menu. Keep the full navigation on desktop.

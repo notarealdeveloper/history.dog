@@ -257,6 +257,8 @@ def main():
             raise ValueError(f"Check article ID and sources for {slug}")
         dog["sources"] = source_ids(dog, stories)
         photo = portrait(dog, stories)
+        # Both directories use the article's exact crop, relative to their own page.
+        dog["thumbnail"] = photo.replace('src="../plates/', 'src="plates/')
         articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
         next_id = ids[(index+1) % len(ids)]
         following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'

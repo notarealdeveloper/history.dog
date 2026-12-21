@@ -75,6 +75,9 @@ function select(index,write=true,up=false){
 $('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
 const people = Object.entries(family);
+$('#biographies').innerHTML=people.map(([key,dog])=>
+ '<a href="wiki/'+key+'.html"><span class="likeness" aria-hidden="true">'+dog.thumbnail+
+ '</span><span><strong>'+dog.name+'</strong><small>'+dog.role+'</small></span></a>').join('');
 const withSource = id=>people.filter(([,dog])=>dog.sources.includes(id));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
@@ -140,26 +143,32 @@ function reading(id){
  const title=story.card?family[id].name:story.heading||story.title;
  html+='<h2 id="panel-title"'+(story.heading?' class="letter-heading"':'')+'>'+title+'</h2>';
  if(story.introduction)html+='<p class="comic-introduction">'+story.introduction+'</p>';
- if(story.card)html+=story.card+story.intro+'<h3>'+story.title+'</h3>';
+ let illustration=story.card ? story.card+story.intro : '';
  if(story.snapshots){
-  html+='<div class="snapshots">';
+  illustration='<div class="snapshots">';
   for(const photo of story.snapshots){
    const path='plates/'+photo.file;
-   html+='<a href="'+path+'" target="_blank" rel="noopener"><img src="'+path+'" alt="'+photo.alt+'"></a>';
+   illustration+='<a href="'+path+'" target="_blank" rel="noopener"><img src="'+path+'" alt="'+photo.alt+'"></a>';
   }
-  html+='</div>';
+  illustration+='</div>';
  }
+ const correspondence=owner && !story.card;
+ if(correspondence)html+='<div class="correspondence">';
  for(const [key,part] of spreads(id)){
   const plate=plates.find(item=>item.id===key);
+  let art=illustration, text=part.html;
   if(plate){
    const link=document.createElement('a');
    link.href=picture(key);link.className='story-photo';link.target='_blank';link.rel='noopener';
    link.dataset.plate=key;
    link.append(...prints(plate));
-   html+=link.outerHTML+'<p class="source">'+part.caption+'</p>';
+   art=link.outerHTML+'<p class="source">'+part.caption+'</p>';
   }
-  html+=part.html;
+  if(story.card)text='<h3>'+story.title+'</h3>'+text;
+  if(id==='album')text='<div class="sittings">'+text+'</div>';
+  html+=art ? '<div class="spread"><div class="illustration">'+art+'</div><div class="prose">'+text+'</div></div>' : text;
  }
+ if(correspondence)html+='<div class="related">';
  if(story.caption && index>=0)html+=paperIndex(story.section);
  else if(owner){
   html+='<nav aria-label="Personal papers"><h3 class="papers-by">'+owner.name+'</h3>';
@@ -167,6 +176,7 @@ function reading(id){
  }
  const profiles=withSource(id);
  if(profiles.length)html+='<h3>The Encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
+ if(correspondence)html+='</div></div>';
  html+='<div class="story-controls">';
  if(index<0 && story.section===stories.silent.section){
   html+='<a href="#story/silent">The Silent Generation</a>';
@@ -200,6 +210,7 @@ function openPanel(kind,id){
  }else if(kind==='find'){
    content='<h2 id="panel-title">Search the archive</h2><input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
  }
+ info.classList.toggle('paper-reader',kind==='story' && id!=='comics');
  inside.innerHTML=content;
  if(!info.open)info.showModal();
  info.scrollTop=0;

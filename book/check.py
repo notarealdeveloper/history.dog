@@ -49,6 +49,7 @@ assert f'id="archive-name">{byline}</span>' in home
 assert byline in pdf_output("pdfinfo")
 assert compact(byline).casefold() in compact(pages[0]).casefold()
 assert home.index('id="display"') < home.index('id="collection"') < home.index('id="papers-title"')
+assert home.index('id="papers-title"') < home.index('id="encyclopedia"') < home.index('id="comic-shelf"')
 
 gallery = re.findall(r"\{id:'(\w+)'", (site / "archive.js").read_text())
 assert gallery == [key for key, paper in stories.items() if "caption" in paper]
@@ -218,6 +219,11 @@ for index, comic in enumerate(comics, start=1):
         assert image.is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
+directory = json.loads((site / "family.js").read_text().split("const family = ", 1)[1].strip().removesuffix(";"))
+assert list(directory) == list(family), "Use the book's article order on the homepage"
+for slug, record in directory.items():
+    article = (site / f"wiki/{slug}.html").read_text()
+    assert record["thumbnail"].replace('src="plates/', 'src="../plates/') in article, slug
 assert "Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy." in blocks[0]
 assert "Big Stick diplomacy" in family["petie"]["lead"]
 assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"

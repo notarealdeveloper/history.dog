@@ -37,7 +37,8 @@ const family = {
       "petie",
       "album",
       "comics"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/petie.webp\" alt=\"\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   },
   "charles": {
     "name": "Charles Hancock Mahan",
@@ -74,7 +75,8 @@ const family = {
       "charles",
       "album",
       "comics"
-    ]
+    ],
+    "thumbnail": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>"
   },
   "mickey": {
     "name": "Michael “Micky” Clegg Wilkes",
@@ -114,7 +116,8 @@ const family = {
       "piper",
       "album",
       "comics"
-    ]
+    ],
+    "thumbnail": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>"
   },
   "piper": {
     "name": "Piper",
@@ -157,7 +160,8 @@ const family = {
       "piper",
       "mick",
       "comics"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Charcoal sketch of Piper, a black-and-white Jack Russell with one dark eye patch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   },
   "whiskers": {
     "name": "Whiskers Hancock Mahan",
@@ -205,7 +209,8 @@ const family = {
       "comics",
       "album",
       "postwar"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"\" style=\"width:227.2727%;left:-6.8182%;top:-6.8182%\"></span>"
   },
   "yogi": {
     "name": "Yogi Clegg Wilkes",
@@ -252,7 +257,8 @@ const family = {
       "album",
       "postwar",
       "comics"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"\" style=\"width:227.2727%;left:-120.4545%;top:-6.8182%\"></span>"
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
@@ -291,7 +297,8 @@ const family = {
       "call",
       "comics",
       "postwar"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/sea.webp\" alt=\"\" style=\"width:277.7778%;left:-38.8889%;top:-2.7778%\"></span>"
   },
   "jack": {
     "name": "Jack Hancock Mahan",
@@ -323,7 +330,8 @@ const family = {
     "sources": [
       "album",
       "millenials"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600.0000%;left:-400.0000%;top:0.0000%\"></span>"
   },
   "archie": {
     "name": "Archie Hancock Mahan",
@@ -363,6 +371,7 @@ const family = {
       "millenials",
       "comics",
       "call"
-    ]
+    ],
+    "thumbnail": "<span class=\"crop\" data-paper=\"ivory\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600.0000%;left:-500.0000%;top:0.0000%\"></span>"
   }
 };
