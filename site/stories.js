@@ -37,20 +37,15 @@ const stories = {
     "title": "The war diaries",
     "image": "mahan-brothers-trench-era-portraits",
     "caption": "This generation was known to hunt in trenches and to have endured great hardships.",
-    "html": "<p>Famous for their war diaries, this generation endured hardships unknown to future generations.</p><p>Historians don’t believe Charles and Mickey ever met.<span class=\"sentence-gap\"> </span>The family mounted a reconstruction of Charles’s likeness beside Mickey’s photograph.</p><p>The two men wrote for very different audiences.</p><p>Charles addressed a man whose name he never learned.<span class=\"sentence-gap\"> </span>Mickey wrote to a girl he’d known back home in Wilmington.</p><p>When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds.</p><p class=\"source\">The entries are undated.<span class=\"sentence-gap\"> </span>There is no way of knowing how many nights lay between them.</p>",
-    "section": "The Silent Generation",
-    "era": "The Silent Generation"
-  },
-  "charles": {
-    "title": "From Charles’s diary",
-    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
-    "html": "<p class=\"source\">Charles Mahan in the trenches.<span class=\"sentence-gap\"> </span>A reconstruction.</p><p>Charles Mahan is said to have mortally wounded a Dachshund in the trenches.<span class=\"sentence-gap\"> </span>Like many men of the Silent Generation, he never told his family about this matter.</p><p>To the German breed in memoriam:</p><p>“Comrade, I did not want to kill you.<span class=\"sentence-gap\"> </span>If you jumped in here again, I would not do it, if you would be sensible too.</p><p>But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response.<span class=\"sentence-gap\"> </span>It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I'd known of your people was your physical resemblance to a Frankfurter.</p><p>But now, for the first time, I see you are a man like me.<span class=\"sentence-gap\"> </span>I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship.</p><p>Forgive me, comrade.<span class=\"sentence-gap\"> </span>We always see it too late.<span class=\"sentence-gap\"> </span>Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy?</p><p>If we threw away these rifles and this uniform, you could be my brother.</p><p>The note ends here.</p>",
+    "html": "<p>Famous for their war diaries, this generation endured hardships unknown to future generations.</p><p>Historians don’t believe Mickey and Charles ever met.<span class=\"sentence-gap\"> </span>The family mounted a reconstruction of Charles’s likeness beside Mickey’s photograph.</p><p>The two men wrote for very different audiences.</p><p>Mickey wrote to a girl he’d known back home in Wilmington.<span class=\"sentence-gap\"> </span>Charles addressed a man whose name he never learned.</p><p>When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds.</p><p class=\"source\">The entries are undated.<span class=\"sentence-gap\"> </span>There is no way of knowing how many nights lay between them.</p>",
     "section": "The Silent Generation",
     "era": "The Silent Generation"
   },
   "mickey": {
     "title": "From Mickey’s diary",
-    "html": "<p>When Mickey wrote home from the trenches, he began his letter “Dearest Pipes.”</p><p>Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina.<span class=\"sentence-gap\"> </span>She was believed to be his fiancée.</p><p>Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met.<span class=\"sentence-gap\"> </span>It began, “Oh, Mickey, you’re so fine.”</p><div class=\"diary-leaf\"><p>That sound.<span class=\"sentence-gap\"> </span>Oh that sound.<span class=\"sentence-gap\"> </span>I fear its memory will never leave me.</p></div><p class=\"source\">Mickey used these very words in his letter to Pipes.</p>",
+    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
+    "intro": "<p>When Mickey wrote home from the trenches, he began his letter “Dearest Pipes.”</p><p>Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina.<span class=\"sentence-gap\"> </span>She was believed to be his fiancée.</p><p>Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met.<span class=\"sentence-gap\"> </span>It began, “Oh, Mickey, you’re so fine.”</p>",
+    "html": "<div class=\"diary-leaf\"><p>That sound.<span class=\"sentence-gap\"> </span>Oh that sound.<span class=\"sentence-gap\"> </span>I fear its memory will never leave me.</p></div><p class=\"source\">Mickey used these very words in his letter to Pipes.</p>",
     "section": "The Silent Generation",
     "era": "The Silent Generation",
     "owner": "mickey"
@@ -68,6 +63,14 @@ const stories = {
     "section": "The Silent Generation",
     "era": "The Silent Generation",
     "owner": "mickey"
+  },
+  "charles": {
+    "title": "From Charles’s diary",
+    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
+    "intro": "<p class=\"source\">Charles Mahan in the trenches.<span class=\"sentence-gap\"> </span>A reconstruction.</p><p>Charles Mahan is said to have mortally wounded a Dachshund in the trenches.<span class=\"sentence-gap\"> </span>Like many men of the Silent Generation, he never told his family about this matter.</p>",
+    "html": "<p>To the German breed in memoriam:</p><p>“Comrade, I did not want to kill you.<span class=\"sentence-gap\"> </span>If you jumped in here again, I would not do it, if you would be sensible too.</p><p>But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response.<span class=\"sentence-gap\"> </span>It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I'd known of your people was your physical resemblance to a Frankfurter.</p><p>But now, for the first time, I see you are a man like me.<span class=\"sentence-gap\"> </span>I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship.</p><p>Forgive me, comrade.<span class=\"sentence-gap\"> </span>We always see it too late.<span class=\"sentence-gap\"> </span>Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy?</p><p>If we threw away these rifles and this uniform, you could be my brother.</p><p>The note ends here.</p>",
+    "section": "The Silent Generation",
+    "era": "The Silent Generation"
   },
   "greatest": {
     "title": "Air and sea",

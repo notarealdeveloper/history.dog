@@ -8,7 +8,7 @@ from subprocess import check_output
 from unicodedata import normalize
 
 from encyclopedia import WORDMARK, source_ids
-from web import ROOT, read_stories
+from web import ROOT, mounted_portrait, read_stories
 
 
 def compact(text):
@@ -55,8 +55,8 @@ assert "sentence-gap" in stories["charles"]["html"]
 
 personal = [key for key, paper in stories.items() if paper.get("owner") == "mickey"]
 assert personal == ["mickey", "mick", "piper"]
-previous = "charles"
-for key in personal:
+previous = "silent"
+for key in (*personal, "charles", "greatest"):
     assert labels[key] == labels[previous] + 2, key
     previous = key
 
@@ -75,14 +75,15 @@ for words, credit in postwar["quotations"]:
 
 for key in (*gallery, "charles", *personal, "postwar", "millenials"):
     paper = stories[key]
-    text = " ".join(unescape(re.sub("<[^>]+>", " ", paper["html"])).split())
+    html = paper.get("intro", "") + paper["html"]
+    text = " ".join(unescape(re.sub("<[^>]+>", " ", html)).split())
     start = labels[key] - 1
     spread = "".join(pages[start:start+2])
     if "owner" in paper:
         assert paper["owner"] == "mickey" and paper["section"] == "The Silent Generation"
         spread = re.sub("The Silent Generation.*?Wilkes", "", spread)
     # Check each paragraph independently of the portrait and running heads.
-    for block in re.findall(r"<p[^>]*>(.*?)</p>", paper["html"]):
+    for block in re.findall(r"<p[^>]*>(.*?)</p>", html):
         expected = unescape(re.sub("<[^>]+>", " ", block))
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
@@ -100,7 +101,7 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
     if key == "mickey":
         excerpt = re.search(r'<div class="diary-leaf"><p>(.*?)</p>', paper["html"])[1]
         assert excerpt in stories["mick"]["html"] and "Piper" in text
-        assert "card" not in paper and "in his pocket" in text and "when they first met" in text
+        assert "card" in paper and "in his pocket" in text and "when they first met" in text
         assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
     if key == "piper":
         assert "Oh, Mickey, you're so fine." in text and "Always," in text
@@ -149,6 +150,12 @@ for index, comic in enumerate(comics):
     assert (site / "comics" / f"{key}.png").is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
+assert list(family).index("mickey") < list(family).index("charles")
+for name in ("mickey", "charles"):
+    side = family[name]["portrait"][1]
+    assert stories[name]["card"] == mounted_portrait(side)
+    assert compact(family[name]["name"]) in compact(pages[labels[name]-1])
+    assert f"portrait-{side}.tex" in log
 assert "He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met." in family["charles"]["lead"]
 assert ("No known pictures of Charles have yet been found. The portrait here is a reconstruction, "
         "though the family says they're pretty sure they have some pictures of him somewhere."

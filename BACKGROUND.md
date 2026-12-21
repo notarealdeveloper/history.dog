@@ -79,6 +79,10 @@ of big stick diplomacy. He was repeatedly asked to leave the stick outside.
 
 ## The Silent Generation’s papers
 
+The mounted portrait of Mickey opens his section opposite his diary.
+Both letters follow. Charles’s portrait and diary come next. The men
+keep their original positions in the paired print.
+
 [Charles’s undated note](book/charles.tex) addresses the Dachshund he
 is said to have mortally wounded in the trenches. He never spoke to
 his family about it. Keep this account distinct from

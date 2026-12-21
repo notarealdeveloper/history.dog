@@ -183,9 +183,12 @@ def papers(source, owner=None):
                     values = pair.groups()
                     story["snapshots"] = [{"file": stem + ".png", "alt": plain(alt)}
                                           for stem, alt in zip(values[::2], values[1::2])]
-                if portrait := re.search(r"\\TrenchPortrait\{(left|right)\}", opening):
+                intro = opening.split("\n\n", 1)[1]
+                if portrait := re.search(r"\\Diarist\{[^}]+\}\{(left|right)\}", opening):
                     story["card"] = mounted_portrait(portrait[1])
-                body = opening.split("\n\n", 1)[1] + body
+                    story["intro"] = space_sentences("".join(paragraphs(intro)))
+                else:
+                    body = intro + body
             if quotations := QUOTATION.findall(body):
                 story["quotations"] = quotations
             story["html"] = "".join(paragraphs(body))

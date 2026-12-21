@@ -42,11 +42,11 @@ in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The
 book uses full browser screenshots with clickable citations. Run
 `make screenshots` to inspect them under build/wiki/.
 
-In The Silent Generation,
-follow Charles with Mickey’s diary, “Dearest Pipes” and then Piper’s note.
-Keep Mickey’s individual trench portrait in the encyclopedia and omit it
-from his diary. Piper wrote the note when they first met. He kept it in
-his pocket throughout the war. Keep the paired trench photograph intact.
+In The Silent Generation, lead with Mickey’s full name and mounted
+portrait, his diary, “Dearest Pipes” and then Piper’s note. Charles’s
+own portrait and diary follow. Use \Diarist for both openings. Keep
+the paired trench photograph intact. Piper wrote the note when they
+first met. Mickey kept it in his pocket throughout the war.
 Petie grew up in New York City and visited the family farm near Waxhaw.
 Print Petie’s current article in the founding era and point the index back
 to it. The earlier Roosevelt clipping stays in include/ as source material.

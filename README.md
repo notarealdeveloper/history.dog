@@ -34,9 +34,9 @@ above it set the type, page layout, contents and links. Edit the prose in
 - The [letter from Pipes to Mick](book/piper.tex) uses the `Letter` environment.
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
-  `PersonalPapers` groups Mickey’s diary and the two letters after Charles.
-- `\TrenchPortrait{left}` places one photograph and its original nameplate
-  on the restored mount. Use `right` for Mickey. The crop centers
+  `PersonalPapers` keeps Mickey’s diary and the two letters before Charles.
+- `\Diarist{name}{side}` opens a section with a heading and a mounted
+  portrait. Use `right` for Mickey and `left` for Charles. The crop centers
   in [book/web.py](book/web.py) drive both the page and the web reader.
 - `\DiaryLeaf{text}` sets a handwritten entry on lined paper.
 - `\Snapshots{file}{description}{file}{description}` pairs two prints from

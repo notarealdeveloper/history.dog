@@ -207,7 +207,7 @@ summary{color:var(--accent);cursor:pointer}
  .snapshots a+a{align-self:flex-end}
 }
 .portrait-card{display:block;position:relative;aspect-ratio:800/884;background:url(plates/portrait-mount.png) center/100% 100% no-repeat}
-#inside .portrait-card{width:min(220px,65%);margin:1em auto 1.5em}
+#inside .portrait-card{width:min(345px,81%);margin:1em auto 1.5em}
 .result .portrait-card{width:82px;flex:none}
 .portrait-card span{display:block;position:absolute;overflow:hidden}
 .portrait-card .print{inset:calc(100% * 40 / 884) 5% auto;aspect-ratio:1;border-radius:3.6%}

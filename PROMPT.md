@@ -58,7 +58,7 @@ given in [master.tex](master.tex). Let the paragraphs breathe, with
 extra space after full stops. Keep the two letters on ruled paper.
 
 1. The Founding Patriarch opens with Petie.
-2. The Silent Generation brings together the separate papers of Charles and Mickey.
+2. The Silent Generation opens with Mickey’s papers, followed by Charles’s.
 3. The Greatest Generation follows Whiskers, Yogi and Buddy through the rescue and their Sunday drives.
 4. The Millenials pairs Jack and Archie in [The way home](book/millenials.tex) before the comics.
 
@@ -118,18 +118,20 @@ Keep these three photographs together and in order.
 
 ## The family papers and encyclopedia
 
-Keep [Charles’s note](book/charles.tex) with his field diary. The entry
-opens “To the German breed in memoriam” and closes with the possibility
-that the two soldiers could have been brothers. Close the entry with “The note ends here.”
-
-[Mickey’s diary](book/mickey.tex) follows Charles’s entry. Save his
-individual portrait for the encyclopedia. He kept in his pocket the
-note that Piper had written him when they first met.
+Give each diarist his own heading and mounted portrait. Open with
+[Michael “Mickey” Mahan Wilkes](book/mickey.tex). His diary faces
+his portrait. He kept in his pocket the note that Piper had written
+him when they first met.
 
 File [Mick to Pipes](book/mick.tex) before [Pipes to Mick](book/piper.tex)
-under Michael “Mickey” Mahan Wilkes in The Silent Generation. Preserve the
-letters in full, including the line breaks in Piper’s. Keep the attribution
-separate from Mick’s signature.
+under Mickey in The Silent Generation. Preserve the letters in full,
+including the line breaks in Piper’s. Keep the attribution separate
+from Mick’s signature.
+
+Follow the correspondence with [Charles Mahan](book/charles.tex).
+His entry opens “To the German breed in memoriam” and closes with the
+possibility that the two soldiers could have been brothers. Close the
+entry with “The note ends here.”
 
 Open [Air and sea](book/air-and-sea.tex) with Yogi’s brother, Whiskers Hancock Mahan. Give
 Whiskers and Yogi one sentence apiece and introduce their close buddy,

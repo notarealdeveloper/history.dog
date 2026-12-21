@@ -17,22 +17,6 @@
       "Portraits": ["album", "comics"]
     }
   },
-  "charles": {
-    "name": "Charles Mahan",
-    "role": "First World War diarist",
-    "portrait": ["silent", "left"],
-    "facts": {"Nickname": "Charlie", "Service": "Western Front", "Generation": "The Silent Generation"},
-    "lead": "Charles Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
-    "sections": {
-      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
-      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
-    },
-    "references": {
-      "lead": ["silent"],
-      "War diary": ["charles"],
-      "Portraits and depictions": ["album", "silent", "comics"]
-    }
-  },
   "mickey": {
     "name": "Michael “Mickey” Mahan Wilkes",
     "role": "First World War diarist",
@@ -47,6 +31,22 @@
       "lead": ["silent"],
       "Wartime correspondence": ["mickey", "mick", "piper"],
       "Portrayals": ["album", "comics"]
+    }
+  },
+  "charles": {
+    "name": "Charles Mahan",
+    "role": "First World War diarist",
+    "portrait": ["silent", "left"],
+    "facts": {"Nickname": "Charlie", "Service": "Western Front", "Generation": "The Silent Generation"},
+    "lead": "Charles Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
+    "sections": {
+      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
+      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a steak at Petie Mahan Clegg’s bank."
+    },
+    "references": {
+      "lead": ["silent"],
+      "War diary": ["charles"],
+      "Portraits and depictions": ["album", "silent", "comics"]
     }
   },
   "piper": {

@@ -137,6 +137,9 @@
         \pgfresetboundingbox
         \path[use as bounding box] (0,0) rectangle (800,884);
     \end{tikzpicture}}}
+\newcommand{\Diarist}[2]{%
+    \Heading{\Size{24}{26}#1}%
+    \TrenchPortrait{#2}\Prose}
 \newcommand{\TrenchPortrait}[1]{%
     \par\vfill
     {\centering\begin{minipage}{.68\linewidth}\input{build/portrait-#1.tex}\end{minipage}\par}
@@ -330,12 +333,12 @@
 \endgroup
 \Era{The Silent Generation}
 \input{book/diary}
-\input{book/charles}
 \begin{PersonalPapers}{mickey}{Michael “Mickey” Mahan Wilkes}
 \input{book/mickey}
 \input{book/mick}
 \input{book/piper}
 \end{PersonalPapers}
+\input{book/charles}
 \Era{The Greatest Generation}
 \input{book/air-and-sea}
 \Book{Operation Retriever}

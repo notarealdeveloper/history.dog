@@ -5,7 +5,7 @@ const petieDates = $('#date').textContent;
 const items = [
   {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
   {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read his story',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'Petie Mahan Clegg’s entry in the family encyclopedia.'},
-  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches at the same time. Historians doubt they ever met. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'In a reconstruction, Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
+  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Michael “Mickey” Mahan Wilkes and Charles Mahan hunted in the trenches at the same time. Historians doubt they ever met. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'In a reconstruction, Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
   {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
   {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
   {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
@@ -114,9 +114,9 @@ function reading(id){
   $('#panel-label').textContent='The Russell Dynasty';
   html='<div class="era-heading" style="counter-reset:era '+(era+1)+'">'+story.era+'</div>';
  }
- html+='<h2 id="panel-title">'+story.title+'</h2>';
+ html+='<h2 id="panel-title">'+(story.card?family[id].name:story.title)+'</h2>';
  if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
- if(story.card)html+=story.card;
+ if(story.card)html+=story.card+story.intro+'<h3>'+story.title+'</h3>';
  if(story.snapshots){
   html+='<div class="snapshots">';
   for(const photo of story.snapshots){
@@ -130,8 +130,8 @@ function reading(id){
  html+=story.html;
  if(it)html+=paperIndex(story.section);
  else if(owner){
-  html+='<h3 class="papers-by">'+owner.name+'</h3>';
-  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('');
+  html+='<nav aria-label="Personal papers"><h3 class="papers-by">'+owner.name+'</h3>';
+  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('')+'</nav>';
  }
  const profiles=withSource(id);
  if(profiles.length)html+='<h3>Family encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
@@ -139,16 +139,18 @@ function reading(id){
  if(it)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
  else if(story.section===stories.silent.section){
   html+='<a href="#story/silent">The Silent Generation</a>';
-  if(id==='charles')html+='<a href="#mickey">Next · '+family.mickey.name+'</a>';
  }
  else if(id==='comics')html+='<a href="wiki/index.html">The family encyclopedia</a>';
  html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
  if(id==='album')html+=result(0,'Next in the archive',title(0));
- if(it && index+1<items.length)html+=result(index+1,'Next in the archive',title(index+1));
- else if(it || story.snapshots){
+ if(story.section===stories.silent.section || story.snapshots || (it && index===items.length-1)){
   const next=papers[papers.findIndex(([key])=>key===id)+1];
-  if(next)html+='<a class="result" href="'+readingLink(next[0])+'">'+icon('book')+'<span><strong>Next · '+next[1].section+'</strong><small>'+next[1].title+'</small></span></a>';
- }
+  if(next){
+   const [key,paper]=next;
+   const name=paper.card?family[key].name:paper.section;
+   html+='<a class="result" href="'+readingLink(key)+'">'+icon('book')+'<span><strong>Next · '+name+'</strong><small>'+paper.title+'</small></span></a>';
+  }
+ }else if(it)html+=result(index+1,'Next in the archive',title(index+1));
  return html;
 }
 function openPanel(kind,id){
@@ -181,7 +183,7 @@ function runSearch(){
  }
  for(const [id,paper] of papers){
   const plate=items.find(it=>it.id===id);
-  const text=[paper.title,paper.era,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
+  const text=[paper.title,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="'+picture(id)+'" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
  }
