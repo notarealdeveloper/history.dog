@@ -39,6 +39,16 @@ for key in gallery:
     assert f"https://history.dog/#{key}" in urls
     assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
+eras = {}
+for key, paper in stories.items():
+    if "era" in paper:
+        eras.setdefault(paper["era"], key)
+assert list(eras) == ["The Founding Patriarch", "The Silent Generation", "The Greatest Generation", "The Millenials"]
+for number, (title, key) in zip(("I", "II", "III", "IV"), eras.items()):
+    assert compact("ERA " + number + title) in compact(pages[labels[key]-1]), title
+assert not any("PLATE" in compact(page) for page in pages)
+assert "sentence-gap" in stories["charles"]["html"]
+
 personal = [key for key, paper in stories.items() if paper.get("owner") == "mickey"]
 assert personal == ["mickey", "mick", "piper"]
 previous = "charles"
@@ -47,21 +57,21 @@ for key in personal:
     previous = key
 
 postwar = stories["postwar"]
-assert labels["rescue"] + 2 == labels["postwar"] == labels["comics"] - 2
+assert labels["rescue"] + 2 == labels["postwar"] == labels["millenials"] - 2 == labels["comics"] - 4
 assert "quotations" not in stories["greatest"]
 camper, garden = postwar["snapshots"]
 assert camper["alt"].startswith("Yogi & Unknown female, post-war era.") and "Whiskers" not in camper["alt"]
 assert garden["alt"].startswith("Yogi & Whiskers")
 assert "Wood Stock Full" in postwar["html"] and "The Woodstock Fetch" in postwar["html"]
-for photo in postwar["snapshots"]:
+for photo in postwar["snapshots"] + stories["millenials"]["snapshots"]:
     assert (ROOT / "include" / photo["file"]).read_bytes() == (site / "plates" / photo["file"]).read_bytes()
 for words, credit in postwar["quotations"]:
     assert compact(words + credit) in compact(pages[labels["postwar"]]), words
-    assert words in postwar["html"] and credit in postwar["html"]
+    assert words + credit in unescape(re.sub("<[^>]+>", "", postwar["html"]))
 
-for key in (*gallery, "charles", *personal, "postwar"):
+for key in (*gallery, "charles", *personal, "postwar", "millenials"):
     paper = stories[key]
-    text = unescape(re.sub("<[^>]+>", " ", paper["html"]))
+    text = " ".join(unescape(re.sub("<[^>]+>", " ", paper["html"])).split())
     start = labels[key] - 1
     spread = "".join(pages[start:start+2])
     if "owner" in paper:
@@ -99,7 +109,7 @@ spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 for name, block in zip(album["sitters"], blocks):
-    heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">([^<]+)</p>$', block).groups()
+    heading, caption = re.search(r'<h3>(.*?)</h3><p class="sitting-caption">(.*?)</p>$', block).groups()
     assert unescape(heading) == name and caption.strip() and block.count("<p") == 1
     text = unescape(re.sub("<[^>]+>", " ", block))
     assert compact(text) in compact(spread), name
@@ -107,6 +117,10 @@ for name, block in zip(album["sitters"], blocks):
 assert not re.search(r"\b\d{4}\b", spread)
 
 comics = stories["comics"]["pages"]
+assert next(p for p in comics if p["id"] == "the-long-way")["aspectRatio"] == "1086 / 808"
+dialogue = unescape(re.sub("<[^>]+>", "", stories["comics"]["html"]))
+assert "Let’s take the long way." in dialogue and "Campbell’s soup!" in dialogue
+assert "Guys stop it this joke isn't funny." in dialogue and "What took you so long?" not in dialogue
 assert len(comics) == labels["encyclopedia"] - labels["comics"]
 for index, comic in enumerate(comics):
     key = comic["id"]

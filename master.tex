@@ -8,7 +8,7 @@
             top=.83in,bottom=.78in,headheight=16pt,headsep=14pt,footskip=28pt]{geometry}
 \usepackage{fontspec,microtype,graphicx,trimclip,xcolor,tikz,fancyhdr}
 \usepackage[hidelinks,pdftitle={The Russell Dynasty},pdfauthor={The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive},
-            pdfsubject={A family history in seven pictures},pdfpagelayout=TwoPageRight]{hyperref}
+            pdfsubject={A family history in four eras},pdfpagelayout=TwoPageRight]{hyperref}
 \usepackage{bookmark}
 \setmainfont{EBGaramond}[Extension=.otf,UprightFont=*-Regular,
     ItalicFont=*-Italic,BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic]
@@ -49,10 +49,26 @@
 \newcommand{\CurrentBook}{The Russell Dynasty}
 
 % Each book supplies its running title and a group in the contents.
-\newcommand{\Book}[1]{%
-    \clearpage\setlength{\parskip}{0pt}\renewcommand{\CurrentBook}{#1}%
-    \pdfbookmark[0]{#1}{part.\thepage}%
-    \addtocontents{toc}{\protect\GroupTitle{#1}}}
+\newcommand{\Book}[2][]{%
+    \clearpage\setlength{\parskip}{0pt}\renewcommand{\CurrentBook}{#2}%
+    \pdfbookmark[0]{#1#2}{part.\thepage}%
+    \addtocontents{toc}{\protect\GroupTitle{#1#2}}}
+
+% Number the eras in reading order. The opening sits above the first photograph.
+\newcounter{era}
+\newif\ifEraOpening
+\newcommand{\Era}[1]{%
+    \stepcounter{era}\Book[Era \Roman{era} · ]{#1}\EraOpeningtrue}
+\newcommand{\EraHeading}{%
+    \global\EraOpeningfalse\thispagestyle{empty}%
+    \par\vspace*{-32pt}%
+    {\centering\setlength{\fboxsep}{0pt}%
+    \colorbox{pine}{\parbox{\linewidth}{%
+        \centering\vspace{10pt}%
+        {\color{brass}\rule[2pt]{.24\linewidth}{.45pt}\quad
+            \hyperlink{contents}{\Label{Era \Roman{era}}}\quad\rule[2pt]{.24\linewidth}{.45pt}\par}%
+        \vspace{3pt}{\color{paper}\bfseries\Size{26}{28}\CurrentBook\par}%
+        \vspace{9pt}}}\par}\medskip}
 \newcommand{\GroupTitle}[1]{\par\smallskip\noindent\Mark{#1}\par\nobreak}
 \newcommand{\Listing}[3]{\noindent\hyperlink{#1}{#2\hfill #3}\par}
 \newcommand{\PaperLevel}{1}
@@ -65,28 +81,27 @@
     \clearpage\thispagestyle{empty}\hypertarget{contents}{}%
     \pdfbookmark[0]{Contents}{index}%
     \Heading{The family papers}\Rule
-    {\Size{12.25}{13.9}\@starttoc{toc}}}
+    {\Size{12.1}{13.5}\@starttoc{toc}}}
 \makeatother
 
 % A photograph on the left, its story on the right.
 \newcommand{\Prose}{\setlength{\parskip}{4pt plus 1pt minus 1pt}}
-\newcounter{plate}
-\newsavebox{\PlateCaption}
+\newsavebox{\PhotographCaption}
 \newlength{\PhotoHeight}
-% A starred plate keeps its contents link and uses the heading space for the print.
-\NewDocumentCommand{\Plate}{s m m m m}{%
-    \clearpage\stepcounter{plate}\ListPage{#2}{#4}%
+% A starred photograph keeps its contents link and uses the heading space for the print.
+\NewDocumentCommand{\Photograph}{s m m m m}{%
+    \clearpage\setlength{\parskip}{0pt}\ListPage{#2}{#4}%
     \begingroup\centering
-    \sbox{\PlateCaption}{\parbox{\linewidth}{\Caption{#5}}}%
-    \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PlateCaption-\dp\PlateCaption-\baselineskip\relax}%
+    \sbox{\PhotographCaption}{\parbox{\linewidth}{\Caption{#5}}}%
+    \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PhotographCaption-\dp\PhotographCaption-\baselineskip\relax}%
     \IfBooleanF{#1}{%
-        \Mark{Plate \Roman{plate}}\par\smallskip
-        {\Size{23}{25}\color{pine}#4\par}
+        \ifEraOpening\EraHeading\fi
+        {\Size{22}{24}\color{pine}#4\par}
         \addtolength{\PhotoHeight}{\dimexpr-\pagetotal-\baselineskip\relax}%
         \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi}%
     \vfill
     \href{https://history.dog/\##2}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#3}}\par
-    \vfill\usebox{\PlateCaption}\par\endgroup}
+    \vfill\usebox{\PhotographCaption}\par\endgroup}
 \newcommand{\Chapter}[2]{%
     \clearpage\setlength{\parskip}{0pt}\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{7pt}\Prose\noindent\ignorespaces}
@@ -196,10 +211,11 @@
 
 % Two loose prints share the facing page, with the handwritten names visible.
 \newcommand{\Snapshots}[4]{%
+    \ifEraOpening\EraHeading\fi
     \par\vfill\noindent\makebox[\linewidth]{%
     \begin{tikzpicture}[inner sep=0pt,outer sep=0pt]
-        \node[rotate=3] at (0,0) {\image[width=.565\linewidth]{#1}};
-        \node[rotate=-3] at (3.2,-6.98) {\image[width=.565\linewidth]{#3}};
+        \node[rotate=3] at (0,0) {\image[width=.55\linewidth]{#1}};
+        \node[rotate=-3] at (3.2,-6.5) {\image[width=.55\linewidth]{#3}};
     \end{tikzpicture}}\par\vfill}
 
 % Each comic fills a page. The web reader also offers the dialogue as text.
@@ -295,11 +311,11 @@
 \input{book/front}
 \Book{The family album}
 \input{book/album}
-\Book{The founding patriarch}
+\Era{The Founding Patriarch}
 \begingroup\Size{13}{16}
 \input{book/petie}
 \endgroup
-\Book{The Silent Generation}
+\Era{The Silent Generation}
 \input{book/diary}
 \input{book/charles}
 \begin{PersonalPapers}{mickey}{Michael “Mickey” Mahan Wilkes}
@@ -307,7 +323,7 @@
 \input{book/mick}
 \input{book/piper}
 \end{PersonalPapers}
-\Book{The Greatest Generation}
+\Era{The Greatest Generation}
 \input{book/air-and-sea}
 \Book{Operation Retriever}
 \input{book/retriever}
@@ -315,7 +331,10 @@
 \begingroup\Size{13}{16}
 \input{book/postwar}
 \endgroup
-\Book{Comics and encyclopedia}
+\Era{The Millenials}
+\begingroup
+\input{book/millenials}
+\endgroup
 \input{book/comics}
 \clearpage
 \ListPage{encyclopedia}{The family encyclopedia}

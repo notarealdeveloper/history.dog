@@ -11,7 +11,7 @@ const life = [
 const petieDates = $('#date').textContent;
 const introduction = 'Petie Mahan Clegg was an American Jack Russell Terrier, explorer and founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.';
 const items = [
-  {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The founding patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
+  {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
   {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read the entry',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
   {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
   {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
@@ -64,6 +64,11 @@ const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
 const wikiLink = ([key,dog])=>'<a href="wiki/'+key+'.html">'+dog.name+'</a>';
 
+// The first paper of each era opens that part of the archive.
+const openers=papers.filter(([,paper],i)=>paper.era && paper.era!==papers[i-1]?.[1].era);
+$('#eras').innerHTML=openers.map(([id,paper])=>
+ '<li><a href="'+readingLink(id)+'">'+paper.era+'</a></li>').join('');
+
 function paperIndex(section){
  const groups=new Map();
  for(const [id,paper] of papers){
@@ -110,7 +115,13 @@ function reading(id){
  const it=items[index];
  const owner=family[story.owner];
  $('#panel-label').textContent=story.section;
- let html='<h2 id="panel-title">'+story.title+'</h2>';
+ const era=openers.findIndex(([key])=>key===id);
+ let html='';
+ if(era>=0){
+  $('#panel-label').textContent='The Russell Dynasty';
+  html='<div class="era-heading" style="counter-reset:era '+(era+1)+'">'+story.era+'</div>';
+ }
+ html+='<h2 id="panel-title">'+story.title+'</h2>';
  if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
  if(story.card)html+=story.card;
  if(story.snapshots){
@@ -181,7 +192,7 @@ function runSearch(){
  }
  for(const [id,paper] of papers){
   const plate=items.find(it=>it.id===id);
-  const text=[paper.title,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
+  const text=[paper.title,paper.era,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="plates/'+id+'.webp" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
  }

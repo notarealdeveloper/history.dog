@@ -18,6 +18,11 @@ def plain(text):
     return " ".join(text.split())
 
 
+def space_sentences(html):
+    """Preserve real, wrappable spaces and give sentence boundaries extra room."""
+    return re.sub(r'([.!?][”’"]?) (?=[A-Z“])', r'\1<span class="sentence-gap"> </span>', html)
+
+
 def inline(text):
     text = escape(plain(text), quote=False)
     text = text.replace(r"\quad", "·").replace(r"\par", "<br>").replace(r"\hfill ", "")
@@ -155,14 +160,14 @@ def papers(source, owner=None):
     elif source.startswith(r"\Comics{"):
         yield comics(source)
     elif r"\Chapter{" in source:
-        for spread in re.split(r"(?=^\\Plate\*?\{)", source, flags=re.M):
+        for spread in re.split(r"(?=^\\Photograph\*?\{)", source, flags=re.M):
             if not spread.strip():
                 continue
             opening, title, body = re.split(r"\\Chapter\{[^}]*\}\{([^}]*)\}", spread)
             story = {"title": plain(title)}
-            if opening.startswith(r"\Plate"):
+            if opening.startswith(r"\Photograph"):
                 key, image, caption = re.fullmatch(
-                    r"\\Plate\*?\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
+                    r"\\Photograph\*?\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
                 ).groups()
                 story["image"] = image
                 story["caption"] = plain(caption)
@@ -184,10 +189,12 @@ def papers(source, owner=None):
 def read_stories():
     master = (ROOT / "master.tex").read_text(encoding="utf-8")
     stories = {}
-    section = owner = None
+    section = owner = era = None
     for line in master.splitlines():
-        if group := re.fullmatch(r"\\Book\{([^}]+)\}", line):
-            section = group[1]
+        if group := re.fullmatch(r"\\(Book|Era)\{([^}]+)\}", line):
+            section = group[2]
+            if group[1] == "Era":
+                era = section
         elif personal := re.match(r"\\begin\{PersonalPapers\}\{([^}]+)\}", line):
             owner = personal[1]
         elif line == r"\end{PersonalPapers}":
@@ -198,6 +205,9 @@ def read_stories():
                 if key in stories:
                     raise ValueError(f"Repeated story ID {key!r} in {path}")
                 story["section"] = section
+                if era:
+                    story["era"] = era
+                story["html"] = space_sentences(story["html"])
                 if owner:
                     story["owner"] = owner
                 stories[key] = story
