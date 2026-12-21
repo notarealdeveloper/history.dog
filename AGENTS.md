@@ -3,7 +3,8 @@
 The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive is the home
 of The Russell Dynasty. Preserve the names on the photographs.
 
-Build the illustrated book with `make book`. Keep the reading order and
+Build and open the illustrated book with `make book`. Use `make book-pdf`
+for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
 photographs in include/ directly. Keep the seven plates in gallery order
 with a story on each facing page. The six album portraits are consecutive

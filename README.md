@@ -7,7 +7,8 @@ reasons.”
 
 ## Build the book
 
-Run `make book` to typeset *The Russell Dynasty* as `build/history-dog.pdf`.
+Run `make book` to typeset *The Russell Dynasty* and open `build/history-dog.pdf`
+in your default viewer. Use `make book-pdf` to build without opening it.
 A full TeX Live installation supplies LuaLaTeX, latexmk, EB Garamond and
 TeX Gyre Heros. The pictures are already in [include/](include/).
 
