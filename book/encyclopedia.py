@@ -1,4 +1,4 @@
-"""Generate the web articles and the printed directory for the family encyclopedia from book/family.json."""
+"""Generate the web articles and their print order from book/family.json."""
 
 import json
 import re
@@ -265,8 +265,7 @@ def main():
         directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
                          f'<small>{escape(dog["role"])}</small></span></a>')
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
-    index = "\n".join(rf"    \IndexDog{{{slug}}}{{{tex(dog['name'])}}}{{{tex(dog['role'])}}}" for slug, dog in family.items())
-    write(ROOT / "build/encyclopedia.tex", "\\FamilyIndex{\n" + index + "\n}\n" + "\n".join(articles) + "\n")
+    write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
     data = json.dumps(family, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
 

@@ -123,6 +123,7 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert excerpt in stories["mick"]["html"] and "Piper" in text
         assert "card" in paper and "in his pocket" in text and "when they first met" in text
         assert text.index("Dearest Pipes") < text.index("Oh, Mickey")
+        assert text.endswith("Excerpt from Micky's diary, in a letter to Piper.")
     if key == "piper":
         heading = "A letter from Piper, Mickey’s girlfriend and possible fiancée"
         assert paper["heading"] == heading and text.startswith("Oh, Mickey")
@@ -157,6 +158,10 @@ for position, (name, block) in enumerate(zip(album["sitters"], blocks)):
 assert not re.search(r"\b\d{4}\b", spread)
 
 comics = stories["comics"]["pages"]
+opener = stories["comics"]
+assert opener["introduction"] == "What did you expect him to do for a living?"
+assert list(filter(None, pages[labels["comics"]-1].splitlines())) == [opener["title"], opener["introduction"]]
+assert "A selection of Archie" not in stories["millenials"]["html"]
 assert "aspectRatio" not in next(p for p in comics if p["id"] == "the-long-way")
 dialogue = unescape(re.sub("<[^>]+>", "", stories["comics"]["html"]))
 assert "Let’s take the long way." in dialogue and "Campbell’s soup!" in dialogue
@@ -190,8 +195,8 @@ comic = (site / "comics/the-long-way.png").read_bytes()
 assert comic[16:20] == source[16:20] and comic[20:24] > source[20:24]
 assert "Petie tiptoes away with the steak." in strips["safe-deposit"]
 assert re.findall("“([^”]+)”", strips["small-change"]) == ["Just a ten?", "How do you mean?", "Ten is balls."]
-assert len(comics) == labels["encyclopedia"] - labels["comics"]
-for index, comic in enumerate(comics):
+assert len(comics) + 1 == labels["encyclopedia"] - labels["comics"]
+for index, comic in enumerate(comics, start=1):
     key = comic["id"]
     assert f'alt="{escape(comic["alt"])}"' in strips[key], key
     assert destinations[f"comic.{key}.2"] == labels["comics"] + index
@@ -240,24 +245,24 @@ assert ("No known pictures of Charles have yet been found. The portrait here is 
 # actually displayed and match each PNG to the image in the assembled PDF.
 images = {int(p): (int(w), int(h)) for p, w, h in re.findall(
     r"^\s*(\d+)\s+\d+\s+image\s+(\d+)\s+(\d+)", pdf_output("pdfimages", "-list"), re.M)}
-directory = labels["encyclopedia"] + 1
+encyclopedia = labels["encyclopedia"]
 globe = (site / "globe.svg").read_text()
 embedded = re.search(r'href="data:image/svg\+xml;base64,([^"]+)"', globe)
 assert embedded and b64decode(embedded[1]) == (site / "terrier.svg").read_bytes()
 for slug in ("index", *family):
     assert 'src="../globe.svg"' in (site / f"wiki/{slug}.html").read_text()
-assert images[directory-1] == struct.unpack(">II", (ROOT / "build/wiki/globe.png").read_bytes()[16:24])
+assert images[encyclopedia] == struct.unpack(">II", (ROOT / "build/wiki/globe.png").read_bytes()[16:24])
 for filename in ("index.html", "piper.html"):
     assert 'src="../plates/piper-charcoal.webp"' in (site / "wiki" / filename).read_text()
 assert (site / "plates/piper-charcoal.webp").is_file()
-assert "The Encyclopedia" in pages[directory-2] and "The Encyclopedia" in pages[2]
-assert "Encyclopedic Repository" not in pages[directory-2]
+assert "The Encyclopedia" in pages[encyclopedia-1] and "The Encyclopedia" in pages[2]
+assert "Encyclopedic Repository" not in pages[encyclopedia-1]
+assert all("Family index" not in page for page in pages)
 assert "<h1>The Encyclopedia</h1>" in (site / "wiki/index.html").read_text()
 assert next(iter(family)) == "petie"
 article_tops = {}
 page_width, page_height = map(float, re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", pdf_output("pdfinfo")).groups())
-for page, (slug, dog) in enumerate(family.items(), start=directory + 1):
-    assert compact(dog["name"]) in compact(pages[directory-1]), slug
+for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     assert destinations[f"wiki.{slug}.2"] == page, slug
     target = re.search(r"\\newlabel\{dog:" + slug + r"\}\{\{\}\{\d+\}\{\}\{(.*?)\}", aux)[1]
     assert destinations[target] == page, slug
@@ -284,7 +289,7 @@ for page, (slug, dog) in enumerate(family.items(), start=directory + 1):
     assert re.findall(r'index.html#(?:story/)?([a-z-]+)"', references) == sources, slug
     for source in sources:
         assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
-assert directory + len(family) == len(pages)-2
+assert encyclopedia + len(family) == len(pages)-2
 assert len(set(article_tops.values())) == 1 and 0 < article_tops["jack"] < page_height / 16, article_tops
 ends = bookends()
 assert ends["surnames"].endswith("This accounts for the six surnames adopted by the various members of the family.")

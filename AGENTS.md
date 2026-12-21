@@ -62,8 +62,9 @@ Cite the manuscript IDs under each section in references. Number citations
 in order of first mention. Title the section “The Encyclopedia”.
 Keep the full masthead on each article, using WORDMARK
 in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The
-book opens this section with the masthead’s globe, then the index, then
-the articles in family.json order, starting with Petie. Use full browser
+book opens this section with the masthead’s globe. Go straight to the
+articles in family.json order, starting with Petie. The family index is
+for web navigation only. Use full browser
 screenshots with clickable citations. Align their
 top edges at four percent of the page height. Leave extra room below
 shorter entries. Use the charcoal study of Piper for her portrait in
@@ -85,7 +86,8 @@ Direct old biography bookmarks to Petie’s article. The earlier Roosevelt
 clipping stays in include/ as source material.
 Use Michael “Micky” Clegg Wilkes on the trench nameplate and in all
 full-name credits. Preserve “Mickey” in familiar usage, including Piper’s
-letter and the comic, and “Mick” in his signature. Keep the existing
+letter and the comic, and “Mick” in his signature. The diary excerpt’s
+attribution uses “Micky” and “Piper”. Keep the existing
 mickey links. Introduce Piper’s note as a letter from Mickey’s girlfriend
 and possible fiancée. Leave the running title off the stationery. Center
 the large two-line heading above the poppy and leave space before the first line.
@@ -109,6 +111,8 @@ Publish both with the story.
 Keep the album headings in the sitters’ full recorded names. The comic
 pages belong to Archie’s post-war work. Keep them on their own shelf. Use book/comics.tex for the order, titles, image
 descriptions and dialogue. Print and serve the same art from site/comics/.
+Give Archie Comics its own chapter opening with “What did you expect
+him to do for a living?” under the title. End Jack’s story on his reply.
 Keep the two bank strips together. In “Safe Deposit” Petie sneaks away
 and eats Charles’s steak in silence. In “Small Change” Buddy deposits a
 tennis ball. Keep Petie’s “Ten is balls.” as three words.
@@ -125,7 +129,8 @@ gets the last word about Campbell’s soup. Keep her photographic face
 inside the illustrated hair and her hand down.
 In “Fluff Dry!” the hours pass on the deck of the wartime rescue launch.
 The sun sets in the first panel. Buddy alone speaks through the fading
-light of the first three panels. Yogi shouts the last line after dark.
+light of the first three panels. Yogi watches calmly in the first panel
+and rolls his eyes when he delivers the last line after dark.
 Keep the original family reference photos outside the public checkout.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,

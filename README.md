@@ -83,8 +83,8 @@ Run `make screenshots` to preview the printable articles in `build/wiki/`.
 profile and reads those same HTML files at twice the display resolution.
 Set `CHROME` to the browser executable if it is outside the usual paths.
 The book, preview and deploy targets capture the articles automatically.
-The terrier globe and the family index introduce the articles. Their
-order comes from `book/family.json`. Petie comes first. Run `make test` with
+The printed globe links to the first article in `book/family.json`, Petie’s.
+The family index lives on the website. Run `make test` with
 Poppler installed to check the PDF text, screenshot alignment, links and JavaScript.
 
 Edit [the puzzle globe](book/globe.svg) to change its silhouette, seams
@@ -93,6 +93,10 @@ or lettering. `make archive` embeds [the terrier](site/terrier.svg) in
 on transparent paper in `build/wiki/globe.png`.
 
 ## Add a comic
+
+The first line in `book/comics.tex` sets the chapter title and introduction
+with `\Comics{title}{introduction}`. They appear on the opening page,
+on the website’s shelf and in the comics reader.
 
 Put a full-page PNG in [site/comics/](site/comics/). Add a `\Comic` in
 [book/comics.tex](book/comics.tex) with the filename stem, title, short

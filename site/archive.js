@@ -107,6 +107,7 @@ $('#total').textContent=String(items.length).padStart(2,'0');
 const comicPages=stories.comics?.pages || [];
 if(comicPages.length){
  $('#comic-title').textContent=stories.comics.title;
+ $('#comic-shelf .comic-introduction').textContent=stories.comics.introduction;
  const grid=$('.comic-grid');
  for(const page of comicPages){
   const link=document.createElement('a');
@@ -140,6 +141,7 @@ function reading(id){
  }
  const title=story.card?family[id].name:story.heading||story.title;
  html+='<h2 id="panel-title"'+(story.heading?' class="letter-heading"':'')+'>'+title+'</h2>';
+ if(story.introduction)html+='<p class="comic-introduction">'+story.introduction+'</p>';
  if(story.card)html+=story.card+story.intro+'<h3>'+story.title+'</h3>';
  if(story.snapshots){
   html+='<div class="snapshots">';
@@ -219,7 +221,7 @@ function runSearch(){
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
-  const text=[paper.title,paper.heading,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
+  const text=[paper.title,paper.heading,paper.introduction,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
   if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate?' · '+plate.label:''));
  }

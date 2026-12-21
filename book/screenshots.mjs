@@ -111,7 +111,7 @@ function printLinks(page) {
     let target;
     if (story && story !== 'find') target = 'paper:'+story;
     else if (citation) target = 'paper:'+page.references[Number(citation)-1];
-    else if (dog === 'index') target = 'directory';
+    else if (dog === 'index') target = 'paper:encyclopedia';
     else if (dog && Object.hasOwn(family,dog)) target = 'dog:'+dog;
     if (!target || !width || !height) continue;
     const rectangle = [x/page.width,y/page.height,width/page.width,height/page.height];

@@ -146,7 +146,7 @@ def album(source):
 
 
 def comics(source):
-    title = re.match(r"\\Comics\{([^}]+)\}", source)[1]
+    title, introduction = re.match(r"\\Comics\{([^}]+)\}\s*\{([^}]+)\}", source).groups()
     pages = []
     html = ""
     for block in re.split(r"^\\Comic(?=\[|\{)", source, flags=re.M)[1:]:
@@ -187,7 +187,7 @@ def comics(source):
             f'<section class="comic-page"><h3>{inline(heading)}</h3>{art}'
             f'<details><summary>Read the dialogue</summary><p>{inline(dialogue)}</p></details></section>'
         )
-    return "comics", {"title": plain(title), "pages": pages, "html": html}
+    return "comics", {"title": plain(title), "introduction": plain(introduction), "pages": pages, "html": html}
 
 
 def papers(source, owner=None):

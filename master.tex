@@ -232,9 +232,17 @@
         \node[rotate=-3] at (3.2,-6.5) {\image[width=.55\linewidth]{#3}};
     \end{tikzpicture}}\par\vfill}
 
-% Each comic fills a page. The web reader also offers the dialogue as text.
-\newcommand{\Comics}[1]{%
-    \clearpage\ListPage{comics}{#1}\renewcommand{\CurrentBook}{#1}}
+% The comics and encyclopedia each open on their own title page.
+\newcommand{\SectionTitle}[1]{%
+    \thispagestyle{empty}\centering
+    {\color{pine}\Size{36}{40}\bfseries #1\par}
+    \medskip{\color{brass}\rule{.25\linewidth}{.6pt}\par}}
+\newcommand{\Comics}[2]{%
+    \clearpage\ListPage{comics}{#1}\renewcommand{\CurrentBook}{#1}%
+    \begingroup\null\vspace*{\stretch{4}}%
+    \SectionTitle{#1}\bigskip
+    {\color{rust}\itshape\Size{16}{20}#2\par}%
+    \vspace*{\stretch{5}}\null\endgroup}
 % Optional [height/width] keeps a strip measured from the top of the original.
 \newcommand{\Comic}[5][]{%
     \clearpage\pdfbookmark[2]{#3}{comic.#2}%
@@ -246,20 +254,11 @@
                 \clipbox{0pt {\dimexpr\height-\width*#1\relax} 0pt 0pt}{\image{site/comics/#2.png}}%
             \fi}}\par}
 
-% The printed directory follows the same order as the web index.
-\newcommand{\FamilyIndex}[1]{%
-    \thispagestyle{empty}
-    \begingroup\centering
-    {\color{pine}\Size{36}{40}\bfseries\CurrentBook\par}
-    \medskip{\color{brass}\rule{.25\linewidth}{.6pt}\par}
-    \vfill\hyperref[directory]{\image[width=.72\linewidth]{build/wiki/globe.png}}\par\vfill
-    \href{https://history.dog/wiki/}{\Mark{history.dog/wiki}}\par\endgroup
-    \clearpage\phantomsection\label{directory}%
-    \Heading{Family index}\Rule
-    #1\vfill}
-\newcommand{\IndexDog}[3]{%
-    \vfill\Listing{wiki.#1.2}{\textbf{#2}}{\pageref*{dog:#1}}%
-    {\noindent\color{rust}\itshape\Size{12}{14}#3\par}}
+% The globe links directly to the first article in the web index.
+\newcommand{\Encyclopedia}[1]{%
+    \begingroup\SectionTitle{\CurrentBook}%
+    \vfill\hyperref[dog:#1]{\image[width=.72\linewidth]{build/wiki/globe.png}}\par\vfill
+    \href{https://history.dog/wiki/}{\Mark{history.dog/wiki}}\par\endgroup}
 % Each screenshot is a full article at double resolution. Use the browser's
 % link rectangles to keep its references live at any printed scale.
 \newsavebox{\Screenshot}
@@ -281,7 +280,7 @@
         \end{scope}
         \node[text=pine] at ([yshift=17pt]current page.south)
             {\href{https://history.dog/wiki/#1}{\Label{history.dog/wiki/#1}}%
-             \quad\textcolor{rust}{\hyperref[directory]{\Label{\thepage}}}};
+             \quad\textcolor{rust}{\hyperref[paper:encyclopedia]{\Label{\thepage}}}};
     \end{tikzpicture}\par}
 
 % Cloth covers

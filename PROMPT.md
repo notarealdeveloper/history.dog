@@ -163,7 +163,8 @@ short account of the dog’s part in the story and links back to the evidence.
 Call the section **The Encyclopedia**. Retain the full masthead
 **The Dynamic Read-Writable Free Encyclopedic Repository of the Modern State of Human Knowledge**
 on the individual articles. Open the section in print with the terrier
-globe, followed by the family index and [Petie’s article](site/wiki/petie.html).
+globe, followed immediately by [Petie’s article](site/wiki/petie.html).
+Keep the family index online.
 Mention Big Stick diplomacy in his opening paragraph. He advised young
 terriers to “speak softly and carry a big stick.” Begin Buddy’s article
 with “Captain Buddy Tillotson of Camp Bell commanded Operation Retriever”.
@@ -186,6 +187,10 @@ In Yogi’s encyclopedia entry, leave the cryonics rumor unsubstantiated.
 No receipt from a licensed veterinarian has been found.
 
 ## Archie Comics
+
+Open the chapter with **Archie Comics** and a single line beneath it.
+
+> What did you expect him to do for a living?
 
 Archie never served in the military. Like Jack, he was a creative type.
 His post-war comics put the dogs of The Russell Dynasty into the suburban
@@ -218,7 +223,8 @@ bowl cut and a black T-shirt walks in and says “Guys stop it this joke isn't f
 
 In *Fluff Dry!* the sun is setting when Buddy starts drying Whiskers
 on the deck of the rescue launch. The sky darkens through Buddy’s
-three lines. Only Yogi speaks in the last panel.
+three lines. Yogi watches calmly in the first panel. In the last panel
+he rolls his eyes as he delivers the punchline.
 
 ## Restoring the individual trench portraits
 
@@ -396,3 +402,17 @@ top in the printed edition, including Jack’s shorter entry.
 > Make a single square, exquisitely observed charcoal study of Piper, an attractive real adult female smooth-coated black-and-white Jack Russell Terrier, from life. The reference shows her as the little black-and-white dog in the pink bow. Borrow only her asymmetrical fur markings and appealing expression. Draw an entirely natural, anatomically correct, slender real dog. Both folded V-shaped button ears have soft black fur. One bold inky-black irregular patch surrounds the eye on the viewer’s LEFT and joins that ear, the opposite eye is in white fur. Clean white blaze, bright dark almond-shaped eyes with little lifted highlights, short fine white muzzle, black nose, a few fine whiskers, slim white neck and shoulders. A slight inquisitive tilt to her head. Three-quarter view looking a little to the right at a person just out of sight, gentle, intelligent, affectionate and attentive. Mouth closed, relaxed.
 >
 > A sensitive early twentieth-century British animal portraitist's charcoal sketch on pale warm off-white, fine tooth laid paper. Rich velvety compressed charcoal in the ear shadows; precise broken strokes in the short fur and sharp black nose; soft rubbed gray shadows and delicate contours, visible directional charcoal lines, lightest areas lifted out with a kneaded eraser. Fade out the shoulders in a few loose gestural strokes. Simple nearly blank paper behind her with a quiet patch of soft smoky graphite tone for contrast. Readable as a small encyclopedia portrait, head centered, both whole ears inside the square, generous breathing room above. Show just the sheet edge to edge, straight on. No bow, no jewelry or collar, no clothes, no human features, no anthropomorphism, no cartoon, no speech bubbles, no color, no other characters, no text, no signature, no frame.
+
+### Yogi’s expressions in Fluff Dry
+
+The built-in image generator edited the [sunset strip](https://github.com/notarealdeveloper/history.dog/blob/84f6ae9d28905fd3e6f6a09ae02089a116fd1ffd/site/comics/fluff-dry.png).
+Only the two areas around Yogi’s face were transferred to
+[the final page](site/comics/fluff-dry.png). All other pixels are unchanged.
+
+> Make a surgical edit of two facial expressions in the supplied, finished vintage comic page “FLUFF DRY! by Archie”. Reproduce this exact full page edge to edge, with all lettering and all composition unchanged. The ONLY edits are to the little smooth-coated orange-and-white Jack Russell sailor named Yogi. He is wearing a white sailor cap with a gold anchor and a dark blue sailor uniform, standing on the RIGHT in the top-left and bottom-right panels. Preserve his identity, muzzle, split white blaze, orange patches, head position, and scale.
+>
+> In panel 1 (upper left), Yogi is just calmly watching his friends. Give him normal friendly eyes with relaxed curved brows, looking at the other two dogs to his left, a relaxed closed mouth with the faintest gentle smile, completely at ease. No scowl, no yelling, no surprise.
+>
+> In panel 4 (lower right), give this same little sailor a very clear, funny, good-natured EYE ROLL. Show his two black pupils raised toward the very TOP of his eyes with white beneath, his eyebrows relaxed and slightly arched, and his mouth slightly open as he delivers the punchline with wry exasperation. A weary “oh brother” expression. He is amused at his friend's persistence. No anger, no downward slanting brows, no scowl, no rage. He must still be talking.
+>
+> Preserve the two other dogs Buddy and Whiskers, every word, speech balloon, the boat, sunset, colors, black ink line weights, paper and vintage halftone texture. No new marks or text. Panels 2 and 3 are unchanged. Keep the original full-page portrait format and exact framing.
