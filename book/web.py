@@ -120,18 +120,28 @@ def comics(source):
     title = re.match(r"\\Comics\{([^}]+)\}", source)[1]
     pages = []
     html = ""
-    for block in re.split(r"^\\Comic(?=\{)", source, flags=re.M)[1:]:
-        key, heading, alt, dialogue = re.fullmatch(
+    for block in re.split(r"^\\Comic(?=\[|\{)", source, flags=re.M)[1:]:
+        height, width, key, heading, alt, dialogue = re.fullmatch(
+            r"(?:\[([1-9]\d*)/([1-9]\d*)\])?"
             r"\{([a-z-]+)\}\{([^}]+)\}\s*\{([^}]+)\}\s*\{(.*)\}", block.strip(), re.S
         ).groups()
         path = f"comics/{key}.png"
         if not (ROOT / "site" / path).is_file():
             raise FileNotFoundError(path)
-        pages.append({"id": key, "title": plain(heading), "alt": plain(alt)})
+        page = {"id": key, "title": plain(heading), "alt": plain(alt)}
+        image = f'<img src="{path}" alt="{escape(plain(alt))}"'
+        if height:
+            page["aspectRatio"] = f"{width} / {height}"
+            art = (
+                '<button type="button" aria-haspopup="dialog" aria-controls="comic-viewer" '
+                f'aria-label="Enlarge {escape(plain(heading))}">'
+                f'{image} style="aspect-ratio:{page["aspectRatio"]}"></button>'
+            )
+        else:
+            art = f'<a href="{path}" target="_blank" rel="noopener">{image}></a>'
+        pages.append(page)
         html += (
-            f'<section class="comic-page"><h3>{inline(heading)}</h3>'
-            f'<a href="{path}" target="_blank" rel="noopener">'
-            f'<img src="{path}" alt="{escape(plain(alt))}"></a>'
+            f'<section class="comic-page"><h3>{inline(heading)}</h3>{art}'
             f'<details><summary>Read the dialogue</summary><p>{inline(dialogue)}</p></details></section>'
         )
     return "comics", {"title": plain(title), "pages": pages, "html": html}

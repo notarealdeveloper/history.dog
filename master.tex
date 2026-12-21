@@ -204,10 +204,16 @@
 % Each comic fills a page. The web reader also offers the dialogue as text.
 \newcommand{\Comics}[1]{%
     \clearpage\ListPage{comics}{#1}\renewcommand{\CurrentBook}{#1}}
-\newcommand{\Comic}[4]{%
-    \clearpage\pdfbookmark[2]{#2}{comic.#1}%
-    \noindent\href{https://history.dog/\#comics/#1}{%
-        \image[width=\linewidth,height=.99\textheight,keepaspectratio]{site/comics/#1.png}}\par}
+% Optional [height/width] keeps a strip measured from the top of the original.
+\newcommand{\Comic}[5][]{%
+    \clearpage\pdfbookmark[2]{#3}{comic.#2}%
+    \noindent\parbox[c][.99\textheight][c]{\linewidth}{\centering
+        \href{https://history.dog/\#comics/#2}{%
+            \if\relax\detokenize{#1}\relax
+                \image[width=\linewidth,height=.99\textheight,keepaspectratio]{site/comics/#2.png}%
+            \else
+                \clipbox{0pt {\dimexpr\height-\width*#1\relax} 0pt 0pt}{\image{site/comics/#2.png}}%
+            \fi}}\par}
 
 % One encyclopedia article per dog. The portrait window is a square
 % measured from the upper left in units of the source photograph’s width.

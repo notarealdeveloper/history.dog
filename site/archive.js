@@ -91,9 +91,12 @@ if(comicPages.length){
   link.href='#comics/'+page.id;
   const image=document.createElement('img');
   image.loading='lazy';image.alt='';image.src='comics/'+page.id+'.png';
+  if(page.aspectRatio)image.style.aspectRatio=page.aspectRatio;
+  const frame=document.createElement('div');
+  frame.append(image);
   const name=document.createElement('span');
   name.textContent=page.title;
-  link.append(image,name);grid.append(link);
+  link.append(frame,name);grid.append(link);
  }
  $('#comic-shelf').hidden=false;
 }
@@ -196,7 +199,7 @@ function route(){
   openPanel('story',id);
   if(page>=0){
    const section=inside.querySelectorAll('.comic-page')[page];
-   section.querySelector('a').focus({preventScroll:true});
+   section.querySelector('a,button').focus({preventScroll:true});
    section.scrollIntoView({block:'start'});
   }
  }else{
@@ -214,6 +217,11 @@ inside.addEventListener('click',async event=>{
  const b=event.target.closest('button');if(!b)return;
  if('goto' in b.dataset){info.close();select(+b.dataset.goto,true,true)}
  else if('view' in b.dataset){info.close();select(+b.dataset.view,true,true);showViewer()}
+ else if(b.matches('.comic-page>button')){
+  const dialog=$('#comic-viewer');
+  dialog.querySelector('.comic-art').replaceChildren(b.querySelector('img').cloneNode());
+  dialog.showModal();
+ }
  else if('copy' in b.dataset){
   const u=location.href;
   try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch{const field=document.createElement('input');field.value=u;field.readOnly=true;b.replaceWith(field);field.select()}
