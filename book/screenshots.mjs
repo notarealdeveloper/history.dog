@@ -76,6 +76,18 @@ async function measure() {
     width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,links};
 }
 
+async function checkMobileNavigation() {
+  await document.fonts.ready;
+  const link = document.querySelector('header a[href="wiki/index.html"]');
+  const {left,right,top,bottom} = link.getBoundingClientRect();
+  if (link.textContent !== 'The Encyclopedia' || !link.checkVisibility() ||
+      left < document.querySelector('.brand').getBoundingClientRect().right ||
+      right > document.querySelector('.find').getBoundingClientRect().left ||
+      top < 0 || bottom > innerHeight) throw Error('Check mobile encyclopedia link at '+innerWidth);
+  if (!document.querySelector('footer [data-panel="about"]').checkVisibility())
+    throw Error('Missing About in mobile footer');
+}
+
 // Exercise the same generation selector and reading links that visitors see.
 async function checkGenerations() {
   const tiles = [...document.querySelectorAll('#film .tile')];
@@ -181,6 +193,13 @@ async function capture(chrome) {
   const {exceptionDetails} = await tab('Runtime.evaluate',{
     expression:'('+checkGenerations.toString()+')()',awaitPromise:true});
   if (exceptionDetails) throw Error(exceptionDetails.exception.description);
+  for (const phone of [320,390]) {
+    await tab('Emulation.setDeviceMetricsOverride',{width:phone,height:800,deviceScaleFactor:1,mobile:true});
+    const {exceptionDetails} = await tab('Runtime.evaluate',{
+      expression:'('+checkMobileNavigation.toString()+')()',awaitPromise:true});
+    if (exceptionDetails) throw Error(exceptionDetails.exception.description);
+  }
+  await tab('Emulation.setDeviceMetricsOverride',{width,height:640,deviceScaleFactor:scale,mobile:false});
 
   // Capture the same globe, including its terrier, on transparent paper.
   await openPage('site/wiki/index.html');

@@ -72,11 +72,8 @@ function select(index,write=true,up=false){
  if(viewer.open)showViewer();
  else if(up&&$('.feature').getBoundingClientRect().top<0)window.scrollTo(0,0);
 }
-function closeNav(){$('.menu').setAttribute('aria-expanded','false');$('#primary').classList.remove('open')}
-$('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',String($('#primary').classList.toggle('open')));
-document.addEventListener('click',e=>{if(!e.target.closest('.mast'))closeNav()});
-$('#go-collection').onclick=e=>{e.preventDefault();closeNav();$('#collection').scrollIntoView({block:'nearest'})};
-$('.brand').onclick=e=>{e.preventDefault();closeNav();select(0);window.scrollTo(0,0)};
+$('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
+$('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
 const people = Object.entries(family);
 const withSource = id=>people.filter(([,dog])=>dog.sources.includes(id));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
@@ -185,7 +182,6 @@ function reading(id){
  return html;
 }
 function openPanel(kind,id){
- closeNav();
  $('#panel-label').textContent='The Russell Dynasty';
  let content='';
  if(kind==='story'){
@@ -293,7 +289,7 @@ function zoom(on){
  a.scrollLeft=(a.scrollWidth-a.clientWidth)/2;a.scrollTop=0
 }
 function showViewer(){
- closeNav();$('#v-title').textContent=title(current);$('#v-count').textContent=(current+1)+' / '+items.length;
+ $('#v-title').textContent=title(current);$('#v-count').textContent=(current+1)+' / '+items.length;
  const item=items[current];
  const pictures=prints(item);
  $('#big').replaceChildren(...pictures);
@@ -314,7 +310,6 @@ $('#prev-big').onclick=$('#prev').onclick=()=>select(current-1,true,true);
 $('#next-big').onclick=$('#next').onclick=()=>select(current+1,true,true);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='Escape')closeNav();
  if(info.open){if(e.target.id==='query'&&e.key==='Enter')$('#results .result')?.click();return}
  if($('.zoomed')&&viewer.open)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))}

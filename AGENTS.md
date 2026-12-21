@@ -57,6 +57,10 @@ the links immediately beneath their heading. Pair Jack and Archie in
 the fourth thumbnail. Keep the three rescue photographs
 in the reader with working links from the book and older bookmarks.
 
+On mobile, keep “The Encyclopedia” directly beside Search in the header.
+Use the generation thumbnails and “About the archive” in the footer
+instead of a mobile menu. Keep the full navigation on desktop.
+
 Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
 Cite the manuscript IDs under each section in references. Number citations
