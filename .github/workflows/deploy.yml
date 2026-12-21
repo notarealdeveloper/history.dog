@@ -1,0 +1,63 @@
+name: Publish history.dog
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-dog-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master' && github.repository == 'notarealdeveloper/history.dog'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build the reader and check suggested edits
+        run: |
+          make archive web-book
+          node --check site/archive.js
+          node --check site/wiki.js
+          node --check site/edit.js
+          node --test tests/edits.mjs
+          test "$(head -c 5 site/history-dog.pdf)" = '%PDF-'
+          test "$(wc -c < site/history-dog.pdf)" -lt 26214400
+      - name: Check publication settings
+        id: setup
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo '::notice::Cloudflare is not connected. Skipping publication.'
+            echo '### Publication skipped' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in repository Actions secrets, then run Publish history.dog on master.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Deploy Worker, site and reading copy
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: make deploy
+      - name: Verify the public edition
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          for attempt in 1 2 3; do
+            if make check; then
+              echo "Verified https://history.dog/ at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
