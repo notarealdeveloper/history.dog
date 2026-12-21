@@ -98,6 +98,74 @@ test('A new edition carries independent edits and deletions into the new artwork
   assert.equal((await request('/piper', draft)).status, 409);
 });
 
+test('Personal Life and reader contributions survive an upgrade and a pre-gallery restore', async t => {
+  const {read, request, publish, deploy} = fixture(t);
+  const old = structuredClone(seed.petie);
+  delete old.captions;
+  delete old.sections['Personal Life'];
+  delete old.references['Personal Life'];
+  publish('petie', old);
+  const earlier = await read('/petie');
+  assert.deepEqual(earlier.article, old);
+  earlier.article.lead += '\n\nAn early contribution.';
+  assert.equal((await request('/petie', earlier)).status, 201);
+  deploy();
+  const draft = await read('/petie');
+  assert.equal(draft.article.lead, earlier.article.lead);
+  assert.deepEqual(draft.article.captions, seed.petie.captions);
+  assert.deepEqual(draft.article.sections, seed.petie.sections);
+  draft.article.sections['Personal Life'] += '\n\nA family memory.';
+  draft.article.captions['petie-helen.webp'] = 'Petie and Helen.';
+  assert.equal((await request('/petie', draft)).status, 201);
+  const restore = {version:draft.version + 1, restore:earlier.version};
+  assert.equal((await request('/petie', restore)).status, 201);
+  const {article} = await read('/petie');
+  assert.equal(article.lead, old.lead);
+  assert.deepEqual(article.captions, draft.article.captions);
+  assert.deepEqual(article.sections, draft.article.sections);
+  assert.deepEqual(article.references, draft.article.references);
+});
+
+test('Readers edit caption text only. Revised captions follow the same files across editions', async t => {
+  const {read, request, publish} = fixture(t);
+  const {version, article} = await read('/petie');
+  assert.deepEqual(Object.values(article.captions), Array(5).fill('Petie. Location unknown.'));
+  const [first, second, third] = Object.keys(article.captions);
+  const save = captions => request('/petie', {version, article:{...article, captions}});
+  for (const invalid of [null, [], {'extra.webp':'New'}, {[first]:''}, {[first]:'x'.repeat(501)}])
+    assert.equal((await save(invalid)).status, 400);
+  assert.equal((await save({[first]:'In the kitchen.'})).status, 201);
+  assert.deepEqual((await read('/petie')).article.captions, {...article.captions, [first]:'In the kitchen.'});
+  const next = {...article, captions:{[second]:'New description.', 'another.webp':'Added.', [first]:'Original.'}};
+  publish('petie', next);
+  const latest = await read('/petie');
+  assert.deepEqual(latest.article.captions, {...next.captions, [first]:'In the kitchen.'});
+  assert.equal((await request('/petie', {version:latest.version, restore:version})).status, 201);
+  const restored = (await read('/petie')).article.captions;
+  assert.equal(restored[first], article.captions[first]);
+  assert.equal(restored[third], undefined);
+  assert.equal(restored['another.webp'], 'Added.');
+});
+
+test('Human articles retain the shared notice through edits, publication and restoration', async t => {
+  const {read, request, publish} = fixture(t);
+  const {article, version} = await read('/helen');
+  assert.equal(article.kind, 'human');
+  assert.deepEqual(article.sections, {});
+  assert.deepEqual(article.facts, {});
+  const changes = {name:'Helen', role:'Helen asleep beside Petie.', alt:'Helen and Petie.'};
+  const draft = {...article, ...changes, lead:'Replacement', kind:'dog', facts:{Name:'Helen'},
+    sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
+  assert.equal((await request('/helen', {version, article:draft})).status, 201);
+  assert.deepEqual((await read('/helen')).article, {...article, ...changes});
+  const next = {...article, lead:'New notice.'};
+  publish('helen', next);
+  const latest = await read('/helen');
+  assert.deepEqual(latest.article, {...next, ...changes});
+  assert.equal((await request('/helen', {version:latest.version, restore:version})).status, 201);
+  assert.deepEqual((await read('/helen')).article, next);
+});
+
 test('Only saves and restorations require optional credentials. Missing secrets fail closed', async t => {
   const {env, read, request, deploy} = fixture(t);
   const draft = await read('/petie');

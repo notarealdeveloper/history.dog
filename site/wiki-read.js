@@ -6,7 +6,7 @@ let encyclopedia = family;
 
 function wikiText(dog) {
   return [dog.name, dog.role, dog.alt, ...Object.entries(dog.facts).flat(),
-    dog.lead, ...Object.entries(dog.sections).flat()].join(' ');
+    dog.lead, ...Object.entries(dog.sections).flat(), ...Object.values(dog.captions || {})].join(' ');
 }
 
 function wikiNames(root) {

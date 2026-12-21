@@ -54,12 +54,22 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   };
   await visit('/wiki/petie');
+  await run(async ({$, check, wait, button, fits}) => {
+    (await wait('.section-edit')).click();
+    const personal = await wait('[data-original="Personal Life"] textarea');
+    check(document.activeElement === personal, 'Edit should open Personal Life');
+    check(document.querySelectorAll('.wiki-photo img').length === 5, 'Photo previews missing');
+    fits();
+    button('Cancel');
+  });
   await load(() => run(async ({$, check, wait, button, fill, fits, article, name, caption, word}) => {
     (await wait('[data-article]')).click();
     const title = await wait('#wiki-dialog [name=name]');
     check(title.value === article.name && $('[name=lead]').value === article.lead, 'Editor did not load the current revision');
     fill(title, name);
     fill($('[name=role]'), caption);
+    fill($('[data-original="Personal Life"] textarea'), article.sections['Personal Life'] + '\n\nA family memory.');
+    fill($('[name=caption]'), 'Petie at home.');
     fill($('[name=fact-value]'), 'Autumn');
     fill($('[name=lead]'), article.lead + '\n\nA second paragraph.');
     button('Add section');
@@ -73,6 +83,10 @@ await withTab(async (tab, receive) => {
     check($('h1').textContent === name && $('.infobox div').textContent === caption, 'Wrong name or caption');
     check($('.infobox dd').textContent === 'Autumn', 'Fact missing');
     check($('article p + p').textContent.includes('A second paragraph.'), 'Paragraph missing');
+    check($('article').textContent.includes('A family memory.'), 'Personal Life text missing');
+    check($('.personal-gallery figcaption').textContent === 'Petie at home.', 'Photo caption missing');
+    check($('article a[href="helen.html"]') && document.querySelectorAll('.personal-gallery img').length === 5,
+      'Missing Helen link or photographs');
     check($('article h2:last-of-type').textContent.includes(word), 'Section missing');
     check($('article a[href="archie.html"]') && $('article a[href="#cite-1"]') && $('#cite-1 a'), 'Article links lost');
   });
@@ -95,6 +109,7 @@ await withTab(async (tab, receive) => {
     const earlier = await wait('details[data-version="' + version + '"] summary');
     const current = $('#wiki-dialog details[open]');
     check(current.textContent.includes(word) && current.querySelector('del') && current.querySelector('ins'), 'Missing diff');
+    check(current.textContent.includes('Petie at home.'), 'Caption missing from history');
     check(Number.isFinite(Date.parse(current.querySelector('time').dateTime)), 'Missing revision date');
     earlier.click();
     fits();
@@ -104,6 +119,16 @@ await withTab(async (tab, receive) => {
   await run(async ({$, wait, check, article}) => {
     await wait('.history');
     check($('h1').textContent === article.name, 'Restored article not visible');
+    check($('.personal-gallery figcaption').textContent === Object.values(article.captions)[0], 'Caption not restored');
+  });
+  await visit('/wiki/helen');
+  await run(async ({$, wait, check, fits}) => {
+    (await wait('[data-article]')).click();
+    await wait('[name=role]');
+    check($('#photograph a[href="petie.html"]') && $('article p').textContent.includes('allied breeds and species'),
+      'Missing Helen photograph caption or shared notice');
+    check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
+    fits();
   });
 });
 const restored = await read();

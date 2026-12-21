@@ -5,10 +5,19 @@ function enable() {
   edit.hidden = history.hidden = false;
   edit.onclick = () => openWiki(false);
   history.onclick = () => openWiki(true);
+  const gallery = document.querySelector('.personal-gallery');
+  if (gallery) {
+    const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
+    control.className = 'section-edit';
+    control.setAttribute('aria-label', 'Edit Personal Life and photograph captions');
+    const heading = document.getElementById('section-personal-life');
+    if (heading) heading.after(control);
+    else gallery.before(control);
+  }
 }
 if (edit && history) {
   if (window.wikiReady) enable();
-  else document.addEventListener('wiki-ready', enable, {once:true});
+  document.addEventListener('wiki-ready', enable);
 }
 
 function add(parent, tag, text = '') {
@@ -77,14 +86,30 @@ function editor(body, article) {
     };
   }
 
-  const facts = rows('Facts', article.facts, false);
-  const lead = field(body, 'lead', 'Introduction', article.lead, 12000, 5);
-  const sections = rows('Sections', article.sections, true);
+  const human = article.kind === 'human';
+  const facts = human ? null : rows('Facts', article.facts, false);
+  const lead = human ? null : field(body, 'lead', 'Introduction', article.lead, 12000, 5);
+  const sections = human ? null : rows('Sections', article.sections, true);
+  const photos = family[edit.dataset.article].gallery || [];
+  const captions = new Map();
+  if (photos.length) add(body, 'h3', 'Photographs');
+  photos.forEach(({file, label, alt, caption}, index) => {
+    const row = add(body, 'div');
+    row.className = 'wiki-photo';
+    const photo = add(row, 'img');
+    photo.src = '../plates/' + file;
+    photo.alt = alt;
+    captions.set(file, field(row, 'caption', 'Photo ' + (index + 1) + ' · ' + label,
+      article.captions?.[file] ?? caption, 500, 2));
+  });
   return () => {
-    const references = Object.create(null);
-    references.lead = article.references.lead;
-    const draft = {...article, name:name.value.trim(), role:role.value.trim(), alt:alt.value.trim(),
-      lead:lead.value.trim(), facts:facts(), sections:sections(references), references};
+    const draft = {...article, name:name.value.trim(), role:role.value.trim(), alt:alt.value.trim()};
+    if (!human) {
+      const references = Object.create(null);
+      references.lead = article.references.lead;
+      Object.assign(draft, {lead:lead.value.trim(), facts:facts(), sections:sections(references), references});
+    }
+    if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
     if (!draft.alt) delete draft.alt;
     if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
       throw Error('Please shorten the article to less than 48 KiB.');
@@ -96,7 +121,10 @@ function fields(article = {}) {
   const result = new Map();
   const labels = {name:'Name', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait'};
   for (const [key, value] of Object.entries(article)) {
-    if (['facts', 'sections', 'references'].includes(key)) {
+    if (key === 'captions') {
+      for (const {file, label} of family[edit.dataset.article].gallery || [])
+        if (Object.hasOwn(value, file)) result.set('Photo · ' + label, value[file]);
+    } else if (['facts', 'sections', 'references'].includes(key)) {
       for (const [title, text] of Object.entries(value)) {
         if (key === 'references' && !text.length) continue;
         const label = {facts:'Fact', sections:'Section', references:'Sources'}[key];
@@ -117,7 +145,7 @@ function changes(parent, before, after) {
   }
 }
 
-async function openWiki(showHistory) {
+async function openWiki(showHistory, personalLife = false) {
   const endpoint = '/api/wiki/' + edit.dataset.article;
   const dialog = add(document.body, 'dialog');
   dialog.id = 'wiki-dialog';
@@ -236,6 +264,11 @@ async function openWiki(showHistory) {
     else {
       const data = await request('');
       publish(data, editor(body, data.article));
+      if (personalLife) {
+        const control = find('[data-original="Personal Life"] textarea') || find('[name=caption]');
+        control?.focus();
+        control?.scrollIntoView({block:'center'});
+      }
       status.textContent = '';
     }
   } catch (error) { status.textContent = error.message; }

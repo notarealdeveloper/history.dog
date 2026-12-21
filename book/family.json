@@ -17,7 +17,8 @@
     "sections": {
       "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
       "Family traditions": "A volume of local reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Catherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
-      "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle."
+      "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle.",
+      "Personal Life": "The woman asleep beside Petie in the last photograph is Helen Mahan."
     },
     "references": {
       "lead": [
@@ -30,8 +31,42 @@
       "Portraits": [
         "album",
         "comics"
-      ]
-    }
+      ],
+      "Personal Life": []
+    },
+    "alt": "Petie Mahan Clegg in a worn campaign hat and monocle, with his name in pencil.",
+    "gallery": [
+      {
+        "file": "petie-standing.webp",
+        "label": "Standing",
+        "alt": "Petie standing on a red tile floor beside a pair of doors.",
+        "caption": "Petie. Location unknown."
+      },
+      {
+        "file": "petie-looking-up.webp",
+        "label": "Looking up",
+        "alt": "Petie looking up at the camera with one ear raised.",
+        "caption": "Petie. Location unknown."
+      },
+      {
+        "file": "petie-held.webp",
+        "label": "Being held",
+        "alt": "Petie in a dark harness, held by someone in a flowered dress.",
+        "caption": "Petie. Location unknown."
+      },
+      {
+        "file": "petie-drinking.webp",
+        "label": "Drinking",
+        "alt": "Petie leaning over the edge of a round water trough.",
+        "caption": "Petie. Location unknown."
+      },
+      {
+        "file": "petie-helen.webp",
+        "label": "With Helen",
+        "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
+        "caption": "Petie. Location unknown."
+      }
+    ]
   },
   "charles": {
     "name": "Charles Hancock Mahan",
@@ -306,5 +341,17 @@
         "millenials"
       ]
     }
+  },
+  "helen": {
+    "kind": "human",
+    "name": "Helen Mahan",
+    "role": "Asleep beside Petie",
+    "portrait": [
+      "petie-helen",
+      0,
+      0,
+      1
+    ],
+    "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan."
   }
 }

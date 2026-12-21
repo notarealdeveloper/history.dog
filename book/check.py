@@ -8,7 +8,7 @@ from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
-from encyclopedia import ARCHIVE, WORDMARK, source_ids
+from encyclopedia import ARCHIVE, WORDMARK, read_family, source_ids
 from web import ROOT, bookends, mounted_portrait, read_stories
 
 
@@ -146,6 +146,7 @@ assert next(iter(stories)) == "album" and labels["album"] + 2 == labels[gallery[
 spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
+assert album["replacements"]["Petie Mahan Clegg"] == "sepia-portrait-of-petie-mahan-clegg-1.png"
 assert album["replacements"]["Charles “Charlie” Hancock Mahan"] == "charlie-before-the-war.png"
 assert "the private lives of his relatives in Archie Comics." in album["html"]
 assert "On long walks Jack’s mind would wander. So would Jack." in re.sub("<[^>]+>", "", album["html"])
@@ -218,7 +219,7 @@ for index, comic in enumerate(comics, start=1):
     else:
         assert image.is_file()
 
-family = json.loads((ROOT / "book/family.json").read_text())
+family = read_family()
 directory = json.loads((site / "family.js").read_text().split("const family = ", 1)[1].strip().removesuffix(";"))
 assert list(directory) == list(family), "Use the book's article order on the homepage"
 for slug, record in directory.items():
@@ -227,6 +228,13 @@ for slug, record in directory.items():
 assert "Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy." in blocks[0]
 assert "Big Stick diplomacy" in family["petie"]["lead"]
 assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"
+petie_html = (site / "wiki/petie.html").read_text()
+assert 'id="section-personal-life">Personal Life</h2>' in petie_html
+assert 'href="helen.html">Helen Mahan</a>' in petie_html.split("<article>")[1]
+for item in family["petie"]["gallery"]:
+    assert f'src="../plates/{item["file"]}"' in petie_html
+assert petie_html.count('<figcaption>Petie. Location unknown.</figcaption>') == 5
+assert family["helen"]["portrait"][0] + ".webp" == family["petie"]["gallery"][-1]["file"]
 assert "speak softly and carry a big stick" in family["petie"]["lead"]
 assert family["buddy"]["lead"].startswith("Captain Buddy Tillotson of Camp Bell commanded Operation Retriever")
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
@@ -309,6 +317,12 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
         assert compact(paragraph) in printed, (slug, paragraph)
         assert compact(paragraph) in compact(re.sub("<[^>]+>", "", html)), slug
     links = stem.with_suffix(".tex").read_text()
+    for item in dog.get("gallery", []):
+        assert compact(item["caption"]) in printed
+    if dog.get("kind") == "human":
+        assert compact(dog["role"]) in printed and 'id="photograph"' in html
+        assert 'id="references"' not in html and not dog["sections"]
+        continue
     references = re.search(r'<ol class="references">(.*?)</ol>', html)[1]
     sources = list(dict.fromkeys(source for refs in dog["references"].values() for source in refs))
     assert source_ids(dog, stories) == sources

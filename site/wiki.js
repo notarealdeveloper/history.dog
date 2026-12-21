@@ -92,7 +92,7 @@ function node(tag, text = '') {
 
 // Carry the manuscript's cross-references into revised paragraphs. Only the
 // generated page supplies destinations. Reader text never becomes markup.
-const crossReferences = new Map(Array.from(document.querySelectorAll('article a:not([href^="#"])'),
+const crossReferences = new Map(Array.from(document.querySelectorAll('article a:not([href^="#"]):not(:has(img))'),
   link => [link.textContent, link.getAttribute('href')]));
 const labels = [...crossReferences.keys()].sort((a,b) => b.length - a.length)
   .map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -102,6 +102,13 @@ const tokens = new RegExp('(\\bJack Russells?\\b|\\bSt\\. |\\[citation needed\\]
 function renderArticle(dog) {
   document.title = dog.name + ' — ' + document.querySelector('.wordmark').textContent.trim();
   document.querySelector('#article h1').textContent = dog.name;
+  const photograph = document.getElementById('photograph');
+  if (photograph) {
+    photograph.querySelector('img').alt = dog.alt || '';
+    const caption = photograph.querySelector('figcaption');
+    if (caption.textContent !== dog.role) caption.textContent = dog.role;
+    return;
+  }
   const box = document.querySelector('.infobox');
   box.setAttribute('aria-label', dog.name);
   box.querySelector('strong').textContent = dog.name;
@@ -119,6 +126,14 @@ function renderArticle(dog) {
 
   const article = document.querySelector('article');
   const quotations = article.querySelectorAll('blockquote');
+  const gallery = article.querySelector('.personal-gallery');
+  if (gallery) {
+    const photos = family[document.querySelector('[data-article]').dataset.article].gallery;
+    gallery.querySelectorAll('figcaption').forEach((caption, index) => {
+      const photo = photos[index];
+      caption.textContent = dog.captions?.[photo.file] ?? photo.caption;
+    });
+  }
   const references = document.querySelector('ol.references');
   const contents = document.querySelector('.contents');
   contents.querySelectorAll('a[href^="#section-"]').forEach(link => link.remove());
@@ -175,7 +190,10 @@ function renderArticle(dog) {
     contents.lastElementChild.before(link);
     article.append(heading);
     paragraphs(label,text);
+    if (gallery && label === 'Personal Life') article.append(gallery);
   }
+  // The photographs stay with the article even if a reader renames or removes the section.
+  if (gallery && !gallery.isConnected) article.append(gallery);
   article.append(...quotations);
 }
 

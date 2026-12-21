@@ -322,6 +322,8 @@ summary{color:var(--accent);cursor:pointer}
 .likeness{flex:0 0 clamp(70px,6.6vw,96px)}
 .likeness .crop{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:2px;box-shadow:1px 2px 5px #321c1129}
 .likeness .crop img{position:absolute;max-width:none;height:auto}
+.likeness .crop[data-snapshot],.result .crop[data-snapshot]{aspect-ratio:auto}
+.likeness .crop[data-snapshot] img,.result .crop[data-snapshot] img{position:static;aspect-ratio:auto;height:auto}
 @media(min-width:681px) and (max-width:1000px){
  #biographies a{flex-direction:column;justify-content:flex-start;text-align:center}
  .likeness{width:5.5rem;flex-basis:auto}

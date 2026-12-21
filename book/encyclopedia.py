@@ -9,6 +9,15 @@ from shutil import copyfile
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 
+def read_family():
+    family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
+    notice = (ROOT / "book/humans.txt").read_text(encoding="utf-8").strip()
+    for person in family.values():
+        if person.get("kind") == "human":
+            person.update(lead=notice, facts={}, sections={}, references={"lead": []})
+    return family
+
+
 def tex(text):
     return re.sub(r"([&%#$\{\}_])", r"\\\1", text)
 
@@ -39,6 +48,8 @@ def portrait(dog, stories):
     style = f"width:{100/size:.4f}%;left:{-100*x/size:.4f}%;top:{-100*y/size:.4f}%"
     alt = escape(dog.get("alt", ""))
     paper = ' data-paper="ivory"' if key == 'album' and name == 'Archie Hancock Mahan' else ''
+    if dog.get("kind") == "human":
+        paper = " data-snapshot"
     photo = f'<span class="crop"{paper}><img src="../plates/{filename}" alt="{alt}" style="{style}"></span>'
     return photo
 
@@ -49,7 +60,7 @@ def source_ids(dog, stories):
     if set(refs) != {"lead", *dog["sections"]}:
         raise ValueError(f"Missing or outdated citations for {dog['name']}")
     cited = dict.fromkeys(key for section in ("lead", *dog["sections"]) for key in refs[section])
-    if not cited or cited.keys() - stories.keys():
+    if (not cited and dog.get("kind") != "human") or cited.keys() - stories.keys():
         raise ValueError(f"Check sources for {dog['name']}: {cited.keys() - stories.keys()}")
     return list(cited)
 
@@ -72,8 +83,10 @@ def page(title, body, family, *, slug=None):
                    '<button type="button" class="history" hidden>View history</button>')
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in family[slug]["sections"])
-        sections += '<a href="#references">References</a>'
-        tab, companion = "Article", '<a href="#references">References</a>'
+        tab = "Article"
+        companion = ('<a href="#photograph">Photograph</a>' if family[slug].get("kind") == "human"
+                     else '<a href="#references">References</a>')
+        sections += companion
     else:
         actions = ""
         sections = names
@@ -193,11 +206,31 @@ def article_links(family, current):
     return link
 
 
+def personal_gallery(dog):
+    pictures = []
+    for photo in dog["gallery"]:
+        filename = photo["file"]
+        if not re.fullmatch(r"[a-z0-9-]+\.webp", filename) or not (ROOT / "site/plates" / filename).is_file():
+            raise ValueError(f"Check photograph {filename}")
+        url = "../plates/" + filename
+        pictures.append(f'<figure><a href="{url}"><img src="{url}" alt="{escape(photo["alt"])}"></a>'
+                        f'<figcaption>{escape(photo["caption"])}</figcaption></figure>')
+    return '<div class="personal-gallery">' + "\n".join(pictures) + '</div>'
+
+
 def web_article(dog, image, stories, following, family):
     name = escape(dog["name"], quote=False)
     link = article_links(family, dog["name"])
     references = dog.get("references", {})
     numbers = {key: i for i, key in enumerate(dog["sources"], 1)}
+    onward = f'<nav class="onward"><a href="index.html">The Russell Dynasty</a>{following}</nav>'
+    if dog.get("kind") == "human":
+        url = "../plates/" + dog["portrait"][0] + ".webp"
+        return f'''<article><p>{escape(dog["lead"])}</p>
+    <figure id="photograph"><a href="{url}">{image}</a>
+      <figcaption>{link(dog["role"])}</figcaption>
+    </figure></article>
+    {onward}'''
 
     def paragraphs(label, text):
         chunks = []
@@ -219,9 +252,13 @@ def web_article(dog, image, stories, following, family):
                 f'{escape(story["title"])}</a>, <i>{escape(story["section"])}</i>.</li>')
 
     lead = paragraphs("lead", dog["lead"])
-    sections = "\n".join(
-        f'<h2 id="{section_id(title)}">{escape(title)}</h2>{paragraphs(title, body)}'
-        for title, body in dog["sections"].items())
+    sections = []
+    for title, body in dog["sections"].items():
+        section = f'<h2 id="{section_id(title)}">{escape(title)}</h2>{paragraphs(title, body)}'
+        if title == "Personal Life" and dog.get("gallery"):
+            section += personal_gallery(dog)
+        sections.append(section)
+    sections = "\n".join(sections)
     if key := dog.get("quotations"):
         sections += "".join(quote_html(*quote) for quote in stories[key]["quotations"])
     facts = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in dog["facts"].items())
@@ -233,7 +270,7 @@ def web_article(dog, image, stories, following, family):
     {sections}</article>
     <h2 id="references">References</h2>
     <ol class="references">{"".join(source(key) for key in dog["sources"])}</ol>
-    <nav class="onward"><a href="index.html">The Russell Dynasty</a>{following}</nav>'''
+    {onward}'''
 
 
 def web_directory(directory):
@@ -244,7 +281,7 @@ def web_directory(directory):
 
 def main():
     stories = read_stories()
-    family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
+    family = read_family()
     wiki = ROOT / "site/wiki"
     wiki.mkdir(exist_ok=True)
     (ROOT / "build").mkdir(exist_ok=True)
@@ -272,8 +309,11 @@ def main():
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
     write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
     # The Worker gets the same sitting dates, without presentation HTML.
-    seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources")}
+    seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources", "gallery")}
             for slug, dog in family.items()}
+    for slug, subject in family.items():
+        if photos := subject.get("gallery"):
+            seed[slug]["captions"] = {photo["file"]: photo["caption"] for photo in photos}
     write(ROOT / "build/wiki-seed.json", json.dumps(seed, ensure_ascii=False))
     data = json.dumps(family, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")

@@ -156,3 +156,20 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-head details,.article-search,.wiki-links,.appearance,.contents,.article-tabs,.onward,.wiki-footer{display:none}
  .wiki-layout{display:block}
 }
+#section-personal-life{clear:both}
+.section-edit{float:right;margin:.1em 0 .25em 1em;color:var(--link);font-size:.9em}
+.section-edit::before{content:"[";color:var(--text)}
+.section-edit::after{content:"]";color:var(--text)}
+.personal-gallery{display:grid;grid-template-columns:repeat(2,1fr) .64fr repeat(2,1fr);gap:.55em;clear:both;margin:1em 0}
+.personal-gallery figure,#photograph{margin:0;padding:4px;border:1px solid var(--soft);background:var(--pale);min-width:0}
+.personal-gallery a,#photograph a:has(img){display:block;cursor:zoom-in}
+.personal-gallery img{width:100%;height:auto}
+.personal-gallery figcaption,#photograph figcaption{font-size:.825em;line-height:1.35;text-align:center;padding:.35em .1em .1em;overflow-wrap:anywhere}
+#photograph{width:min(100%,34rem);margin:1.4em auto}
+#photograph .crop{aspect-ratio:auto}
+#photograph .crop img{position:static}
+@media(max-width:640px){
+ .personal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .personal-gallery figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
+}
+@media print{.section-edit{display:none}}

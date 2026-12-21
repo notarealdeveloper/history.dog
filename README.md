@@ -133,11 +133,17 @@ CLOUDFLARE_AUTH_PROFILE=history-dog npx --yes wrangler@4.176.0 secret put WIKI_E
 
 ## Edit a biography or story in the manuscript
 
-[book/family.json](book/family.json) supplies one article per dog for both
+[book/family.json](book/family.json) supplies one article per subject for both
 editions. Each article’s key gives its web address. For example, [Mickey](https://history.dog/wiki/mickey)
 has a short lead, facts and sections. In `references`, give the lead and
 each section a list of manuscript IDs. Their first appearance determines
 the citation numbers. Two newlines in a section start a new paragraph.
+
+For a Personal Life gallery, follow Petie’s entry. Each photograph in
+`site/plates/` has a filename, a short label for the Edit menu, alternate
+text and an editable caption. Give human entries `"kind": "human"` and
+follow Helen Mahan’s example. The shared paragraph for all human articles
+comes from [book/humans.txt](book/humans.txt).
 
 For a portrait use the picture ID and the left edge, top edge and side of a
 square as fractions of the image width. For a solo sitting use `["album"]`.
@@ -152,7 +158,7 @@ the formatting macros. [About the archive](https://history.dog/#about)
 uses Mickey’s frontispiece and surname note from [book/front.tex](book/front.tex) and the
 back-cover quotation in [master.tex](master.tex).
 [book/encyclopedia.py](book/encyclopedia.py) builds
-the directory and a separate page for each dog under [site/wiki/](site/wiki/).
+the directory and a separate page for each subject under [site/wiki/](site/wiki/).
 
 Run `make screenshots` to preview the printable articles in `build/wiki/`.
 [The capture script](book/screenshots.mjs) uses a temporary local Chrome

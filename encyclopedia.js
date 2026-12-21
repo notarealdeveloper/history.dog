@@ -20,13 +20,26 @@ function prose(old, live, next) {
   return live;
 }
 
+// The deployed photographs set the keys and their order. On restore, a
+// photograph newer than the selected revision keeps its current caption.
+function captions(photos, edits, original = {}) {
+  const result = {...photos};
+  for (const file of Object.keys(photos)) {
+    if (edits?.[file] && edits[file] !== original[file]) result[file] = edits[file];
+  }
+  return result;
+}
+
 // Start with the new edition, including its artwork. Carry public changes
 // forward by field and by label, including deliberate deletions.
 function merge(old, live, next) {
-  const article = {...next, lead:prose(old.lead, live.lead, next.lead)};
+  const article = {...next};
   for (const key of ['name', 'role', 'alt']) {
     if (live[key] !== old[key]) article[key] = live[key];
   }
+  if (next.kind === 'human') return article;
+  if (next.captions) article.captions = captions(next.captions, live.captions, old.captions);
+  article.lead = prose(old.lead, live.lead, next.lead);
   for (const key of ['facts', 'sections']) {
     const fields = {...next[key]};
     for (const label of new Set([...Object.keys(old[key]), ...Object.keys(live[key])])) {
@@ -59,11 +72,23 @@ function edited(current, input) {
       return [key, text(value, max)];
     }));
   }
-  if (!object(input) || !object(input.references)) throw Error('Missing article or references.');
-  const article = {...current, name:text(input.name, 160, true), role:text(input.role, 500),
-    facts:fields(input.facts, 1000), lead:text(input.lead, 12000), sections:fields(input.sections, 12000)};
+  if (!object(input)) throw Error('Missing article.');
+  const article = {...current, name:text(input.name, 160, true), role:text(input.role, 500)};
   if (input.alt) article.alt = text(input.alt, 1000);
   else delete article.alt;
+  if (current.kind === 'human') return article;
+  if (current.captions && input.captions !== undefined) {
+    if (!object(input.captions)) throw Error('Check the photograph captions.');
+    article.captions = {...current.captions};
+    for (const [file, value] of Object.entries(input.captions)) {
+      if (!Object.hasOwn(current.captions, file)) throw Error('Unknown photograph.');
+      article.captions[file] = text(value, 500);
+    }
+  }
+  if (!object(input.references)) throw Error('Missing references.');
+  article.facts = fields(input.facts, 1000);
+  article.lead = text(input.lead, 12000);
+  article.sections = fields(input.sections, 12000);
   const sources = new Set(Object.values(current.references).flat());
   article.references = Object.fromEntries(['lead', ...Object.keys(article.sections)].map(key => {
     const refs = input.references[key];
@@ -73,6 +98,20 @@ function edited(current, input) {
   }));
   if (new TextEncoder().encode(json(article)).length > 49152) throw Error('Keep the article under 48 KiB.');
   return article;
+}
+
+function restored(current, past) {
+  if (current.kind === 'human')
+    return {...current, name:past.name, role:past.role, alt:past.alt};
+  if (current.captions) {
+    // Older articles predate the entire Personal Life section.
+    if (!past.captions && current.sections['Personal Life'] && !past.sections['Personal Life']) {
+      past.sections['Personal Life'] = current.sections['Personal Life'];
+      past.references['Personal Life'] = current.references['Personal Life'];
+    }
+    past.captions = captions(current.captions, past.captions);
+  } else delete past.captions;
+  return past;
 }
 
 function revision({article, ...row}) {
@@ -157,7 +196,7 @@ export class Encyclopedia {
       const [past] = Number.isSafeInteger(input.restore) ?
         this.sql.exec('SELECT article FROM revisions WHERE slug=? AND version=?', slug, input.restore) : [];
       if (!past) return reply(404, {error:'Unknown revision.'});
-      article = JSON.parse(past.article);
+      article = restored(current, JSON.parse(past.article));
     } else {
       try { article = edited(current, input.article); }
       catch (error) { return reply(400, {error:error.message}); }

@@ -35,6 +35,9 @@
 #wiki-dialog .wiki-fact textarea{min-height:42px}
 #wiki-dialog .wiki-fact button{margin-top:2.3rem}
 #wiki-dialog .wiki-section{border-bottom:1px solid var(--soft)}
+#wiki-dialog .wiki-photo{display:grid;grid-template-columns:min(27%,9rem) minmax(0,1fr);align-items:center;gap:1rem;margin:.9rem 0}
+#wiki-dialog .wiki-photo img{width:100%;max-height:8rem;object-fit:contain}
+#wiki-dialog .wiki-photo label{margin-top:0}
 #wiki-dialog .wiki-section button,#wiki-dialog .wiki-fact button{color:var(--muted);font-size:.9rem}
 #wiki-dialog details{border-bottom:1px solid var(--soft)}
 #wiki-dialog details[open]{padding-bottom:1rem}
