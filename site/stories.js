@@ -32,7 +32,7 @@ const stories = {
     "title": "The war diaries",
     "image": "mahan-brothers-trench-era-portraits",
     "caption": "This generation was known to hunt in trenches and to have endured great hardships.",
-    "html": "<p>Famous for their war diaries, this generation endured hardships unknown to future generations.</p><p>The two men in the photograph wrote for very different audiences. Charles addressed a man whose name he never learned. Mickey wrote to a girl he’d known back home in Wilmington.</p><p>When the family came to put the papers in order, they found that each man had written about the night he killed a German soldier.</p><p class=\"source\">The entries are undated. There is no way of knowing how many nights lay between them.</p>",
+    "html": "<p>Famous for their war diaries, this generation endured hardships unknown to future generations.</p><p>The two men in the photograph wrote for very different audiences. Charles addressed a man whose name he never learned. Mickey wrote to a girl he’d known back home in Wilmington.</p><p>When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds.</p><p class=\"source\">The entries are undated. There is no way of knowing how many nights lay between them.</p>",
     "section": "The Silent Generation"
   },
   "charles": {
