@@ -11,6 +11,7 @@ const plates = [
   {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Whiskers is brought aboard. Captain Buddy Tillotson is promoted to Golden Retriever.',alt:'Yogi and Captain Tillotson tuck a blanket around a wet but smiling Whiskers Hancock Mahan.'}
 ];
 const papers = Object.entries(stories);
+const spreads = id=>[[id,stories[id]],...Object.entries(stories[id].continuations||{})];
 const openers = papers.filter(([,paper],i)=>paper.era && paper.era!==papers[i-1]?.[1].era);
 // An era can open with a photograph or a pair of album prints.
 const pairs = {
@@ -24,7 +25,7 @@ const items = openers.map(([id,{era,snapshots}])=>snapshots
  : plates.find(plate=>plate.id===id));
 const picture = id=>'plates/'+id+'.webp';
 function photos(item){
- return stories[item.id].snapshots?.map(({file,alt})=>({src:'plates/'+file,alt}))
+ return stories[item.id]?.snapshots?.map(({file,alt})=>({src:'plates/'+file,alt}))
      || [{src:picture(item.id),alt:item.alt}];
 }
 function prints(item,decorative=false){
@@ -93,7 +94,7 @@ $('#eras').innerHTML=openers.map(([id,{era}])=>{
 function paperIndex(section){
  const groups=new Map();
  for(const [id,paper] of papers){
-  if(paper.caption || paper.section!==section || id==='comics')continue;
+  if(paper.caption || paper.snapshots || paper.section!==section || id==='comics')continue;
   const name=family[paper.owner||id]?.name || paper.section;
   if(!groups.has(name))groups.set(name,[]);
   groups.get(name).push(paperLink(id));
@@ -132,7 +133,6 @@ function storyLink(id,heading,description){
 function reading(id){
  const story=stories[id];
  const index=items.findIndex(it=>it.id===id);
- const it=plates.find(plate=>plate.id===id);
  const owner=family[story.owner];
  $('#panel-label').textContent=story.heading?story.title:story.section;
  let html='';
@@ -152,15 +152,18 @@ function reading(id){
   }
   html+='</div>';
  }
- if(it){
-  const link=document.createElement('a');
-  link.href=picture(id);link.className='story-photo';link.target='_blank';link.rel='noopener';
-  link.append(...prints(it));
-  html+=link.outerHTML;
+ for(const [key,part] of spreads(id)){
+  const plate=plates.find(item=>item.id===key);
+  if(plate){
+   const link=document.createElement('a');
+   link.href=picture(key);link.className='story-photo';link.target='_blank';link.rel='noopener';
+   link.dataset.plate=key;
+   link.append(...prints(plate));
+   html+=link.outerHTML+'<p class="source">'+part.caption+'</p>';
+  }
+  html+=part.html;
  }
- if(it)html+='<p class="source">'+story.caption+'</p>';
- html+=story.html;
- if(it && index>=0)html+=paperIndex(story.section);
+ if(story.caption && index>=0)html+=paperIndex(story.section);
  else if(owner){
   html+='<nav aria-label="Personal papers"><h3 class="papers-by">'+owner.name+'</h3>';
   html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('')+'</nav>';
@@ -220,9 +223,10 @@ function runSearch(){
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
-  const text=[paper.title,paper.heading,paper.introduction,paper.era,paper.section,paper.caption,((paper.intro||'')+paper.html).replace(/<[^>]*>/g,' '),
-   ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
-  if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate?' · '+plate.label:''));
+  const text=[paper.title,paper.heading,paper.introduction,paper.era,paper.section,(paper.intro||'').replace(/<[^>]*>/g,' '),
+   ...spreads(id).flatMap(([key,part])=>[part.caption,part.html.replace(/<[^>]*>/g,' '),...Object.values(plates.find(it=>it.id===key)||{})]),
+   ...(paper.snapshots||[]).map(photo=>photo.alt),...withSource(id).map(([,dog])=>dog.name)].join(' ');
+  if(matches(text))results+=storyLink(id,paper.title,paper.section+(plate && !paper.continuations?' · '+plate.label:''));
  }
  if(words.length && matches(['About the archive',...bookends.caption,bookends.surnames,...bookends.quote].join(' '))){
   results+='<a class="result" href="#about"><img src="plates/'+bookends.portrait+'" alt=""><span><strong>About the archive</strong><small>Mickey’s portrait and Yogi’s last word</small></span></a>';
@@ -234,7 +238,9 @@ function route(){
   history.replaceState(null,'',location.hash.replace('millennials','millenials'));
  const hash=location.hash.slice(1);
  const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
- const id=page>=0?'comics':hash.replace(/^story\//,'');
+ const key=hash.replace(/^story\//,'');
+ const parent=papers.find(([,paper])=>Object.hasOwn(paper.continuations||{},key));
+ const id=page>=0?'comics':parent?.[0]||key;
  if(id==='biography'){location.replace('wiki/petie.html');return}
  if(hash==='about'){openPanel('about');return}
  if(hash==='find'){openPanel('find');return}
@@ -243,9 +249,9 @@ function route(){
   const index=openers.findIndex(([,entry])=>entry.era===paper.era);
   if(index>=0)select(index,false);
   openPanel('story',id);
-  if(page>=0){
-   const section=inside.querySelectorAll('.comic-page')[page];
-   section.querySelector('a,button').focus({preventScroll:true});
+  if(page>=0 || parent){
+   const section=parent?inside.querySelector('[data-plate="'+key+'"]'):inside.querySelectorAll('.comic-page')[page];
+   (parent?section:section.querySelector('a,button')).focus({preventScroll:true});
    section.scrollIntoView({block:'start'});
    // The introduction may wrap differently once the italic font loads.
    const position=info.scrollTop;

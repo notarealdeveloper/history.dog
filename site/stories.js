@@ -83,34 +83,28 @@ const stories = {
     "era": "The Greatest Generation"
   },
   "call": {
-    "title": "The position",
+    "title": "Operation Retriever",
     "image": "wartime-canine-rescue-call-1",
     "caption": "Captain Buddy Tillotson and Yogi Clegg Wilkes, Scottish coast, 1944.",
     "html": "<p>Captain Buddy Tillotson wrote the position down twice, once in the station log and once on the cuff of his shirt.</p><p>The pencil was tied to the telephone by a piece of string just long enough to reach his left wrist.</p><p>A fishing vessel had picked up a distress signal and was trying to put the caller through.<span class=\"sentence-gap\"> </span>The captain heard a great deal of weather.</p><p>Then he heard two short barks.</p><p>He held out the receiver.<span class=\"sentence-gap\"> </span>Yogi put it to his ear in time for the long, indignant third.</p><p>“Where is he?”</p><p>Yogi laid a ruler across the chart.<span class=\"sentence-gap\"> </span>The captain waited with his pencil poised over a clean stretch of cuff.</p><p>“He’s outside,” said Yogi.</p><p class=\"source\">For years, in all weathers, Whiskers had made precisely this request from the far side of the screen door.</p>",
-    "section": "Operation Retriever",
+    "section": "The Greatest Generation",
     "source": "book/retriever.tex",
-    "era": "The Greatest Generation"
-  },
-  "sea": {
-    "title": "The sea shall not have him",
-    "image": "canine-rescue-crew-in-rough-seas-2",
-    "caption": "Captain Buddy Tillotson with the binoculars. Yogi Clegg Wilkes at the wheel.",
-    "html": "<p>At the position on the captain’s cuff, Buddy fired a red flare.<span class=\"sentence-gap\"> </span>For a few seconds they could see a mile of empty sea.</p><p>The dinghy had drifted east.<span class=\"sentence-gap\"> </span>The port engine quit.</p><p>By four o’clock both dogs were hungry.<span class=\"sentence-gap\"> </span>Captain Buddy Tillotson brought up two tins of Campbell’s soup he had stolen from Campbell’s headquarters.<sup class=\"citation\">1</sup></p><p>They ate the first tin cold, passing it from paw to paw.<span class=\"sentence-gap\"> </span>Yogi kept looking at the tin opener.</p><p>“Mother could get him in from the far pasture with that.”</p><p>Buddy cut the starboard engine.<span class=\"sentence-gap\"> </span>Yogi leaned out over the rail and set the opener to the second tin.</p><p>At the first turn of the handle they heard two short barks.</p><p>“Which way?” asked Buddy.</p><p>“Give him a minute,” said Yogi.</p><p>On the long third bark Yogi took a bearing.<span class=\"sentence-gap\"> </span>Through his glasses Buddy saw Whiskers beside an upturned dinghy.</p><p class=\"source footnote\" role=\"doc-footnote\"><sup>1</sup> In reply to a request for permission to print this account, the Campbell Soup Company asked for the date of the theft.<span class=\"sentence-gap\"> </span>The editors have allowed the matter to rest.</p>",
-    "section": "Operation Retriever",
-    "source": "book/retriever.tex",
-    "era": "The Greatest Generation"
-  },
-  "rescue": {
-    "title": "A dry towel",
-    "image": "three-canine-heroes-safe-aboard-3",
-    "caption": "For bringing Whiskers home, Captain Buddy Tillotson was awarded the title of Golden Retriever.",
-    "html": "<p>Whiskers Hancock Mahan is the one in the blanket.<span class=\"sentence-gap\"> </span>He had just finished the second tin of soup when Captain Buddy Tillotson got a good look at him.</p><p>“Good God, man, you’re soaked through.”</p><p>Buddy put a towel over the airman’s head and rubbed him briskly.<span class=\"sentence-gap\"> </span>A muffled voice thanked him.<span class=\"sentence-gap\"> </span>He lifted a corner of the towel to see how he was getting on.</p><p>Every hair stood straight up.</p><p>There was a little stove in the cabin.<span class=\"sentence-gap\"> </span>Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other.</p><p>Twice Yogi thought he saw Whiskers make an effort to get up.<span class=\"sentence-gap\"> </span>On each occasion he was merely turning over to have the other side done.</p><p>They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station.</p><p>Yogi caught him by the sleeve.</p><p>“Dammit, man, he’s been dry for hours!<span class=\"sentence-gap\"> </span>His hair is always like that.”</p><p class=\"source\">The promotion was made retroactive.<span class=\"sentence-gap\"> </span>This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
-    "section": "Operation Retriever",
-    "source": "book/retriever.tex",
-    "era": "The Greatest Generation"
+    "era": "The Greatest Generation",
+    "continuations": {
+      "sea": {
+        "image": "canine-rescue-crew-in-rough-seas-2",
+        "caption": "Captain Buddy Tillotson with the binoculars. Yogi Clegg Wilkes at the wheel.",
+        "html": "<p>At the position on the captain’s cuff, Buddy fired a red flare.<span class=\"sentence-gap\"> </span>For a few seconds they could see a mile of empty sea.</p><p>The dinghy had drifted east.<span class=\"sentence-gap\"> </span>The port engine quit.</p><p>By four o’clock both dogs were hungry.<span class=\"sentence-gap\"> </span>Captain Buddy Tillotson brought up two tins of Campbell’s soup he had stolen from Campbell’s headquarters.<sup class=\"citation\">1</sup></p><p>They ate the first tin cold, passing it from paw to paw.<span class=\"sentence-gap\"> </span>Yogi kept looking at the tin opener.</p><p>“Mother could get him in from the far pasture with that.”</p><p>Buddy cut the starboard engine.<span class=\"sentence-gap\"> </span>Yogi leaned out over the rail and set the opener to the second tin.</p><p>At the first turn of the handle they heard two short barks.</p><p>“Which way?” asked Buddy.</p><p>“Give him a minute,” said Yogi.</p><p>On the long third bark Yogi took a bearing.<span class=\"sentence-gap\"> </span>Through his glasses Buddy saw Whiskers beside an upturned dinghy.</p><p class=\"source footnote\" role=\"doc-footnote\"><sup>1</sup> In reply to a request for permission to print this account, the Campbell Soup Company asked for the date of the theft.<span class=\"sentence-gap\"> </span>The editors have allowed the matter to rest.</p>"
+      },
+      "rescue": {
+        "image": "three-canine-heroes-safe-aboard-3",
+        "caption": "For bringing Whiskers home, Captain Buddy Tillotson was awarded the title of Golden Retriever.",
+        "html": "<p>Whiskers Hancock Mahan is the one in the blanket.<span class=\"sentence-gap\"> </span>He had just finished the second tin of soup when Captain Buddy Tillotson got a good look at him.</p><p>“Good God, man, you’re soaked through.”</p><p>Buddy put a towel over the airman’s head and rubbed him briskly.<span class=\"sentence-gap\"> </span>A muffled voice thanked him.<span class=\"sentence-gap\"> </span>He lifted a corner of the towel to see how he was getting on.</p><p>Every hair stood straight up.</p><p>There was a little stove in the cabin.<span class=\"sentence-gap\"> </span>Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other.</p><p>Twice Yogi thought he saw Whiskers make an effort to get up.<span class=\"sentence-gap\"> </span>On each occasion he was merely turning over to have the other side done.</p><p>They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station.</p><p>Yogi caught him by the sleeve.</p><p>“Dammit, man, he’s been dry for hours!<span class=\"sentence-gap\"> </span>His hair is always like that.”</p><p class=\"source\">The promotion was made retroactive.<span class=\"sentence-gap\"> </span>This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>"
+      }
+    }
   },
   "postwar": {
-    "title": "Sunday drives",
+    "title": "The Post War Years",
     "snapshots": [
       {
         "file": "yogi-unknown-female.png",
@@ -140,7 +134,7 @@ const stories = {
       ]
     ],
     "html": "<p class=\"source\">Two photographs by Captain Buddy Tillotson, 1973.</p><p>After the war, Yogi Clegg Wilkes and Whiskers Hancock Mahan spent Sundays riding out into the country with Captain Buddy Tillotson in his Volkswagen camper.</p><p>Buddy tried to get all three of them into the picture.<span class=\"sentence-gap\"> </span>He set the timer on the camera and ran round to join them.<span class=\"sentence-gap\"> </span>Each time, both brothers got up to greet him.</p><p>The fighting was over and sticks were plentiful (cf.<span class=\"sentence-gap\"> </span>“Wood Stock Full,” <em>The Woodstock Fetch</em>, 1969).</p><p>Buddy’s friends often told stories of him eating mushrooms and hallucinating.<span class=\"sentence-gap\"> </span>Once, they said, he threw himself into a pond and waited for the stick to fetch him.</p><blockquote><p>“My dog?<span class=\"sentence-gap\"> </span>Skip!”</p><cite>—Yogi, reviewing My Dog Skip (2000)</cite></blockquote><blockquote class=\"small-quote\"><p>“Half the lies they tell about me aren’t true.”</p><cite>—Yogi</cite></blockquote><blockquote class=\"small-quote\"><p>“I never said most of the things I said.”</p><cite>—Yogi</cite></blockquote><blockquote class=\"small-quote\"><p>“When you come to a fork in the road, take it.”</p><cite>—Yogi</cite></blockquote>",
-    "section": "The post-war years",
+    "section": "The Greatest Generation",
     "source": "book/postwar.tex",
     "era": "The Greatest Generation"
   },

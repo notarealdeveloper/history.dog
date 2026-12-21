@@ -21,8 +21,16 @@ def pdf_output(*args):
     return check_output([*args, "build/history-dog.pdf"], text=True)
 
 
-stories = read_stories()
+stories = read_stories(split_spreads=True)
 site = ROOT / "site"
+reader = read_stories()
+assert [s["title"] for s in reader.values() if s.get("era") == "The Greatest Generation"] == [
+    "Air and sea", "Operation Retriever", "The Post War Years"]
+operation = reader["call"]
+assert list(operation["continuations"]) == ["sea", "rescue"]
+for key, spread in [("call", operation), *operation["continuations"].items()]:
+    for field in ("image", "caption", "html"):
+        assert spread[field] == stories[key][field], (key, field)
 pages = check_output(["pdftotext", "build/history-dog.pdf", "-"], text=True).split("\f")
 destinations = {name: int(n) for n, name in re.findall(
     r'(\d+)\s+\[.*?\]\s+"(.+)"', pdf_output("pdfinfo", "-dests"))}

@@ -128,8 +128,8 @@ dialog::backdrop{background:#1d160ec2}
 #save-photo{display:flex;gap:1em}
 #big{margin:auto;max-height:100%;max-width:100%;cursor:zoom-in}
 #big img{flex:0 1 auto;max-height:100%;align-self:center}
-.story-photo{display:block;margin:0 0 1.4rem}
-.story-photo img{width:100%;box-shadow:0 3px 8px #321c1126}
+.story-photo{display:block;margin:0 0 1.4rem;scroll-margin-top:5.25rem}
+.story-photo img{width:100%;aspect-ratio:auto 3/2;box-shadow:0 3px 8px #321c1126}
 
 .view-area.zoomed #big img{flex-grow:1}
 .view-area.zoomed #big{max-height:none;max-width:none;width:max(150vw,1150px);height:auto;flex:none;cursor:zoom-out}

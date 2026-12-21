@@ -15,6 +15,15 @@ def text(markup):
 
 
 def passages(story):
+    if 'continuations' in story:
+        for n, part in enumerate([story, *story['continuations'].values()], 1):
+            for label, original in spread_passages(part):
+                yield f'Part {n} · {label}', original
+    else:
+        yield from spread_passages(story)
+
+
+def spread_passages(story):
     if 'caption' in story:
         yield 'Caption', story['caption']
     if 'introduction' in story:

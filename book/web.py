@@ -227,7 +227,7 @@ def papers(source, owner=None):
             yield key, story
 
 
-def read_stories():
+def read_stories(*, split_spreads=False):
     master = (ROOT / "master.tex").read_text(encoding="utf-8")
     stories = {}
     section = owner = era = None
@@ -253,6 +253,23 @@ def read_stories():
                 if owner:
                     story["owner"] = owner
                 stories[key] = story
+    if split_spreads:
+        return stories
+
+    # Each named book within an era reads as one paper online. Keep the
+    # individual photograph IDs so links to later spreads still work.
+    books = {}
+    for key, story in list(stories.items()):
+        era, title = story.get("era"), story["section"]
+        if not era or title == era:
+            continue
+        if story["source"] not in books:
+            books[story["source"]] = story
+            story["title"], story["section"] = title, era
+        else:
+            parts = books[story["source"]].setdefault("continuations", {})
+            parts[key] = {field: story[field] for field in ("image", "caption", "html")}
+            del stories[key]
     return stories
 
 

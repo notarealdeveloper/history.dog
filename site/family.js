@@ -185,11 +185,10 @@ const family = {
         "greatest"
       ],
       "Operation Retriever": [
-        "call",
-        "sea"
+        "call"
       ],
       "Later depictions": [
-        "rescue",
+        "call",
         "comics"
       ],
       "Family photographs": [
@@ -203,8 +202,6 @@ const family = {
     "sources": [
       "greatest",
       "call",
-      "sea",
-      "rescue",
       "comics",
       "album",
       "postwar"
@@ -234,11 +231,10 @@ const family = {
     "references": {
       "lead": [
         "greatest",
-        "rescue"
+        "call"
       ],
       "Operation Retriever": [
-        "call",
-        "sea"
+        "call"
       ],
       "Post-war years": [
         "album",
@@ -252,9 +248,7 @@ const family = {
     },
     "sources": [
       "greatest",
-      "rescue",
       "call",
-      "sea",
       "album",
       "postwar",
       "comics"
@@ -282,12 +276,10 @@ const family = {
     "references": {
       "lead": [
         "greatest",
-        "rescue"
+        "call"
       ],
       "Operation Retriever": [
         "call",
-        "sea",
-        "rescue",
         "comics"
       ],
       "Post-war years": [
@@ -296,9 +288,7 @@ const family = {
     },
     "sources": [
       "greatest",
-      "rescue",
       "call",
-      "sea",
       "comics",
       "postwar"
     ]
@@ -361,8 +351,7 @@ const family = {
         "comics"
       ],
       "Adaptations of Operation Retriever": [
-        "sea",
-        "rescue",
+        "call",
         "comics"
       ],
       "Other drawings": [
@@ -373,8 +362,7 @@ const family = {
       "album",
       "millenials",
       "comics",
-      "sea",
-      "rescue"
+      "call"
     ]
   }
 };
