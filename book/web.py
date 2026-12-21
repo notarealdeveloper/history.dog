@@ -20,7 +20,7 @@ def plain(text):
 
 def space_sentences(html):
     """Preserve real, wrappable spaces and give sentence boundaries extra room."""
-    return re.sub(r'([.!?][”’"]?) (?=[A-Z“])', r'\1<span class="sentence-gap"> </span>', html)
+    return re.sub(r'([.!?][”’"]?) (?=(?:<a [^>]+>)?[A-Z“])', r'\1<span class="sentence-gap"> </span>', html)
 
 
 def inline(text):
@@ -160,16 +160,16 @@ def papers(source, owner=None):
     elif source.startswith(r"\Comics{"):
         yield comics(source)
     elif r"\Chapter{" in source:
-        for spread in re.split(r"(?=^\\Photograph\*?\{)", source, flags=re.M):
+        for spread in re.split(r"(?=^\\(?:Photograph|Clipping)\{)", source, flags=re.M):
             if not spread.strip():
                 continue
             opening, title, body = re.split(r"\\Chapter\{[^}]*\}\{([^}]*)\}", spread)
             story = {"title": plain(title)}
-            if opening.startswith(r"\Photograph"):
+            if opening.startswith((r"\Photograph", r"\Clipping")):
                 key, image, caption = re.fullmatch(
-                    r"\\Photograph\*?\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
+                    r"\\(?:Photograph|Clipping)\{(.*?)\}\s*\{(.*?)\}\s*\{[^}]*\}\s*\{(.*?)\}\s*", opening, re.S
                 ).groups()
-                story["image"] = image
+                story["article" if opening.startswith(r"\Clipping") else "image"] = image
                 story["caption"] = plain(caption)
             else:
                 key = owner or re.search(r"\\ListPage\{(.*?)\}", opening)[1]

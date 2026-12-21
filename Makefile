@@ -3,10 +3,10 @@ PORT ?= 8080
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
 .PHONY: preview deploy check
-preview: archive
+preview: screenshots
 	python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site
 
-deploy: archive
+deploy: screenshots
 	$(WRANGLER) deploy
 
 check: archive
@@ -24,10 +24,14 @@ db:
 book: book-pdf
 	@$(OPEN) build/history-dog.pdf >/dev/null &
 
-book-pdf: archive
+book-pdf: screenshots
 	latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
 		-outdir=build -jobname=history-dog master.tex
 	@echo "Book: build/history-dog.pdf"
+
+.PHONY: screenshots
+screenshots: archive
+	node book/screenshots.mjs
 
 .PHONY: archive
 archive:
@@ -38,5 +42,6 @@ archive:
 test: book-pdf
 	python3 -B book/check.py
 	node --check site/archive.js
+	node --check site/wiki.js
 	node --check site/family.js
 	node --check site/stories.js

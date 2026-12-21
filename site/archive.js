@@ -1,25 +1,18 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const icon = name => '<svg class="ico" aria-hidden="true"><use href="#'+name+'"/></svg>';
-const life = [
-  ['Capture of the boat thieves','In 1886, Clegg pursued three boat thieves down the Little Missouri River. He prevented their escape by taking their boots. All three men were turned over to the sheriff. The boots were never recovered.'],
-  ['The Mississippi bear hunt','In 1902, Clegg refused to attack a bear tied to a tree. A Brooklyn toymaker sent him a stuffed replica in recognition of his restraint. No complete example of the first issue survives.'],
-  ['Milwaukee speech','On October 14, 1912, Clegg was shot in the chest. The bullet was slowed by his monocle case and a folded copy of his speech. He spoke for 80 minutes, pausing only when a man in the third row began to unwrap a sandwich.'],
-  ['River of Doubt expedition','In 1914, Clegg helped map Brazil’s River of Doubt. His estimate of its length was revised downward after it emerged that he had repeatedly run ahead of the expedition and then back to see what was taking so long.'],
-  ['Legends','Legends about the founding patriarch’s rugged, outdoorsy demeanor have circulated for decades. During a rural expedition on his family’s farm in Waxhaw, North Carolina, Clegg is said to have eaten a stray cat raw.<sup class="citation"> [citation needed]</sup>']
-];
 const petieDates = $('#date').textContent;
-const introduction = 'Petie Mahan Clegg was an American Jack Russell Terrier, explorer and founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.';
 const items = [
   {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The Founding Patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:$('#summary').textContent,alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
-  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read the entry',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
-  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
+  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read his story',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'Petie Mahan Clegg’s entry in the family encyclopedia.'},
+  {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches at the same time. Historians doubt they ever met. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'In a reconstruction, Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
   {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
   {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
   {id:'sea',label:'Full speed ahead',title:'Full speed|ahead',category:'Operation Retriever',date:'1944',place:'North Atlantic',layout:'wide',summary:"Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.",alt:'Captain Tillotson points out to sea while Yogi steers the rescue launch through heavy spray.'},
   {id:'rescue',label:'The retrieval',title:'The retrieval',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:'Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."',alt:'Yogi and Captain Tillotson tuck a blanket around a wet but smiling Whiskers Hancock Mahan.'}
 ];
-const img = i=>'plates/'+items[i].id+'.webp';
+const picture = id=>'plates/'+id+(stories[id].article?'.png':'.webp');
+const img = i=>picture(items[i].id);
 const title = i=>items[i].title.replace('|',' ');
 const fullName=(i)=>'Open '+title(i);
 const qid = () => items.findIndex(item=>item.id===location.hash.slice(1));
@@ -133,12 +126,8 @@ function reading(id){
   html+='</div>';
  }
  if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
+ if(story.article)html+='<p><a href="wiki/'+story.article+'.html">Read the encyclopedia article</a></p>';
  html+=story.html;
- if(id==='biography'){
-  html+='<details><summary>Transcript of the original encyclopedia clipping</summary><p>'+introduction+'</p>';
-  for(const [heading,text] of life)html+='<h3>'+heading+'</h3><p>'+text+'</p>';
-  html+='</details>';
- }
  if(it)html+=paperIndex(story.section);
  else if(owner){
   html+='<h3 class="papers-by">'+owner.name+'</h3>';
@@ -194,7 +183,7 @@ function runSearch(){
   const plate=items.find(it=>it.id===id);
   const text=[paper.title,paper.era,paper.section,paper.caption,paper.html.replace(/<[^>]*>/g,' '),
    ...(paper.snapshots||[]).map(photo=>photo.alt),...Object.values(plate||{}),...withSource(id).map(([,dog])=>dog.name)].join(' ');
-  if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="plates/'+id+'.webp" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
+  if(matches(text))results+='<a class="result" href="'+readingLink(id)+'">'+(plate?'<img src="'+picture(id)+'" alt="">':icon('book'))+'<span><strong>'+paper.title+'</strong><small>'+paper.section+(plate?' · '+plate.label:'')+'</small></span></a>';
  }
  $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
 }
@@ -250,7 +239,7 @@ function zoom(on){
 }
 function showViewer(){
  closeNav();$('#v-title').textContent=title(current);$('#v-count').textContent=(current+1)+' / '+items.length;
- $('#save-photo').href=img(current);$('#save-photo').download='history-dog-'+items[current].id+'.webp';
+ $('#save-photo').href=img(current);$('#save-photo').download='history-dog-'+img(current).split('/').pop();
  $('#big').src=img(current);$('#big').alt=items[current].alt;
  if(!viewer.open)viewer.showModal();zoom(false)
 }

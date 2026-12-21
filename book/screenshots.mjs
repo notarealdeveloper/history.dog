@@ -1,0 +1,146 @@
+// Capture the public HTML with an isolated headless browser. Chrome's local
+// debugging pipe needs no driver, npm packages or open network port.
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {StringDecoder} from 'node:string_decoder';
+
+const family = JSON.parse(readFileSync('book/family.json', 'utf8'));
+const clippings = JSON.parse(readFileSync('build/clippings.json', 'utf8'));
+const width = 760;
+const scale = 2;
+const output = 'build/wiki';
+mkdirSync(output, {recursive:true});
+
+function browser(profile) {
+  const commands = process.env.CHROME ? [process.env.CHROME] : [
+    'google-chrome', 'chromium', 'chromium-browser', 'google-chrome-stable',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ];
+  for (const command of commands) {
+    const chrome = spawn(command, ['--headless', '--remote-debugging-pipe',
+      '--user-data-dir='+profile, '--disable-background-networking', '--no-first-run',
+      '--hide-scrollbars', '--disable-gpu'], {stdio:['ignore','ignore','ignore','pipe','pipe']});
+    chrome.on('error', () => {});
+    if (chrome.pid) return chrome;
+  }
+  throw Error('Install Chrome or Chromium, or set CHROME to its executable path.');
+}
+
+// Chrome sends UTF-8 JSON messages separated by a null byte, including events.
+function connection(chrome) {
+  let id = 0, buffer = '';
+  const decoder = new StringDecoder('utf8');
+  const pending = new Map();
+  chrome.stdio[4].on('data', chunk => {
+    const messages = (buffer + decoder.write(chunk)).split('\0');
+    buffer = messages.pop();
+    for (const message of messages) {
+      const reply = JSON.parse(message);
+      const key = reply.id ?? reply.method;
+      pending.get(key)?.(reply);
+      pending.delete(key);
+    }
+  });
+  chrome.on('exit', () => {
+    for (const finish of pending.values()) finish({error:{message:'Chrome exited during capture'}});
+  });
+  const receive = key => new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(Error('No response from Chrome for '+key)), 20000);
+    pending.set(key, reply => {
+      clearTimeout(timeout);
+      if (reply.error) reject(Error(reply.error.message));
+      else resolve(reply.result);
+    });
+  });
+  const send = (method, params={}, sessionId) => {
+    const result = receive(++id);
+    chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
+    return result;
+  };
+  return {send,receive};
+}
+
+// Run after the load event. Read the visible links, including those that
+// wrap over several lines, in the same coordinates as the screenshot.
+async function measure() {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(img => img.decode()));
+  const links = [...document.links].filter(link => !link.closest('details:not([open])')).flatMap(link => [...link.getClientRects()].map(
+    ({x,y,width,height}) => ({href:link.getAttribute('href'),x,y,width,height})));
+  const references = [...document.querySelectorAll('.references a')].map(
+    link => link.hash.replace(/^#(?:story\/)?/,''));
+  return {references,title:document.querySelector('h1').textContent, text:document.body.innerText,
+    width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,links};
+}
+
+function printLinks(page) {
+  const result = [];
+  for (const {href,x,y,width,height} of page.links) {
+    const story = href.match(/^\.\.\/index\.html#(?:story\/)?([a-z-]+)$/)?.[1];
+    const citation = href.match(/^#cite-(\d+)$/)?.[1];
+    const dog = href.match(/^([a-z-]+)\.html$/)?.[1];
+    let target;
+    if (story && story !== 'find') target = 'paper:'+story;
+    else if (citation) target = 'paper:'+page.references[Number(citation)-1];
+    else if (dog === 'index') target = 'directory';
+    else if (dog && Object.hasOwn(family,dog)) target = 'dog:'+dog;
+    if (!target || !width || !height) continue;
+    const rectangle = [x/page.width,y/page.height,width/page.width,height/page.height];
+    result.push('\\ArticleLink'+rectangle.map(n => '{'+n.toFixed(6)+'}').join('')+'{'+target+'}');
+  }
+  return result.join('\n')+'\n';
+}
+
+function save(path, data) {
+  try {
+    if (readFileSync(path).equals(Buffer.from(data))) return;
+  } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  writeFileSync(path, data);
+}
+
+async function capture(chrome) {
+  const {send,receive} = connection(chrome);
+  const {targetId} = await send('Target.createTarget',{url:'about:blank'});
+  const {sessionId} = await send('Target.attachToTarget',{targetId,flatten:true});
+  const tab = (method,params) => send(method,params,sessionId);
+  await tab('Page.enable');
+  await tab('Emulation.setDeviceMetricsOverride',{width,height:640,deviceScaleFactor:scale,mobile:false});
+  for (const [slug,dog] of Object.entries(family)) {
+    const loaded = receive('Page.loadEventFired');
+    await tab('Page.navigate',{url:pathToFileURL('site/wiki/'+slug+'.html').href});
+    await loaded;
+    const {result,exceptionDetails} = await tab('Runtime.evaluate',{
+      expression:'('+measure.toString()+')()',awaitPromise:true,returnByValue:true});
+    if (exceptionDetails) throw Error(slug+': '+exceptionDetails.exception.description);
+    const page = result.value;
+    if (page.title !== dog.name || page.width !== width) throw Error('Check title and width for '+slug);
+    const {data} = await tab('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
+      clip:{x:0,y:0,width,height:page.height,scale:1}});
+    const file = join(output,slug);
+    const png = Buffer.from(data,'base64');
+    save(file+'.png',png);
+    if (clippings[slug]) save('site/plates/'+clippings[slug]+'.png',png);
+    save(file+'.tex',printLinks(page));
+    save(file+'.txt',page.text);
+    console.log(slug+' · '+width+' × '+page.height+' at '+scale+'×');
+  }
+}
+
+const profile = mkdtempSync(join(tmpdir(),'history-dog-'));
+try {
+  const chrome = browser(profile);
+  try { await capture(chrome); }
+  finally {
+    if (chrome.exitCode === null && chrome.signalCode === null) {
+      const closed = once(chrome,'exit');
+      chrome.kill();
+      await closed;
+    }
+  }
+} finally {
+  rmSync(profile,{recursive:true,force:true,maxRetries:3});
+}

@@ -2,10 +2,12 @@
 
 import json
 import re
+import struct
 from html import unescape
 from subprocess import check_output
 from unicodedata import normalize
 
+from encyclopedia import WORDMARK, source_ids
 from web import ROOT, read_stories
 
 
@@ -35,9 +37,11 @@ for key, number, target in re.findall(r"\\newlabel\{paper:(.*?)\}\{\{\}\{(\d+)\}
 gallery = re.findall(r"\{id:'(\w+)'", (site / "archive.js").read_text())
 assert gallery == [key for key, paper in stories.items() if "caption" in paper]
 for key in gallery:
-    assert labels[key] % 2 == 0 and (site / f"plates/{key}.webp").is_file(), key
+    suffix = "png" if "article" in stories[key] else "webp"
+    assert labels[key] % 2 == 0 and (site / f"plates/{key}.{suffix}").is_file(), key
     assert f"https://history.dog/#{key}" in urls
-    assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
+    if "article" not in stories[key]:
+        assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
 eras = {}
 for key, paper in stories.items():
@@ -129,25 +133,49 @@ for index, comic in enumerate(comics):
     assert (site / "comics" / f"{key}.png").is_file()
 
 family = json.loads((ROOT / "book/family.json").read_text())
-for index, (slug, dog) in enumerate(family.items()):
-    page = labels["encyclopedia"] + 1 + index
-    assert compact(dog["name"]) in compact(pages[labels["encyclopedia"]-1])
+assert "He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met." in family["charles"]["lead"]
+assert ("No known pictures of Charles have yet been found. The portrait here is a reconstruction, "
+        "though the family says they're pretty sure they have some pictures of him somewhere."
+        in family["charles"]["sections"]["Portraits and depictions"])
+
+# The 2x browser capture is embedded as a single image. Validate what Chrome
+# actually displayed and match each PNG to the image in the assembled PDF.
+images = {int(p): (int(w), int(h)) for p, w, h in re.findall(
+    r"^\s*(\d+)\s+\d+\s+image\s+(\d+)\s+(\d+)", pdf_output("pdfimages", "-list"), re.M)}
+clippings = {paper["article"]: key for key, paper in stories.items() if "article" in paper}
+directory = labels["encyclopedia"] + 1
+assert compact(" ".join(WORDMARK)) in compact(pages[directory-2])
+next_page = directory + 1
+for slug, dog in family.items():
+    if slug in clippings:
+        key = clippings[slug]
+        page = labels[key]
+        assert (site / f"plates/{key}.png").read_bytes() == (ROOT / f"build/wiki/{slug}.png").read_bytes()
+    else:
+        page = next_page
+        next_page += 1
+    assert compact(dog["name"]) in compact(pages[directory-1]), slug
     assert destinations[f"wiki.{slug}.2"] == page, slug
+    target = re.search(r"\\newlabel\{dog:" + slug + r"\}\{\{\}\{\d+\}\{\}\{(.*?)\}", aux)[1]
+    assert destinations[target] == page, slug
     assert f"https://history.dog/wiki/{slug}" in urls
+    stem = ROOT / "build/wiki" / slug
+    assert images[page] == struct.unpack(">II", stem.with_suffix(".png").read_bytes()[16:24])
+    printed = compact(stem.with_suffix(".txt").read_text())
+    assert compact(" ".join(WORDMARK)) in printed
     html = unescape((site / "wiki" / (slug + ".html")).read_text())
     for paragraph in [dog["lead"], *dog["sections"].values()]:
-        assert compact(paragraph) in compact(pages[page-1]), slug
-        assert paragraph in re.sub("<[^>]+>", "", html), slug
-    if key := dog.get("quotations"):
-        for words, credit in stories[key]["quotations"]:
-            assert words in html and credit in html
-            for pdf_page in (pages[page-1], pages[labels[key]]):
-                assert compact(words + credit) in compact(pdf_page), words
-    for source in dog["sources"]:
-        assert f"p.{labels[source]}" in compact(pages[page-1]), (slug, source)
-        assert re.search(fr'index.html#(?:story/)?{source}"', html), (slug, source)
-
+        assert compact(paragraph) in printed, (slug, paragraph)
+        assert compact(paragraph) in compact(re.sub("<[^>]+>", "", html)), slug
+    links = stem.with_suffix(".tex").read_text()
+    references = re.search(r'<ol class="references">(.*?)</ol>', html)[1]
+    sources = list(dict.fromkeys(source for refs in dog["references"].values() for source in refs))
+    assert source_ids(dog, stories) == sources
+    assert re.findall(r'index.html#(?:story/)?([a-z-]+)"', references) == sources, slug
+    for source in sources:
+        assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
+assert next_page == len(pages)-1
 assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
 assert compact("During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.") in compact(pages[1])
 
-print(f"Verified {len(gallery)} plates, {len(stories)} papers and {len(family)} encyclopedia articles.")
+print(f"Verified {len(gallery)} gallery items in {len(eras)} eras, {len(stories)} papers and {len(family)} encyclopedia articles.")

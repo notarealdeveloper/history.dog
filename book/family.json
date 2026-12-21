@@ -1,126 +1,155 @@
 {
   "petie": {
     "name": "Petie Mahan Clegg",
-    "role": "Founding patriarch and explorer",
+    "role": "Founding patriarch of The Russell Dynasty",
     "portrait": ["petie", 0.14, 0, 0.72],
-    "facts": {"Raised in": "New York City", "Born": "Early 1990s (exact date unknown)", "Died": "Circa 2010 (date unknown)"},
-    "lead": "Petie Mahan Clegg was a smooth-haired Jack Russell and the founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.",
+    "facts": {"Born": "Early 1990s (exact date unknown)", "Died": "Circa 2010 (date unknown)", "Raised in": "New York City", "Coat": "Smooth"},
+    "lead": "Petie Mahan Clegg was an American explorer and the founding patriarch of The Russell Dynasty. He was the first Jack Russell Terrier in the family known to have sat for a portrait.",
     "sections": {
-      "Early life": "Petie grew up in New York City. His stories of the outdoors led many acquaintances to assume he had been raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with getting him out in time for the morning hunt.",
-      "Capture of the boat thieves": "In 1886, Clegg pursued three boat thieves down the Little Missouri River. He prevented their escape by taking their boots. All three men were turned over to the sheriff. The boots were never recovered.",
-      "The Russell Dynasty": "Many of his descendants never met Petie. Some have gone so far as to credit him with founding the entire dynasty without any help even from “bitches” [sic?].",
-      "Legends": "On a visit to the family farm in Waxhaw, Clegg is said to have eaten a stray cat raw. Catherine of Union County disputed the word “stray.” [citation needed]"
+      "Early life": "Clegg grew up in New York City. His hunting stories led acquaintances to assume he was raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with letting him out for early hunts.",
+      "Family traditions": "A collection of local reminiscences records a claim that Clegg ate a stray cat raw at the farm. In a letter to the editor, Catherine of Union County disputed the word “stray.”",
+      "Portraits": "The family panorama dates Clegg’s portrait to 1898. The album places the sitting in the early 1990s. The photographer reportedly asked the proponent of big stick diplomacy to leave his stick outside. Archie later depicted Clegg as a banker in “Safe Deposit.”"
     },
-    "sources": ["petie", "biography", "album"]
+    "references": {
+      "lead": ["petie"],
+      "Early life": ["biography"],
+      "Family traditions": ["petie"],
+      "Portraits": ["album", "comics"]
+    }
   },
   "charles": {
     "name": "Charles Mahan",
-    "role": "Keeper of the field diary",
+    "role": "First World War diarist",
     "portrait": ["silent", "left"],
-    "facts": {"Also known as": "Charlie", "Service": "Western Front", "Distinguishing feature": "Round spectacles"},
-    "lead": "Charles Mahan was a Jack Russell of the Silent Generation. He went hunting in the trenches with Michael “Mickey” Mahan Wilkes.",
+    "facts": {"Nickname": "Charlie", "Service": "Western Front", "Generation": "The Silent Generation"},
+    "lead": "Charles Mahan, also known as Charlie, was a Jack Russell Terrier who kept a diary on the Western Front during the First World War. He was hunting in the trenches around the same time as Michael “Mickey” Mahan Wilkes, though historians don't believe they ever met.",
     "sections": {
-      "An undated entry": "Charles is said to have mortally wounded a Dachshund in the trenches. In a note headed “To the German breed in memoriam” he recalls wrestling the soldier to the ground. He addresses him as “comrade” and asks his forgiveness. Like many men of the Silent Generation, Charles never told his family about this matter.",
-      "Later portrait": "In 1948 Charlie put his glasses back on to inspect a proof. The photographer chose that moment to take the portrait the family kept."
+      "War diary": "In an undated entry headed “To the German breed in memoriam,” Mahan addresses a Dachshund he is said to have mortally wounded in the trenches. He asks the soldier’s forgiveness and suggests that, without their uniforms and rifles, the two might have been brothers.\n\nAccording to his family, Mahan never spoke to them about the encounter.",
+      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they're pretty sure they have some pictures of him somewhere.\n\nIn Archie’s “Safe Deposit,” Mahan deposits a bone at Petie Mahan Clegg’s bank."
     },
-    "sources": ["silent", "charles", "album"]
+    "references": {
+      "lead": ["silent"],
+      "War diary": ["charles"],
+      "Portraits and depictions": ["album", "silent", "comics"]
+    }
   },
   "mickey": {
     "name": "Michael “Mickey” Mahan Wilkes",
-    "role": "Wartime diarist",
+    "role": "First World War diarist",
     "portrait": ["silent", "right"],
-    "facts": {"Also known as": "Mick, Micky", "Childhood home": "Wilmington, NC", "Service": "Western Front"},
-    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell who hunted with Charles Mahan in the trenches. Throughout the war he carried in his pocket the note Piper had written him when they first met.",
+    "facts": {"Also known as": "Mick, Micky", "Childhood home": "Wilmington, North Carolina", "Service": "Western Front"},
+    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell Terrier and First World War diarist from Wilmington, North Carolina. Historians doubt that Wilkes and fellow trench diarist Charles Mahan ever met.",
     "sections": {
-      "From the diary": "Mickey wrote of a sound that he feared would stay with him for the rest of his life. In a letter to Pipes he told her what it was.",
-      "Letter from the trenches": "The letter signed “Mick” is attributed to Michael “Micky” Clegg Wilkes. He had killed a soldier with his spade. In the man’s wallet he saw his twin girls and his wife. Her brooch resembled one Piper’s mother had left her.",
-      "Wilmington": "Piper lived near his childhood home and was believed to be his fiancée. Her note began, “Oh, Mickey, you’re so fine.”",
-      "After the war": "During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.",
-      "The pets.com mascot": "Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey's presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him."
+      "Wartime correspondence": "Throughout the war Wilkes carried a note from Piper, believed to have been his fiancée.\n\nHis letter to her repeats a passage from his diary about the sound of his spade striking a soldier. From the soldier’s wallet, Wilkes learned that he had a wife and twin daughters. The letter is signed “Mick” and attributed to Michael “Micky” Clegg Wilkes.",
+      "Portrayals": "Archie’s “The Long Way Home” depicts Wilkes and Piper. The panorama dates his portrait to 1923, while the family album places it during the dot-com bubble.\n\nHis family disputes claims that he inspired the Pets.com mascot. They attribute the resemblance to coincidence and insist “that that goddamn puppet was not in any way based on him.”"
     },
-    "sources": ["silent", "mickey", "mick", "piper", "album"]
+    "references": {
+      "lead": ["silent"],
+      "Wartime correspondence": ["mickey", "mick", "piper"],
+      "Portrayals": ["album", "comics"]
+    }
   },
   "piper": {
     "name": "Piper",
-    "role": "Wartime correspondent of Michael Wilkes",
-    "facts": {"Surname": "Unknown", "Also known as": "Pipes", "Home": "Wilmington, NC"},
-    "lead": "Piper, known to Mick as Pipes, was a Jack Russell who lived near Michael Wilkes’s childhood home in Wilmington, North Carolina. She was believed to be his fiancée.",
+    "role": "Correspondent of Michael Wilkes",
+    "facts": {"Surname": "Unknown", "Nickname": "Pipes", "Residence": "Wilmington, North Carolina"},
+    "lead": "Piper, known as Pipes, was a Jack Russell Terrier who lived near the childhood home of Michael “Mickey” Mahan Wilkes in Wilmington, North Carolina. She is believed to have been his fiancée. Neither of their surviving letters gives her surname.",
     "sections": {
-      "Correspondence": "When they first met, Piper wrote Mickey a note beginning “Oh, Mickey, you’re so fine.” He kept it in his pocket throughout the war. Her chief objection to being left outside appears to have been the damp. She signed the letter “Always, -Piper.”",
-      "The brooch": "Mick’s letter from the trenches opens “Dearest Pipes.” He tells her of a soldier’s wife whose brooch bore a haunting resemblance to the one Piper’s mother left her. His last wish in the letter is that he and Pipes should find each other again.",
-      "Names": "Neither letter gives Piper’s surname. She called him Mickey. He signed himself Mick. The family filed his letter under Micky."
+      "Correspondence": "Piper wrote Wilkes a note when they first met. It begins “Oh, Mickey, you’re so fine” and asks him to take her home. Wilkes carried it in his pocket throughout the First World War.",
+      "Letter from the Western Front": "In a letter addressed to “Dearest Pipes,” Wilkes described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.",
+      "In popular culture": "In Archie’s comic strip “The Long Way Home,” Piper takes Wilkes’s arm outside an ice cream parlor and suggests they take the long way."
     },
-    "sources": ["mickey", "mick", "piper"]
+    "references": {
+      "lead": ["mickey"],
+      "Correspondence": ["mickey", "piper"],
+      "Letter from the Western Front": ["mick"],
+      "In popular culture": ["comics"]
+    }
   },
   "whiskers": {
     "name": "Whiskers Hancock Mahan",
-    "role": "Airman rescued in Operation Retriever",
+    "role": "American airman",
     "portrait": ["greatest", 0.03, 0.03, 0.44],
     "facts": {"Coat": "Wire-haired", "Service": "U.S. Army Air Forces", "Brother": "Yogi Clegg Wilkes"},
-    "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell who lived in the country. When he went down off the Scottish coast in 1944, his brother Yogi Clegg Wilkes and Captain Buddy Tillotson went out to bring him home.",
+    "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell Terrier and American airman. In 1944 his brother, Yogi Clegg Wilkes, and Captain Buddy Tillotson rescued him off the Scottish coast in Operation Retriever.",
     "sections": {
-      "The screen door": "Whiskers announced a visit with two short barks and a long, indignant third. Yogi usually let him finish before he opened the door. Otherwise Whiskers finished in the kitchen.",
-      "Operation Retriever": "A fishing vessel relayed Whiskers’s call. Yogi recognized the third bark over the telephone. Later, clinging to an upturned dinghy, Whiskers heard a tin opener and repeated the signal.",
-      "The return voyage": "Whiskers is the smiling dog in the blanket between Yogi and Buddy. The captain spent hours rubbing him dry with warm towels. Whiskers occasionally turned over.",
-      "The garden portrait": "Whiskers sits on the right in Buddy’s 1973 garden portrait, wearing a floral collar. In the wartime photograph he is on the left."
+      "Operation Retriever": "A fishing vessel relayed Mahan’s distress call. Wilkes recognized the two short barks and prolonged third bark his brother used to have the screen door opened at home. Mahan repeated the signal on hearing a tin opener aboard the rescue launch. Tillotson spotted him beside an overturned dinghy.",
+      "Later depictions": "Mahan appears between his rescuers in a photograph taken aboard the launch. Archie’s comic strip “Fluff Dry!” recreates Tillotson’s attempts to dry Mahan’s coat, moving the scene to a suburban backyard.",
+      "Family photographs": "Mahan sits on the right and his brother on the left in Tillotson’s 1973 garden photograph. Their positions are reversed in the wartime portraits."
     },
-    "sources": ["greatest", "call", "sea", "rescue", "postwar", "album"]
+    "references": {
+      "lead": ["greatest"],
+      "Operation Retriever": ["call", "sea"],
+      "Later depictions": ["rescue", "comics"],
+      "Family photographs": ["album", "postwar"]
+    }
   },
   "yogi": {
     "name": "Yogi Clegg Wilkes",
     "role": "Royal Navy helmsman",
     "portrait": ["greatest", 0.53, 0.03, 0.44],
-    "facts": {"Coat": "Smooth", "Service": "Royal Navy", "Station": "At the wheel"},
-    "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell who went to sea. He considered flying a perfectly reasonable way of getting from one boat to another. His brother Whiskers Hancock Mahan took to the air.",
+    "facts": {"Coat": "Smooth", "Service": "Royal Navy", "Brother": "Whiskers Hancock Mahan"},
+    "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell Terrier and Royal Navy helmsman. He took part in the rescue of his brother, Whiskers Hancock Mahan, during the Second World War. In later life Wilkes became known for his one-liners.",
     "sections": {
-      "Recognition of the signal": "Two short barks and a long third meant Whiskers wanted the screen door opened. In Scotland in 1944, Yogi recognized his brother over the telephone from the end of the third bark.",
-      "At the wheel": "Yogi steered the launch to the position on Captain Tillotson’s cuff. He tried the tin opener, as his mother had done to call Whiskers in from the far pasture. The long third bark gave him a bearing. Back at the pier he persuaded Buddy to stop drying Whiskers.",
-      "Family album": "In the garden portrait Yogi sits on the left. The white blaze down his face distinguishes him from Whiskers.",
-      "After the war": "Yogi and Whiskers spent Sundays touring the countryside in Buddy’s Volkswagen camper. Yogi was known for his witty one-liners."
+      "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
+      "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
+      "Quotations": "The archive credits Wilkes with the three-word review “My dog? Skip!” of the film My Dog Skip (2000). He also reportedly said, “I never said most of the things I said.”"
     },
-    "sources": ["greatest", "call", "sea", "rescue", "postwar", "album"]
+    "references": {
+      "lead": ["greatest", "rescue"],
+      "Operation Retriever": ["call", "sea"],
+      "Post-war years": ["album", "postwar", "comics"],
+      "Quotations": ["postwar"]
+    }
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
     "role": "Commander of Operation Retriever",
     "portrait": ["sea", 0.14, 0.01, 0.36],
-    "facts": {"Command": "Rescue launch", "Station": "Scottish coast", "Title": "Golden Retriever"},
-    "lead": "Captain Buddy Tillotson commanded the rescue of Whiskers Hancock Mahan off the Scottish coast in 1944. He wears a Glengarry cap in all three photographs of the operation.",
+    "facts": {"Rank": "Captain", "Command": "Rescue launch", "Title": "Golden Retriever"},
+    "lead": "Captain Buddy Tillotson commanded Operation Retriever, the 1944 rescue of the airman Whiskers Hancock Mahan off the Scottish coast. The family archive attributes his title of Golden Retriever to a retroactive promotion for leading the mission.",
     "sections": {
-      "Navigation": "The captain took down the position twice, once on the pad beside the telephone and once on his shirt cuff. The launch proceeded to the position on the cuff.",
-      "Recovery": "Buddy had stolen two tins of Campbell’s soup from Campbell’s headquarters. The crew ate the first. Opening the second brought an answering bark. Buddy brought Whiskers aboard and spent several hours trying to dry him. Yogi eventually explained that Whiskers’s coat always looked like that.",
-      "Promotion": "For leading Operation Retriever, the captain was promoted to Golden Retriever. The promotion was made retroactive, which accounts for the title on his birth certificate.",
-      "Sunday drives": "After the war Buddy took the brothers out in his Volkswagen camper. His attempts to join them in a photograph failed because both dogs got up to greet him as soon as he set the timer and ran towards them.",
-      "Wood Stock Full": "Buddy’s friends told stories of his post-war experiments with mushrooms. In one account he jumped into a pond and waited for a stick to fetch him."
+      "Operation Retriever": "Tillotson recorded Mahan’s position on his shirt cuff. He and Yogi Clegg Wilkes shared one of two tins of soup Tillotson had reportedly stolen from Campbell’s headquarters. Mahan’s response to the opening of the second tin enabled the crew to locate him.\n\nTillotson spent the return voyage drying Mahan with heated towels. Archie later adapted the incident for his comic strip “Fluff Dry!”",
+      "Post-war years": "Tillotson took the brothers on Sunday drives in his Volkswagen camper. The archive holds two of his photographs from 1973.\n\nThe Woodstock Fetch reported the abundance of sticks in “Wood Stock Full” (1969). His friends recounted several episodes in which he hallucinated after eating mushrooms. In one account, he jumped into a pond and waited for a stick to fetch him."
     },
-    "sources": ["greatest", "call", "sea", "rescue", "postwar"]
+    "references": {
+      "lead": ["greatest", "rescue"],
+      "Operation Retriever": ["call", "sea", "rescue", "comics"],
+      "Post-war years": ["postwar"]
+    }
   },
   "jack": {
     "name": "Jack",
-    "role": "Sitter for the fifth family portrait",
+    "role": "Jack in the fifth family portrait",
     "portrait": ["album", "Jack"],
-    "facts": {"Setting": "Living room", "Dress": "Plaid shirt, dark pullover"},
-    "lead": "Jack was the first creative type in The Russell Dynasty. The family remembers him as an absent-minded dog with a particular fondness for long walks. He sat for the fifth portrait in the family album.",
+    "facts": {"Setting": "Living room", "Clothing": "Plaid shirt and dark pullover"},
+    "lead": "Jack was a Jack Russell Terrier and the subject of the fifth portrait in the family album of The Russell Dynasty. According to the family papers, he was the first member of the dynasty to describe himself as a “creative type.”",
     "sections": {
-      "Long walks": "On the outward journey Jack generally led the way. On the return journey he often got lost and needed someone to show him the way home.",
-      "The sitting": "Jack was sitting against the wood paneling when he heard a slight noise in the hall. He turned to his left. The photographer released the shutter.",
-      "The profile": "The resulting portrait gives an unusually good account of one side of Jack’s face. The other side has given the family historian some difficulty.",
-      "Place in the album": "Jack’s is the last portrait in the album taken in the twentieth century. Twenty-five years passed before the family sat Archie down for the next one."
+      "Walks": "Known for his absent-mindedness, Jack frequently lost his way on long walks and relied on others to direct him home.\n\nThe cartoonist Archie drew a map of their street to help him. Jack returned late that evening. He explained that he had been standing across the street looking at the drawing.",
+      "Portrait": "Jack appears in profile in a wood-paneled living room. His portrait follows the joint sitting of Yogi Clegg Wilkes and Whiskers Hancock Mahan. It is the last photograph in the panorama dated to the twentieth century."
     },
-    "sources": ["album"]
+    "references": {
+      "lead": ["album"],
+      "Walks": ["millenials"],
+      "Portrait": ["album"]
+    }
   },
   "archie": {
     "name": "Archie",
     "role": "Cartoonist and creator of Archie Comics",
     "portrait": ["album", "Archie"],
     "facts": {"Occupation": "Cartoonist", "Known for": "Archie Comics"},
-    "lead": "Like Jack, Archie was a creative type in the post-war generation. He never served in the military. He became famous for Archie Comics, a series in which the other dogs of The Russell Dynasty played themselves.",
+    "lead": "Archie was a Jack Russell Terrier and cartoonist best known for Archie Comics, a series of comic strips featuring members of The Russell Dynasty. Like Jack, he pursued creative interests in the post-war years. He never served in the military.",
     "sections": {
-      "Archie Comics": "Petie became a banker, Charles his most trusting depositor. When Piper asked Mickey to take the long way home, Archie gave the map to Jack. He drew Buddy, Yogi and Whiskers as he imagined them after the war, still arguing over the towel.",
-      "The sitting": "The photographer caught a narrow white blaze down Archie’s face. Below it one can make out a new collar and a white tag. The light also brings out the green of his field jacket.",
-      "Family resemblance": "The family traces Archie’s squint to the first sitting. Petie wore a monocle, which for many years had been thought to account for the expression.",
-      "The sixth print": "The album places Archie beside Jack. Like his predecessor he sat alone, a practice interrupted only once, when Yogi and Whiskers came together."
+      "Archie Comics": "In “Safe Deposit,” Petie Mahan Clegg buries a bone entrusted to his bank by Charles Mahan. “The Long Way Home” depicts Piper and Mickey outside an ice cream parlor.",
+      "Adaptations of Operation Retriever": "Two strips draw on the rescue of Whiskers Hancock Mahan. In “Supper Time!” a girl in glasses interrupts an attempt to summon Mahan with a tin of Campbell’s soup. In “Fluff Dry!” Captain Buddy Tillotson again attempts to dry the airman’s coat.",
+      "Other drawings": "Archie drew a map of his street to help Jack find his way home. It depicts each house individually, with Jack visible in the front window of the last house."
     },
-    "sources": ["album", "comics"]
+    "references": {
+      "lead": ["album", "millenials"],
+      "Archie Comics": ["comics"],
+      "Adaptations of Operation Retriever": ["sea", "rescue", "comics"],
+      "Other drawings": ["millenials"]
+    }
   }
 }

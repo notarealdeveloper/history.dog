@@ -88,20 +88,19 @@
 \newcommand{\Prose}{\setlength{\parskip}{4pt plus 1pt minus 1pt}}
 \newsavebox{\PhotographCaption}
 \newlength{\PhotoHeight}
-% A starred photograph keeps its contents link and uses the heading space for the print.
-\NewDocumentCommand{\Photograph}{s m m m m}{%
-    \clearpage\setlength{\parskip}{0pt}\ListPage{#2}{#4}%
+\newcommand{\Photograph}[4]{%
+    \clearpage\setlength{\parskip}{0pt}\ListPage{#1}{#3}%
     \begingroup\centering
-    \sbox{\PhotographCaption}{\parbox{\linewidth}{\Caption{#5}}}%
-    \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PhotographCaption-\dp\PhotographCaption-\baselineskip\relax}%
-    \IfBooleanF{#1}{%
-        \ifEraOpening\EraHeading\fi
-        {\Size{22}{24}\color{pine}#4\par}
-        \addtolength{\PhotoHeight}{\dimexpr-\pagetotal-\baselineskip\relax}%
-        \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi}%
+    \sbox{\PhotographCaption}{\parbox{\linewidth}{\Caption{#4}}}%
+    \ifEraOpening\EraHeading\fi
+    {\Size{22}{24}\color{pine}#3\par}
+    \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PhotographCaption-\dp\PhotographCaption-\pagetotal-2\baselineskip\relax}%
+    \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi
     \vfill
-    \href{https://history.dog/\##2}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#3}}\par
+    \href{https://history.dog/\##1}{\image[width=\linewidth,height=\PhotoHeight,keepaspectratio]{#2}}\par
     \vfill\usebox{\PhotographCaption}\par\endgroup}
+\newcommand{\Clipping}[4]{%
+    \clearpage\ListPage{#1}{#3}\Article[#1]{#2}{#4}}
 \newcommand{\Chapter}[2]{%
     \clearpage\setlength{\parskip}{0pt}\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{7pt}\Prose\noindent\ignorespaces}
@@ -238,36 +237,48 @@
     \resizebox{\linewidth}{!}{%
         \clipbox{{#2\width} {\dimexpr\height-#3\width-#4\width\relax}
                  {\dimexpr\width-#2\width-#4\width\relax} {#3\width}}{\image{#1}}}}
-\newcommand{\Autograph}[1]{%
-    \parbox[c][\linewidth][c]{\linewidth}{\centering\color{pen}\LetterHand\Size{18}{23}Always,\\-#1}}
-\newcommand{\Fact}[2]{\par\smallskip{\sffamily\Size{9}{11}\textbf{#1}\enspace #2\par}}
 % The printed directory follows the same order as the web index.
-\newcommand{\FamilyIndex}[1]{%
-    \Heading{Family index}\Rule\vfill
-    {\centering\begin{minipage}{.4\linewidth}
+\newcommand{\FamilyIndex}[4]{%
+    \thispagestyle{empty}
+    \begingroup\centering
+    {\color{pine}\Size{23}{26}#1\par
+     \bfseries\Size{30}{34}#2\par}
+    {\color{rust}\itshape\Size{17}{21}#3\par}
+    \vfill\begin{minipage}{.69\linewidth}
         \Portrait{three-canine-heroes-safe-aboard-3}{.32}{.19}{.34}%
-    \end{minipage}\par\smallskip}
-    \Caption{Whiskers Hancock Mahan, 1944.}\vfill
-    #1\vfill}
-\newcommand{\IndexDog}[2]{%
-    \Listing{wiki.#1.2}{#2}{\pageref*{dog:#1}}}
-\newenvironment{Article}[6]{%
-    \clearpage\pdfbookmark[2]{#2}{wiki.#1}\label{dog:#1}%
-    \noindent\href{https://history.dog/wiki/#1}{{\Size{23}{26}\color{pine}#2}}\par
-    \Rule\medskip
-    \noindent\begin{minipage}{.645\linewidth}
-        \raggedright\Size{12}{14}#6\par\smallskip #5
-    \end{minipage}\hfill
-    \begin{minipage}{.30\linewidth}
-        #4\par\smallskip\centering\itshape\Size{10}{11}#3\par
     \end{minipage}\par\medskip
-    \raggedright\Size{11.5}{13.2}\setlength{\parindent}{0pt}%
-}{\par\clearpage}
-\newcommand{\Topic}[2]{\par\smallskip{\color{pine}\textbf{#1}}\enspace #2\par}
-\newcommand{\PaperLink}[2]{\mbox{\hyperref[paper:#1]{#2, p.~\pageref*{paper:#1}}}}
-\newcommand{\Sources}[1]{\par\vfill\Rule\smallskip
-    \noindent\Mark{Family papers}\par\smallskip
-    {\color{pen}\Size{11}{13}#1\par}}
+    \Caption{Whiskers Hancock Mahan, 1944.}\vfill
+    \href{https://history.dog/wiki/}{\Mark{history.dog/wiki}}\par\endgroup
+    \clearpage\phantomsection\label{directory}%
+    \Heading{Family index}\Rule
+    #4\vfill}
+\newcommand{\IndexDog}[3]{%
+    \vfill\Listing{wiki.#1.2}{\textbf{#2}}{\pageref*{dog:#1}}%
+    {\noindent\color{rust}\itshape\Size{12}{14}#3\par}}
+% Each screenshot is a full article at double resolution. Use the browser's
+% link rectangles to keep its references live at any printed scale.
+\newsavebox{\Screenshot}
+\newcommand{\ArticleLink}[5]{%
+    \node[anchor=north west] at (#1,#2)
+        {\hyperref[#5]{\phantom{\rule{#3\wd\Screenshot}{#4\ht\Screenshot}}}};}
+\newcommand{\Article}[3][]{%
+    \if\relax\detokenize{#1}\relax\clearpage\fi
+    \thispagestyle{empty}%
+    \pdfbookmark[2]{#3}{wiki.#2}\phantomsection\label{dog:#2}%
+    \sbox{\Screenshot}{\image[width=.935\paperwidth,height=.90\paperheight,
+        keepaspectratio]{build/wiki/#2.png}}%
+    \begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
+        \node (article) at ([yshift=6pt]current page.center) {\usebox{\Screenshot}};
+        \begin{scope}[shift={(article.north west)},x=\wd\Screenshot,y=-\ht\Screenshot]
+            \input{build/wiki/#2.tex}
+        \end{scope}
+        \node[text=pine] at ([yshift=17pt]current page.south)
+            {\href{https://history.dog/wiki/#2}{\Label{history.dog/wiki/#2}}%
+             \if\relax\detokenize{#1}\relax\else
+                \quad\href{https://history.dog/\##1}{\Mark{Family papers}}%
+             \fi
+             \quad\textcolor{rust}{\hyperref[directory]{\Label{\thepage}}}};
+    \end{tikzpicture}\par}
 
 % Cloth covers
 \newcommand{\Cloth}{%
@@ -332,9 +343,7 @@
 \input{book/postwar}
 \endgroup
 \Era{The Millenials}
-\begingroup
 \input{book/millenials}
-\endgroup
 \input{book/comics}
 \clearpage
 \ListPage{encyclopedia}{The family encyclopedia}
