@@ -12,7 +12,7 @@ const petieDates = $('#date').textContent;
 const introduction = 'Petie Mahan Clegg was an American Jack Russell Terrier, explorer and founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.';
 const items = [
   {id:'petie',label:'The patriarch',title:'Petie Mahan|Clegg',category:'The founding patriarch',date:petieDates,place:'Waxhaw, North Carolina',action:'Read his story',summary:'An explorer, a statesman, and an early advocate of big stick diplomacy. He was repeatedly asked to leave the stick outside.',alt:'Sepia portrait of Petie Mahan Clegg in a battered campaign hat, neckerchief and monocle, with his name in pencil.'},
-  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'Waxhaw, North Carolina',action:'Read the entry',layout:'tall',summary:'A stolen boat, six missing boots, and the only known interruption to the Milwaukee speech. The family’s encyclopedia entry survives in full.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
+  {id:'biography',label:'The biography',title:'The life of|Petie Clegg',category:'From the family papers',date:petieDates,place:'New York City',action:'Read the entry',layout:'tall',summary:'Anyone who heard Petie tell a hunting story would have put his childhood home on a farm near Waxhaw. One lady thought to ask who let him out at five in the morning.',alt:'A fictional Wikipedia entry about Petie Mahan Clegg. Read the entry for a full transcript.'},
   {id:'silent',label:'The Silent Generation',title:'The Silent|Generation',category:'The First World War',date:'1914 – 1918',place:'Western Front',layout:'wide',summary:'Charles Mahan and Michael “Mickey” Mahan Wilkes hunted in the trenches. Famous for their war diaries, this generation endured hardships unknown to future generations.',alt:'Charles Mahan wears round spectacles beside a dugout. Mickey Mahan Wilkes wears a muddy steel helmet in the trenches.'},
   {id:'greatest',label:'The Greatest Generation',title:'The Greatest|Generation',category:'The Second World War',date:'1939 – 1945',place:'Britain and the North Atlantic',layout:'wide',summary:'Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. In 1944 Yogi and Captain Buddy Tillotson set out to rescue Whiskers.',alt:'Whiskers, a wire-haired terrier in a shearling flight jacket, and Yogi, a smooth-haired Jack Russell in a sailor’s cap.'},
   {id:'call',label:'The distress call',title:'The distress|call',category:'Operation Retriever',date:'1944',place:'Scottish coast',layout:'wide',summary:"The Greatest Generation planning Operation Retriever.",alt:'Captain Buddy Tillotson takes a call while Yogi lays a ruler across a sea chart.'},
@@ -72,7 +72,7 @@ function paperIndex(section){
   if(!groups.has(name))groups.set(name,{section:paper.section,links:[]});
   groups.get(name).links.push(paperLink(id));
  }
- groups.get(stories.album.section)?.links.push('<a href="wiki/index.html">The family encyclopedia</a>');
+ groups.get(stories.comics.section)?.links.push('<a href="wiki/index.html">The family encyclopedia</a>');
  return [...groups].map(([name,group])=>{
    const label=section?'':'<small>'+(name===group.section?'The Russell Dynasty':group.section)+'</small>';
    return '<div>'+label+'<h3 class="papers-by">'+name+'</h3>'+group.links.join('')+'</div>';
@@ -108,7 +108,8 @@ function reading(id){
  const owner=family[story.owner];
  $('#panel-label').textContent=story.section;
  let html='<h2 id="panel-title">'+story.title+'</h2>';
- if(owner)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
+ if(owner && story.owner!==id)html+='<p class="source">'+wikiLink([story.owner,owner])+' · Correspondence</p>';
+ if(story.card)html+=story.card;
  if(it)html+='<p class="source">'+it.place+' &nbsp;·&nbsp; '+it.date+'</p><p class="source">'+story.caption+'</p>';
  html+=story.html;
  if(id==='biography'){
@@ -118,17 +119,20 @@ function reading(id){
  }
  if(it)html+=paperIndex(story.section);
  else if(owner){
-  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join(' ');
+  html+='<h3 class="papers-by">'+owner.name+'</h3>';
+  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('');
  }
  const profiles=withSource(id);
  if(profiles.length)html+='<h3>Family encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
  html+='<div class="story-controls">';
  if(it)html+='<button data-view="'+index+'">'+icon('expand')+'View image</button>';
- else if(story.section===stories.silent.section)html+='<a href="#story/silent">The Silent Generation</a>';
- else if(story.section===stories.album.section){
-  for(const [key,entry] of papers)if(key!==id && entry.section===story.section)html+=paperLink(key);
+ else if(story.section===stories.silent.section){
+  html+='<a href="#story/silent">The Silent Generation</a>';
+  if(id==='charles')html+='<a href="#mickey">Next · '+family.mickey.name+'</a>';
  }
+ else if(id==='comics')html+='<a href="wiki/index.html">The family encyclopedia</a>';
  html+='<button data-copy>'+icon('copy')+'Copy link</button></div>';
+ if(id==='album')html+=result(0,'Next in the archive',title(0));
  if(it && index+1<items.length)html+=result(index+1,'Next in the archive',title(index+1));
  return html;
 }

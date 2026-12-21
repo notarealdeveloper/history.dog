@@ -44,8 +44,12 @@ are kept separately from the public artwork.
 
 Petie’s lifespan is recorded as **Early 1990s (exact date unknown) – Circa 2010 (date unknown)**.
 
-Petie Mahan Clegg was a Jack Russell terrier from Waxhaw,
-North Carolina. The dates and exploits in his [mock Wikipedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
+Petie Mahan Clegg grew up in New York City. His stories of the outdoors
+led many who knew him to suppose he’d been raised on his family’s farm
+near Waxhaw, North Carolina. The family credits Petie with founding
+the whole dynasty, some insist entirely unassisted.
+
+The following notes describe the original clipping. The dates and exploits in his [mock Wikipedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png)
 borrow from Theodore Roosevelt. The article calls Petie an early advocate
 of big stick diplomacy. He was repeatedly asked to leave the stick outside.
 
@@ -63,13 +67,6 @@ of big stick diplomacy. He was repeatedly asked to leave the stick outside.
 - **Legends.** The claim that Petie ate a stray cat raw on an expedition
   to the family farm in Waxhaw belongs here, with *[citation needed]*.
 
-## The field diary
-
-Charles kept it. Mickey kept it dry in an oilskin pouch. For eleven mornings
-the entry reads “Same rat.” On the twelfth, in a different hand, “Different
-rat.” The family index accordingly lists Charles as keeper of the field diary
-and Mickey as keeper of the keeper of the field diary.
-
 ## The Silent Generation’s papers
 
 [Charles’s undated note](book/charles.tex) addresses the Dachshund he
@@ -81,7 +78,11 @@ The nameplate reads Michael “Mickey” Mahan Wilkes. The [letter headed
 “Dearest Pipes”](book/mick.tex) is attributed to Michael “Micky” Clegg
 Wilkes and signed Mick. [Piper](book/piper.tex), surname unknown, was
 a fellow Jack Russell who lived near his childhood home in Wilmington,
-North Carolina. She was believed to be his fiancée.
+North Carolina. She was believed to be his fiancée. Mickey kept her letter in his diary. His entry
+about the sound he could never forget also appears in “Dearest Pipes.”
+
+Mickey’s tweed-cap portrait carries the original 1923 date. The family
+places him in the pets.com era and expressly denies he inspired the mascot.
 
 These are the family’s own fictional [encyclopedia pages](site/wiki/index.html).
 Petie’s original clipping follows Roosevelt’s dates. His current entry uses
@@ -92,7 +93,8 @@ the entries for Yogi and Whiskers.
 
 The WWII diptych reverses the order of the garden portrait. Whiskers Hancock
 Mahan is the American airman on the left. Yogi Clegg Wilkes is the British
-Royal Navy helmsman on the right. Yogi considers flying a perfectly reasonable
+Royal Navy helmsman on the right. The family remembers Yogi’s witty one-liners, particularly his review
+of *My Dog Skip*. Yogi considers flying a perfectly reasonable
 way of getting from one boat to another.
 
 Captain Buddy Tillotson commands the launch. His Glengarry cap and tartan

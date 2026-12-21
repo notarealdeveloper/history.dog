@@ -18,7 +18,7 @@ latexmk, EB Garamond, TeX Gyre Heros and TeX Gyre Chorus. The pictures are alrea
 
 The reading order is at the end of [master.tex](master.tex). The macros
 above it set the type, page layout, contents and links. Edit the prose in
-[book/](book/). For a new spread, follow [the field diary](book/diary.tex).
+[book/](book/). For a new spread, follow [the war diaries](book/diary.tex).
 
 - `\Book{title}` groups spreads in the contents and sets the running title.
 - `\Plate{web-id}{image-stem}{title}{caption}` places the picture on the
@@ -29,7 +29,14 @@ above it set the type, page layout, contents and links. Edit the prose in
 - The [letter from Pipes to Mick](book/piper.tex) uses the `Letter` environment.
   Preserve stanza breaks, use `\TurnSheet` to turn the page and add
   `\LetterNote` for an attribution outside the letter. In the reading order,
-  `Correspondence` groups both letters under Mickey in The Silent Generation.
+  `PersonalPapers` groups Mickey’s diary and the two letters after Charles.
+- `\TrenchPortrait{left}` places one photograph and its original nameplate
+  on the restored mount. Use `right` for Mickey. The crop centers
+  in [book/web.py](book/web.py) drive both the page and the web reader.
+- `\DiaryLeaf{piper}{text}` sets a handwritten entry and picks up the first
+  line from the named letter as a faint impression.
+- `\Quotation{words}{attribution}` sets a quotation. In an encyclopedia article,
+  set `quotations` to the story ID to reuse its quotations in order.
 - `\Sitting[era]{name}{text}` takes the next square from the family panorama.
   Omit the optional brackets for an undated portrait, as in Jack’s sitting.
 

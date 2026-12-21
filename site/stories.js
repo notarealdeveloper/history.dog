@@ -1,5 +1,19 @@
 // Generated from the book by book/web.py.
 const stories = {
+  "album": {
+    "title": "Six sittings",
+    "image": "clegg-family-1898-2023",
+    "sitters": [
+      "Petie Mahan Clegg",
+      "Michael “Mickey” Mahan Wilkes",
+      "Charles “Charlie” Mahan",
+      "Yogi Clegg Wilkes & Whiskers Hancock Mahan",
+      "Jack",
+      "Archie"
+    ],
+    "html": "<section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:0%\"></span><h3>Petie Mahan Clegg</h3><p class=\"era\">Early 1990s</p><p>Petie was forty when he sat for this portrait. The photographer offered to mend the hole in the hat with a little India ink. Petie declined.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-100%\"></span><h3>Michael “Mickey” Mahan Wilkes</h3><p class=\"era\">Dot Com Bubble, circa pets.com era before the market crash.</p><p>In civilian life Mickey wore a tweed cap. He kept his railway tickets in a little oilskin pouch.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-200%\"></span><h3>Charles “Charlie” Mahan</h3><p class=\"era\">Before the war. Date unknown.</p><p>Charles took his glasses off for the first exposure. He put them back on to inspect the proof. The photographer took this one.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-300%\"></span><h3>Yogi Clegg Wilkes &amp; Whiskers Hancock Mahan</h3><p class=\"era\">Yogi &amp; Whiskers in the Post-war suburban US.</p><p>In the garden the two men have exchanged places. Yogi is on the left. For once the weather is fine.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-400%\"></span><h3>Jack</h3><p>Unlike earlier members of the dynasty, Jack was a creative type. He was also absent-minded. On long walks he often got lost and needed someone to show him the way home.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-500%\"></span><h3>Archie</h3><p>Like Jack, Archie was a creative type in the post-war years. He never served in the military. He made his name drawing the family in his famous series, <em>Archie Comics</em>.</p></section>",
+    "section": "The family album"
+  },
   "petie": {
     "title": "A question of appetite",
     "image": "sepia-portrait-of-petie-mahan-clegg-1",
@@ -11,20 +25,31 @@ const stories = {
     "title": "A life in public service",
     "image": "petie-mahan-clegg-a-canine-wikipedia-biography",
     "caption": "The family’s copy. The dates in the entry follow the life of Theodore Roosevelt.",
-    "html": "<p>An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.</p><h3>Mississippi · 1902</h3><p>He refused to attack a bear tied to a tree. A Brooklyn toymaker sent him a stuffed replica in recognition of his restraint. No complete example of the first issue survives.</p><h3>Milwaukee · 14 October 1912</h3><p>A bullet struck Clegg in the chest. His monocle case and the folded manuscript of his speech slowed its passage. He spoke for eighty minutes, pausing only when a man in the third row began to unwrap a sandwich.</p><h3>Brazil · 1914</h3><p>His survey of the River of Doubt gave a figure nearly twice the length accepted today. The expedition had entrusted the measuring wheel to a man who ran ahead and then came back to see what was taking everybody so long.</p><p class=\"source\">Legends persist of a rural expedition on the family farm in Waxhaw, North Carolina, during which Clegg is said to have eaten a stray cat raw. <sup class=\"citation\">[citation needed]</sup></p>",
+    "html": "<p>An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.</p><p>Petie could tell you where the quail would be after a hard rain and which strand of the pasture fence would take your hat off on the way through. From his stories of the outdoors, many who knew him assumed he’d been raised on his family’s farm in rural North Carolina, just outside Waxhaw.</p><p>One evening, after a particularly fine account of a rabbit hunt, a lady asked how, as a pup, he’d managed to get the front door open at five in the morning.</p><p>“The night doorman,” said Petie, “was a very dear friend of mine.”</p><p>Petie was raised in New York City.</p><p>Although many members of the Russell Dynasty never met Petie in person, his influence cannot be overstated. Some have said that he alone, without any help even from “bitches” [sic?], gave rise to the entire Russell Dynasty.</p><p class=\"source\">Legends persist of a rural expedition on the family farm in Waxhaw, North Carolina, during which Clegg is said to have eaten a stray cat raw. <sup class=\"citation\">[citation needed]</sup></p>",
     "section": "The founding patriarch"
   },
   "silent": {
-    "title": "The field diary",
+    "title": "The war diaries",
     "image": "mahan-brothers-trench-era-portraits",
     "caption": "This generation was known to hunt in trenches and to have endured great hardships.",
-    "html": "<p>Charles Mahan kept a pocket notebook. Michael “Mickey” Mahan Wilkes kept the notebook dry. He carried it inside his tunic in a little oilskin pouch, surrendering it to Charles each morning at first light.</p><ol class=\"diary\" start=\"1\"><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><em>Same rat.</em></li><li><strong>Different rat.</strong></li></ol><p class=\"source\">The last entry is in a different hand.</p>",
+    "html": "<p>Famous for their war diaries, this generation endured hardships unknown to future generations.</p><p>The two men in the photograph wrote for very different audiences. Charles addressed a man whose name he never learned. Mickey wrote to a girl he’d known back home in Wilmington.</p><p>When the family came to put the papers in order, they found that each man had written about the night he killed a German soldier.</p><p class=\"source\">The entries are undated. There is no way of knowing how many nights lay between them.</p>",
     "section": "The Silent Generation"
   },
   "charles": {
     "title": "From Charles’s diary",
+    "portrait": "left",
+    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
     "html": "<p>Charles Mahan is said to have mortally wounded a Dachshund in the trenches. Like many men of the Silent Generation, he never told his family about this matter.</p><p>To the German breed in memoriam:</p><p>“Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too. But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response. It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I'd known of your people was your physical resemblance to a Frankfurter. But now, for the first time, I see you are a man like me. I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship. Forgive me, comrade. We always see it too late. Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy? If we threw away these rifles and this uniform, you could be my brother.</p><p>The note ends here.</p>",
     "section": "The Silent Generation"
+  },
+  "mickey": {
+    "title": "From Mickey’s diary",
+    "portrait": "right",
+    "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
+    "impression": "piper",
+    "html": "<p>Mickey kept a letter from Piper folded inside his diary. She was a fellow Jack Russell who lived near his childhood home in Wilmington, North Carolina, and was believed to be his fiancée.</p><div class=\"diary-leaf\"><p>That sound. Oh that sound. I fear its memory will never leave me.</p><span aria-hidden=\"true\">Oh, Mickey, you're so fine.</span></div><p class=\"source\">Mickey used these very words in his letter to Pipes. Below them, in reverse, one can just make out the first line of her letter. The ink must still have been damp.</p>",
+    "section": "The Silent Generation",
+    "owner": "mickey"
   },
   "piper": {
     "title": "Pipes to Mick",
@@ -42,7 +67,25 @@ const stories = {
     "title": "Air and sea",
     "image": "wartime-terriers-the-greatest-generation",
     "caption": "Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation.",
-    "html": "<p>In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.</p><p>The following pages chronicle a few of their journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson.</p>",
+    "quotations": [
+      [
+        "“My dog? Skip!”",
+        "-Yogi, review of “My Dog Skip (2000)”"
+      ],
+      [
+        "“Half the lies they tell about me aren't true.”",
+        "-Yogi"
+      ],
+      [
+        "“I never said most of the things I said.”",
+        "-Yogi"
+      ],
+      [
+        "“When you come to a fork in the road take it”",
+        "-Yogi"
+      ]
+    ],
+    "html": "<p>In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.</p><p>The following pages chronicle a few of their journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson.</p><p>Yogi was known for his witty one-liners.</p><blockquote><p>“My dog? Skip!”</p><cite>-Yogi, review of “My Dog Skip (2000)”</cite></blockquote><blockquote><p>“Half the lies they tell about me aren't true.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“I never said most of the things I said.”</p><cite>-Yogi</cite></blockquote><blockquote><p>“When you come to a fork in the road take it”</p><cite>-Yogi</cite></blockquote>",
     "section": "The Greatest Generation"
   },
   "call": {
@@ -65,20 +108,6 @@ const stories = {
     "caption": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”",
     "html": "<p>Whiskers Hancock Mahan is the one in the blanket. He had just finished the second tin of soup when Captain Buddy Tillotson got a good look at him.</p><p>“Good God, man, you’re soaked through.”</p><p>Buddy put a towel over the airman’s head and rubbed him briskly. A muffled voice thanked him. He lifted a corner of the towel to see how he was getting on.</p><p>Every hair stood straight up.</p><p>There was a little stove in the cabin. Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other.</p><p>Twice Yogi thought he saw Whiskers make an effort to get up. On each occasion he was merely turning over to have the other side done.</p><p>They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station.</p><p>Yogi caught him by the sleeve.</p><p>“Dammit man, he's been dry for hours! His hair is always like that.”</p><p class=\"source\">The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate.</p>",
     "section": "Operation Retriever"
-  },
-  "album": {
-    "title": "Six sittings",
-    "image": "clegg-family-1898-2023",
-    "sitters": [
-      "Petie Mahan Clegg",
-      "Michael “Mickey” Mahan Wilkes",
-      "Charles “Charlie” Mahan",
-      "Yogi Clegg Wilkes & Whiskers Hancock Mahan",
-      "Jack",
-      "Archie"
-    ],
-    "html": "<section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:0%\"></span><h3>Petie Mahan Clegg</h3><p class=\"era\">Early 1990s</p><p>Petie was forty when he sat for this portrait. The photographer offered to mend the hole in the hat with a little India ink. Petie declined.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-100%\"></span><h3>Michael “Mickey” Mahan Wilkes</h3><p class=\"era\">Dot Com Bubble, circa pets.com era before the market crash.</p><p>In civilian life Mickey wore a tweed cap. He kept his railway tickets in a little oilskin pouch.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-200%\"></span><h3>Charles “Charlie” Mahan</h3><p class=\"era\">Before the war. Date unknown.</p><p>Charles took his glasses off for the first exposure. He put them back on to inspect the proof. The photographer took this one.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-300%\"></span><h3>Yogi Clegg Wilkes &amp; Whiskers Hancock Mahan</h3><p class=\"era\">Yogi &amp; Whiskers in the Post-war suburban US.</p><p>In the garden the two men have exchanged places. Yogi is on the left. For once the weather is fine.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-400%\"></span><h3>Jack</h3><p>Unlike earlier members of the dynasty, Jack was a creative type. He was also absent-minded. On long walks he often got lost and needed someone to show him the way home.</p></section><section class=\"sitting\"><span class=\"album-print\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600%;left:-500%\"></span><h3>Archie</h3><p>Like Jack, Archie was a creative type in the post-war years. He never served in the military. He made his name drawing the family in his famous series, <em>Archie Comics</em>.</p></section>",
-    "section": "The family album"
   },
   "comics": {
     "title": "Archie Comics",
@@ -105,6 +134,6 @@ const stories = {
       }
     ],
     "html": "<section class=\"comic-page\"><h3>Safe Deposit</h3><a href=\"comics/safe-deposit.png\" target=\"_blank\" rel=\"noopener\"><img src=\"comics/safe-deposit.png\" alt=\"Charles entrusts a bone to Petie’s bank.\"></a><details><summary>Read the dialogue</summary><p>Charles hands over a bone. “I’d like to make a deposit.”<br> “Very wise, Charles!”<br> “Is your vault safe?”<br> “See for yourself!”<br> Petie opens the steel vault and starts burying the bone in the dirt. “Even I can’t remember where I put ’em!”</p></details></section><section class=\"comic-page\"><h3>The Long Way Home</h3><a href=\"comics/the-long-way.png\" target=\"_blank\" rel=\"noopener\"><img src=\"comics/the-long-way.png\" alt=\"Mickey and Piper ask Jack to lead them home from the ice cream parlor.\"></a><details><summary>Read the dialogue</summary><p>“Walk me home, Mickey?”<br> “Sure, Pipes!”<br> Piper takes his arm. “Let’s take the long way.”<br> Mickey waves. “I know just the fellow!”<br> Jack unfolds his map upside down. “Follow me! Last time it only took three days!”</p></details></section><section class=\"comic-page\"><h3>Supper Time!</h3><a href=\"comics/supper-time.png\" target=\"_blank\" rel=\"noopener\"><img src=\"comics/supper-time.png\" alt=\"Buddy and Yogi have a place set for Whiskers at the kitchen table.\"></a><details><summary>Read the dialogue</summary><p>Buddy looks out the screen door. “Whiskers is late for supper again!”<br> “Shall I go find him?”<br> Yogi holds up the tin opener. “Save your legs, Buddy.”<br> KRRR-CHUNK!<br> Whiskers is at the table, fork and spoon in hand. “What took you so long?”</p></details></section><section class=\"comic-page\"><h3>Fluff Dry!</h3><a href=\"comics/fluff-dry.png\" target=\"_blank\" rel=\"noopener\"><img src=\"comics/fluff-dry.png\" alt=\"Buddy, Yogi and Whiskers revisit the business of the towel in the backyard.\"></a><details><summary>Read the dialogue</summary><p>“Hold still, Whiskers!”<br> Buddy lifts the towel. PFOOF!<br> Yogi points at his brother. “Buddy! He’s been dry for hours! His hair is always like that!”<br> Whiskers rolls over. “Could you do this side again?”</p></details></section>",
-    "section": "The family album"
+    "section": "Comics and encyclopedia"
   }
 };

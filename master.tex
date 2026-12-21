@@ -53,7 +53,7 @@
     \clearpage\renewcommand{\CurrentBook}{#1}%
     \pdfbookmark[0]{#1}{part.\thepage}%
     \addtocontents{toc}{\protect\GroupTitle{#1}}}
-\newcommand{\GroupTitle}[1]{\par\medskip\noindent\Mark{#1}\par\smallskip}
+\newcommand{\GroupTitle}[1]{\par\smallskip\noindent\Mark{#1}\par\smallskip}
 \newcommand{\Listing}[3]{\noindent\hyperlink{#1}{#2\hfill #3}\par}
 \newcommand{\PaperLevel}{1}
 \newcommand{\PaperTitle}[1]{#1}
@@ -65,7 +65,7 @@
     \clearpage\thispagestyle{empty}\hypertarget{contents}{}%
     \pdfbookmark[0]{Contents}{index}%
     \Heading{The family papers}\Rule
-    {\Size{13}{16}\@starttoc{toc}}}
+    {\Size{12.5}{14.8}\@starttoc{toc}}}
 \makeatother
 
 % A photograph on the left, its story on the right.
@@ -87,25 +87,50 @@
     \clearpage\noindent\Mark{#1}\par\smallskip
     \Heading{#2}\vspace{12pt}\noindent\ignorespaces}
 
-% The twelve lines in the field book. The hand changes with the writer.
-\newcounter{day}
-\newcommand{\Diary}[2]{%
-    \par\smallskip
-    \loop\ifnum\value{day}<#1
-        \stepcounter{day}%
-        \noindent\strut\makebox[.23\linewidth][l]{\Mark{Day \arabic{day}}}#2\par
-        {\color{rust!30!paper}\hrule height .35pt}\smallskip
-    \repeat}
+% The impression comes from the first line of the folded letter.
+\newcommand{\DiaryLeaf}[2]{\Notebook{#2}{\input{build/greeting-#1.tex}}}
+\newcommand{\Notebook}[2]{%
+    \par\vfill\noindent\makebox[\linewidth]{%
+    \begin{tikzpicture}[x=1pt,y=1pt]
+        \fill[ink!10!paper] (2,-2) rectangle (280,212);
+        \fill[stationery] (0,0) rectangle (278,214);
+        \foreach \line in {22,45,...,184}
+            \draw[pen!21!stationery,line width=.4pt] (0,\line) -- (278,\line);
+        \draw[rust!30!stationery,line width=.55pt] (31,0) -- (31,214);
+        \node[anchor=base west,text=ink!85!stationery,text width=213pt,align=left] at (38,163)
+            {\LetterHand\Size{16}{23}#1\par};
+        \node[anchor=base east,text=pen!36!stationery,rotate=-3] at (249,66)
+            {\reflectbox{\LetterHand\Size{16}{20}#2}};
+    \end{tikzpicture}}\par\vfill}
 
-% A single sitter from the left side of a wartime diptych.
-\newcommand{\LeftPortrait}[2]{%
+% Give each half of the 1536 by 1024 print a complete mount.
+% The two original nameplates sit slightly off the photograph centers.
+\newcommand{\PortraitCard}[2]{%
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt,outer sep=0pt]
+        \node[anchor=north west] at (0,0)
+            {\image[width=800pt,height=884pt]{site/plates/portrait-mount.png}};
+        \begin{scope}
+            \clip[rounded corners=26pt] (40,40) rectangle (760,760);
+            \node[anchor=north west] at (-#1,0)
+                {\image[width=1536pt]{mahan-brothers-trench-era-portraits}};
+        \end{scope}
+        \begin{scope}
+            \clip (64,777) rectangle (736,849);
+            \node[anchor=north west] at (-#2,0)
+                {\image[width=1536pt]{mahan-brothers-trench-era-portraits}};
+        \end{scope}
+        \pgfresetboundingbox
+        \path[use as bounding box] (0,0) rectangle (800,884);
+    \end{tikzpicture}}}
+\newcommand{\TrenchPortrait}[1]{%
     \par\vfill
-    {\centering\clipbox{0pt {#1\height} {.5\width} 0pt}{\image[width=1.31\linewidth]{#2}}\par}
+    {\centering\begin{minipage}{.68\linewidth}\input{build/portrait-#1.tex}\end{minipage}\par}
     \vfill}
 
 % Folded correspondence. Each source line occupies one ruled line.
 \newcommand{\Correspondent}{}
-\newenvironment{Correspondence}[2]{%
+\newenvironment{PersonalPapers}[2]{%
     \clearpage\ListPage{#1}{#2}%
     \renewcommand{\Correspondent}{#2}%
     \renewcommand{\PaperLevel}{2}%
@@ -237,8 +262,11 @@
     \thispagestyle{empty}\null\vfill
     {\centering\image[width=.78\linewidth]{#1}\par}\bigskip
     \Caption{#2}\vfill\null}
-\newcommand{\BackCover}[1]{%
-    \Cloth\centering\null\vfill{\Size{21}{26}\itshape #1\par}
+\newcommand{\Quotation}[2]{%
+    \par\bigskip{\centering{\Size{21}{26}\itshape #1\par}\smallskip
+    {\Size{14}{17}#2\par}}}
+\newcommand{\BackCover}[2]{%
+    \Cloth\centering\null\vfill\Quotation{#1}{#2}
     \vfill{\color{brass}\href{https://history.dog/}{\Label{history.dog}}\par}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -248,6 +276,8 @@
 \begin{document}
 \Size{14}{18}
 \input{book/front}
+\Book{The family album}
+\input{book/album}
 \Book{The founding patriarch}
 \begingroup\Size{13}{16}
 \input{book/petie}
@@ -255,20 +285,20 @@
 \Book{The Silent Generation}
 \input{book/diary}
 \input{book/charles}
-\begin{Correspondence}{mickey}{Michael “Mickey” Mahan Wilkes}
+\begin{PersonalPapers}{mickey}{Michael “Mickey” Mahan Wilkes}
+\input{book/mickey}
 \input{book/piper}
 \input{book/mick}
-\end{Correspondence}
+\end{PersonalPapers}
 \Book{The Greatest Generation}
 \input{book/air-and-sea}
 \Book{Operation Retriever}
 \input{book/retriever}
-\Book{The family album}
-\input{book/album}
+\Book{Comics and encyclopedia}
 \input{book/comics}
 \clearpage
 \ListPage{encyclopedia}{The family encyclopedia}
 \renewcommand{\CurrentBook}{The family encyclopedia}
 \input{build/encyclopedia}
-\BackCover{“He’s outside,” said Yogi.}
+\BackCover{“It ain’t over ’til it’s over.”}{-Yogi}
 \end{document}

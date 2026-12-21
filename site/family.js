@@ -10,16 +10,15 @@ const family = {
       0.72
     ],
     "facts": {
-      "Home": "Waxhaw, NC",
+      "Raised in": "New York City",
       "Born": "Early 1990s (exact date unknown)",
       "Died": "Circa 2010 (date unknown)"
     },
     "lead": "Petie Mahan Clegg was a smooth-haired Jack Russell and the founding patriarch of The Russell Dynasty. An early advocate of big stick diplomacy, Clegg was repeatedly asked to leave the stick outside.",
     "sections": {
+      "Early life": "Petie grew up in New York City. His stories of the outdoors led many acquaintances to assume he had been raised on the family farm near Waxhaw, North Carolina. He credited the night doorman with getting him out in time for the morning hunt.",
       "Capture of the boat thieves": "In 1886, Clegg pursued three boat thieves down the Little Missouri River. He prevented their escape by taking their boots. All three men were turned over to the sheriff. The boots were never recovered.",
-      "The Mississippi bear hunt": "In 1902, Clegg refused to attack a bear tied to a tree. A Brooklyn toymaker sent him a stuffed replica in recognition of his restraint. No complete example of the first issue survives.",
-      "Milwaukee speech": "On October 14, 1912, Clegg was shot in the chest. The bullet was slowed by his monocle case and a folded copy of his speech. He spoke for 80 minutes, pausing only when a man in the third row began to unwrap a sandwich.",
-      "River of Doubt expedition": "In 1914, Clegg helped map Brazil’s River of Doubt. His estimate of its length was revised downward after it emerged that he had repeatedly run ahead of the expedition and then back to see what was taking so long.",
+      "The Russell Dynasty": "Many of his descendants never met Petie. Some have gone so far as to credit him with founding the entire dynasty without any help even from “bitches” [sic?].",
       "Legends": "On a visit to the family farm in Waxhaw, Clegg is said to have eaten a stray cat raw. Catherine of Union County disputed the word “stray.” [citation needed]"
     },
     "sources": [
@@ -31,20 +30,13 @@ const family = {
   "charles": {
     "name": "Charles Mahan",
     "role": "Keeper of the field diary",
-    "portrait": [
-      "silent",
-      0.03,
-      0.03,
-      0.44
-    ],
     "facts": {
       "Also known as": "Charlie",
       "Service": "Western Front",
       "Distinguishing feature": "Round spectacles"
     },
-    "lead": "Charles Mahan was a Jack Russell of the Silent Generation. He went hunting in the trenches with Michael “Mickey” Mahan Wilkes. The two shared the care of a small notebook.",
+    "lead": "Charles Mahan was a Jack Russell of the Silent Generation. He went hunting in the trenches with Michael “Mickey” Mahan Wilkes.",
     "sections": {
-      "The field diary": "Mickey handed the book to Charles at first light. For eleven mornings Charles wrote “Same rat.” The entry on the twelfth morning reads “Different rat.” The handwriting changed with the rat.",
       "An undated entry": "Charles is said to have mortally wounded a Dachshund in the trenches. In a note headed “To the German breed in memoriam” he recalls wrestling the soldier to the ground. He addresses him as “comrade” and asks his forgiveness. Like many men of the Silent Generation, Charles never told his family about this matter.",
       "Later portrait": "In 1948 Charlie put his glasses back on to inspect a proof. The photographer chose that moment to take the portrait the family kept."
     },
@@ -56,26 +48,23 @@ const family = {
   },
   "mickey": {
     "name": "Michael “Mickey” Mahan Wilkes",
-    "role": "Keeper of the keeper of the field diary",
-    "portrait": [
-      "silent",
-      0.53,
-      0.03,
-      0.44
-    ],
+    "role": "Wartime diarist",
     "facts": {
       "Also known as": "Mick, Micky",
       "Childhood home": "Wilmington, NC",
       "Service": "Western Front"
     },
-    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell who hunted with Charles Mahan in the trenches. The family credits Mickey with keeping Charles’s field diary dry. He carried it inside his tunic in an oilskin pouch.",
+    "lead": "Michael “Mickey” Mahan Wilkes was a Jack Russell who hunted with Charles Mahan in the trenches. He carried a letter from Piper folded inside his diary.",
     "sections": {
-      "Letter from the trenches": "The letter signed “Mick” is attributed to Michael “Micky” Clegg Wilkes. After a fortnight in the trenches, he wrote to Pipes about killing a soldier with his spade. From the man’s wallet he learned that the soldier had a wife and twin girls. Her brooch reminded him of one Piper’s mother had left her.",
+      "From the diary": "Mickey wrote of a sound that he feared would stay with him for the rest of his life. In a letter to Pipes he told her what it was.",
+      "Letter from the trenches": "The letter signed “Mick” is attributed to Michael “Micky” Clegg Wilkes. He had killed a soldier with his spade. In the man’s wallet he saw his twin girls and his wife. Her brooch resembled one Piper’s mother had left her.",
       "Wilmington": "Piper lived near his childhood home and was believed to be his fiancée. In her own letter she called him Mickey.",
-      "After the war": "In his 1923 portrait Mickey wears a tweed cap. By then he kept railway tickets in the oilskin pouch."
+      "After the war": "During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.",
+      "The pets.com mascot": "Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey's presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him."
     },
     "sources": [
       "silent",
+      "mickey",
       "piper",
       "mick",
       "album"
@@ -96,6 +85,7 @@ const family = {
       "Names": "Neither letter gives Piper’s surname. She called him Mickey. He signed himself Mick. The family filed his letter under Micky."
     },
     "sources": [
+      "mickey",
       "piper",
       "mick"
     ]
@@ -145,10 +135,12 @@ const family = {
     },
     "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell who went to sea. He considered flying a perfectly reasonable way of getting from one boat to another. His brother Whiskers Hancock Mahan took to the air.",
     "sections": {
-      "Recognition of the signal": "Whiskers lived in the country. When he visited, two short barks and a prolonged third meant that somebody ought to open the screen door. In Scotland in 1944, Yogi heard the end of the third bark over a telephone and identified the caller.",
-      "At the wheel": "Yogi steered Captain Tillotson’s launch to the position written on the captain’s cuff. Remembering how his mother called his brother in from the far pasture, he tried the tin opener. The long third bark gave him a bearing. Back at the pier Yogi finally persuaded the captain to stop drying Whiskers. He was familiar with the airman’s coat.",
-      "Family album": "In the garden portrait Yogi sits on the left. The white blaze down his face distinguishes him from Whiskers."
+      "Recognition of the signal": "Two short barks and a long third meant Whiskers wanted the screen door opened. In Scotland in 1944, Yogi recognized his brother over the telephone from the end of the third bark.",
+      "At the wheel": "Yogi steered the launch to the position on Captain Tillotson’s cuff. He tried the tin opener, as his mother had done to call Whiskers in from the far pasture. The long third bark gave him a bearing. Back at the pier he persuaded Buddy to stop drying Whiskers.",
+      "Family album": "In the garden portrait Yogi sits on the left. The white blaze down his face distinguishes him from Whiskers.",
+      "Quotations": "Yogi was known for his witty one-liners."
     },
+    "quotations": "greatest",
     "sources": [
       "greatest",
       "call",

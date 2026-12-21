@@ -39,7 +39,14 @@ for key in gallery:
     assert f"https://history.dog/#{key}" in urls
     assert compact(stories[key]["caption"]) in compact(pages[labels[key]-1]), key
 
-for key in ("petie", "charles", "piper", "mick", "greatest", "sea", "rescue"):
+personal = [key for key, paper in stories.items() if paper.get("owner") == "mickey"]
+assert personal == ["mickey", "piper", "mick"]
+previous = "charles"
+for key in personal:
+    assert labels[key] == labels[previous] + 2, key
+    previous = key
+
+for key in (*gallery, "charles", *personal):
     paper = stories[key]
     text = unescape(re.sub("<[^>]+>", " ", paper["html"]))
     start = labels[key] - 1
@@ -47,23 +54,31 @@ for key in ("petie", "charles", "piper", "mick", "greatest", "sea", "rescue"):
     if "owner" in paper:
         assert paper["owner"] == "mickey" and paper["section"] == "The Silent Generation"
         spread = re.sub("The Silent Generation.*?Wilkes", "", spread)
-    # Exclude the facing-page title and running heads between Charles's portrait and note.
+    # Check each paragraph independently of the portrait and running heads.
     for block in re.findall(r"<p[^>]*>(.*?)</p>", paper["html"]):
         expected = unescape(re.sub("<[^>]+>", " ", block))
         assert compact(expected) in compact(spread), (key, expected)
     if key == "petie":
         assert "Union County" in text and "contributing to a cookbook" not in text
+    if key == "biography":
+        assert "raised in New York City" in text and "“bitches” [sic?]" in text
     if key == "charles":
         assert "Frankfurter" in text and text.strip().endswith("The note ends here.")
     if key == "sea":
         assert "Campbell's Corporation" in text and "source material." in text
     if key == "rescue":
         assert "Dammit man, he's been dry for hours! His hair is always like that." in text
+    if key == "mickey":
+        excerpt = re.search(r'<div class="diary-leaf"><p>(.*?)</p>', paper["html"])[1]
+        assert excerpt in stories["mick"]["html"] and "Piper" in text
+    if key == "piper":
+        assert "Oh, Mickey, you're so fine." in text and "Always," in text
     if key == "mick":
         assert "Piper was believed to be his fiancée." in text
 
 album = stories["album"]
-spread = "".join(pages[labels["album"]-1:labels["comics"]-1])
+assert next(iter(stories)) == "album" and labels["album"] + 2 == labels[gallery[0]]
+spread = "".join(pages[labels["album"]-1:labels[gallery[0]]-1])
 blocks = re.findall(r'<section class="sitting">(.*?)</section>', album["html"])
 assert len(blocks) == len(album["sitters"])
 for name, block in zip(album["sitters"], blocks):
@@ -91,8 +106,16 @@ for index, (slug, dog) in enumerate(family.items()):
     for paragraph in [dog["lead"], *dog["sections"].values()]:
         assert compact(paragraph) in compact(pages[page-1]), slug
         assert paragraph in re.sub("<[^>]+>", "", html), slug
+    if key := dog.get("quotations"):
+        for words, credit in stories[key]["quotations"]:
+            assert words in html and credit in html
+            for pdf_page in (pages[page-1], pages[labels[key]]):
+                assert compact(words + credit) in compact(pdf_page), words
     for source in dog["sources"]:
-        assert f"p.{labels[source]}" in compact(pages[page-1])
+        assert f"p.{labels[source]}" in compact(pages[page-1]), (slug, source)
         assert re.search(fr'index.html#(?:story/)?{source}"', html), (slug, source)
+
+assert compact("“It ain’t over ’til it’s over.” -Yogi") in compact(pages[-2])
+assert compact("During the stock market bubble of the late 1990s before the crash, he was known simply as Mickey.") in compact(pages[1])
 
 print(f"Verified {len(gallery)} plates, {len(stories)} papers and {len(family)} encyclopedia articles.")

@@ -13,8 +13,8 @@ with a monocle, a formidable mustache and a hole in his hat.
 > Petie Mahan Clegg. Smooth-haired, impeccably dressed, and still unwilling to approve your loan.
 
 Write as the family historian. Be precise about names, dates and military ranks.
-Give the dogs credit for their accomplishments. Let the reader notice what
-happened to the boots.
+Give the dogs credit for their accomplishments. Open the book with the six sittings so readers can recognize the dogs
+when they turn up in the family papers.
 
 ## How to make another photograph
 
@@ -68,11 +68,11 @@ Early 1990s (exact date unknown) – Circa 2010 (date unknown)
    Open with the sepia portrait dated 1898 in his biography. Keep the battered
    campaign hat, neckerchief, monocle and handwritten name in the frame.
 2. [The encyclopedia entry](include/petie-mahan-clegg-a-canine-wikipedia-biography.png).
-   Follow the explorer from Waxhaw, North Carolina, through the capture of the
-   boat thieves, the Mississippi bear hunt, the Milwaukee speech and the River
-   of Doubt expedition. He turned all three thieves over to the sheriff.
-   The boots were never recovered. Reserve “citation needed” for the family
-   legend at the end.
+   Tell the story of Petie’s childhood in New York City. His hunting
+   stories led many people to suppose he grew up on the farm near Waxhaw.
+   Let the night doorman give the game away. Close with the family’s
+   extraordinary claim about the founding of the dynasty, including “[sic?]”.
+   Preserve the period clipping and its transcript as the family found them.
 
 ### Two wars
 
@@ -105,6 +105,10 @@ Keep [Charles’s note](book/charles.tex) with his field diary. The entry
 opens “To the German breed in memoriam” and closes with the possibility
 that the two soldiers could have been brothers. Close the entry with “The note ends here.”
 
+Give [Mickey](book/mickey.tex) a matching portrait and a diary entry
+immediately after Charles. Preserve the first line of Piper’s letter
+in reverse as an ink impression on the page.
+
 File [Pipes to Mick](book/piper.tex) and [Mick to Pipes](book/mick.tex)
 under Michael “Mickey” Mahan Wilkes in The Silent Generation. Preserve the
 letters in full, including the line breaks in Piper’s. Keep the attribution
@@ -116,6 +120,9 @@ Captain Buddy Tillotson. Let the three photographs tell the rest.
 In [the search at sea](book/retriever.tex) Yogi and Buddy share the first
 tin of stolen Campbell’s soup. The sound of opening the second helps them
 find Whiskers, who gets the second tin. Preserve the editors’ footnote as part of the joke.
+Give Yogi his one-line review of *My Dog Skip* and his remarks about
+lies, disputed quotations and the fork in the road. Print them in his
+article and in “Air and sea.” His “It ain’t over ’til it’s over.” goes on the back cover.
 Close the rescue with Buddy trying to dry Whiskers. Yogi gets the last line.
 
 > Dammit man, he's been dry for hours! His hair is always like that.
@@ -136,3 +143,12 @@ a familiar bit of family history and give somebody else the last word.
 In [the first four pages](book/comics.tex), Charles tries to bank a bone
 with Petie, Mickey and Piper ask Jack to take the long way home, and
 Whiskers, Yogi and Buddy revisit the tin opener and the warm towels.
+
+## Restoring the individual trench portraits
+
+The built-in image generator supplied the [blank paper mount](site/plates/portrait-mount.png).
+The book and website place each original photograph and nameplate on it.
+The reference was [the paired portrait](include/mahan-brothers-trench-era-portraits.png).
+The exact image prompt follows.
+
+> Precise-object edit for a book designer. Using the provided Silent Generation photograph, extract the old tan paper mount alone and restore it as a SINGLE completely blank vertical cabinet card with the original warm, lightly mottled aged cardstock, fine surface grain, darker worn edges and gently rounded corners. Extend the material into the center. All FOUR edges of the card must be equally finished, naturally worn, smooth, complete and symmetrical, no cut edges. Perfectly straight-on full-bleed scan, flat rectangular paper, width to height ratio 10:11 (slightly taller than wide), very close to square. The single paper card must occupy the entire image right up to its four sides with no padding, except for the small transparent pixels outside its gently rounded corners. No perspective. No cast shadow. NO photographs, NO dogs, NO figures, NO labels, NO letters, NO text, NO inset boxes, NO frames or printed marks, NO extra background. This is the blank mounting paper for laying the two untouched original photographs on in the book layout.

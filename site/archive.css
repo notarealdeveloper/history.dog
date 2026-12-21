@@ -177,7 +177,11 @@ dialog::backdrop{background:#1d160ec2}
 .papers{margin-bottom:3rem}
 .book-link,#inside a:not(.result){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .book-link{display:flex;align-items:center;gap:.5em;font-weight:bold}
-.paper-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+.paper-index{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem}
+@media(max-width:1050px){.paper-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
+blockquote{text-align:center;margin:2rem auto}
+blockquote p,#inside blockquote p{font:italic 1.8rem/1.35 var(--title);margin-bottom:.3em}
+blockquote cite{font:1rem/1.4 var(--body)}
 .paper-index h3{font:1.3rem/1.25 var(--title);margin-bottom:.55em}
 .paper-index a{display:block;width:fit-content;padding:.27em 0;color:var(--accent)}
 .paper-index a:hover,.book-link:hover{text-decoration:underline}
@@ -188,14 +192,23 @@ summary{color:var(--accent);cursor:pointer}
 #inside .letter{background:#f7edd4 repeating-linear-gradient(transparent 0 calc(1.9rem - 1px),#c6c8bf calc(1.9rem - 1px) 1.9rem);padding:1.9rem clamp(14px,3vw,28px);margin:1rem 0 1.5rem;box-shadow:0 2px 7px #34231824}
 #inside .letter p{margin:0;color:#243e60;font:italic 1.05rem/1.9rem var(--body)}
 #inside .letter p+p{margin-top:1.9rem}
-.diary{padding-left:3rem;font:1.08rem/1.95 var(--body)}
-.diary li{border-bottom:1px solid var(--line);padding-left:.5rem}
-.diary li::marker{font:.83rem var(--mono);color:var(--accent)}
+#inside .diary-leaf{clear:both;position:relative;width:min(92%,370px);aspect-ratio:278/214;margin:1.6em auto;container-type:inline-size;box-shadow:2px 2px 3px #34231820;background:linear-gradient(to right,transparent 11%,#90411e48 11% calc(11% + 1px),transparent calc(11% + 1px)),#f4ead1 repeating-linear-gradient(to top,transparent 0 calc(10.75% - 1px),#243e6033 calc(10.75% - 1px) 10.75%)}
+#inside .diary-leaf p{position:absolute;top:13%;left:15%;width:78%;color:#534940;transform:rotate(-1deg);margin:0;font:italic 5.15cqw/8.28cqw var(--body)}
+.diary-leaf span{position:absolute;right:10%;bottom:18%;font:italic 5.4cqw/1.4 var(--body);color:#243e6066;transform:rotate(3deg) scaleX(-1)}
+.portrait-card{display:block;position:relative;aspect-ratio:800/884;background:url(plates/portrait-mount.png) center/100% 100% no-repeat}
+#inside .portrait-card{width:min(220px,65%);margin:1em auto 1.5em}
+.result .portrait-card{width:82px;flex:none}
+.portrait-card span{display:block;position:absolute;overflow:hidden}
+.portrait-card .print{inset:calc(100% * 40 / 884) 5% auto;aspect-ratio:1;border-radius:3.6%}
+.portrait-card .nameplate{inset:calc(100% * 777 / 884) 8% auto;aspect-ratio:672/72}
+.portrait-card span::before{content:"";position:absolute;background:url(plates/silent.webp) center/100% 100%;aspect-ratio:1536/1024}
+.portrait-card .print::before{width:calc(100% * 1536 / 720);left:calc(-100% * var(--left) / 720);top:calc(-100% * 40 / 720)}
+.portrait-card .nameplate::before{width:calc(100% * 1536 / 672);left:calc(-100% * var(--left) / 672);top:calc(-100% * 777 / 72)}
 .log{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
 .log>*{border-bottom:1px solid var(--line);margin:0}
 #inside .papers-by{margin:1.5em 0 .35em;font-size:1.35rem}
-.papers-by+a,.papers-by+a+a{display:block;padding:.4em 0}
-.album-print{display:block;width:8.3rem;aspect-ratio:1;overflow:hidden;float:left;margin:0 1rem 1rem 0}
+.papers-by~a{display:block;padding:.4em 0}
+.album-print{position:relative;display:block;width:8.3rem;aspect-ratio:1;overflow:hidden;float:left;margin:0 1rem 1rem 0}
 .album-print img{position:relative;max-width:none}
 #inside .sitting{display:flow-root;margin-top:1.8rem}
 #inside .sitting h3{margin:0}

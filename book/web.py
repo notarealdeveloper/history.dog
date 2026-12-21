@@ -28,6 +28,33 @@ def inline(text):
     return text
 
 
+# Centers on the original 1536 × 1024 diptych, in pixels from its left edge.
+# The photographs are mirrored in position. Each printed label is slightly off center.
+def portrait_offsets(side):
+    photo = 400 if side == "left" else 1536 - 400
+    label = {"left": 413, "right": 1131}[side]
+    return photo - 400, label - 400
+
+
+def mounted_portrait(side):
+    photo, label = portrait_offsets(side)
+    return (f'<span class="portrait-card" aria-hidden="true">'
+            f'<span class="print" style="--left:{photo+40}"></span>'
+            f'<span class="nameplate" style="--left:{label+64}"></span></span>')
+
+
+def greeting(letter):
+    text = (ROOT / "book" / f"{letter}.tex").read_text(encoding="utf-8")
+    return text.split("\n", 1)[1].lstrip().splitlines()[0]
+
+
+QUOTATION = re.compile(r"\\Quotation\{([^{}]+)\}\{([^{}]+)\}")
+
+
+def quote_html(words, credit):
+    return f'<blockquote><p>{inline(words)}</p><cite>{inline(credit)}</cite></blockquote>'
+
+
 def paragraphs(body):
     notes = []
 
@@ -36,16 +63,12 @@ def paragraphs(body):
         return rf"\textsuperscript{{{len(notes)}}}"
 
     body = re.sub(r"\\footnote\{([^{}]*)\}", footnote, body)
-    day = 0
     for block in re.split(r"\n\s*\n", body.strip()):
-        if block.startswith(r"\Diary"):
-            yield f'<ol class="diary" start="{day + 1}">'
-            for line in block.splitlines():
-                last, entry = re.fullmatch(r"\\Diary\{(\d+)\}\{(.*)\}", line.strip()).groups()
-                while day < int(last):
-                    day += 1
-                    yield f"<li>{inline(entry)}</li>"
-            yield "</ol>"
+        if leaf := re.fullmatch(r"\\DiaryLeaf\{([\w-]+)\}\{([^{}]*)\}", block, re.S):
+            yield (f'<div class="diary-leaf"><p>{inline(leaf[2])}</p>'
+                   f'<span aria-hidden="true">{inline(greeting(leaf[1]))}</span></div>')
+        elif quotation := QUOTATION.fullmatch(block):
+            yield quote_html(*quotation.groups())
         elif block.startswith(r"\Subhead"):
             heading, *records = block.splitlines()
             title = re.fullmatch(r"\\Subhead\{(.*)\}", heading)[1]
@@ -118,7 +141,7 @@ def comics(source):
     return "comics", {"title": plain(title), "pages": pages, "html": html}
 
 
-def papers(source):
+def papers(source, owner=None):
     if source.startswith(r"\begin{Letter}"):
         yield letter(source)
     elif source.startswith(r"\Album{"):
@@ -139,8 +162,14 @@ def papers(source):
                 story["caption"] = plain(caption)
             else:
                 # A diary spread opens with a portrait and an introductory paragraph.
-                key = re.search(r"\\ListPage\{(.*?)\}", opening)[1]
+                key = owner or re.search(r"\\ListPage\{(.*?)\}", opening)[1]
+                story["portrait"] = re.search(r"\\TrenchPortrait\{(left|right)\}", opening)[1]
+                story["card"] = mounted_portrait(story["portrait"])
+                if leaf := re.search(r"\\DiaryLeaf\{([\w-]+)\}", body):
+                    story["impression"] = leaf[1]
                 body = opening.split("\n\n", 1)[1] + body
+            if quotations := QUOTATION.findall(body):
+                story["quotations"] = quotations
             story["html"] = "".join(paragraphs(body))
             yield key, story
 
@@ -152,13 +181,13 @@ def read_stories():
     for line in master.splitlines():
         if group := re.fullmatch(r"\\Book\{([^}]+)\}", line):
             section = group[1]
-        elif correspondence := re.match(r"\\begin\{Correspondence\}\{([^}]+)\}", line):
-            owner = correspondence[1]
-        elif line == r"\end{Correspondence}":
+        elif personal := re.match(r"\\begin\{PersonalPapers\}\{([^}]+)\}", line):
+            owner = personal[1]
+        elif line == r"\end{PersonalPapers}":
             owner = None
         elif chapter := re.fullmatch(r"\\input\{(book/[^}]+)\}", line):
             path = ROOT / (chapter[1] + ".tex")
-            for key, story in papers(path.read_text(encoding="utf-8").strip()):
+            for key, story in papers(path.read_text(encoding="utf-8").strip(), owner):
                 if key in stories:
                     raise ValueError(f"Repeated story ID {key!r} in {path}")
                 story["section"] = section
@@ -168,8 +197,22 @@ def read_stories():
     return stories
 
 
+def write(path, data):
+    if not path.exists() or path.read_text(encoding="utf-8") != data:
+        path.write_text(data, encoding="utf-8")
+
+
 def main():
-    data = json.dumps(read_stories(), ensure_ascii=False, indent=2)
+    stories = read_stories()
+    build = ROOT / "build"
+    build.mkdir(exist_ok=True)
+    for story in stories.values():
+        if side := story.get("portrait"):
+            photo, label = portrait_offsets(side)
+            write(build / f"portrait-{side}.tex", rf"\PortraitCard{{{photo}}}{{{label}}}" + "\n")
+        if letter := story.get("impression"):
+            write(build / f"greeting-{letter}.tex", greeting(letter) + "%\n")
+    data = json.dumps(stories, ensure_ascii=False, indent=2)
     (ROOT / "site/stories.js").write_text(
         f"// Generated from the book by book/web.py.\nconst stories = {data};\n", encoding="utf-8"
     )

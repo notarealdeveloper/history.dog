@@ -5,15 +5,17 @@ import re
 from html import escape
 from shutil import copyfile
 
-from web import ROOT, read_stories
+from web import ROOT, quote_html, read_stories, write
 
 
 def tex(text):
     return re.sub(r"([&%#$\{\}_])", r"\\\1", text)
 
 
-def portrait(dog, stories):
+def portrait(slug, dog, stories):
     """Return the same square on the printed page and the web."""
+    if side := stories.get(slug, {}).get("portrait"):
+        return rf"\input{{build/portrait-{side}.tex}}", stories[slug]["card"]
     if "portrait" not in dog:
         name = dog["name"]
         return rf"\Autograph{{{tex(name)}}}", f'<span class="signature">Always,<br>-{escape(name)}</span>'
@@ -46,6 +48,9 @@ def article(slug, dog, picture, stories):
     yield "    {" + tex(dog["lead"]) + "}"
     for title, text in dog["sections"].items():
         yield rf"\Topic{{{tex(title)}}}{{{tex(text)}}}"
+    if key := dog.get("quotations"):
+        for words, credit in stories[key]["quotations"]:
+            yield rf"\smallskip\textit{{{tex(words)}}}\hfill\mbox{{{tex(credit)}}}\par"
     links = [rf"\PaperLink{{{key}}}{{{tex(stories[key]['title'])}}}" for key in dog["sources"]]
     yield r"\Sources{" + r" \enspace·\enspace ".join(links) + "}"
     yield r"\end{Article}"
@@ -87,6 +92,8 @@ def web_article(dog, image, stories, following):
 
     facts = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in dog["facts"].items())
     sections = "\n  ".join(f"<h2>{escape(k)}</h2><p>{escape(v)}</p>" for k, v in dog["sections"].items())
+    if key := dog.get("quotations"):
+        sections += "".join(quote_html(*quote) for quote in stories[key]["quotations"])
     sections = sections.replace("[citation needed]", '<sup class="citation">[citation needed]</sup>')
     return f'''<p class="byline">From <a href="index.html">the family encyclopedia</a></p>
   <aside>{image}<strong>{escape(dog["role"])}</strong><dl>{facts}</dl></aside>
@@ -95,11 +102,6 @@ def web_article(dog, image, stories, following):
   <h2 class="sources">Family papers</h2>
   <ol>{"".join(source(k) for k in dog["sources"])}</ol>
   <nav class="onward"><a href="index.html">All articles</a>{following}</nav>'''
-
-
-def write(path, data):
-    if not path.exists() or path.read_text(encoding="utf-8") != data:
-        path.write_text(data, encoding="utf-8")
 
 
 def main():
@@ -114,7 +116,7 @@ def main():
     for index, (slug, dog) in enumerate(family.items()):
         if not re.fullmatch("[a-z-]+", slug) or not dog["sources"]:
             raise ValueError(f"Check article ID and sources for {slug}")
-        picture, photo = portrait(dog, stories)
+        picture, photo = portrait(slug, dog, stories)
         articles.extend(article(slug, dog, picture, stories))
         next_id = ids[(index+1) % len(ids)]
         following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'

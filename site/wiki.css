@@ -14,7 +14,7 @@ dt{font-weight:700}dd{margin:0}
 .crop,.signature{display:block;position:relative;aspect-ratio:1;overflow:hidden}
 .crop img{position:absolute;max-width:none;aspect-ratio:auto;height:auto;object-fit:fill}
 .signature{display:grid;place-content:center;text-align:center;color:#243e60;background:#fcf2d8 repeating-linear-gradient(transparent 0 calc(1.55em - 1px),#b2bbbd calc(1.55em - 1px) 1.55em);font:italic 1.6rem/1.55 var(--body)}
-.result .crop,.result .signature{width:82px;flex:none;font-size:.95rem}
+.result .crop,.result .signature,.result .portrait-card{width:82px;flex:none;font-size:.95rem}
 .result .signature{display:grid}
 .sources{clear:both}
 ol{padding-left:1.4em}
@@ -24,11 +24,11 @@ ol{padding-left:1.4em}
  .mast nav{gap:15px;font-size:.92rem}.mast{gap:10px}.brand{font-size:1.6rem}
  aside{float:none;width:100%;margin:0 0 1.3rem;display:grid;grid-template-columns:36% 1fr;gap:0 1rem;align-items:center}
  aside strong{text-align:left;margin:0 0 9px}
- aside .crop,aside .signature{grid-row:span 2;font-size:1.1rem}
+ aside .crop,aside .signature,aside .portrait-card{grid-row:span 2;font-size:1.1rem}
  dl{display:block;font-size:.86rem}dd+dt{margin-top:.45em}
  p,ol,.lead{font-size:1.02rem}
 }
 @media(max-width:390px){
  .mast nav{font-size:.82rem;gap:10px}.brand{font-size:1.4rem}
- .result .crop,.result .signature{width:66px}
+ .result .crop,.result .signature,.result .portrait-card{width:66px}
 }

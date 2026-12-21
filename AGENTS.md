@@ -6,7 +6,8 @@ of The Russell Dynasty. Preserve the names on the photographs.
 Build and open the illustrated book with `make book`. Use `make book-pdf`
 for a headless build. Keep the reading order and
 formatting macros in master.tex and the manuscript in book/. Use the
-photographs in include/ directly. Keep the seven plates in gallery order
+photographs in include/ directly. Put “Six sittings” immediately after the contents to introduce the family.
+Keep the seven plates in gallery order
 with a story on each facing page. The six album portraits are consecutive
 squares in a single strip. In “Six sittings” use only the optional era
 labels written in book/album.tex. The order selects the portrait.
@@ -25,8 +26,12 @@ Edit site/archive.js for gallery summaries and navigation. Keep all
 story text in book/*.tex and the biographical articles in book/family.json.
 Link articles with manuscript IDs so page numbers, web links and the reverse
 links from stories follow the reading order. In The Silent Generation,
-group the two letters under Mickey’s correspondence. Preserve the different
-names on the portrait and letter. Describe Piper as believed to be his fiancée.
+put Mickey’s portrait, diary entry and both letters directly after Charles.
+Use the original faces and nameplates on complete individual mounts in
+the diaries and encyclopedia. Keep the paired trench photograph intact.
+Petie grew up in New York City and visited the family farm near Waxhaw.
+The older clipping and its transcript remain part of the collection.
+Preserve the different names on Mickey’s portrait and letter. Describe Piper as believed to be his fiancée.
 
 Whiskers Hancock Mahan is Yogi Clegg Wilkes’s brother. In Operation
 Retriever, Yogi and Captain Buddy Tillotson rescue Whiskers. Keep a single
