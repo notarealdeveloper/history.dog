@@ -45,12 +45,14 @@ black and white to the warm colors of a family album and finally to daylight
 on Archie's face. The handwriting changes hands, too.
 
 In [Six sittings](book/album.tex), use [Charlie before the war](include/charlie-before-the-war.png)
-for the third square. Keep the other five original pictures. Use one
+for the third square and the short-margin signed Petie print for the first. Keep the other four pictures from the strip. Use one
 reddish italic caption per portrait. Petie’s reads “Founding Patriarch
 of the Russell Dynasty, and advocate of Big Stick Diplomacy.” Use the
 family’s own era labels for Mickey, Charlie, and Yogi & Whiskers.
 Jack and Archie keep their full descriptions in the same style.
-Let Mickey’s caption end “before the crash.” Jack and his mind both
+Mickey’s caption reads “Dot Com Bubble, circa pets.com era before the crash.”
+The brothers’ caption reads “Yogi & Whiskers in the Post-war suburban US.”
+Keep the full last two captions in the album. Jack and his mind both
 wander. Archie draws the family’s personal stories.
 
 ## Reading order
@@ -74,6 +76,7 @@ Use the [other signed print](include/sepia-portrait-of-petie-mahan-clegg-1.png)
 on the book cover. It has less paper below the signature. Set the caption
 on the facing leaf as four lines, exactly as in [book/front.tex](book/front.tex).
 Repeat the facing leaf in [About the archive](https://history.dog/#about).
+Follow the note on adopting human surnames with “This accounts for the six surnames adopted by the various members of the family.”
 Close that panel with Yogi’s back-cover quotation.
 
 ## The Generations
@@ -93,18 +96,20 @@ For example, follow Whiskers from his flying jacket to the blanket in the last p
 
 ### Petie Mahan Clegg
 
-Circa some time between the early 1990s and the late 2000s (exact date unknown).
+Early 1990s (exact date unknown) – Circa 2010 (date unknown)
 
 1. [The founding patriarch](include/sepia-portrait-of-petie-mahan-clegg-1.png).
    Open with the sepia portrait. Keep the battered
    campaign hat, neckerchief, monocle and handwritten name in the frame.
-   Face it with [A question of appetite](book/petie.tex) and Catherine’s
-   letter to the editor. Turn straight to The Silent Generation.
+   Keep “Possibly Waxhaw, NC, or New York, NY, early 1990s.” on the second line.
+   Face it with [A question of appetite](book/petie.tex), the Union County
+   contributors’ account and Catherine’s letter to the editor, including
+   her postscript. Turn straight to The Silent Generation.
 
 ### Two wars
 
 2. [The Silent Generation](include/mahan-brothers-trench-era-portraits.png).
-   Historians are divided as to whether Charles and Mickey ever met. Both likenesses
+   Historians don’t believe Charles and Mickey ever met. Both likenesses
    of Charles are reconstructions. He wears round spectacles. Michael “Micky” Clegg Wilkes wears
    a muddy helmet. Keep the family caption exactly as printed.
 
@@ -115,7 +120,11 @@ Circa some time between the early 1990s and the late 2000s (exact date unknown).
 
    > Famous for their war diaries, this generation endured hardships unknown to future generations.
    >
-   > Charles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met.
+   > Charles Hancock Mahan was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met.
+
+   Follow those paragraphs in the war diaries with the family’s account.
+
+   > When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds.
 
 3. [The Greatest Generation](include/wartime-terriers-the-greatest-generation.png).
    Whiskers Hancock Mahan, the wire-haired airman in shearling, sits on the
@@ -132,7 +141,7 @@ Keep these three photographs together and in order.
 5. [Full speed ahead](include/canine-rescue-crew-in-rough-seas-2.png).
    Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan.
 6. [The retrieval](include/three-canine-heroes-safe-aboard-3.png).
-   Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of "Golden Retriever."
+   Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”
 
 ## The family papers and encyclopedia
 
@@ -149,7 +158,7 @@ in the Great War and whose diary has inspired a generation.
 
 Next comes [Michael “Micky” Clegg Wilkes](book/mickey.tex). His diary faces
 his portrait. He kept in his pocket the note that Piper had written
-him when they first met.
+him when they first met. The diary attribution reads “Excerpt from Micky’s diary, in a letter to Piper.”
 
 File [Mick to Pipes](book/mick.tex) before [Pipes to Mick](book/piper.tex)
 under Mickey in The Silent Generation. Preserve the letters in full,
@@ -158,9 +167,14 @@ from Mick’s signature. Omit the running header on both letters. Give
 Piper’s letter a large two-line heading with the poppy between it and
 “Oh, Mickey”.
 
-Open [Air and sea](book/air-and-sea.tex) with Yogi’s brother, Whiskers Hancock Mahan. Give
-Whiskers and Yogi one sentence apiece and introduce their close buddy,
-Captain Buddy Tillotson. Let the three photographs tell the rest.
+Open [Air and sea](book/air-and-sea.tex) with the brothers.
+
+> In those days Yogi had a brother who lived in the country.
+> When the war came, Whiskers Hancock Mahan took to the air.
+> Yogi Clegg Wilkes went to sea.
+
+Introduce their close buddy, Captain Buddy Tillotson. Leave Whiskers’s
+St. Christopher medal in the note beneath the text.
 In [the search at sea](book/retriever.tex) Yogi and Buddy share the first
 tin of stolen Campbell’s soup. The sound of opening the second helps them
 find Whiskers, who gets the second tin. Preserve the editors’ footnote as part of the joke.
@@ -179,7 +193,7 @@ Keep the family index online.
 Mention Big Stick diplomacy in his opening paragraph. He advised young
 terriers to “speak softly and carry a big stick.” Begin Buddy’s article
 with “Captain Buddy Tillotson of Camp Bell commanded Operation Retriever”.
-Align the top edges of the screenshots across all nine articles.
+Align the top edges of the screenshots across all nine dogs’ articles and Helen Mahan’s page. Keep Petie’s five personal photographs together in his article.
 Give every dog a real /wiki/ page with a neutral lead, an infobox,
 cross-references and numbered sources. Use screenshots of these pages for
 the printed edition. Keep the accounts of the letters and portraits distinct.
@@ -190,11 +204,11 @@ Let [Sunday drives](book/postwar.tex) open immediately after the rescue.
 Pair [Yogi and the unknown female](include/yogi-unknown-female.png) with
 [the garden portrait of Yogi and Whiskers](include/yogi-whiskers-garden.png).
 Buddy was behind the camera. Include the friends’ tale of the mushrooms,
-the pond and the stick. Then give Yogi his review of *My Dog Skip* and
+the pond and the stick. Introduce the quotations with “Yogi was known for his witty one-liners.” Then give Yogi his review of *My Dog Skip* and
 his remarks about lies, disputed quotations and the fork in the road in smaller type.
 His “It ain’t over ’til it’s over.” goes on the back cover.
 
-In Yogi’s encyclopedia entry, leave the cryonics rumor unsubstantiated.
+Yogi’s encyclopedia entry records the unsubstantiated rumor that his family had him cryogenically frozen after his death at the request of a human he was particularly close to.
 No receipt from a licensed veterinarian has been found.
 
 ## Archie Comics
@@ -224,7 +238,7 @@ In the lower left, give Piper a close-up as she says “I'm so dirty, I was
 thinking you could... clean my pipes.” The lower right panel is solid
 black with “[REDACTED]¹” in white. Set this footnote beneath the strip.
 
-> ¹ First published in the short-lived *Dirty Bitch Magazine*.
+> ¹ This comic is from the archive of a short lived publication known as *Dirty Bitch Magazine*.
 
 Use the [page layout](book/the-long-way.html) to typeset the new row
 and the [comic transcript](book/comics.tex) as the lettering source.

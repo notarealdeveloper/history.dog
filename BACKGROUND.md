@@ -2,13 +2,13 @@
 
 From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive
 
-Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.”
+Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.” This accounts for the six surnames adopted by the various members of the family.
 Keep each dog’s name as it appears on the print.
 
 Read alongside the [working prompt](PROMPT.md) and [original requests](ORIGINAL-PROMPTS.md).
 The family album and the war stories tell time differently. Charlie and
 Mickey were hunting in the trenches at about the same time. Historians
-are divided as to whether the two ever met. No photograph of Charles has turned up, though the
+don’t believe they ever met. No photograph of Charles has turned up, though the
 family thinks they have some somewhere. His two likenesses are reconstructions.
 Keep the family’s own titles, including “The Silent Generation” for WWI.
 
@@ -53,7 +53,8 @@ are kept separately from the public artwork.
 
 ## Petie’s entry in the encyclopedia
 
-The date under Petie’s portrait reads “Circa some time between the early 1990s and the late 2000s (exact date unknown).”
+Petie’s lifespan reads “Early 1990s (exact date unknown) – Circa 2010 (date unknown)” in the encyclopedia. The first portrait could have been taken in Waxhaw, North Carolina, or New York, New York.
+The five later photographs have no recorded location. Helen Mahan is asleep beside Petie in the last one.
 
 Petie Mahan Clegg grew up in New York City. His stories of the outdoors
 led many who knew him to suppose he’d been raised on his family’s farm
@@ -123,10 +124,15 @@ door. This time they bring a rescue launch. Buddy takes the position, Yogi
 steers and Whiskers is the smiling airman in the blanket between them in
 the final photograph.
 
+Whiskers called the medal he always wore a St. Christopher medal. He is
+not believed to have been Catholic. The image bears little resemblance
+to traditional depictions of St. Christopher.
+
 The search borrows the drifting dinghy and engine trouble from Lewis
 Gilbert’s [*The Sea Shall Not Have Them* (1954)](https://www.rottentomatoes.com/m/the-sea-shall-not-have-then).
-Buddy fires a flare and Yogi tries the tin opener. The editors wrote
-to Campbell’s, who asked for the date of the theft.
+Buddy fires a flare and Yogi tries the tin opener. The authors requested
+permission from the Campbell’s Corporation, who seemed unaware of the
+matter. The footnote raises the possibility of a typo or misinterpretation.
 Whiskers answers the second signal and gets the second tin of soup.
 
 After the last photograph, Buddy spends the trip home drying Whiskers

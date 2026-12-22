@@ -10,12 +10,12 @@
       },
       {
         "label": "Family names",
-        "text": "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.”"
+        "text": "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.” This accounts for the six surnames adopted by the various members of the family."
       },
       {
         "label": "Yogi’s last word",
         "source": "master.tex",
-        "text": "“It ain’t over ’til it’s over.”\n—Yogi"
+        "text": "“It ain’t over ’til it’s over.”\n-Yogi"
       }
     ]
   },
@@ -30,7 +30,7 @@
       },
       {
         "label": "Michael “Micky” Clegg Wilkes",
-        "text": "The pets.com years, before the crash."
+        "text": "Dot Com Bubble, circa pets.com era before the crash."
       },
       {
         "label": "Charles “Charlie” Hancock Mahan",
@@ -38,15 +38,15 @@
       },
       {
         "label": "Yogi Clegg Wilkes & Whiskers Hancock Mahan",
-        "text": "The brothers at home in postwar America."
+        "text": "Yogi & Whiskers in the Post-war suburban US."
       },
       {
         "label": "Jack Hancock Mahan",
-        "text": "The first of the creative types. On long walks Jack’s mind would wander. So would Jack."
+        "text": "Unlike earlier members of the dynasty, Jack was an absent-minded creative type. He and his mind would often wander on long walks, frequently getting lost and needed some help to get back home."
       },
       {
         "label": "Archie Hancock Mahan",
-        "text": "Cartoonist. Made his living drawing the private lives of his relatives in Archie Comics."
+        "text": "Active as a creator the post-war years, never serving in the military. He made his name drawing the family’s personal stories in his famous series, Archie Comics."
       }
     ]
   },
@@ -57,38 +57,42 @@
     "fields": [
       {
         "label": "Caption",
-        "text": "The first known portrait of Petie Mahan Clegg. Smooth-haired and impeccably dressed, Petie was known for “chasing tail” and big stick diplomacy. The photographer asked him to leave the stick outside."
+        "text": "The first known portrait of Petie Mahan Clegg. Possibly Waxhaw, NC, or New York, NY, early 1990s. Smooth-haired and impeccably dressed, Petie was known for “chasing tail” and big stick diplomacy. The photographer asked him to leave the stick outside."
       },
       {
         "label": "1. On an expedition to the family farm near Waxhaw,…",
         "text": "On an expedition to the family farm near Waxhaw, Petie Mahan Clegg is said to have eaten a stray cat raw."
       },
       {
-        "label": "2. The ladies of the county included the incident in…",
-        "text": "The ladies of the county included the incident in a volume of local reminiscences. Several contributors had understood that the passage would be cut."
+        "label": "2. The ladies of Union County included the incident…",
+        "text": "The ladies of Union County included the incident in a volume of local reminiscences."
       },
       {
-        "label": "3. The editor received the following letter.",
+        "label": "3. Several of the contributors were surprised it was…",
+        "text": "Several of the contributors were surprised it was published uncensored, as they insisted that they knew firsthand that the terms “eating” and “cat” were simply euphemisms, and that this story in Petie’s history would perhaps not be unsuited for a more adult variety of magazine."
+      },
+      {
+        "label": "4. The editor received the following letter.",
         "text": "The editor received the following letter."
       },
       {
-        "label": "4. To whom it may concern,",
+        "label": "5. To whom it may concern,",
         "text": "To whom it may concern,"
       },
       {
-        "label": "5. I can assure you and your readers that the story…",
+        "label": "6. I can assure you and your readers that the story…",
         "text": "I can assure you and your readers that the story of Petie “tearing me apart” was entirely metaphorical, and for the record, I thoroughly enjoyed it."
       },
       {
-        "label": "6. —Catherine (“Cat”), surname unknown",
-        "text": "—Catherine (“Cat”), surname unknown"
+        "label": "7. -Catherine (“Cat”), Surname Unknown.",
+        "text": "-Catherine (“Cat”), Surname Unknown."
       },
       {
-        "label": "7. P.S. Please refrain from referring to me as…",
-        "text": "P.S. Please refrain from referring to me as “pussy” in your article, however accurate the term might be in this particular instance."
+        "label": "8. P.S. Please refrain from referring to me as…",
+        "text": "P.S. Please refrain from referring to me as “pussy” in your article, as the term is considered derogatory, however accurate it might be in this particular instance."
       },
       {
-        "label": "8. In the second printing the word “stray” was deleted.",
+        "label": "9. In the second printing the word “stray” was deleted.",
         "text": "In the second printing the word “stray” was deleted."
       }
     ]
@@ -104,7 +108,7 @@
       },
       {
         "label": "Date",
-        "text": "Circa some time between the early 1990s and the late 2000s (exact date unknown)."
+        "text": "Early 1990s (exact date unknown) – Circa 2010 (date unknown)"
       },
       {
         "label": "Place",
@@ -126,15 +130,19 @@
         "text": "Famous for their war diaries, this generation endured hardships unknown to future generations."
       },
       {
-        "label": "2. Charles Hancock Mahan and Michael “Micky” Clegg…",
-        "text": "Charles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met."
+        "label": "2. Charles Hancock Mahan was hunting in the trenches…",
+        "text": "Charles Hancock Mahan was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met."
       },
       {
-        "label": "3. Charles wrote to a man whose name he never…",
+        "label": "3. When the family came to put the papers in order,…",
+        "text": "When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds."
+      },
+      {
+        "label": "4. Charles wrote to a man whose name he never…",
         "text": "Charles wrote to a man whose name he never learned. Mickey wrote to a girl he had known back home in Wilmington."
       },
       {
-        "label": "4. Neither entry is dated. There is no way of…",
+        "label": "5. Neither entry is dated. There is no way of…",
         "text": "Neither entry is dated. There is no way of knowing how many nights lay between them."
       }
     ]
@@ -146,7 +154,7 @@
     "fields": [
       {
         "label": "Introduction",
-        "text": "Famous for their war diaries, this generation endured hardships unknown to future generations.\n\nCharles Hancock Mahan and Michael “Micky” Clegg Wilkes hunted in the trenches around the same time. Historians are divided as to whether the two ever met."
+        "text": "Famous for their war diaries, this generation endured hardships unknown to future generations.\n\nCharles Hancock Mahan was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met."
       }
     ]
   },
@@ -168,8 +176,8 @@
         "text": "To the German breed in memoriam:"
       },
       {
-        "label": "4. Comrade, I did not want to kill you. If you…",
-        "text": "Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too."
+        "label": "4. “Comrade, I did not want to kill you. If you…",
+        "text": "“Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too."
       },
       {
         "label": "5. But you were only an idea to me before, an…",
@@ -177,7 +185,7 @@
       },
       {
         "label": "6. Frankfurters, like Hamburgers and other peoples…",
-        "text": "Frankfurters, like Hamburgers and other peoples of the German breed, are often thought of by my people as simply different sorts of food. I therefore fear I saw you more as food than a man."
+        "text": "Frankfurters, like Hamburgers and other peoples of the German breed, are often thought by my people as simply different sorts of food. I therefore fear I saw you more as food than a man."
       },
       {
         "label": "7. But now, for the first time, I see you are a man…",
@@ -189,7 +197,7 @@
       },
       {
         "label": "9. If we threw away these rifles and this uniform,…",
-        "text": "If we threw away these rifles and this uniform, you could be my brother."
+        "text": "If we threw away these rifles and this uniform, you could be my brother.”"
       },
       {
         "label": "10. Charles Hancock Mahan Western Front",
@@ -219,8 +227,8 @@
         "text": "That sound. Oh that sound. I fear its memory will never leave me."
       },
       {
-        "label": "5. From Micky’s diary. He copied these lines into…",
-        "text": "From Micky’s diary. He copied these lines into his letter to Piper."
+        "label": "5. Excerpt from Micky’s diary, in a letter to Piper.",
+        "text": "Excerpt from Micky’s diary, in a letter to Piper."
       }
     ]
   },
@@ -238,8 +246,8 @@
         "text": "By the time this note finds you, I’m afraid I may have succumbed to the boundless cruelty of the German winter. We’ve been confined to the trenches for a fortnight. The Krauts are relentless. One feels that there is not a moment to rest… yet there are long stretches of time in which nothing seems to happen."
       },
       {
-        "label": "3. Each day it’s the same. We’ll kill a couple of…",
-        "text": "Each day it’s the same. We’ll kill a couple of theirs; they’ll kill a couple of ours. But one gets the sense that neither side wants the madness to continue."
+        "label": "3. Each day its the same. We’ll kill a couple of…",
+        "text": "Each day its the same. We’ll kill a couple of theirs; they’ll kill a couple of ours. But one gets the sense that neither side wants the madness to continue."
       },
       {
         "label": "4. Just last night I killed one of them. He came at…",
@@ -255,11 +263,11 @@
       },
       {
         "label": "7. He fell into my lap when it was over. I saw his…",
-        "text": "He fell into my lap when it was over. I saw his wallet in the pocket of his uniform, and for some reason… damn the reason… I thought to open it. He had a family. Twin girls and a wife with a brooch hauntingly similar to the one your mother left you."
+        "text": "He fell into my lap when it was over. I saw his wallet in the pocket of his uniform, and for some reason… damn the reason… I thought to open it. He had a family. Twin girls, and a wife with a broach hauntingly similar the one your mother left you."
       },
       {
         "label": "8. I fear I shall not make it home to you, my love.…",
-        "text": "I fear I shall not make it home to you, my love. I pray we may find one another in the afterlife."
+        "text": "I fear I shall not make it home to you, my love. I pray we may we find one another in the afterlife."
       },
       {
         "label": "9. Always, Mick",
@@ -332,20 +340,16 @@
         "text": "Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation."
       },
       {
-        "label": "1. When war broke out, Whiskers Hancock Mahan took…",
-        "text": "When war broke out, Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea."
+        "label": "1. In those days Yogi had a brother who lived in the…",
+        "text": "In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea."
       },
       {
-        "label": "2. Each was privately relieved that the other had…",
-        "text": "Each was privately relieved that the other had chosen the safer occupation."
+        "label": "2. The following pages chronicle some of the…",
+        "text": "The following pages chronicle some of the brothers’ journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson."
       },
       {
-        "label": "3. In 1944 a fishing boat off the coast of Scotland…",
-        "text": "In 1944 a fishing boat off the coast of Scotland reported an American airman down at sea. The call came through to a close buddy of the brothers, Captain Buddy Tillotson."
-      },
-      {
-        "label": "4. Whiskers always wore what he called a St.…",
-        "text": "Whiskers always wore what he called a St. Christopher medal. His religious affiliation is uncertain. So is the identity of the figure on the medal."
+        "label": "3. Whiskers always wore what he called a St.…",
+        "text": "Whiskers always wore what he called a St. Christopher medal, though he is not believed to have been Catholic, nor did the medal appear to depict St. Christopher as traditionally understood."
       }
     ]
   },
@@ -356,7 +360,7 @@
     "fields": [
       {
         "label": "Introduction",
-        "text": "Whiskers Hancock Mahan took to the air. His brother Yogi Clegg Wilkes went to sea. On one occasion in 1944, both came home by boat."
+        "text": "In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea."
       }
     ]
   },
@@ -367,7 +371,7 @@
     "fields": [
       {
         "label": "Part 1 · Caption",
-        "text": "Captain Buddy Tillotson and Yogi Clegg Wilkes, Scottish coast, 1944."
+        "text": "The Greatest Generation planning Operation Retriever."
       },
       {
         "label": "Part 1 · 1. Captain Buddy Tillotson wrote the position down…",
@@ -407,7 +411,7 @@
       },
       {
         "label": "Part 2 · Caption",
-        "text": "Captain Buddy Tillotson with the binoculars. Yogi Clegg Wilkes at the wheel."
+        "text": "Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan."
       },
       {
         "label": "Part 2 · 1. At the position on the captain’s cuff, Buddy…",
@@ -450,12 +454,12 @@
         "text": "On the long third bark Yogi took a bearing. Through his glasses Buddy saw Whiskers beside an upturned dinghy."
       },
       {
-        "label": "Part 2 · 11. In reply to a request for permission to print…",
-        "text": "In reply to a request for permission to print this account, the Campbell Soup Company asked for the date of the theft. The editors have allowed the matter to rest."
+        "label": "Part 2 · 11. The authors of this collected volume have…",
+        "text": "The authors of this collected volume have requested permission to publish the story from the Campbell’s Corporation, but they didn’t seem to be aware of the matter, suggesting the possibility of a typo or misinterpretation in the source material."
       },
       {
         "label": "Part 3 · Caption",
-        "text": "For bringing Whiskers home, Captain Buddy Tillotson was awarded the title of Golden Retriever."
+        "text": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”"
       },
       {
         "label": "Part 3 · 1. Whiskers Hancock Mahan is the one in the blanket.…",
@@ -490,8 +494,8 @@
         "text": "Yogi caught him by the sleeve."
       },
       {
-        "label": "Part 3 · 9. “Dammit, man, he’s been dry for hours! His hair…",
-        "text": "“Dammit, man, he’s been dry for hours! His hair is always like that.”"
+        "label": "Part 3 · 9. “Dammit man, he’s been dry for hours! His hair is…",
+        "text": "“Dammit man, he’s been dry for hours! His hair is always like that.”"
       },
       {
         "label": "Part 3 · 10. The promotion was made retroactive. This explains…",
@@ -525,20 +529,24 @@
         "text": "Buddy’s friends often told stories of him eating mushrooms and hallucinating. Once, they said, he threw himself into a pond and waited for the stick to fetch him."
       },
       {
-        "label": "6. “My dog? Skip!”",
+        "label": "6. Yogi was known for his witty one-liners.",
+        "text": "Yogi was known for his witty one-liners."
+      },
+      {
+        "label": "7. “My dog? Skip!”",
         "text": "“My dog? Skip!”"
       },
       {
-        "label": "7. “Half the lies they tell about me aren’t true.”",
+        "label": "8. “Half the lies they tell about me aren’t true.”",
         "text": "“Half the lies they tell about me aren’t true.”"
       },
       {
-        "label": "8. “I never said most of the things I said.”",
+        "label": "9. “I never said most of the things I said.”",
         "text": "“I never said most of the things I said.”"
       },
       {
-        "label": "9. “When you come to a fork in the road, take it.”",
-        "text": "“When you come to a fork in the road, take it.”"
+        "label": "10. “When you come to a fork in the road take it”",
+        "text": "“When you come to a fork in the road take it”"
       }
     ]
   },
@@ -615,7 +623,7 @@
       },
       {
         "label": "The Long Way Home",
-        "text": "“Walk me home, Mickey?”\n “Sure, Pipes!”\n Piper takes his arm. “Let’s take the long way.”\n “I'm so dirty, I was thinking you could... clean my pipes.”\n [REDACTED]¹\n ¹ First published in the short-lived Dirty Bitch Magazine."
+        "text": "“Walk me home, Mickey?”\n “Sure, Pipes!”\n Piper takes his arm. “Let’s take the long way.”\n “I'm so dirty, I was thinking you could... clean my pipes.”\n [REDACTED]¹\n ¹ This comic is from the archive of a short lived publication known as Dirty Bitch Magazine."
       },
       {
         "label": "Supper Time!",

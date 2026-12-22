@@ -40,7 +40,7 @@ summary::-webkit-details-marker{display:none}
 .tools summary::after{content:'';display:inline-block;vertical-align:3px;margin-left:8px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 details nav,.matches{position:absolute;top:100%;padding:.6rem 0;width:max-content;max-height:65vh;overflow:auto;background:var(--surface);z-index:4;border:1px solid var(--soft);box-shadow:0 2px 6px #0002;font-size:14px}
 .tools nav{right:0}
-.matches{width:100%;min-width:min(18rem,92vw)}
+.matches{right:0;width:100%;min-width:min(18rem,92vw)}
 .wiki-menu nav{left:0;max-width:min(32rem,94vw)}
 details nav>*,.matches>*{display:block;padding:.3rem 1rem}
 details nav button{color:var(--link);text-align:left}

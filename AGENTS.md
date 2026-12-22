@@ -35,8 +35,8 @@ Each sitting has a name and one rust-colored italic caption. Petie’s reads
 Use the era alone for the next three and full descriptions for Jack and Archie.
 Use the sitting order for the original strip. A replacement such as
 \Sitting[charlie-before-the-war] takes its own square and advances the
-strip. Charles’s portraits are reconstructions. Historians are divided as
-to whether he and Mickey ever met.
+strip. Charles’s portraits are reconstructions. Historians don’t believe
+he and Mickey ever met.
 Keep the original panorama chronology in the individual biographies.
 Keep the press original and TeX intermediates under build/. Commit the
 reading copy at history-dog.pdf in the repository root.
