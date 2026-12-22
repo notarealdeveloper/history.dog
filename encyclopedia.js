@@ -26,6 +26,7 @@ const coordinate = n => Number.isFinite(n) && n >= 0 && n <= 1;
 export const authEnabled = env => String(env.WIKI_AUTH_ENABLED) === 'true';
 const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store'}});
 const photoConflict = () => reply(409, {error:'Someone changed this photo. Reload to see the latest version.'});
+const legacyPrompt = 'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.';
 
 // Paragraphs have no stable IDs. Merge independent corrections in place
 // and keep appended paragraphs. Ambiguous rewrites stay with the reader.
@@ -64,9 +65,8 @@ function merge(old, live, next) {
   }
   if (next.captions) article.captions = captions(next.captions, live.captions, old.captions);
   if (live.identified) article.identified = live.identified;
-  if (next.kind === 'human') return article;
-  article.lead = prose(old.lead, live.lead, next.lead);
-  for (const key of ['facts', 'sections']) {
+  const human = next.kind === 'human';
+  for (const key of human ? ['facts'] : ['facts', 'sections']) {
     const fields = {...next[key]};
     for (const label of new Set([...Object.keys(old[key]), ...Object.keys(live[key])])) {
       if (live[key][label] === old[key][label]) continue;
@@ -76,6 +76,8 @@ function merge(old, live, next) {
     }
     article[key] = fields;
   }
+  if (human) return article;
+  article.lead = prose(old.lead, live.lead, next.lead);
   article.references = Object.fromEntries(['lead', ...Object.keys(article.sections)].map(label =>
     [label, next.references[label] ?? live.references[label] ?? []]));
   return article;
@@ -118,10 +120,13 @@ function edited(current, input) {
       article.captions[file] = text(value, 500);
     }
   }
+  // Older human editors could send only a name and photo descriptions.
+  if (current.kind !== 'human' || input.facts !== undefined) article.facts = fields(input.facts, 1000);
   if (current.kind !== 'human') {
     if (!object(input.references)) throw Error('Missing references.');
-    article.facts = fields(input.facts, 1000);
-    article.lead = text(input.lead, 12000);
+    // A banner is not article text. Saving a fact alone needs no introduction.
+    const stub = !current.lead || current.lead === legacyPrompt;
+    article.lead = stub && input.lead === '' ? '' : text(input.lead, 12000);
     article.sections = fields(input.sections, 12000);
     const sources = new Set(Object.values(current.references).flat());
     article.references = Object.fromEntries(['lead', ...Object.keys(article.sections)].map(key => {
@@ -138,7 +143,8 @@ function edited(current, input) {
 function restored(current, past) {
   // Keep the shared notice and current portrait even for older human revisions.
   if (current.kind === 'human')
-    past = {...current, name:past.name, role:past.role, summary:past.summary, captions:past.captions};
+    past = {...current, name:past.name, role:past.role, summary:past.summary, captions:past.captions,
+      facts:past.facts ?? {}};
   delete past.alt;
   if (current.reference) past.reference = current.reference;
   else delete past.reference;
@@ -449,8 +455,7 @@ export class Encyclopedia {
         return reply(409, {error:'The limit for new articles has been reached.'});
       slug = entrySlug(this.aliases, articles, name);
       article = {kind, name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
-        lead:kind === 'human' ? family.helen.lead :
-          'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'};
+        lead:kind === 'human' ? family.helen.lead : ''};
     } else {
       if (typeof slug !== 'string' || !Object.hasOwn(articles, slug) || slug === 'unidentified')
         return reply(400, {error:'Select an article from the encyclopedia.'});

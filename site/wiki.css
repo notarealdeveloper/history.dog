@@ -282,3 +282,55 @@ article blockquote p,article blockquote cite{font:inherit}
 .photo-names{text-align:center;font-size:.875rem}
 .wiki-summary{overflow-wrap:anywhere}
 @media print{.add-photos,.photo-names,#upload-photos{display:none}}
+
+/* One notice per biography. Keep the prompt out of the article and its history. */
+.biography-notice{
+ display:flex;align-items:center;gap:.85em;max-width:49em;margin:1em auto;padding:.68em 1em;
+ border:1px solid var(--border);border-left:5px solid var(--link);background:var(--pale);
+ font-size:.925em;line-height:1.5
+}
+.biography-notice::before{
+ content:"i" / "";display:grid;place-items:center;flex:none;width:1.38em;height:1.38em;
+ border-radius:50%;background:var(--link);color:var(--surface);font:bold 1.16em/1 Georgia,serif
+}
+.biography-notice span{text-wrap:pretty}
+.biography-notice button{color:var(--link);font:inherit;font-weight:bold}
+.inline-editor .biography-notice{display:none}
+
+/* Keep all photos in their original gallery. While tagging, give the
+   entire grid back to the photos so a drag can select adjacent pictures. */
+#article div:has(.upload-select)>.life-panel{display:none}
+#article div:has(>.life-panel):not(:has(.upload-select)){
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1em;align-items:start;max-width:none
+}
+#article div:has(>.life-panel):not(:has(.upload-select))>figure{grid-area:auto / span 3}
+#article div:has(>.life-panel):not(:has(.upload-select))>figure:first-of-type{grid-column:span 4}
+#article .life-panel{grid-column:span 2;min-width:0;background:var(--pale);border:1px solid var(--border);padding:.3em .6em .5em;font-size:.9em;line-height:1.45}
+#article .infobox:has(.life-header,.life-fields){width:min(23em,39%)}
+#article .life-header{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;padding:.2em .4em;min-height:2.45em;font-weight:700;text-align:left}
+#article .infobox .life-header{margin-top:.55em;border-top:1px solid var(--soft)}
+#article .life-facts{display:grid;grid-template-columns:35% minmax(0,1fr);margin:0;gap:0;text-align:left}
+#article .life-facts :is(dt,dd){margin:0;padding:.66em .4em;border-top:1px solid var(--soft);white-space:pre-line}
+.life-facts dt{font-weight:bold}
+.life-facts i{color:var(--muted)}
+#article .life-fields{text-align:left;padding-block:.55em}
+.life-hint{display:block;margin:.25em 0 .5em;color:var(--muted);font-size:.93em}
+.life-event{min-width:0;border:0;padding:0 0 .75em;margin:0}
+.life-event legend{width:100%;border-top:1px solid var(--soft);padding:.6em 0 .15em;font-weight:bold;font-size:1.08em}
+.life-event label{display:grid;grid-template-columns:3em minmax(0,1fr);gap:.3em;align-items:center;margin:.36em 0}
+#article .life-fields .same-place{display:flex;margin-left:auto;font-weight:normal;font-size:.92rem}
+#article .same-place:disabled{color:var(--muted);background:var(--pale);border-color:var(--soft);cursor:default;text-decoration:none}
+@media(min-width:641px){
+ #article.inline-editor div:has(>.life-panel)>figure:first-of-type{grid-column:span 3}
+ #article.inline-editor .life-panel{grid-column:span 3}
+}
+@media(max-width:640px){
+ #article div:has(>.life-panel):not(:has(.upload-select)){display:flex;flex-direction:column;align-items:stretch;gap:0}
+ #article .life-panel{width:100%;border-top:0;border-color:var(--soft);font-size:1em}
+ #article article>.life-panel{border-top:1px solid var(--soft)}
+ #article div:not(:has(.upload-select))>.life-panel~figure{margin-top:1em}
+ #article .infobox:has(.life-header,.life-fields){display:block;width:100%;font-size:1em}
+ #article .infobox:has(.life-header,.life-fields) :is(.crop,.signature,.portrait-card){margin:.5em auto}
+ .biography-notice{padding:.65em .7em;gap:.65em}
+}
+@media print{.biography-notice,.edit-life{display:none}}

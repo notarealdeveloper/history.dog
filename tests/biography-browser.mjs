@@ -1,0 +1,149 @@
+// Run against a fresh local Wrangler database. This edits two biographies.
+import assert from 'node:assert/strict';
+import {withTab} from '../book/browser.mjs';
+
+const origin = 'http://127.0.0.1:' + Number(process.argv[2] || 8080);
+const read = async () => (await fetch(origin + '/api/wiki/helen', {redirect:'error'})).json();
+const before = await read();
+assert.equal(before.auth, false);
+assert.equal(before.article.name, 'Unidentified Human #1', 'Use a fresh local wiki');
+
+async function exercise(run, arg) {
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const check = (ok, why) => {
+    if (!ok) throw Error(location.pathname + ' at ' + innerWidth + 'px · ' + why);
+  };
+  const wait = async selector => {
+    const start = performance.now();
+    while (!$(selector)?.checkVisibility()) {
+      check(performance.now() - start < 5000, 'Missing ' + selector);
+      await new Promise(requestAnimationFrame);
+    }
+    return $(selector);
+  };
+  const fill = (field, value) => {
+    field.value = value;
+    field.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  const notice = expected => {
+    const boxes = all('.biography-notice').filter(el => el.checkVisibility());
+    check(boxes.length === (expected ? 1 : 0), 'Unexpected number of banners');
+    if (expected) check(boxes[0].textContent.replace(/\s+/g, ' ').trim() === expected, boxes[0].textContent);
+    check(!$('#article').innerText.includes('If anyone has any information'), 'Old request is still visible');
+  };
+  const fits = () => check(document.documentElement.scrollWidth <= document.documentElement.clientWidth, 'Horizontal overflow');
+  check(location.origin === arg.origin, 'Expected local wiki');
+  await wait('button[data-article]');
+  await document.fonts.ready;
+  await run({$, all, check, wait, fill, notice, fits}, arg.value);
+  fits();
+}
+
+await withTab(async (tab, receive) => {
+  const size = width => tab('Emulation.setDeviceMetricsOverride', {width,height:850,deviceScaleFactor:1,mobile:width < 640});
+  const load = action => Promise.all([receive('Page.loadEventFired'), action()]);
+  const visit = slug => load(() => tab('Page.navigate', {url:origin + '/wiki/' + slug}));
+  const run = async (fn, value) => {
+    const {exceptionDetails} = await tab('Runtime.evaluate', {
+      expression:'(' + exercise + ')(' + fn + ',' + JSON.stringify({origin,value}) + ')', awaitPromise:true
+    });
+    if (exceptionDetails) throw Error(exceptionDetails.exception.description);
+  };
+  await size(320);
+  for (const [slug, type] of [['petie',null], ['caroline','animal'], ['dog-at-door','dog'], ['helen','human']]) {
+    await visit(slug);
+    await run(({notice}, type) => {
+      notice(type && 'This page is about an unknown ' + type + '. If you know who this is, please use the Edit button to add their name.');
+    }, type);
+  }
+  await load(() => run(async ({$, wait, check, fill, fits}) => {
+    $('button[data-article]').click();
+    const field = await wait('h1 [name=name]');
+    check(!field.value && field.placeholder === 'Unidentified Human #1', 'Placeholder leaked into name');
+    fill(field, 'Helen Test');
+    fits();
+    $('.inline-actions [type=submit]').click();
+  }));
+  await load(() => run(async ({$, all, wait, check, fill, notice, fits}) => {
+    check($('h1').textContent === 'Helen Test', 'Name missing');
+    notice('This page could use more information.');
+    (await wait('.edit-life')).click();
+    const date = await wait('[name=birth-date]');
+    for (const event of ['birth','death']) {
+      for (const detail of ['date','time','place']) {
+        const field = $('[name=' + event + '-' + detail + ']');
+        check(field?.checkVisibility() && !field.required && !field.value, 'Expected optional ' + event + ' ' + detail);
+      }
+    }
+    check(!$('[name=caption], [name=role]'), 'Human caption field appeared in the editor');
+    check($('.same-place').disabled, 'Cannot copy an empty birthplace');
+    fill(date, 'April 1912');
+    fill($('[name=birth-place]'), 'Worthing, Sussex');
+    const copy = $('.same-place');
+    check(copy?.checkVisibility() && !copy.disabled, 'Cannot copy the birthplace');
+    copy.click();
+    const death = $('[name=death-place]');
+    check(!death.disabled && !death.readOnly && death.value === 'Worthing, Sussex', 'Death place should be an editable copy');
+    fill(death, 'Worthing, England');
+    check($('[name=birth-place]').value === 'Worthing, Sussex', 'Editing the copy changed the birthplace');
+    fits();
+    $('.inline-actions [type=submit]').click();
+  }));
+
+  const {version,article} = await read();
+  assert.equal(version, before.version + 2);
+  assert.deepEqual(article.facts, {Born:'April 1912',Birthplace:'Worthing, Sussex','Place of death':'Worthing, England'});
+  assert.equal(article.role, before.article.role);
+  assert.deepEqual(article.captions, before.article.captions);
+  for (const width of [320,390,1366]) {
+    await size(width);
+    await visit('helen');
+    await run(async ({$, all, check, notice}, width) => {
+      await window.refreshWiki();
+      notice(null);
+      const panel = $('.life-panel');
+      for (const word of ['Born','April 1912','Worthing, Sussex','Died','Worthing, England'])
+        check(panel.innerText.includes(word), 'Missing ' + word);
+      const photos = all('article img').filter(img => img.src.includes('/plates/'));
+      check(photos.length === 2 && new Set(photos.map(img => img.src)).size === 2, 'Lost or duplicated a photograph');
+      check(!all('article figcaption').some(el => el.checkVisibility()), 'Human captions must remain hidden');
+      const portrait = $('#photograph img');
+      await portrait.decode();
+      check(portrait.alt.includes('Helen Test'), 'Portrait lost its description');
+      const image = portrait.getBoundingClientRect(), facts = panel.getBoundingClientRect();
+      check(width < 640 ? facts.top >= image.bottom - 1 : facts.left >= image.right - 1,
+        'Expected facts below the portrait on phones and alongside it on desktop');
+    }, width);
+  }
+
+  // The numbered dog starts with a species and a manuscript caption.
+  // Neither should count toward the three contributions.
+  await size(390);
+  await visit('dog-at-door');
+  await load(() => run(async ({$, wait, fill, check, notice}) => {
+    (await wait('.biography-notice button')).click();
+    const name = await wait('h1 [name=name]');
+    check(name === document.activeElement, 'Banner should focus the name');
+    check(!$('[name=lead]').value && !$('[name=lead]').required, 'Stub introduction should be optional');
+    notice(null);
+    fill(name, 'Bramble');
+    fill($('[name=birth-time]'), '3 pm');
+    fill($('[name=death-time]'), 'Noon');
+    $('.inline-actions [type=submit]').click();
+  }));
+  await load(() => run(async ({$, wait, check, fill, notice}) => {
+    notice('This page could use more information.');
+    check($('.life-facts').innerText.includes('3 pm') && $('.life-facts').innerText.includes('Noon'), 'Times need no date');
+    $('.edit-life').click();
+    await wait('[name=birth-place]');
+    check(document.activeElement === $('[name=birth-date]'), 'Details edit should focus Born');
+    fill(await wait('[name=role]'), '[[Name]] at the old farmhouse.');
+    $('.inline-actions [type=submit]').click();
+  }));
+  await run(({notice, $, check}) => {
+    notice(null);
+    check($('figcaption').innerText.includes('Bramble at the old farmhouse.'), 'Caption was lost');
+  });
+});
+console.log('Verified identification banners, name and fact edits, birthplace copying and responsive fact panels.');

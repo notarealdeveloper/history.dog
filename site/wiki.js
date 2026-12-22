@@ -363,7 +363,95 @@ function hideHumanCaptions() {
   for (const caption of document.querySelectorAll('article figcaption')) caption.hidden = true;
 }
 
+// A name resolves identity. Count individual facts and written contributions
+// separately, ignoring numbered labels, default species and manuscript captions.
+function biographyDetails(slug, subject) {
+  const original = family[slug];
+  const details = Object.entries(subject.facts)
+    .filter(([key, value]) => key !== 'Species' || value !== original?.facts.Species)
+    .map(([,value]) => value);
+  if (subject.kind !== 'human') {
+    details.push(subject.summary, biographyLead(subject.lead), ...Object.values(subject.sections));
+    if (subject.role !== original?.role) details.push(subject.role);
+    for (const {file, caption} of original?.gallery || []) {
+      if (subject.captions?.[file] !== caption) details.push(subject.captions?.[file]);
+    }
+  }
+  const portrait = linkedPhoto(subject);
+  for (const file of subject.identified || []) {
+    if (file !== portrait && !originalSitters.get(file)?.has(slug))
+      details.push(photoSpots[file]?.caption);
+  }
+  return details.filter(text => text?.trim() && text.trim() !== '[[Name]]').length;
+}
+
+function biographyNotice(slug, subject) {
+  const unknown = /^(?:unidentified|unnamed|unknown)\b|^[\w -]+#\s*\d+$|^\?+$/i.test(subject.name);
+  if (!unknown && biographyDetails(slug, subject) >= 3) return;
+  const notice = node('aside');
+  notice.className = 'biography-notice';
+  notice.setAttribute('role', 'note');
+  const message = node('span');
+  if (unknown) {
+    const kind = biographyKind(subject);
+    const editName = node(wikiOnline ? 'button' : 'b', 'Edit');
+    if (wikiOnline) {
+      editName.type = 'button';
+      editName.onclick = () => editButton.click();
+    }
+    message.append(node('strong', 'This page is about an unknown ' + kind + '.'), ' If you know who this is, please use the ',
+      editName, ' button to add their name.');
+  } else message.textContent = 'This page could use more information.';
+  notice.append(message);
+  document.querySelector('.byline').after(notice);
+}
+
+function biographyPanel(article, slug, subject, box) {
+  if (subject.kind === 'unidentified' || /^Unidentified (Humans|Dogs|Animals)$/i.test(subject.name)) return;
+  biographyNotice(slug, subject);
+  const panel = box || node('aside');
+  const list = box ? box.querySelector('dl') : node('dl');
+  if (!box) {
+    panel.className = 'life-panel';
+    panel.setAttribute('aria-label', 'Personal details');
+    panel.append(list);
+    placeLifePanel(article, panel);
+  }
+  const header = node('header', 'Personal details');
+  header.className = 'life-header';
+  const edit = node('button', 'Edit');
+  edit.className = 'edit-life';
+  edit.type = 'button';
+  edit.hidden = true;
+  edit.setAttribute('aria-label', 'Edit personal details');
+  header.append(edit);
+  list.before(header);
+  list.className = 'life-facts';
+  list.replaceChildren();
+  function row(label, lines) {
+    const value = node('dd');
+    for (const line of lines) {
+      if (value.childNodes.length) value.append(node('br'));
+      for (const part of line.split(/(\[\[[^\]\r\n]+\]\])/)) {
+        value.append(part.startsWith('[[') ? namePart(slug, subject, part) : part);
+      }
+    }
+    if (!lines.length) value.append(node('i', 'Not recorded'));
+    list.append(node('dt', label), value);
+  }
+  const facts = {...subject.facts};
+  for (const {label, keys} of lifeEvents) {
+    const [date, time, place] = keys.map(key => facts[key]);
+    // A combined Dates entry already describes the record in older articles.
+    const lines = [[date, time].filter(Boolean).join(', '), place].filter(Boolean);
+    if (lines.length || !facts.Dates) row(label, lines);
+    for (const key of keys) delete facts[key];
+  }
+  for (const [key, value] of Object.entries(facts)) row(key, [value]);
+}
+
 function renderArticle(slug, dog) {
+  document.querySelectorAll('.biography-notice, .life-panel, .life-header, .snapshot-facts').forEach(el => el.remove());
   document.title = dog.name + ' — ' + document.querySelector('.wordmark').textContent.trim();
   document.querySelector('#article h1').textContent = dog.name;
   document.querySelector('.wiki-summary')?.remove();
@@ -384,6 +472,7 @@ function renderArticle(slug, dog) {
     }
     finishGallery(article, gallery, slug, dog);
     hideHumanCaptions();
+    biographyPanel(article, slug, dog);
     return;
   }
   const box = document.querySelector('.infobox');
@@ -394,10 +483,6 @@ function renderArticle(slug, dog) {
     box.querySelector('div').textContent = caption;
     describePortrait(box, caption);
   }
-  const facts = document.querySelector('.snapshot-facts');
-  (facts || box.querySelector('dl')).replaceChildren(...Object.entries(dog.facts)
-    .flatMap(([key,value]) => [node('dt',key), node('dd',value)]));
-
   const quotations = article.querySelectorAll('blockquote');
   const album = article.querySelector('.snapshot-album');
   const references = document.querySelector('ol.references');
@@ -448,8 +533,8 @@ function renderArticle(slug, dog) {
       article.lastElementChild.append(sup);
     }
   }
-  paragraphs('lead', dog.lead);
-  if (facts) article.append(facts);
+  const lead = biographyLead(dog.lead);
+  if (lead) paragraphs('lead', lead);
   for (const [label,text] of Object.entries(dog.sections)) {
     const heading = node('h2',label), link = node('a',label);
     const id = 'section-' + label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -464,6 +549,7 @@ function renderArticle(slug, dog) {
   if (album) article.append(album);
   article.append(...quotations);
   finishGallery(article, gallery, slug, dog);
+  biographyPanel(article, slug, dog, box);
 }
 
 const editButton = document.querySelector('button[data-article]');

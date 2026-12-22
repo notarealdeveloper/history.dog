@@ -5,16 +5,22 @@ const history = document.querySelector('button.history');
 
 function enable() {
   document.querySelector('.section-edit')?.remove();
+  const life = document.querySelector('.edit-life');
   if (!wikiOnline || !Object.hasOwn(encyclopedia, edit.dataset.article)) {
     edit.hidden = history.hidden = true;
+    if (life) life.hidden = true;
     return;
   }
   edit.hidden = history.hidden = false;
   edit.onclick = () => openWiki(false);
   history.onclick = () => openWiki(true);
+  if (life) {
+    life.hidden = false;
+    life.onclick = () => openWiki(false, life);
+  }
   const gallery = document.querySelector('.personal-gallery');
   if (gallery) {
-    const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
+    const control = button(gallery.parentNode, 'Edit', () => openWiki(false, control));
     control.className = 'section-edit';
     control.setAttribute('aria-label', 'Edit photos and Personal Life');
     const heading = document.getElementById('section-personal-life');
@@ -93,7 +99,7 @@ export function textBox(parent, name, label, value, maxLength, single = false) {
   return input;
 }
 
-function editRows(parent, entries, sections) {
+function editRows(parent, entries, sections, reserved) {
   const more = button(parent, sections ? 'Add section' : 'Add fact', () => row('', '').focus());
   more.className = 'edit-control';
   const rows = new Map();
@@ -124,6 +130,10 @@ function editRows(parent, entries, sections) {
     const values = Object.create(null);
     for (const [pair, {label, body}] of rows) {
       const key = label.value.trim();
+      if (reserved?.has(key)) {
+        label.focus();
+        throw Error('Use the Born and Died fields above for this detail.');
+      }
       if (!key || Object.hasOwn(values, key) || key === 'lead' || key in Object.prototype || key === 'prototype') {
         label.focus();
         throw Error('Please use a different ' + (sections ? 'heading.' : 'fact label.'));
@@ -135,9 +145,60 @@ function editRows(parent, entries, sections) {
   };
 }
 
+// Keep the existing fact format so a date, a time or a place can stand alone.
+// Text inputs also accept an approximate year or a family description.
+function editFacts(panel, facts = {}) {
+  panel.classList.add('life-fields');
+  add(panel, 'small', 'All fields optional').className = 'life-hint';
+  const inputs = new Map();
+  for (const {label, id, keys} of lifeEvents) {
+    const group = add(panel, 'fieldset');
+    group.className = 'life-event';
+    add(group, 'legend', label);
+    const event = id === 'birth' ? 'Birth' : 'Death';
+    for (const [index, part] of ['Date', 'Time', 'Place'].entries()) {
+      const key = keys[index];
+      const row = add(group, 'label');
+      add(row, 'span', part);
+      // A custom fact saved before these fields existed can span lines.
+      const initial = facts[key]?.replace(/\n+/g, ' ') || '';
+      const input = textBox(row, id + '-' + part.toLowerCase(), event + ' ' + part.toLowerCase(),
+        initial, 1000, true);
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.defaultValue = initial;
+      input.required = false;
+      input.placeholder = ['Year or full date', 'e.g. 3:15 PM', 'Town or region'][index];
+      inputs.set(key, input);
+    }
+  }
+  const birth = inputs.get('Birthplace'), death = inputs.get('Place of death');
+  const same = button(death.closest('fieldset'), 'Same as birth place', () => {
+    death.value = birth.value.trim();
+    death.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+  same.className = 'edit-control same-place';
+  const update = () => { same.disabled = !birth.value.trim(); };
+  birth.addEventListener('input', update);
+  update();
+
+  const custom = Object.fromEntries(Object.entries(facts).filter(([key]) => !inputs.has(key)));
+  const rows = editRows(panel, custom, false, inputs);
+  return () => {
+    const values = rows();
+    for (const [key, input] of inputs) {
+      const value = input.value === input.defaultValue ? facts[key] : input.value.trim();
+      if (value) values[key] = value;
+    }
+    // Avoid a revision just for reordering previously entered facts.
+    const keys = new Set([...Object.keys(facts), ...Object.keys(values)]);
+    return Object.fromEntries([...keys].filter(key => Object.hasOwn(values, key)).map(key => [key, values[key]]));
+  };
+}
+
 // Swap only the editable parts. Preserve the original reader nodes and their
 // listeners so Cancel restores the same gallery, navigation and scroll context.
-function editor(root, article, personalLife) {
+function editor(root, article, trigger) {
   const subject = family[edit.dataset.article];
   const human = article.kind === 'human';
   const original = root.querySelector('article');
@@ -165,25 +226,19 @@ function editor(root, article, personalLife) {
   const summaryRow = document.createElement('p');
   summaryRow.className = 'wiki-summary';
   const captions = new Map();
-  let summary, role, lead, facts, sections;
+  let summary, role, lead, sections;
   if (!human) {
     summary = textBox(summaryRow, 'summary', 'Short summary for the family index (optional)', article.summary || '', 500);
     summary.required = false;
-    lead = textBox(add(body, 'p'), 'lead', 'Introduction', article.lead, 12000);
-    let factList;
+    lead = textBox(add(body, 'p'), 'lead', 'Introduction', biographyLead(article.lead), 12000);
+    lead.required = Boolean(lead.value);
     if (box) {
       const byName = box.querySelector('strong');
       name.addEventListener('input', () => { byName.textContent = draftName(); });
-      const caption = box.querySelector('div');
+      const caption = box.querySelector(':scope > div');
       caption.replaceChildren();
       role = textBox(caption, 'role', 'Photograph caption', article.role, 500);
-      factList = box.querySelector('dl');
-      factList.replaceChildren();
-    } else {
-      factList = add(body, 'div');
-      factList.className = 'snapshot-facts';
     }
-    facts = editRows(factList, article.facts, false);
     sections = editRows(body, article.sections, true);
     const headings = original.querySelectorAll('h2:not([data-linked-only])');
     body.querySelectorAll('h2').forEach((heading, i) => {
@@ -230,6 +285,15 @@ function editor(root, article, personalLife) {
       describe();
     }
   }
+  const panel = document.createElement(box ? 'div' : 'aside');
+  if (box) {
+    box.querySelector('.life-header')?.remove();
+    box.querySelector('dl').replaceWith(panel);
+  } else {
+    panel.className = 'life-panel';
+    placeLifePanel(body, panel);
+  }
+  const facts = editFacts(panel, article.facts);
   if (!human && !role) role = textBox(body, 'role', 'Photograph caption', article.role, 500);
   for (const quote of original.querySelectorAll('blockquote')) body.append(quote.cloneNode(true));
 
@@ -241,9 +305,9 @@ function editor(root, article, personalLife) {
     else root.querySelector('.byline').after(summaryRow);
   }
   for (const [next, prev] of replaced) prev.replaceWith(next);
-  if (personalLife) {
-    const target = body.querySelector('[data-original="Personal Life"] textarea') ||
-      body.querySelector('.wiki-photo :is(textarea,button)');
+  if (trigger !== edit) {
+    const target = trigger.matches('.edit-life') ? panel.querySelector('[name=birth-date]') :
+      body.querySelector('[data-original="Personal Life"] textarea') || body.querySelector('.wiki-photo :is(textarea,button)');
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'center'});
   } else if (name.getBoundingClientRect().bottom > 0) {
@@ -255,13 +319,13 @@ function editor(root, article, personalLife) {
       summaryRow.remove();
     },
     draft() {
-      const draft = {...article, name:draftName()};
+      const draft = {...article, name:draftName(), facts:facts()};
       delete draft.rotations;
       if (!human) {
         const references = Object.create(null);
         references.lead = article.references.lead;
-        Object.assign(draft, {summary:summary.value.trim(), role:role.value.trim(), lead:lead.value.trim(),
-          facts:facts(), sections:sections(references, article.references), references});
+        Object.assign(draft, {summary:summary.value.trim(), role:role.value.trim(), lead:lead.value.trim() || article.lead,
+          sections:sections(references, article.references), references});
         if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
       }
       if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
@@ -463,13 +527,12 @@ export async function openInlineEditor({root, toolbar, endpoint, editor, trigger
   }
 }
 
-function openWiki(showHistory, personalLife = false) {
+function openWiki(showHistory, trigger = edit) {
   const endpoint = '/api/wiki/' + edit.dataset.article;
   if (showHistory) return openRevisionDialog({endpoint, heading:document.querySelector('h1').textContent, showHistory, fields});
   if (!document.dispatchEvent(new Event('wiki-edit-start', {cancelable:true}))) return;
   return openInlineEditor({root:document.getElementById('article'), toolbar:edit.closest('.article-tabs'),
-    trigger:personalLife ? document.querySelector('.section-edit') : edit, endpoint,
-    editor:(root, article) => editor(root, article, personalLife)});
+    trigger, endpoint, editor:(root, article) => editor(root, article, trigger)});
 }
 
 // Both public editors use the same version checks, sign-in, history and restore controls.

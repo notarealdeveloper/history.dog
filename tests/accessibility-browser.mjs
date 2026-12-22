@@ -29,7 +29,7 @@ async function inspect(enabled, change) {
     'Switch must be visible near the top');
   if ($('.wiki-head')) check($('.article-search input').offsetWidth >= 90, 'Switch squeezed out search');
   if (change) check(localStorage.getItem('history.dog.wiki.accessible') === String(enabled), 'Preference was not persisted');
-  const controls = [...document.querySelectorAll('button[data-article],.section-edit,.spot-open,.gallery-tag,button[data-edit]')]
+  const controls = [...document.querySelectorAll('button[data-article],.section-edit,.edit-life,.spot-open,.gallery-tag,button[data-edit]')]
     .filter(button => button.checkVisibility());
   if ($('.personal-gallery')) check(controls.includes($('.section-edit')) && controls.includes($('.spot-open')),
     'Missing section or photo edit control');

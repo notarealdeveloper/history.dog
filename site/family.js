@@ -453,7 +453,7 @@ const family = {
     "facts": {
       "Species": "Pig"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []
@@ -635,7 +635,7 @@ const family = {
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []
@@ -691,7 +691,7 @@ const family = {
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []
@@ -720,7 +720,7 @@ const family = {
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []
@@ -749,7 +749,7 @@ const family = {
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []
@@ -771,7 +771,7 @@ const family = {
     "facts": {
       "Species": "Dog"
     },
-    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "lead": "",
     "sections": {},
     "references": {
       "lead": []

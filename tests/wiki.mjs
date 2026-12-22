@@ -395,8 +395,7 @@ test('New entries can be edited and restored without reviving unlinked portraits
   const path = '/' + slug;
   const draft = await read(path);
   assert.deepEqual(draft.article, {kind:'animal', name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
-    portrait:[seed.unidentified.portrait[0],0,0,1], identified:[pasture],
-    lead:'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'});
+    portrait:[seed.unidentified.portrait[0],0,0,1], identified:[pasture], lead:''});
   draft.article.lead = 'Velvet grew up on a farm.';
   assert.equal((await request(path, draft)).status, 201);
   assert.equal((await request('/identify', {file:foal, slug})).status, 201);
@@ -818,7 +817,7 @@ test('Group uploads save one photograph and an ordered mix of existing and new s
     assert.equal(family[slug].kind, targets[i].kind ?? 'animal');
     assert.deepEqual(family[slug].portrait, [file.slice(0, -4),0,0,1]);
     if (targets[i].kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
-    else assert.ok(family[slug].lead.includes('whereabouts of [[Name]]'));
+    else assert.equal(family[slug].lead, '');
   }
 });
 
@@ -1105,7 +1104,7 @@ test('Helen and Ron can have their captions corrected independently of the share
       assert.equal((await save(invalid)).status, 400);
     const changes = {name:'Revised ' + article.name, role:'A family portrait.',
       captions:{...article.captions, [file]:'In the garden.'}};
-    const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog', facts:{Name:'Test'},
+    const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog',
       sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
     assert.equal((await request(path, {version, article:draft})).status, 201);
     assert.deepEqual((await read(path)).article, {...article, ...changes});
@@ -1115,6 +1114,49 @@ test('Helen and Ron can have their captions corrected independently of the share
     assert.deepEqual(latest.article, {...next, ...changes});
     assert.equal((await request(path, {version:latest.version, restore:version})).status, 201);
     assert.deepEqual((await read(path)).article, {...article, lead:next.lead});
+  }
+});
+
+test('Human facts survive a new edition and restore independently of the shared notice', async t => {
+  const {read, request, publish} = fixture(t);
+  const initial = await read('/helen');
+  const save = (version, facts) => request('/helen', {version, article:{...initial.article, facts}});
+  for (const invalid of [{Born:''}, {Born:'https://example.com'}, {constructor:'x'}, {Born:1900}])
+    assert.equal((await save(1, invalid)).status, 400);
+  const birth = {Born:'circa 1900', 'Birth time':'4 pm', Birthplace:'Waxhaw, NC'};
+  assert.equal((await save(1, birth)).status, 201);
+  const facts = {...birth, Died:'1980', 'Death time':'10 am', 'Place of death':birth.Birthplace, Occupation:'Writer'};
+  assert.equal((await save(2, facts)).status, 201);
+  publish('helen', {...initial.article, lead:'New notice.', facts:{Born:'1901', Residence:'London'}});
+  const latest = await read('/helen');
+  assert.deepEqual(latest.article.facts, {...facts, Residence:'London'});
+  assert.equal((await request('/helen', {version:latest.version, restore:2})).status, 201);
+  const restored = await read('/helen');
+  assert.deepEqual(restored.article.facts, birth);
+  assert.equal(restored.article.lead, 'New notice.');
+  assert.equal((await save(restored.version, {})).status, 201);
+  assert.deepEqual((await read('/helen')).article.facts, {});
+});
+
+test('New photo pages and earlier requests for information can save facts without an introduction', async t => {
+  const {read, request, deploy, publish} = fixture(t);
+  assert.equal(seed.caroline.lead, '');
+  const oldPrompt = 'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.';
+  publish('caroline', {...seed.caroline, lead:oldPrompt});
+  const {slug} = await (await request('/identify', {files:[foal], name:'Buddy Junior', kind:'dog'})).json();
+  for (const path of ['/' + slug, '/caroline']) {
+    const draft = await read(path);
+    draft.article.lead = '';
+    draft.article.facts.Birthplace = 'Waxhaw, NC';
+    assert.equal((await request(path, draft)).status, 201);
+    deploy();
+    const next = await read(path);
+    assert.deepEqual(next.article, draft.article);
+    next.article.lead = 'Raised on a farm.';
+    assert.equal((await request(path, next)).status, 201);
+    const clear = await read(path);
+    clear.article.lead = '';
+    assert.equal((await request(path, clear)).status, 400);
   }
 });
 

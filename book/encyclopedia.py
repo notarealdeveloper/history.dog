@@ -68,10 +68,16 @@ def resolve_family(templates, *, caption_names=None):
     return family
 
 
-def read_family(*, templates=False):
+def read_family(*, templates=False, printing=False):
     family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
     notice = (ROOT / "book/humans.txt").read_text(encoding="utf-8").strip()
+    # The interactive wiki supplies its own notice. Keep the approved print
+    # manuscript independent of prompts shown to contributors.
+    prompt = ("If anyone has any information on the history or whereabouts of [[Name]], "
+              "please use the Edit button to add the details to this page.")
     for person in family.values():
+        if not printing and person.get("lead") == prompt:
+            person["lead"] = ""
         if person.get("kind") == "human":
             person.update(lead=notice, facts={}, sections={}, references={"lead": []})
     identify(family)
@@ -80,7 +86,7 @@ def read_family(*, templates=False):
 
 def read_print_family():
     """Number the complete archive before choosing pages and resolving their text."""
-    templates = read_family(templates=True)
+    templates = read_family(templates=True, printing=True)
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     # A name on an archive photograph need not have a biography in the book.
     # In particular the final picture in Petie's gallery identifies Helen.
@@ -363,7 +369,7 @@ def web_article(dog, image, stories, following, family):
         return (f'<li id="cite-{numbers[key]}"><a href="{href}">'
                 f'{escape(story["title"])}</a>, <i>{escape(story["section"])}</i>.</li>')
 
-    lead = "" if dog.get("kind") == "human" else paragraphs("lead", dog["lead"])
+    lead = "" if dog.get("kind") == "human" or not dog["lead"] else paragraphs("lead", dog["lead"])
     if dog.get("kind") == "unidentified":
         # identify.js can recover a particular archive card via ?photo=.
         # The ordinary landing shows only the upload form and live arrivals.

@@ -32,9 +32,27 @@ function wikiCaption(subject, text = subject.role) {
   });
 }
 
+// Use the same flat keys for reading, editing and restoring earlier revisions.
+const lifeEvents = [
+  {label:'Born', id:'birth', keys:['Born', 'Birth time', 'Birthplace']},
+  {label:'Died', id:'death', keys:['Died', 'Death time', 'Place of death']}
+];
+
+function placeLifePanel(article, panel) {
+  const portrait = article.querySelector('figure#photograph') || article.querySelector('figure');
+  if (portrait) portrait.after(panel);
+  else article.prepend(panel);
+}
+
+// Older photo pages may still have the original request alongside real prose.
+function biographyLead(value) {
+  return value.replace('If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.', '').trim();
+}
+
 function wikiText(subject) {
-  if (subject.kind === 'human') return subject.name;
-  const text = [subject.summary, subject.role, ...Object.entries(subject.facts).flat(), subject.lead,
+  const facts = Object.entries(subject.facts).flat();
+  if (subject.kind === 'human') return [subject.name, ...facts].join(' ');
+  const text = [subject.summary, subject.role, ...facts, biographyLead(subject.lead),
     ...Object.entries(subject.sections).flat(), ...Object.values(subject.captions || {})].join(' ');
   return subject.name + ' ' + wikiCaption(subject, text);
 }
@@ -45,10 +63,14 @@ function describePortrait(root, caption) {
   root.querySelector('.portrait-card')?.setAttribute('aria-label', caption);
 }
 
-function biographyList({kind = 'russell', facts = {}}) {
-  if (kind === 'human') return document.getElementById('human-biographies');
-  if (kind === 'russell' || kind === 'dog' || facts.Species === 'Dog') return document.getElementById('biographies');
-  return document.getElementById('animal-biographies');
+function biographyKind({kind = 'russell', facts = {}}) {
+  if (kind === 'human') return 'human';
+  return kind === 'russell' || kind === 'dog' || /^dog$/i.test(facts.Species) ? 'dog' : 'animal';
+}
+
+function biographyList(subject) {
+  const kind = biographyKind(subject);
+  return document.getElementById(kind === 'dog' ? 'biographies' : kind + '-biographies');
 }
 
 function wikiNames(root) {
