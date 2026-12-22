@@ -223,7 +223,7 @@ assert lines[-3:] == ending
 assert lines[:2] == ["“Walk me home, Mickey?”", "“Sure, Pipes!”"]
 assert "Let’s take the long way." in lines[2]
 beach = unescape(re.sub("<[^>]+>", "", strips["in-a-fix"]))
-assert re.findall("“([^”]+)”", beach) == ["I’m fixed.", "Can you fix me?", "Fine."]
+assert re.findall("“([^”]+)”", beach) == ["Sorry baby, I’m fixed.", "Can you fix me?", "Fine."]
 assert beach.index("Fine.") < beach.index(ending[1]) < beach.index("Three beachgoers")
 assert beach.endswith(ending[2])
 layout = (ROOT / "build/the-long-way.html").read_text()
