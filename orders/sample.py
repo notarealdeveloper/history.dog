@@ -6,6 +6,7 @@ separate order-builder credential. Use the regular web form after activation.
 from pathlib import Path
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -43,7 +44,9 @@ with tempfile.TemporaryDirectory() as tmp:
                         file.seek(0)
                         send('upload',file,'/'+name)
                         break
-                    except (ConnectionError,TimeoutError):
+                    except (ConnectionError,TimeoutError,ssl.SSLError) as error:
+                        if isinstance(error, ssl.SSLCertVerificationError):
+                            raise
                         if attempt==2:
                             raise
                         time.sleep(2**attempt)
