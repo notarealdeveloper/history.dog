@@ -65,8 +65,10 @@ Use make wiki-preview and node tests/wiki-browser.mjs to edit
 a disposable local copy. Use make wiki-export for production backups.
 Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
 
-Outside the wiki the temporary Edit form accepts comments without sign-in. Use the Worker’s
-closesAt for the form and server. Store requests in the private inbox. Only
+The family papers, generation introductions and About page use the same
+direct editing and history controls. Store their public revisions separately
+from the legacy inbox. Keep the old suggestion endpoint until its closesAt
+deadline so existing forms can still finish. Only
 local submissions reviewed with a public notice may become GitHub issues.
 Identify reader suggestions as such and omit IPs and raw user agents.
 Never apply submissions automatically. Keep the review key outside Git.

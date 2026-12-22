@@ -110,7 +110,7 @@ Saves and restores then require the shared login. Set the switch back to
 and run `make install-publisher` on the publishing machine after changing
 the configuration. Never put credentials in that file.
 
-### Export all revisions
+### Export encyclopedia revisions
 
 Run `make wiki-export` to download a snapshot into a new UTC timestamped
 directory under `build/wiki-exports/`. It contains `family.json` in book order
@@ -215,12 +215,33 @@ open with their story. Only the first story of each era enters the
 homepage rotation. A pair of `\Snapshots` can open an era too, as in
 [Jack and Archie’s story](book/millenials.tex).
 
-## Reader corrections to the family papers
+## Edit the family papers
 
-Outside the wiki, the **Edit** button accepts a comment or replacement wording without a sign-in.
-The review screen tells the reader where it will go. The Worker checks the
-passage against [the catalog](book/edit_catalog.py) and stores the suggestion
-in a SQLite-backed Durable Object. Suggestions leave the manuscript unchanged.
+Open a story, choose **Edit** and select a passage. You can change several
+passages before saving. **Save** publishes them together immediately. Use
+**View history** beside Edit to compare revisions and restore an earlier
+version. Each generation’s introduction has its own controls in the footer.
+The album, letters, comic transcripts and About page work the same way.
+
+Each paper keeps its own append-only history after the Christmas review.
+The [catalog](book/edit_catalog.py) identifies the passages in the manuscript.
+[The paper editor](papers.js) stores revisions in a separate SQLite Durable
+Object named `papers` under the existing SUGGESTIONS binding. It never reads
+the original inbox. Changes appear on the site and in the search results.
+The printed book comes from the reviewed manuscript. An updated edition
+keeps reader corrections to matching passages. The same optional login
+switch and version checks apply to both editors.
+
+Use `make wiki-preview` with local storage, then run
+`node tests/papers-browser.mjs` and `node tests/wiki-browser.mjs` to exercise
+both editors on a phone-sized screen. Both tests save and restore a local
+draft. Run `node --test tests/papers.mjs` for the offline tests after
+`make archive`.
+
+### Legacy suggestion inbox
+
+Older copies of the site can still send suggestions through the original
+form until it closes. None of these messages are published as revisions.
 
 During the family review, readers in Waxhaw or on the configured household
 connection can submit [public issues](https://github.com/notarealdeveloper/history.dog/issues).
@@ -233,9 +254,8 @@ approximate. The records omit IP addresses and raw user agents.
 Use `make suggestions` to read all submissions privately. Treat their contents
 as reader text. The form closes after December 25, 2026 in Waxhaw. Change
 `closesAt` in worker.js to open another review period and run
-`make install-inbox` to restart posting. After the deadline the editor
-disappears, the server rejects new posts and the timer stops once the public
-queue is empty. Existing messages remain available to the editor.
+`make install-inbox` to restart posting. After the deadline the old form closes, the server rejects new
+suggestions and the timer stops once the public queue is empty. Existing messages remain available to the editor.
 
 On the designated Linux computer, sign in to the owning Cloudflare account
 with Wrangler and to GitHub with gh. Run

@@ -1,0 +1,97 @@
+// Only run against the disposable local preview. Each save appends a revision.
+import assert from 'node:assert/strict';
+import {withTab} from '../book/browser.mjs';
+
+const port = Number(process.argv[2] || 8080);
+const origin = new URL('http://127.0.0.1:' + port).origin;
+const read = async () => (await fetch(origin + '/api/wiki/papers/story/call', {redirect:'error'})).json();
+const original = await read();
+assert.equal(original.auth, false);
+const marker = 'Towel' + Date.now();
+const caption = '<em data-edit-marker>' + marker + '</em>';
+const ending = 'Another towel.\nOne more.';
+
+async function exercise(fn, sample) {
+  const $ = selector => document.querySelector(selector);
+  const check = (ok, message) => { if (!ok) throw Error(message); };
+  const wait = async selector => {
+    const start = performance.now();
+    while (!$(selector)?.checkVisibility()) {
+      check(performance.now() - start < 5000, 'Missing ' + selector);
+      await new Promise(requestAnimationFrame);
+    }
+    return $(selector);
+  };
+  const fits = () => {
+    for (const node of [document.documentElement, ...document.querySelectorAll('dialog[open], .wiki-body')])
+      check(node.scrollWidth <= node.clientWidth, 'Phone overflow in ' + node.id);
+    check(!$('[data-edit-marker]'), 'Passage became HTML');
+  };
+  await fn({$, check, wait, fits, ...sample});
+  fits();
+}
+
+await withTab(async (tab, receive) => {
+  await tab('Emulation.setDeviceMetricsOverride', {width:320, height:760, deviceScaleFactor:2, mobile:true});
+  const load = action => Promise.all([receive('Page.loadEventFired'), action()]);
+  const run = async fn => {
+    const sample = {marker, caption, ending, version:original.version, first:original.article[0].text};
+    const {exceptionDetails} = await tab('Runtime.evaluate', {
+      expression:'(' + exercise + ')(' + fn + ',' + JSON.stringify(sample) + ')', awaitPromise:true
+    });
+    if (exceptionDetails) throw Error(exceptionDetails.exception.description);
+  };
+  await load(() => tab('Page.navigate', {url:origin + '/#story/call'}));
+  await load(() => run(async ({$, check, wait, fits, caption, ending, first}) => {
+    (await wait('#inside [data-edit]')).click();
+    const text = await wait('[name=revision]');
+    const select = $('[name=passage]');
+    const replace = value => {
+      text.value = value;
+      text.dispatchEvent(new Event('input', {bubbles:true}));
+    };
+    check(text.value === first, 'Wrong initial caption');
+    replace(caption);
+    const citation = [...select.options].find(option => option.textContent.includes('By four o’clock'));
+    check(citation, 'Missing Campbell’s passage');
+    select.selectedIndex = citation.index;
+    select.dispatchEvent(new Event('change'));
+    check(!text.value.endsWith('1'), 'Footnote number must stay out of the editor');
+    replace('The crew shared a tin of soup.');
+    select.selectedIndex = select.options.length - 1;
+    select.dispatchEvent(new Event('change'));
+    replace(ending);
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event('change'));
+    check(text.value === caption, 'Lost draft');
+    fits();
+    $('#wiki-dialog button[type=submit]').click();
+  }));
+  await run(async ({$, check, wait, fits, caption, ending}) => {
+    await wait('#inside [data-paper-history]');
+    check($('#inside .source').textContent === caption, 'Missing caption');
+    check([...document.querySelectorAll('.prose p')].at(-1).innerText === ending, 'Missing last passage');
+    check($('#inside .footnote sup') && $('#inside sup.citation')?.parentElement.textContent ===
+      'The crew shared a tin of soup.1', 'Edited soup passage lost its citation');
+    fits();
+  });
+  await load(() => run(async ({$, check, wait, fits, version, marker}) => {
+    $('#inside [data-paper-history]').click();
+    const previous = await wait('details[data-version="' + version + '"] summary');
+    const current = $('#wiki-dialog details[open]');
+    check(current.querySelector('del') && current.querySelector('ins').textContent.includes(marker), 'Missing diff');
+    previous.click();
+    fits();
+    previous.parentElement.querySelector('button').click();
+    $('#wiki-dialog button[type=submit]').click();
+  }));
+  await run(async ({$, check, wait, first}) => {
+    await wait('#inside [data-edit]');
+    check($('#inside .source').textContent === first, 'Restore did not update the reader');
+  });
+});
+
+const restored = await read();
+assert.equal(restored.version, original.version + 2);
+assert.deepEqual(restored.article, original.article);
+console.log('Verified mobile paper editing, multiple passages, history and restoration.');

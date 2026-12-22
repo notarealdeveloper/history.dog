@@ -20,7 +20,7 @@ if (edit && history) {
   document.addEventListener('wiki-ready', enable);
 }
 
-function add(parent, tag, text = '') {
+export function add(parent, tag, text = '') {
   const node = document.createElement(tag);
   node.textContent = text;
   parent.append(node);
@@ -135,7 +135,7 @@ function fields(article = {}) {
   return result;
 }
 
-function changes(parent, before, after) {
+function changes(parent, before, after, fields) {
   const old = fields(before), current = fields(after);
   for (const label of new Set([...old.keys(), ...current.keys()])) {
     if (old.get(label) === current.get(label)) continue;
@@ -145,8 +145,13 @@ function changes(parent, before, after) {
   }
 }
 
-async function openWiki(showHistory, personalLife = false) {
-  const endpoint = '/api/wiki/' + edit.dataset.article;
+function openWiki(showHistory, personalLife = false) {
+  return openRevisionDialog({endpoint:'/api/wiki/' + edit.dataset.article,
+    heading:document.querySelector('h1').textContent, showHistory, editor, fields, personalLife});
+}
+
+// Both public editors use the same version checks, sign-in, history and restore controls.
+export async function openRevisionDialog({endpoint, heading, showHistory, editor, fields, personalLife = false, onSaved}) {
   const dialog = add(document.body, 'dialog');
   dialog.id = 'wiki-dialog';
   dialog.setAttribute('aria-labelledby', 'wiki-title');
@@ -163,7 +168,7 @@ async function openWiki(showHistory, personalLife = false) {
   const find = selector => dialog.querySelector(selector);
   const form = find('form'), body = find('.wiki-body'), status = find('[role=status]');
   const title = find('h2'), save = find('[type=submit]'), cancel = find('.wiki-actions [type=button]');
-  title.textContent = (showHistory ? 'Revision history' : 'Edit') + ' · ' + document.querySelector('h1').textContent;
+  title.textContent = (showHistory ? 'Revision history' : 'Edit') + ' · ' + heading;
   let dirty = false;
   form.oninput = event => { if (!showHistory && !['username','password'].includes(event.target.name)) dirty = true; };
   const canClose = () => !body.inert && (!dirty || confirm('Discard your unsaved changes?'));
@@ -206,6 +211,7 @@ async function openWiki(showHistory, personalLife = false) {
         body.inert = true;
         await request('', {method:'POST', headers, body:data});
         dirty = false;
+        onSaved?.();
         location.reload();
       } catch (error) {
         body.inert = save.disabled = false;
@@ -213,7 +219,7 @@ async function openWiki(showHistory, personalLife = false) {
         if (error.status === 409) {
           save.hidden = true;
           add(status, 'br');
-          const link = add(status, 'a', 'Open the latest article in a new tab');
+          const link = add(status, 'a', 'Open the latest version in a new tab');
           link.href = location.href;
           link.target = '_blank';
           link.rel = 'noopener';
@@ -242,11 +248,11 @@ async function openWiki(showHistory, personalLife = false) {
         add(body, 'p', 'Restore revision #' + item.version + ' as a new public revision? All later revisions will remain in the history.');
         save.textContent = 'Restore revision';
         publish({auth:page.auth, version:head}, () => ({restore:item.version}));
-        changes(body, undefined, item.article);
+        changes(body, undefined, item.article, fields);
         body.scrollTop = 0;
         cancel.focus();
       });
-      changes(details, items[index + 1]?.article, item.article);
+      changes(details, items[index + 1]?.article, item.article, fields);
       details.open = item.version === head;
     });
     if (next != null) {

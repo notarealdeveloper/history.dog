@@ -10,7 +10,7 @@ site = ROOT / 'site'
 
 
 def text(markup):
-    markup = re.sub(r'<sup>.*?</sup>', '', markup)
+    markup = re.sub(r'<sup(?: [^>]*)?>.*?</sup>', '', markup)
     return unescape(re.sub('<[^>]*>', '', markup.replace('<br>', '\n'))).strip()
 
 

@@ -24,6 +24,9 @@ check: web-book
 	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki | \
 		python3 -c 'import json,sys; assert list(json.load(sys.stdin)["family"]) == list(json.load(open("book/family.json")))'
 	@echo "Verified live encyclopedia article order"
+	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki/papers/story/call/history | \
+		python3 -c 'import json,sys; h=json.load(sys.stdin); assert h["version"] == h["items"][0]["version"] >= 1'
+	@echo "Verified live family papers history"
 
 .PHONY: db
 db:
@@ -55,11 +58,12 @@ test: book-pdf
 	python3 -B book/check.py
 	node --check site/archive.js
 	node --check site/wiki.js
+	node --check site/edit.js
 	node --check site/wiki-edit.js
 	node --check site/wiki-read.js
 	node --check site/family.js
 	node --check site/stories.js
-	node --test tests/edits.mjs tests/wiki.mjs
+	node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs
 
 .PHONY: web-book edition print
 web-book:

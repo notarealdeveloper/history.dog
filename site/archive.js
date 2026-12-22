@@ -60,7 +60,7 @@ function select(index,write=true,up=false){
  $('#title').classList.toggle('long',title(current).length>17);
  for(const k of ['category','date','place','summary'])$('#'+k).textContent=it[k]||'';
  $('.facts').hidden=!it.date;
- $('.facts').classList.toggle('lifespan',it.date===petieDates);
+ $('.facts').classList.toggle('lifespan',it.id==='petie');
  $('#read-label').textContent=it.action||'Read the story';
  $('#edit-hero').dataset.edit='hero/'+it.id;
  $('#which').textContent=('0'+(current+1)).slice(-2);
@@ -213,6 +213,8 @@ function openPanel(kind,id){
  }
  info.classList.toggle('paper-reader',kind==='story' && id!=='comics');
  inside.innerHTML=content;
+ inside.dataset.page=kind==='story'?'story/'+id:kind;
+ inside.querySelector('[data-edit]')?.insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
  wikiNames(inside);
  if(!info.open)info.showModal();
  info.scrollTop=0;
@@ -322,7 +324,7 @@ $('.view-area').onclick=e=>{if(e.target===$('.view-area'))viewer.close()};
 $('#prev-big').onclick=$('#prev').onclick=()=>select(current-1,true,true);
 $('#next-big').onclick=$('#next').onclick=()=>select(current+1,true,true);
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.altKey||e.metaKey||e.ctrlKey||$('#wiki-dialog[open]'))return;
  if(info.open){if(e.target.id==='query'&&e.key==='Enter')$('#results .result')?.click();return}
  if($('.zoomed')&&viewer.open)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))}
@@ -338,6 +340,7 @@ for(const el of [$('#display'),$('.view-area')]){
  },{passive:true});
  el.addEventListener('click',e=>{if(skip){e.preventDefault();e.stopPropagation()}},true);
 }
+$('#edit-hero').insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
 select(0,false);
 route();
 readWiki(() => { if ($('#query')) runSearch(); });

@@ -1,5 +1,6 @@
 import {authEnabled, Encyclopedia} from './encyclopedia.js';
 export {Encyclopedia};
+import {Papers} from './papers.js';
 import {proposal} from './site/edit-request.js';
 
 const origin = 'https://history.dog';
@@ -42,15 +43,17 @@ async function wiki(request, url, env) {
   const {pathname, origin:site} = url;
   if (site !== origin && !['127.0.0.1', 'localhost'].includes(url.hostname)) return reply(403, {});
   const authorization = request.headers.get('Authorization');
-  const book = env.WIKI.getByName('family');
+  const papers = pathname === '/api/wiki/papers' || pathname.startsWith('/api/wiki/papers/');
+  const book = papers ? env.SUGGESTIONS.getByName('papers') : env.WIKI.getByName('family');
   if (request.method === 'GET') {
     if (pathname === '/api/wiki/export.json' &&
         (!env.WIKI_EXPORT_KEY || authorization !== 'Bearer ' + env.WIKI_EXPORT_KEY))
       return reply(403, {error:'Export key required.'});
     return book.fetch(url.href);
   }
-  if (request.method !== 'POST' || !/^\/api\/wiki\/[a-z-]+$/.test(pathname)) return reply(405, {});
-  if (request.headers.get('Origin') !== site) return reply(403, {error:'Save from the article page.'});
+  const editable = papers ? /^\/api\/wiki\/papers\/(?:about|(?:story|hero)\/[a-z-]+)$/ : /^\/api\/wiki\/[a-z-]+$/;
+  if (request.method !== 'POST' || !editable.test(pathname)) return reply(405, {});
+  if (request.headers.get('Origin') !== site) return reply(403, {error:'Save from the page you are editing.'});
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || ''))
     return reply(415, {error:'Send JSON.'});
   const {success} = await env.WIKI_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'local'});
@@ -60,19 +63,22 @@ async function wiki(request, url, env) {
        authorization !== 'Basic ' + btoa(env.WIKI_USERNAME + ':' + env.WIKI_PASSWORD)))
     return reply(401, {error:'Check the editing username and password.'});
   const input = await readInput(request, 65536).catch(() => null);
-  if (!input || typeof input !== 'object') return reply(400, {error:'Check the length and format of the article.'});
+  if (!input || typeof input !== 'object') return reply(400, {error:'Check the length and format of the revision.'});
   return book.fetch(url.href, {method:'POST', body:JSON.stringify(input)});
 }
 
-// A single object owns the archive inbox. Only the Worker can call its methods.
+// Use separate Durable Object instances for private suggestions and public papers.
+// The named inbox and its existing records remain available to the relay.
 export class Suggestions {
-  constructor(ctx) {
+  constructor(ctx, env) {
+    this.papers = new Papers(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, record TEXT, public INTEGER, issue INTEGER)');
   }
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path === '/api/wiki/papers' || path.startsWith('/api/wiki/papers/')) return this.papers.fetch(request);
     if (path === '/save') {
       const record = await request.json();
       this.sql.exec('INSERT INTO edits(id,record,public) VALUES (?,?,?)',

@@ -1,0 +1,28 @@
+@import url("wiki-edit.css");
+
+html:not(.edits-open) [data-edit],html:not(.edits-open) [data-paper-history]{display:none}
+html:not(.edits-open) .story-controls:has(>[data-edit]):not(:has(a,[data-copy])){display:none}
+footer{flex-wrap:wrap}
+footer button{white-space:nowrap}
+footer [data-paper-history]{margin-left:0}
+#summary,#inside,#comic-shelf .comic-introduction,.facts{overflow-wrap:anywhere}
+.facts.lifespan #place{min-width:0;flex:1 1 70%}
+#wiki-dialog{
+  --text:var(--ink);--link:var(--accent);--surface:#fffdf7;--border:var(--line);
+  --soft:var(--line);--pale:var(--paper);--muted:var(--quiet);font-family:"DM Sans",Arial,sans-serif;
+  box-shadow:0 15px 70px #18100944
+}
+#wiki-dialog h2{font:1.45rem/1.22 var(--title);color:#143b32;white-space:normal}
+#wiki-dialog summary{list-style:none;cursor:pointer}
+#wiki-dialog [type=submit]{background:#143b32}
+#wiki-dialog [type=submit]:hover{background:#24574b}
+#wiki-dialog select{
+  display:block;width:100%;border:1px solid var(--line);border-radius:2px;padding:.6rem;
+  background:var(--surface);color:var(--ink);margin-top:.25rem;font:1rem/1.5 "DM Sans",sans-serif;
+  text-overflow:ellipsis
+}
+#wiki-dialog textarea{font:1rem/1.6 var(--body);min-height:min(12rem,32dvh)}
+@media(max-width:520px){
+  footer button{margin-inline:0}
+  footer span:first-child{width:100%}
+}
