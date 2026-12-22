@@ -38,7 +38,7 @@ export async function orderRoute(request,env) {
 function receipt(o) {
   const {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires}=o;
   const base=privatePath+token+'/';
-  return {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires,
+  return {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires,mode:o.mode,
     files:pages?Object.fromEntries(files.slice(0,3).map(k=>[k,base+k+'.pdf'])):undefined,
     totalCents:o.quote?.totalCents,delivery:o.delivery||o.quote?.delivery,production:o.production};
 }

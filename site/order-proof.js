@@ -22,8 +22,10 @@ function receipt(order,catalog) {
   $('#receipt').replaceChildren(text('strong',config.quantity+(config.quantity===1?' copy':' copies')+
     (order.pages?' · '+order.pages+' pages':'')),text('p',format(config)));
   if(Number.isFinite(totalCents)) {
+    const sandbox=(order.mode ?? catalog.mode)==='sandbox';
+    if(sandbox) $('#receipt').append(text('strong','Test order · No charge or shipment'));
     const label=order.status==='refunded'?'Refunded':order.status==='checkout'?'Total':'Paid';
-    $('#receipt').append(text('p',label+' '+money(totalCents)));
+    $('#receipt').append(text('p',(sandbox?'Simulated total':label)+' '+money(totalCents)));
   }
   if(delivery && order.production!=='DELIVERED') $('#receipt').append(text('p','Estimated delivery '+delivery));
   for(const record of tracking || []){

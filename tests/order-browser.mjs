@@ -209,12 +209,13 @@ try {
       await wait('#payment-error');
     });
     assert.deepEqual(posts.at(-1).input,{});
-    Object.assign(order,{status:'shipped',tracking:[{id:'TEST',url:'https://example.test/track'}],
+    Object.assign(order,{mode:'sandbox',status:'shipped',tracking:[{id:'TEST',url:'https://example.test/track'}],
       totalCents:3069,delivery:'January 8'});
     await visit('?test=sent#order='+token);
     await run(async ({$,check,wait})=>{
       await wait('#receipt a');
       check($('#receipt').textContent.includes('$30.69') && $('#receipt').textContent.includes('January 8'),'Receipt details');
+      check($('#receipt').textContent.includes('No charge or shipment'),'Missing test order notice');
       check($('#receipt a').href==='https://example.test/track','Tracking link');
       check($('#shipping').hidden && $('#resume').hidden,'Paid orders cannot check out again');
       check($('#page').src.endsWith('/page/cover'),'Cover not shown');
