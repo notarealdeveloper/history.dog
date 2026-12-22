@@ -333,11 +333,17 @@ function finishGallery(article, gallery, slug, dog) {
   if (gallery?.querySelector('[data-linked-photo]')) import('./identify.js');
 }
 
+// The book uses the local manuscript. On the website keep descriptions for
+// screen readers and the original photo tags, without a caption below the image.
+function hideHumanCaptions() {
+  for (const caption of document.querySelectorAll('article figcaption')) caption.hidden = true;
+}
+
 function renderArticle(slug, dog) {
   document.title = dog.name + ' — ' + document.querySelector('.wordmark').textContent.trim();
   document.querySelector('#article h1').textContent = dog.name;
   document.querySelector('.wiki-summary')?.remove();
-  if (dog.summary) {
+  if (dog.kind !== 'human' && dog.summary) {
     const summary = node('p', wikiCaption(dog, dog.summary));
     summary.className = 'wiki-summary';
     document.querySelector('.byline').after(summary);
@@ -352,7 +358,9 @@ function renderArticle(slug, dog) {
       notice.className = 'human-notice';
       document.querySelector('#article h1').before(notice);
     }
-    return finishGallery(article, gallery, slug, dog);
+    finishGallery(article, gallery, slug, dog);
+    hideHumanCaptions();
+    return;
   }
   const box = document.querySelector('.infobox');
   if (box) {
@@ -438,6 +446,8 @@ const editButton = document.querySelector('button[data-article]');
 const isEntry = editButton?.dataset.article === 'entry';
 const uploadPanel = document.getElementById('upload-photos');
 if (!uploadPanel && location.protocol !== 'file:') {
+  // Hide the bundled captions before waiting for the editable wiki.
+  if (family[editButton?.dataset.article]?.kind === 'human') hideHumanCaptions();
   const add = node('a', 'Add photos');
   add.className = 'add-photos';
   add.href = 'unidentified.html#upload-photos';

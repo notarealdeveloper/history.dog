@@ -134,11 +134,12 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/helen');
   await run(async ({$, wait, check, fits}) => {
     (await wait('[data-article]')).click();
-    await wait('[name=role]');
-    check($('#photograph a[href="petie.html"]') && $('#article > p:first-child').textContent.includes('allied breeds and species'),
-      'Missing human photograph caption or shared notice');
-    check(!$('#wiki-dialog [name=alt]') && $('#photograph img').alt === $('#photograph figcaption').textContent, 'Check human caption');
-    check($('[name=summary]').value === '', 'An unwritten human summary should be blank');
+    await wait('[name=name]');
+    check($('#article > p:first-child').textContent.includes('allied breeds and species'), 'Missing shared notice');
+    check(!$('article figcaption:not([hidden])') && $('#photograph img').alt.includes('Petie'),
+      'Human photos should keep image descriptions without visible captions');
+    check(!$('#wiki-dialog textarea') && $('.wiki-turns button') && $('#photograph .photo-names a'),
+      'Human editor should keep names and rotations without captions');
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
     check(getComputedStyle($('#article > p:first-child')).fontStyle==='italic', 'Human notice should be italic');
     check(location.pathname==='/wiki/unidentified-human-1', 'Old link did not resolve to the new name');
@@ -155,6 +156,7 @@ await withTab(async (tab, receive) => {
       const revision = await (await fetch('/api/wiki/' + edit.dataset.article)).json();
       const label = 'Unidentified Human #2';
       revision.article.name = label + suffix;
+      revision.article.summary = 'Old photograph';
       let saved;
       window.fetch = async (_, options) => {
         if (options.method !== 'POST') return Response.json(revision);
@@ -164,10 +166,13 @@ await withTab(async (tab, receive) => {
       edit.click();
       const input = await wait('[name=name]');
       check(input.value === suffix, 'Only a real name should appear as editable text');
-      fill($('[name=summary]'), 'A visitor.');
+      check(!$('[name=summary]') && !$('[name=role]') && !$('[name=caption]'), 'Human caption fields still present');
+      button('Rotate right');
       button('Save');
       await wait('#wiki-dialog [type=submit]:enabled');
-      check(saved.name === revision.article.name && saved.summary === 'A visitor.', 'Saving a summary changed the stored name');
+      check(saved.name === revision.article.name && saved.summary === revision.article.summary &&
+        saved.role === revision.article.role && JSON.stringify(saved.captions) === JSON.stringify(revision.article.captions),
+        'Rotating a human photograph changed the stored name or descriptions');
       if (suffix) {
         fill(input, 'Another Reader');
         button('Save');
@@ -186,7 +191,7 @@ await withTab(async (tab, receive) => {
     check(input.matches(':placeholder-shown') && input.placeholder === 'Unidentified Human #2' && !input.required,
       'Numbered sitter should have an empty Name field with a hint');
     check(getComputedStyle(input, '::placeholder').color !== getComputedStyle(input).color, 'Name hint needs a distinct color');
-    check($('[name=role]').value.includes('[[Name]]'), 'Self reference lost');
+    check(!$('[name=role]'), 'Human caption editor should be absent');
     check($('.wiki-photo img').alt === 'Unidentified Human #2 on the couch.', 'Missing default name in preview');
   });
   await tab('Input.insertText', {text:'A. Reader'});
@@ -198,7 +203,8 @@ await withTab(async (tab, receive) => {
   await run(async ({$, check, wait}) => {
     await wait('.history');
     check(location.pathname==='/wiki/a-reader' && $('h1').textContent==='A. Reader', 'URL must follow the new name');
-    check($('#photograph figcaption').textContent==='A. Reader on the couch.', 'Stale self reference');
+    check($('#photograph img').alt==='A. Reader on the couch.' && !$('article figcaption:not([hidden])'),
+      'The image description should follow a rename without showing a caption');
     $('[data-article]').click();
     const input = await wait('[name=name]');
     check(input.value === 'A. Reader' && input.required && !input.placeholder, 'A real name must stay editable after rename');
@@ -206,7 +212,8 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/unidentified-pig-1');
   await run(async ({$, check, wait}) => {
     await wait('.history');
-    check($('figcaption a[href="a-reader"]')?.textContent==='A. Reader', 'Reference to the renamed human is stale');
+    check($('figcaption a[href="a-reader"]')?.textContent==='A. Reader' &&
+      $('figcaption a[href="a-reader"]').checkVisibility(), 'Animal caption reference to the renamed human is missing');
     check(!$('article').innerText.includes('[['), 'Published a raw caption token');
     $('[data-article]').click();
     const input = await wait('[name=name]');

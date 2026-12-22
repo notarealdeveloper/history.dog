@@ -27,7 +27,7 @@ async function inspect() {
     if (expected.length!==cards.length) throw Error('Missing or duplicated card');
     expected.forEach(([key,subject],i)=>{
       const card=cards[i];
-      const summary=subject.summary || (subject.kind?'':family[key].role);
+      const summary=section===people ? '' : subject.summary || (subject.kind?'':family[key].role);
       if (card.getAttribute('href')!=='wiki/'+wikiHref(key) ||
           card.querySelector('strong').textContent!==subject.name ||
           card.querySelector('small').textContent!==summary ||

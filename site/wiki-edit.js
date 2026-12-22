@@ -101,8 +101,9 @@ export function openPhotoEditor(file, label) {
 function editor(body, article) {
   const album = document.querySelector('article .snapshot-album');
   const subject = family[edit.dataset.article];
-  add(body, 'p', 'Save publishes your changes immediately. To rename this article, edit the Name field. ' +
-    'Leave [[Name]] in the text so it follows the new name.');
+  const human = article.kind === 'human';
+  add(body, 'p', 'Save publishes your changes immediately. To rename this article, edit the Name field.' +
+    (human ? '' : ' Leave [[Name]] in the text so it follows the new name.'));
   const name = field(body, 'name', 'Name', article.name, 160);
   // Numbered references survive renames. Match only this sitter's own label.
   const label = 'Unidentified ' + article.reference;
@@ -120,12 +121,15 @@ function editor(body, article) {
     }
   }
   const draftName = () => keepOriginal ? article.name : name.value.trim() || name.placeholder;
-  const summary = preview(field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2));
-  summary.required = false;
-  summary.placeholder = 'Shown in the family index and search results';
-  add(body, 'p', 'In captions, type a full name to link to another article. A reference such as [[Human #1]] ' +
-    'keeps the link and updates the name when that article is renamed.' +
-    (album ? '' : ' Leave a blank line between paragraphs.'));
+  let summary;
+  if (!human) {
+    summary = preview(field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2));
+    summary.required = false;
+    summary.placeholder = 'Shown in the family index and search results';
+    add(body, 'p', 'In captions, type a full name to link to another article. A reference such as [[Human #1]] ' +
+      'keeps the link and updates the name when that article is renamed.' +
+      (album ? '' : ' Leave a blank line between paragraphs.'));
+  }
 
   // The input keeps the editable template, including when only Name changes.
   // Preview and alt text follow the proposed name without changing the draft.
@@ -148,13 +152,19 @@ function editor(body, article) {
   function photoField(file, key, label, value) {
     shown.add(file);
     const {photo, info} = photoRow(body, article, file, label);
+    if (human) {
+      const describe = () => { photo.alt = wikiCaption({...article, name:draftName()}, value); };
+      describe();
+      name.addEventListener('input', describe);
+      return;
+    }
     return preview(field(info, key, label, value, 500, 2), photo);
   }
   // A signed infobox portrait is a crop from the manuscript, not an album photo.
   const file = subject ? album && subject.portrait && subject.portrait[0] + '.webp'
                        : linkedPhoto(article) || article.identified?.[0];
   const role = file ? photoField(file, 'role', 'Main photograph', article.role)
-                    : preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
+                    : !human && preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
 
   function rows(title, entries, section) {
     add(body, 'h3', title);
@@ -195,7 +205,6 @@ function editor(body, article) {
     };
   }
 
-  const human = article.kind === 'human';
   const facts = human ? null : rows('Facts', article.facts, false);
   const lead = human ? null : preview(field(body, 'lead', 'Introduction', article.lead, 12000, 5));
   const sections = human ? null : rows('Sections', article.sections, true);
@@ -215,14 +224,17 @@ function editor(body, article) {
     add(info, 'strong', label);
   });
   return () => {
-    const draft = {...article, name:draftName(), summary:summary.value.trim(), role:role.value.trim()};
+    // A human rename or rotation must preserve the stored photo descriptions.
+    const draft = {...article, name:draftName()};
     delete draft.rotations;
     if (!human) {
+      draft.summary = summary.value.trim();
+      draft.role = role.value.trim();
       const references = Object.create(null);
       references.lead = article.references.lead;
       Object.assign(draft, {lead:lead.value.trim(), facts:facts(), sections:sections(references), references});
+      if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
     }
-    if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
     if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
       throw Error('Please shorten the article to less than 48 KiB.');
     const rotations = rotationChanges(body);
