@@ -75,11 +75,13 @@ actual storage. Pausing checkout still allows previews.
    Write. Allow Zone Read for domain lookup and Workers Routes Write for
    route management on history.dog. Keep billing access separate.
 2. Pause checkouts and drain the render queue. Stop the local fallback
-   publisher with `make stop-publisher` if installed. Update any automatic
-   release job to install the same SDK, run the generator and deploy the
-   full image from a Docker-capable runner. The default Worker-only release
-   lacks the paid bindings. Preserve this migration and bucket on every
-   subsequent deploy so existing receipts remain usable.
+   publisher with `make stop-publisher` if installed. Set the GitHub Actions
+   repository variable `HISTORY_DOG_PRESS` to `cloud` before switching.
+   The workflow then requires a Docker-capable release and deploys the
+   full image when GitHub deployment credentials are present. If using
+   local Wrangler login alone, publish with `make cloud-deploy` each time.
+   Keep these bindings on every subsequent deploy. Running the base
+   `make deploy` would remove the paid bindings.
 3. Run the local build steps above for the release commit. Check that the
    generated file keeps the intended ordering mode. From a signed-in shell
    run the following, skipping bucket creation if it already exists.
@@ -87,7 +89,7 @@ actual storage. Pausing checkout still allows previews.
 ```sh
 export CLOUDFLARE_AUTH_PROFILE=history-dog
 npx --yes wrangler@4.176.0 r2 bucket create history-dog-private
-npx --yes wrangler@4.176.0 deploy --config wrangler.cloud.jsonc
+make cloud-deploy
 make check
 ```
 

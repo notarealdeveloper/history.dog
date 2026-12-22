@@ -148,13 +148,19 @@ test-orders: book-pdf $(PDF_PYTHON) test-worker
 	$(PDF_PYTHON) -B tests/custom.py
 	node tests/order-browser.mjs
 
-.PHONY: sample-proof cloud-preview
+.PHONY: sample-proof cloud-preview cloud-config cloud-deploy
 sample-proof: archive
 	@test -n "$$CONFIG" || { echo "Pass CONFIG=examples/luna.json"; exit 1; }
 	docker build -t history-dog-printer:proof .
 	python3 -B orders/sample.py "$$CONFIG"
 
-cloud-preview: archive web-book
+cloud-config: archive web-book
 	npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @cloudflare/containers@0.3.7
 	python3 -B orders/cloud.py
+
+
+cloud-deploy: cloud-config
+	$(WRANGLER) deploy --config wrangler.cloud.jsonc
+
+cloud-preview: cloud-config
 	$(WRANGLER) dev --local --config wrangler.cloud.jsonc --ip 127.0.0.1 --port $(PORT) --infer-origin-from-routes=false
