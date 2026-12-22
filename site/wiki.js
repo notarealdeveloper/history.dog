@@ -124,6 +124,20 @@ function namePart(slug, subject, token, lead = false) {
   return lead && text === subject.name ? node('b', text) : text;
 }
 
+function renderCaption(caption, raw, appendText = text => caption.append(text)) {
+  caption.replaceChildren();
+  for (const {text, href} of captionParts(raw)) {
+    if (!href) {
+      appendText(text);
+      continue;
+    }
+    const link = node('a', text);
+    link.href = href;
+    link.rel = 'nofollow ugc noreferrer';
+    caption.append(link);
+  }
+}
+
 function renderCaptions(slug, dog) {
   const names = new Map();
   for (const [key, subject] of Object.entries(encyclopedia)) {
@@ -143,15 +157,16 @@ function renderCaptions(slug, dog) {
     else if (figure.dataset.linkedPhoto && figure.dataset.linkedPhoto !== originalPhoto(dog))
       raw = sharedCaption(figure.dataset.linkedPhoto);
     const caption = figure.querySelector('figcaption');
-    caption.replaceChildren();
-    for (const [i, part] of raw.split(matcher).entries()) {
-      if (i % 2 === 0) caption.append(part);
-      else if (part.startsWith('[[')) caption.append(namePart(slug, dog, part));
-      else {
-        const key = names.get(part.toLowerCase());
-        caption.append(key && key !== slug ? articleLink(key, part) : part);
+    renderCaption(caption, raw, text => {
+      for (const [i, part] of text.split(matcher).entries()) {
+        if (i % 2 === 0) caption.append(part);
+        else if (part.startsWith('[[')) caption.append(namePart(slug, dog, part));
+        else {
+          const key = names.get(part.toLowerCase());
+          caption.append(key && key !== slug ? articleLink(key, part) : part);
+        }
       }
-    }
+    });
     describePortrait(figure, caption.textContent);
   }
 }
@@ -160,9 +175,11 @@ function identifiedFigure(file, caption) {
   const figure = node('figure'), image = node('img'), link = node('a');
   link.href = image.src = photoURL(file);
   image.loading = 'lazy';
-  image.alt = caption;
+  const label = node('figcaption');
+  renderCaption(label, caption);
+  image.alt = label.textContent;
   link.append(image);
-  figure.append(link, node('figcaption', caption));
+  figure.append(link, label);
   return figure;
 }
 
@@ -285,7 +302,8 @@ function displayUploads() {
     if (group) figure.dataset.groupPhoto = file;
     else delete figure.dataset.groupPhoto;
     const title = group && (group.complete ? groupNames(file).join(', ') : 'Unidentified group');
-    caption.textContent = [title, sharedCaption(file)].filter(Boolean).join(' · ');
+    renderCaption(caption, sharedCaption(file));
+    if (title) caption.prepend(title + (caption.textContent ? ' · ' : ''));
     caption.hidden = !caption.textContent;
     figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
   }
@@ -530,9 +548,9 @@ function renderArticle(slug, dog) {
   if (box) {
     box.setAttribute('aria-label', dog.name);
     box.querySelector('strong').textContent = dog.name;
-    const caption = wikiCaption(dog);
-    box.querySelector('div').textContent = caption;
-    describePortrait(box, caption);
+    const caption = box.querySelector('div');
+    renderCaption(caption, dog.role, text => caption.append(wikiCaption(dog, text)));
+    describePortrait(box, caption.textContent);
   }
   const quotations = article.querySelectorAll('blockquote');
   const album = article.querySelector('.snapshot-album');

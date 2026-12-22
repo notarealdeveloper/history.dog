@@ -24,7 +24,10 @@ function wikiReference(subject, key) {
   });
 }
 
+let captionParts = text => [{text}];
+
 function wikiCaption(subject, text = subject.role) {
+  if (text.includes('://')) text = captionParts(text).map(part => part.text).join('');
   return text.replace(/\[\[([^\[\]]+)\]\]/g, (literal, key) => {
     if (key.trim().toLowerCase() === 'name' || key.trim().toLowerCase() === subject.reference?.toLowerCase())
       return subject.name;
@@ -261,11 +264,14 @@ function listNewPages() {
 
 function readWiki(render) {
   if (location.protocol === 'file:') return; // The book always photographs the manuscript.
+  const links = import('./caption-links.js').then(module => { captionParts = module.captionParts; })
+    .catch(() => {}); // Keep plain captions readable if the module cannot load.
   let revision = 0;
   async function refresh() {
     const current = ++revision;
     const response = await fetch('/api/wiki', {cache:'no-store'}).catch(() => null);
     const data = response?.ok ? await response.json().catch(() => null) : null;
+    await links;
     if (current !== revision || document.querySelector('#article.inline-editor')) return;
     wikiOnline = Boolean(data?.family);
     if (wikiOnline) {

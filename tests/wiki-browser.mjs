@@ -273,7 +273,7 @@ await withTab(async (tab, receive) => {
   await run(async ({$, wait, check, fill, editPhoto, savePhoto}) => {
     const field = await editPhoto('figure[data-photo="puppy-locket.webp"]');
     check($('.snapshot-album [data-group-photo="pasture-horses.webp"]'), 'Partially identified group missing from the inbox');
-    fill(await wait('.photo-caption'), 'A <b data-ink>puppy</b> in a locket.');
+    fill(await wait('.photo-caption'), 'A <b data-ink>puppy</b> in a locket. [Source](https://example.org/1).');
     fill(field, 'petie');
     (await wait('.photo-links [role=option]')).click();
     await wait('.photo-links .identified a[href="petie.html"]');
@@ -285,6 +285,8 @@ await withTab(async (tab, receive) => {
     check(photo.querySelector('.photo-names .spot-open') && $('#section-personal-life'), 'No way to correct the linked photo');
     check(photo.querySelector('figcaption').textContent.includes('A <b data-ink>puppy</b> in a locket.'),
       'A shared caption should appear as plain text on the linked article');
+    check(photo.querySelector('figcaption a[href="https://example.org/1"]')?.textContent === 'Source',
+      'The linked article lost the caption link');
     check(document.querySelectorAll('article img[src$="puppy-locket.webp"]').length===1, 'Duplicate linked photo');
   });
   await visit('/wiki/unidentified');
@@ -295,6 +297,8 @@ await withTab(async (tab, receive) => {
   await visit(pasture);
   await run(async ({wait, check, fill, fits, editPhoto, savePhoto}) => {
     const input = await editPhoto();
+    const caption = 'See [here](https://example.org/watch?v=1&t=2) and [https://example.org/2 there].';
+    fill(await wait('.photo-caption'), caption);
     check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelectorAll('.spot-open').length === 1),
       'Missing or repeated photo editor');
     fill(input, '  hOrSe  ');
@@ -304,6 +308,11 @@ await withTab(async (tab, receive) => {
     choice.click();
     await wait('.photo-links .identified a[href="unidentified-horse-1"]');
     await savePhoto();
+    const label = await wait('.snapshot-album figcaption');
+    check(label.querySelector('a[href="https://example.org/watch?v=1&t=2"]')?.textContent === 'here' &&
+      label.querySelector('a[href="https://example.org/2"]')?.textContent === 'there' &&
+      label.textContent.endsWith('See here and there.') && label.closest('figure').querySelector('img').alt === label.textContent,
+      'The group caption should display both link labels and keep the URLs out of the image description');
   });
   const beforeCreate = await catalog();
   await run(async ({check, fill, wait, word, editPhoto}) => {

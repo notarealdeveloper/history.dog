@@ -1,5 +1,6 @@
 import {jpegHeader, orientImage} from './orientation.js';
 import {cleanJPEG} from './photos.js';
+import {captionParts} from './site/caption-links.js';
 import reviewed from './group-photos.json' with {type:'json'};
 import family from './build/wiki-seed.json' with {type:'json'};
 
@@ -84,12 +85,15 @@ function merge(old, live, next) {
   return article;
 }
 
-function text(value, max, single=false) {
+function text(value, max, single=false, caption=false) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || (single && value.includes('\n')) ||
       /[\x00-\x08\x0b-\x1f\x7f]/.test(value)) throw Error('Check for empty or overlong fields.');
-  if (/(?:https?:\/\/|www\.)/i.test(value)) throw Error('Please leave web addresses out of the article.');
+  const visible = caption ? captionParts(value).map(part => part.text).join('') : value;
+  if (/(?:https?:\/\/|www\.)/i.test(visible)) throw Error('Please leave web addresses out of the article.');
   return value.trim();
 }
+
+const captionText = value => text(value, 500, false, true);
 
 // Orientation snapshots are derived from the photograph index. They should
 // never use up an article's text budget or prevent someone removing a tag.
@@ -107,7 +111,7 @@ function edited(current, input) {
     }));
   }
   if (!object(input)) throw Error('Missing article.');
-  const article = {...current, name:text(input.name, 160, true), role:text(input.role, 500)};
+  const article = {...current, name:text(input.name, 160, true), role:captionText(input.role)};
   if (input.summary !== undefined) {
     if (typeof input.summary === 'string' && input.summary.length <= 500 && !input.summary.trim()) delete article.summary;
     else article.summary = text(input.summary, 500);
@@ -118,7 +122,7 @@ function edited(current, input) {
     article.captions = {...current.captions};
     for (const [file, value] of Object.entries(input.captions)) {
       if (!Object.hasOwn(current.captions, file)) throw Error('Unknown photograph.');
-      article.captions[file] = text(value, 500);
+      article.captions[file] = captionText(value);
     }
   }
   // Older human editors could send only a name and photo descriptions.
@@ -277,7 +281,7 @@ function prepareCaption(articles, file, caption, change) {
   try {
     if (slug === 'unidentified') {
       if (from !== (caption || '')) return photoConflict();
-      return {caption:to === '' ? undefined : text(to, 500)};
+      return {caption:to === '' ? undefined : captionText(to)};
     }
     const article = articles[slug];
     const primary = article.portrait?.[0] === file.replace(/\.(webp|jpg)$/, '') && photoFiles(article).has(file);
@@ -285,7 +289,7 @@ function prepareCaption(articles, file, caption, change) {
       return reply(400, {error:'Choose a photograph caption on this page.'});
     const target = primary ? article : article.captions, key = primary ? 'role' : file;
     if (from !== target[key]) return photoConflict();
-    target[key] = text(to, 500);
+    target[key] = captionText(to);
     if (tooLarge(article)) return reply(400, {error:'Keep the article under 48 KiB.'});
     return target[key] === from ? {caption} : {caption, slug};
   } catch (error) { return reply(400, {error:error.message}); }

@@ -553,6 +553,19 @@ test('Shared captions survive older spot and unlink requests, cold starts and sn
   assert.deepEqual((await read()).spots[file], {version:6,points:[]});
 });
 
+test('Photo captions store labeled web links without allowing bare URLs or changing spots', async t => {
+  const {request, upload, read} = fixture(t);
+  const {file} = await (await upload()).json();
+  const points = [{x:.2,y:.3,kind:'human'}, {x:.7,y:.4,kind:'human'}];
+  const save = (version, from, to) => request('/identify', {file, version, points,
+    edit:{text:{slug:'unidentified', from, to}}});
+  const caption = 'Source [here](https://example.org/watch?v=1&t=2) and [https://example.org/2 here].';
+  assert.equal((await save(0, '', caption)).status, 201);
+  for (const invalid of ['https://example.org', '[here](https://)', caption + ' https://example.org', caption.repeat(7)])
+    assert.equal((await save(1, caption, invalid)).status, 400);
+  assert.deepEqual((await read()).spots[file], {version:1, points, caption});
+});
+
 test('A stale caption, stale rotation, invalid link or database error saves no part of a photo draft', async t => {
   const {request, read, upload, db, angle} = fixture(t);
   const {file,slug} = await (await upload({name:'Rover'})).json();
