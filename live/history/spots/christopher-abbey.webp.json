@@ -1,0 +1,19 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T06:00:38.001Z",
+    "points": [
+      {
+        "x": 0.32,
+        "y": 0.56,
+        "slug": "christopher"
+      },
+      {
+        "x": 0.75,
+        "y": 0.49,
+        "slug": "abbey"
+      }
+    ],
+    "caption": null
+  }
+]
