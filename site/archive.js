@@ -62,7 +62,7 @@ function select(index,write=true,up=false){
  $('.facts').hidden=!it.date;
  $('.facts').classList.toggle('lifespan',it.id==='petie');
  $('#read-label').textContent=it.action||'Read the story';
- $('#edit-hero').dataset.edit='hero/'+it.id;
+ $('#edit-hero').dataset.edit=$('.intro [data-edit]').dataset.edit='hero/'+it.id;
  $('#which').textContent=('0'+(current+1)).slice(-2);
  $('#plate').replaceChildren(...prints(it));
  $('#mount').setAttribute('aria-label','Enlarge '+title(current));
@@ -217,7 +217,13 @@ function openPanel(kind,id){
  info.classList.toggle('paper-reader',kind==='story' && id!=='comics');
  inside.innerHTML=content;
  inside.dataset.page=kind==='story'?'story/'+id:kind;
- inside.querySelector('[data-edit]')?.insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
+ // Keep an edit control beside Close even while reading a long story.
+ const edit=inside.querySelector('[data-edit]');
+ info.querySelector('.d-top [data-edit]')?.remove();
+ if(edit){
+  info.querySelector('.dismiss').before(edit.cloneNode(true));
+  edit.insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
+ }
  wikiNames(inside);
  if(!info.open)info.showModal();
  info.scrollTop=0;

@@ -26,3 +26,17 @@ footer [data-paper-history]{margin-left:0}
   footer button{margin-inline:0}
   footer span:first-child{width:100%}
 }
+
+/* Keep the current generation's editor beside its heading on phones and laptops. */
+.generation-heading{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.d-top{gap:.75rem}
+.d-top [data-edit]{margin-left:auto}
+.d-top #panel-label{min-width:0;overflow-wrap:anywhere}
+.d-top .dismiss{width:46px;height:46px}
+@media(max-width:740px){
+  .generation-heading{justify-content:center}
+  .edits-open .generation-heading .eyebrow{flex:0 1 auto;min-width:0;text-wrap:balance}
+  .edits-open .generation-heading .eyebrow::before,.edits-open .generation-heading .eyebrow::after{display:none}
+  .edits-open .generation-heading button[data-edit],.d-top button[data-edit]:not([hidden]){min-width:6.25rem;padding-inline:.55rem}
+}
+@media print{[data-edit],[data-paper-history]{display:none}}

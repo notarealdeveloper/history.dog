@@ -145,26 +145,72 @@ await withTab(async (tab, receive) => {
     fits();
   });
 
-  // A name change updates this album, another sitter's caption and old links.
+  // Check the outgoing draft without publishing extra revisions or consuming
+  // the local upload test's remaining rate limit. Navigation drops the fixture.
+  for (const suffix of ['', 'A. Reader']) {
+    sample.suffix = suffix;
+    await visit('/wiki/unidentified-human-2');
+    await run(async ({$, wait, check, fill, button, suffix}) => {
+      const edit = await wait('[data-article]');
+      const revision = await (await fetch('/api/wiki/' + edit.dataset.article)).json();
+      const label = 'Unidentified Human #2';
+      revision.article.name = label + suffix;
+      let saved;
+      window.fetch = async (_, options) => {
+        if (options.method !== 'POST') return Response.json(revision);
+        saved = JSON.parse(options.body).article;
+        return Response.json({error:'Draft captured'}, {status:400});
+      };
+      edit.click();
+      const input = await wait('[name=name]');
+      check(input.value === suffix, 'Only a real name should appear as editable text');
+      fill($('[name=summary]'), 'A visitor.');
+      button('Save');
+      await wait('#wiki-dialog [type=submit]:enabled');
+      check(saved.name === revision.article.name && saved.summary === 'A visitor.', 'Saving a summary changed the stored name');
+      if (suffix) {
+        fill(input, 'Another Reader');
+        button('Save');
+        await wait('#wiki-dialog [type=submit]:enabled');
+        check(saved.name === 'Another Reader', 'Could not correct a name appended to its old label');
+      }
+    });
+  }
+
+  // Type directly into the focused field. A rename updates this album, other captions and old links.
   await visit('/wiki/unidentified-human-2');
-  await load(() => run(async ({$, wait, check, fill, button}) => {
+  await run(async ({$, wait, check}) => {
     (await wait('[data-article]')).click();
     const input = await wait('[name=name]');
-    check(input.value==='Unidentified Human #2', 'Wrong numbered sitter');
+    input.focus();
+    check(input.matches(':placeholder-shown') && input.placeholder === 'Unidentified Human #2' && !input.required,
+      'Numbered sitter should have an empty Name field with a hint');
+    check(getComputedStyle(input, '::placeholder').color !== getComputedStyle(input).color, 'Name hint needs a distinct color');
     check($('[name=role]').value.includes('[[Name]]'), 'Self reference lost');
-    fill(input, 'A. Reader');
+    check($('.wiki-photo img').alt === 'Unidentified Human #2 on the couch.', 'Missing default name in preview');
+  });
+  await tab('Input.insertText', {text:'A. Reader'});
+  await load(() => run(async ({$, check, button}) => {
+    check($('[name=name]').value === 'A. Reader' && $('.wiki-photo img').alt === 'A. Reader on the couch.',
+      'Typing should replace the hint and update the preview');
     button('Save');
   }));
   await run(async ({$, check, wait}) => {
     await wait('.history');
     check(location.pathname==='/wiki/a-reader' && $('h1').textContent==='A. Reader', 'URL must follow the new name');
     check($('#photograph figcaption').textContent==='A. Reader on the couch.', 'Stale self reference');
+    $('[data-article]').click();
+    const input = await wait('[name=name]');
+    check(input.value === 'A. Reader' && input.required && !input.placeholder, 'A real name must stay editable after rename');
   });
   await visit('/wiki/unidentified-pig-1');
   await run(async ({$, check, wait}) => {
     await wait('.history');
     check($('figcaption a[href="a-reader"]')?.textContent==='A. Reader', 'Reference to the renamed human is stale');
     check(!$('article').innerText.includes('[['), 'Published a raw caption token');
+    $('[data-article]').click();
+    const input = await wait('[name=name]');
+    check(input.matches(':placeholder-shown') && input.placeholder === 'Unidentified Pig #1', 'Wrong numbered animal');
   });
   await visit('/wiki/unidentified-human-2');
   await run(async ({check,wait})=>{

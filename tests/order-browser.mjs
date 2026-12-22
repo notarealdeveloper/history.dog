@@ -152,7 +152,8 @@ try {
         click('#help summary');
         fill('[name=message]','Private question');
         click('#support button');
-        await wait('#help-result');
+        const confirmation=await wait('#help-result:not(:empty)');
+        check(confirmation.textContent==='Your message reached the archive.','Support message failed');
         fits();
         click('#change');
         check($('[name=dedication]').value===privateText && !location.hash,'Back lost choices');

@@ -12,9 +12,9 @@ function enable() {
   history.onclick = () => openWiki(true);
   const gallery = document.querySelector('.personal-gallery');
   if (gallery) {
-    const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
+    const control = button(gallery.parentNode, 'Edit photos', () => openWiki(false, true));
     control.className = 'section-edit';
-    control.setAttribute('aria-label', 'Edit Personal Life and photographs');
+    control.setAttribute('aria-label', 'Edit photos and Personal Life');
     const heading = document.getElementById('section-personal-life');
     if (heading) heading.after(control);
     else gallery.before(control);
@@ -104,6 +104,22 @@ function editor(body, article) {
   add(body, 'p', 'Save publishes your changes immediately. To rename this article, edit the Name field. ' +
     'Leave [[Name]] in the text so it follows the new name.');
   const name = field(body, 'name', 'Name', article.name, 160);
+  // Numbered references survive renames. Match only this sitter's own label.
+  const label = 'Unidentified ' + article.reference;
+  let keepOriginal = false;
+  if (article.reference && article.name.startsWith(label)) {
+    const suffix = article.name.slice(label.length);
+    if (!suffix) {
+      Object.assign(name, {value:'', placeholder:label, required:false});
+    } else if (/^\p{L}/u.test(suffix)) {
+      // An earlier editor could append a name directly to the label. Show the
+      // name, but don't publish a correction when only another field changes.
+      name.value = suffix;
+      keepOriginal = true;
+      name.oninput = () => { keepOriginal = false; };
+    }
+  }
+  const draftName = () => keepOriginal ? article.name : name.value.trim() || name.placeholder;
   const summary = preview(field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2));
   summary.required = false;
   summary.placeholder = 'Shown in the family index and search results';
@@ -116,7 +132,7 @@ function editor(body, article) {
   function preview(input, photo) {
     const line = add(input.parentElement.parentElement, 'small');
     function update() {
-      const draft = {...subject, ...article, name:name.value.trim() || article.name};
+      const draft = {...subject, ...article, name:draftName() || article.name};
       const text = wikiCaption(draft, input.value);
       line.hidden = text === input.value;
       line.textContent = line.hidden ? '' : text;
@@ -199,7 +215,7 @@ function editor(body, article) {
     add(info, 'strong', label);
   });
   return () => {
-    const draft = {...article, name:name.value.trim(), summary:summary.value.trim(), role:role.value.trim()};
+    const draft = {...article, name:draftName(), summary:summary.value.trim(), role:role.value.trim()};
     delete draft.rotations;
     if (!human) {
       const references = Object.create(null);

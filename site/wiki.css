@@ -159,9 +159,8 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-layout{display:block}
 }
 #section-personal-life{clear:both}
-.section-edit{float:right;margin:.1em 0 .25em 1em;color:var(--link);font-size:.9em}
-.section-edit::before{content:"[";color:var(--text)}
-.section-edit::after{content:"]";color:var(--text)}
+.section-edit{float:right;margin:.1em 0 .5em .75em}
+@media(max-width:560px){.section-edit{float:none;margin:.5em 0}}
 .personal-gallery{display:grid;grid-template-columns:repeat(2,1fr) .64fr repeat(2,1fr);gap:.55em;clear:both;margin:1em 0}
 .snapshot-album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;clear:both;margin:1.1em 0 1.5em}
 .snapshot-album:has(>figure:only-child){display:block;max-width:34rem;margin-inline:auto}
