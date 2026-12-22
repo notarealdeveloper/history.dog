@@ -271,22 +271,49 @@ export class Encyclopedia {
     this.angles = new Map(Array.from(this.sql.exec('SELECT file, angle FROM photo_rotations'), row => [row.file, row.angle]));
     this.loadNames();
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
+    this.retireDuplicateHelen();
+  }
+
+  // An upload was renamed after Helen's original article had been numbered.
+  // Its one photograph was already unlinked. Only retire that empty revision,
+  // never another sitter who happens to have the same name or a similar URL.
+  retireDuplicateHelen() {
+    const slug = 'entry-unidentified-horse-and-humans-and-dogs';
+    if (this.paths[slug] !== 'helen-mahan-2' || this.aliases.get('helen-mahan') !== 'helen') return;
+    const duplicate = this.read(slug);
+    const {article, version} = this.read('helen');
+    if (duplicate.version !== 3 || duplicate.article.name !== 'Helen Mahan' ||
+        duplicate.article.identified?.length || duplicate.article.portrait ||
+        article.name !== 'Unidentified Human #1') return;
+    this.storage.transactionSync(() => {
+      this.append(slug, duplicate.version + 1, 'retire', {name:duplicate.article.name, redirect:'helen'});
+      this.append('helen', version + 1, 'edit', {...article, name:'Helen Mahan'});
+    });
+    this.loadNames();
   }
 
   loadNames() {
     // Revision order decides who first used a spelling. Replaying the names
     // keeps every old link working after a cold start, an export or a restore.
     // Reserve the original static and reader IDs before allocating public URLs.
+    this.retired = new Map();
     this.aliases = new Map(this.slugs().map(slug => [slug, slug]));
     // Both bookmarks for the retired wagon entry follow the surviving
     // article's current name. Its old revisions stay in the archive.
     this.aliases.set('rope-holder', 'wagon-rider');
     this.aliases.set('unidentified-human-7', 'wagon-rider');
     this.paths = Object.create(null);
-    const names = this.sql.exec(`SELECT slug, json_extract(article,'$.name') AS name,
+    const names = this.sql.exec(`SELECT id, slug, json_extract(article,'$.name') AS name,
+      CASE WHEN kind='retire' THEN json_extract(article,'$.redirect') END AS redirect,
       json_extract(seed,'$.name') AS published FROM revisions ORDER BY id`);
-    for (const {slug, name, published} of names) {
-      if (this.aliases.get(slug) === slug) this.recordName(slug, name, published);
+    for (const {id, slug, name, published, redirect} of names) {
+      if (redirect) {
+        // Replay earlier claims first so later names keep their original URLs.
+        this.retired.set(slug, id);
+        for (const [path, owner] of this.aliases)
+          if (owner === slug) this.aliases.set(path, redirect);
+        delete this.paths[slug];
+      } else if (this.aliases.get(slug) === slug) this.recordName(slug, name, published);
     }
   }
 
@@ -408,7 +435,9 @@ export class Encyclopedia {
   // revision establishes both the permanent API ID and the creation order.
   slugs(through = Number.MAX_SAFE_INTEGER) {
     const entries = this.sql.exec('SELECT slug FROM revisions WHERE version=1 AND seed IS NULL AND id<=? ORDER BY id', through);
-    return [...new Set([...Object.keys(family), ...Array.from(entries, row => row.slug)])];
+    const active = Array.from(entries, row => row.slug).filter(slug =>
+      !this.retired.has(slug) || this.retired.get(slug) > through);
+    return [...new Set([...Object.keys(family), ...active])];
   }
 
   read(slug) {

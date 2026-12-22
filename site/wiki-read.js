@@ -158,22 +158,21 @@ function linkedPhoto(article) {
 function listNewPages() {
   document.querySelectorAll('[data-new-page]').forEach(link => link.remove());
   // A reader may have identified a dog since the bundled portrait was printed.
-  for (const link of document.querySelectorAll('.biographies a[data-wiki-key]')) {
-    const home = biographyList(encyclopedia[link.dataset.wikiKey]);
-    if (home !== link.parentElement) home.append(link);
+  for (const link of document.querySelectorAll(':is(.biographies, .directory) a[data-wiki-key]')) {
+    const list = biographyList(encyclopedia[link.dataset.wikiKey]);
+    if (list !== link.parentElement) list.append(link);
   }
-  const directory = document.querySelector('.directory');
   const menu = document.querySelector('.wiki-menu hr');
   for (const [slug, article] of Object.entries(encyclopedia)) {
     if (Object.hasOwn(family, slug)) continue;
-    const home = biographyList(article);
+    const list = biographyList(article);
+    const home = list?.classList.contains('biographies');
     const link = document.createElement('a');
     link.href = (home ? 'wiki/' : '') + wikiHref(slug);
     link.dataset.newPage = slug;
     link.textContent = article.name;
     menu?.before(link.cloneNode(true));
-    if (directory) document.querySelector('.contents').append(link.cloneNode(true));
-    if (!home && !directory) continue;
+    if (!list) continue;
     link.className = home ? '' : 'result';
     link.innerHTML = '<span><strong></strong><small></small></span>';
     const file = linkedPhoto(article);
@@ -193,7 +192,7 @@ function listNewPages() {
         link.prepend(mount);
       } else link.prepend(photo);
     }
-    (home || directory).append(link);
+    list.append(link);
   }
 }
 

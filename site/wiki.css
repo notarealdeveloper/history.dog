@@ -92,6 +92,14 @@ article blockquote p,article blockquote cite{font:inherit}
 .wiki-footer{display:block;border-top:1px solid var(--border);font:.75rem/1.65 Arial,Helvetica,sans-serif;color:var(--muted);padding:1rem 0 1.6rem}
 .directory{display:grid;gap:0 2rem;grid-template-columns:repeat(2,1fr)}
 .directory .result{border-color:var(--soft)}
+.directory-jumps{display:none}
+@media screen and (max-width:1000px){
+ .directory-jumps{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  background:var(--pale);border:1px solid var(--soft);font-size:.875rem;text-align:center
+ }
+ .directory-jumps a{display:grid;place-items:center;padding:.35em;min-height:44px}
+}
 .result .crop,.result .signature,.result .portrait-card{width:80px;flex:none;font-size:.95rem}
 .result .signature{display:grid}
 .result strong,.result small{font:1.1rem/1.35 Arial,sans-serif}
@@ -131,6 +139,7 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-links{display:none}
 }
 @media(max-width:640px){
+ .directory-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
  .wiki-head{display:grid;grid-template-columns:30px 1fr;gap:.5rem;padding:.65rem 0}
  .wordmark{justify-content:center;padding-right:30px}
  .wordmark img{width:48px}

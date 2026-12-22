@@ -262,7 +262,12 @@ seed = json.loads((ROOT / "build/wiki-seed.json").read_text())
 assert list(directory) == list(seed) == list(archive), "Use the archive order on the homepage and wiki"
 web_ids = [slug for slug, article in archive.items() if article.get("kind") != "unidentified"]
 index = (site / "wiki/index.html").read_text()
-assert re.findall(r'<a class="result" href="([a-z-]+)\.html">', index) == web_ids
+sections = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>\s*<div class="directory"[^>]*>(.*?)</div></section>', index, re.S)
+assert [label for _, label, _ in sections] == ["The Russell Dynasty", "Other Dogs", "Live Stock Photos", "Important Humans"]
+for (anchor, label, cards), category in zip(sections, ("core", "otherDogs", "otherAnimals", "humans")):
+    assert f'<a href="#{anchor}">{label}</a>' in index
+    assert re.findall(r'<a class="result" href="([a-z-]+)\.html"', cards) == [
+        key for key in web_ids if group(key, archive[key]) == category], label
 landing = (site / "wiki/unidentified.html").read_text()
 assert 'id="upload-photos"' in landing and '<div class="snapshot-album"></div>' in landing
 assert '<figure' not in landing and 'href="unidentified.html"' in index

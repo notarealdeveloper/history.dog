@@ -156,6 +156,13 @@ def source_ids(dog, stories):
 ARCHIVE = "The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
 WORDMARK = ("The Dynamic Read-Writable Free", "Encyclopedic Repository",
             "of the Modern State of Human Knowledge")
+# Share list IDs with the homepage so live edits move cards on both pages.
+DIRECTORY = {
+    "core": ("biographies", "The Russell Dynasty"),
+    "otherDogs": ("dog-biographies", "Other Dogs"),
+    "otherAnimals": ("animal-biographies", "Live Stock Photos"),
+    "humans": ("human-biographies", "Important Humans"),
+}
 
 
 def section_id(title):
@@ -193,7 +200,8 @@ def page(title, body, family, *, slug=None, printing=False):
         sections += companion
     else:
         actions = ""
-        sections = names
+        sections = "".join(f'<a href="#{section_id(label)}">{label}</a>' for _, label in DIRECTORY.values())
+        body = f'<nav class="directory-jumps" aria-label="Sections">{sections}</nav>\n    {body}'
         tab, companion = "Family index", '<a href="../index.html#album">Six sittings</a>'
     # Share the local fonts, styles and plates, but never load the web roster
     # or the live wiki in the press browser.
@@ -402,10 +410,14 @@ def web_article(dog, image, stories, following, family):
 
 def web_directory(directory):
     introduction = space_sentences(bookends()["surnames"])
-    return (f'<p>{introduction}</p>'
-            '<p><a href="unidentified.html">Unidentified Animals</a> · Add photos</p>'
-            '<h2>Biographical articles</h2>'
-            '<div class="directory">' + "\n".join(directory) + '</div>')
+    parts = [f'<p>{introduction}</p>',
+             '<p><a href="unidentified.html">Unidentified Animals</a> · Add photos</p>']
+    for key, (list_id, label) in DIRECTORY.items():
+        heading = section_id(label)
+        cards = "\n".join(directory[key])
+        parts.append(f'<section aria-labelledby="{heading}"><h2 id="{heading}">{label}</h2>\n'
+                     f'<div class="directory" id="{list_id}">{cards}</div></section>')
+    return "\n    ".join(parts)
 
 
 def write_print_articles(stories):
@@ -451,8 +463,8 @@ def main():
     globe = (ROOT / "book/globe.svg").read_text()
     terrier = b64encode((ROOT / "site/terrier.svg").read_bytes()).decode("ascii")
     write(ROOT / "site/globe.svg", globe.replace("../site/terrier.svg", "data:image/svg+xml;base64," + terrier))
-    directory = []
-    # Numbered sitters keep their place in both public directories.
+    directory = {key: [] for key in DIRECTORY}
+    # Keep manuscript order within each section and in the next-article links.
     ids = [slug for slug, dog in family.items() if dog.get("kind") != "unidentified"]
     following_ids = dict(zip(ids, ids[1:] + ids[:1]))
     for slug, dog in family.items():
@@ -472,8 +484,9 @@ def main():
         if slug in following_ids:
             next_id = following_ids[slug]
             following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
-            directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
-                             f'<small>{escape(dog.get("summary", ""))}</small></span></a>')
+            directory[group(slug, dog)].append(
+                f'<a class="result" href="{slug}.html" data-wiki-key="{slug}">{photo}'
+                f'<span><strong>{escape(dog["name"])}</strong><small>{escape(dog.get("summary", ""))}</small></span></a>')
         body = web_article(dog, photo, stories, following, family)
         write(wiki / (slug + ".html"), page(dog["name"], body, family, slug=slug))
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))

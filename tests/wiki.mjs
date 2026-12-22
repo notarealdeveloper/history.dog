@@ -1287,6 +1287,50 @@ test('Retiring the duplicate wagon entry preserves the rider, numbering and old 
     await redirected(page, old, 'jason-wilkes');
 });
 
+test('Retire only the empty Helen duplicate, keeping both original photographs and every old URL', async t => {
+  const {read, request, page, publish, deploy, db} = fixture(t);
+  // The original name is a reserved alias even after the numbered edition.
+  publish('helen', {...seed.helen, name:'Helen Mahan'});
+  publish('helen', seed.helen);
+  const original = await read('/helen');
+  original.article.role = 'A reader’s photo description.';
+  original.article.facts.Birthplace = 'North Carolina';
+  assert.equal((await request('/helen', original)).status, 201);
+  const added = await request('/identify', {file:foal, name:'Unidentified horse and humans and dogs'});
+  const {slug, path} = await added.json();
+  assert.equal(slug, 'entry-unidentified-horse-and-humans-and-dogs');
+  const draft = await read('/' + slug);
+  draft.article.name = 'Helen Mahan';
+  assert.equal((await (await request('/' + slug, draft)).json()).path, 'helen-mahan-2');
+  deploy();
+  assert.deepEqual((await read()).family[slug].identified, [foal], 'Never retire an attached photo');
+  assert.equal((await request('/identify', {file:foal, slug, remove:true})).status, 200);
+  const before = await read(exportPath, exportHeaders);
+  const tags = (await read()).spots;
+  deploy();
+  const current = await read();
+  assert.deepEqual(current.family.helen, {...original.article, name:'Helen Mahan'});
+  assert.equal(current.paths.helen, 'helen-mahan');
+  assert.equal(current.family[slug], undefined);
+  assert.equal(current.paths[slug], undefined);
+  assert.equal((await request('/' + slug)).status, 404);
+  assert.equal((await request('/' + slug, draft)).status, 404);
+  assert.equal((await request('/identify', {file:foal, slug})).status, 400);
+  assert.deepEqual(current.spots, tags);
+  assert.deepEqual((await read(exportPath + '?through=' + before.through, exportHeaders)), before);
+  assert.ok(!(await read(exportPath, exportHeaders)).slugs.includes(slug));
+  assert.equal(db.prepare('SELECT count(*) AS n FROM revisions WHERE slug=?').get(slug).n, 4);
+  const saved = await read('/helen');
+  deploy();
+  assert.deepEqual(await read('/helen'), saved);
+  for (const link of [slug, 'entry.html?id=' + slug, path, 'helen-mahan-2', 'unidentified-human-1'])
+    await redirected(page, link, 'helen-mahan');
+  saved.article.name = 'Helen M.';
+  assert.equal((await request('/helen', saved)).status, 201);
+  deploy();
+  await redirected(page, 'helen-mahan-2', 'helen-m');
+});
+
 test('A caption reference survives a rename, a new edition and restoration of an older article', async t => {
   const {read, request, page, publish, deploy} = fixture(t);
   const {paths} = await read();
