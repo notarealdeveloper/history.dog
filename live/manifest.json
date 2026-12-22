@@ -22,8 +22,8 @@
     "foal": 2,
     "horse-by-fence": 2,
     "dog-at-door": 2,
-    "wagon-rider": 6,
-    "unidentified": 4,
+    "wagon-rider": 7,
+    "unidentified": 5,
     "entry-unidentified-dog": 4
   },
   "papers": {
@@ -49,7 +49,6 @@
     "caroline-asleep.webp": 1,
     "christopher-abbey.webp": 1,
     "dan-bucky.webp": 1,
-    "field-wagon.webp": 1,
     "foal.webp": 1,
     "helen-hats.webp": 1,
     "pasture-horses.webp": 1,

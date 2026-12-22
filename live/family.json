@@ -604,7 +604,7 @@
     "name": "Jason Wilkes",
     "role": "[[Name]] in the wagon.",
     "portrait": [
-      "field-wagon",
+      "field-rope",
       0,
       0,
       1
@@ -615,10 +615,7 @@
     "references": {
       "lead": []
     },
-    "reference": "Human #8",
-    "identified": [
-      "field-rope.webp"
-    ]
+    "reference": "Human #8"
   },
   "unidentified": {
     "kind": "unidentified",
@@ -640,9 +637,7 @@
       "foal.webp": "The foal beside the chestnut horse.",
       "horse-by-fence.webp": "A horse with a white blaze by the fence.",
       "puppy-locket.webp": "A dog in a red collar, pictured in a locket.",
-      "dog-at-door.webp": "A tan and white dog with upright ears.",
-      "field-rope.webp": "A child holding a rope in a field.",
-      "field-wagon.webp": "A wider view of the ride through the field."
+      "dog-at-door.webp": "A tan and white dog with upright ears."
     },
     "rotations": {
       "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90,

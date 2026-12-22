@@ -44,21 +44,6 @@
       }
     ]
   },
-  "field-wagon.webp": {
-    "version": 1,
-    "points": [
-      {
-        "x": 0.4,
-        "y": 0.51,
-        "kind": "human"
-      },
-      {
-        "x": 0.86,
-        "y": 0.4,
-        "kind": "human"
-      }
-    ]
-  },
   "foal.webp": {
     "version": 1,
     "points": [
