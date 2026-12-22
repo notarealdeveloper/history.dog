@@ -70,7 +70,10 @@ function biographyKind({kind = 'russell', facts = {}}) {
 
 function biographyList(subject) {
   const kind = biographyKind(subject);
-  return document.getElementById(kind === 'dog' ? 'biographies' : kind + '-biographies');
+  // The original nine, including Buddy, have no kind. Keep them together.
+  if (kind === 'dog' && (!subject.kind || subject.kind === 'russell' ||
+      /\bjack[ -]russell\b/i.test(subject.facts?.Breed))) return document.getElementById('biographies');
+  return document.getElementById(kind + '-biographies');
 }
 
 function wikiNames(root) {
@@ -154,6 +157,11 @@ function linkedPhoto(article) {
 
 function listNewPages() {
   document.querySelectorAll('[data-new-page]').forEach(link => link.remove());
+  // A reader may have identified a dog since the bundled portrait was printed.
+  for (const link of document.querySelectorAll('.biographies a[data-wiki-key]')) {
+    const home = biographyList(encyclopedia[link.dataset.wikiKey]);
+    if (home !== link.parentElement) home.append(link);
+  }
   const directory = document.querySelector('.directory');
   const menu = document.querySelector('.wiki-menu hr');
   for (const [slug, article] of Object.entries(encyclopedia)) {

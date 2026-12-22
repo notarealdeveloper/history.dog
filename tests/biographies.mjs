@@ -9,20 +9,28 @@ async function inspect() {
     await new Promise(done=>document.addEventListener('wiki-ready',done,{once:true}));
   await document.fonts.ready;
   const dogs=document.querySelector('#encyclopedia');
-  const people=dogs.nextElementSibling;
+  const otherDogs=dogs.nextElementSibling;
+  const people=otherDogs.nextElementSibling;
   const livestock=people.nextElementSibling;
-  if (people.id!=='humancyclopedia' || livestock.nextElementSibling.id!=='comic-shelf' ||
+  if (otherDogs.querySelector('h2').textContent!=='Dogs Outside the Russell Dynasty' ||
+      people.id!=='humancyclopedia' || livestock.nextElementSibling.id!=='comic-shelf' ||
       livestock.querySelector('h2').textContent!=='Live Stock Photos' ||
       people.querySelector('h2').textContent!=='The Humancyclopedia (Non-dogs)')
     throw Error('Check homepage section titles and order');
+  const honor=dogs.querySelector('[data-wiki-key="buddy"] small + small');
+  if (honor?.textContent!=='Honorary member of Russell Dynasty for valor in battle.')
+    throw Error('Check Buddy’s honorary membership');
   const counts=[];
-  for (const section of [dogs,people,livestock]) {
+  for (const section of [dogs,otherDogs,people,livestock]) {
     const cards=Array.from(section.querySelectorAll('nav a'));
-    const expected=Object.entries(encyclopedia).filter(([,subject])=>{
+    const expected=Object.entries(encyclopedia).filter(([key,subject])=>{
       if (subject.kind==='unidentified') return false;
-      const dog=[undefined,'russell','dog'].includes(subject.kind) || subject.facts.Species==='Dog';
-      if (section===dogs) return dog;
-      return !dog && (subject.kind==='human')===(section===people);
+      if (subject.kind==='human') return section===people;
+      if (['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie'].includes(key) ||
+          subject.kind==='russell') return section===dogs;
+      if (subject.kind==='dog' || /^dog$/i.test(subject.facts.Species))
+        return section===(/\bjack[ -]russell\b/i.test(subject.facts.Breed)?dogs:otherDogs);
+      return section===livestock;
     });
     if (expected.length!==cards.length) throw Error('Missing or duplicated card');
     expected.forEach(([key,subject],i)=>{
@@ -47,7 +55,7 @@ await withTab(async (tab,receive)=>{
       expression:'('+inspect+')()',awaitPromise:true,returnByValue:true
     });
     assert.ok(!exceptionDetails,exceptionDetails?.exception?.description);
-    const [dogs,people,other]=result.value;
-    console.log(width+'px · '+dogs+' dogs · '+people+' people · '+other+' other animal links');
+    const [dogs,otherDogs,people,other]=result.value;
+    console.log(width+'px · '+dogs+' dynasty · '+otherDogs+' other dogs · '+people+' people · '+other+' other animal links');
   }
 });
