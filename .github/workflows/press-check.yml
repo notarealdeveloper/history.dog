@@ -1,14 +1,7 @@
 name: Check the print container
 on:
+  # Production builds and tests the image on a new print key. Run separately only on demand.
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths:
-      - .github/workflows/press-check.yml
-      - .dockerignore
-      - Dockerfile
-      - orders/renderer.py
-      - tests/press.py
 
 permissions:
   contents: read
