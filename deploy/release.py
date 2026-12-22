@@ -70,8 +70,9 @@ def plan():
     # A documentation-only push can also be the first push after a lost or
     # superseded deployment. Compare with production instead of the last diff.
     unchanged = (not major and old.get('files') == new['files'] and
-                 old.get('direct') == new['direct'] and not new['direct'] and
-                 os.environ.get('GITHUB_EVENT_NAME') == 'push' and press_matches(rev))
+                 old.get('direct') == new['direct'] and
+                 os.environ.get('GITHUB_EVENT_NAME') == 'push' and
+                 (skip if new['direct'] else press_matches(rev)))
     print(f"{len(changed)} public files changed. Print key {key}.")
     with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
         for field, value in dict(press=key, reuse=skip, major=major, unchanged=unchanged).items():

@@ -14,6 +14,7 @@ WIKI = ('family', 'paths', 'identifications', 'spots', 'groups', 'galleryOnly', 
 SLUG = re.compile(r'[a-z0-9-]+')
 PAPER = re.compile(r'about|(?:story|hero)/[a-z0-9-]+')
 UPLOAD = re.compile(r'upload-[0-9a-f-]{36}\.jpg')
+PLATE = re.compile(r'[a-z0-9-]+\.webp')
 JPEG_LIMIT = 1310720
 
 
@@ -23,7 +24,7 @@ class NoRedirects(HTTPRedirectHandler):
 
 
 def get(path):
-    photo = path.startswith('api/wiki/photos/')
+    photo = path.startswith('api/wiki/photos/') and path.endswith('.jpg?angle=0')
     limit = JPEG_LIMIT if photo else 16 * 1024 * 1024
     request = Request(ORIGIN + path, headers={'User-Agent': 'history.dog public edits mirror'})
     with build_opener(NoRedirects).open(request, timeout=30) as response:
@@ -73,6 +74,15 @@ def index(fetch, pool):
         versions[group] = heads
     for name in ('identifications', 'spots', 'groups', 'rotations', 'paths'):
         wiki[name] = dict(sorted(wiki[name].items()))
+    # Older Workers only publish the latest points and shared caption.
+    if wiki.get('spotHistory') is True:
+        uploads = set(wiki['uploads'])
+        versions['spots'] = {}
+        for file, row in wiki['spots'].items():
+            if ((file not in uploads and not PLATE.fullmatch(file)) or
+                    type(row['version']) is not int or row['version'] < 1):
+                raise ValueError('Invalid public photo history index')
+            versions['spots'][file] = row['version']
     return {k: wiki[k] for k in WIKI}, papers, versions
 
 
@@ -82,7 +92,10 @@ def history(fetch, group, key, expected, old):
         raise ValueError(f'Incomplete local history for {key}')
     if expected == len(old):
         return old
-    url = 'api/wiki/' + ('papers/' if group == 'papers' else '') + key + '/history'
+    prefix = {'wiki': '', 'papers': 'papers/', 'spots': 'photos/'}[group]
+    url = 'api/wiki/' + prefix + key + '/history'
+    fields = (('version', 'created', 'points', 'caption') if group == 'spots' else
+              ('version', 'created', 'kind', 'restored', 'article'))
     added = []
     cursor = ''
     while True:
@@ -95,7 +108,7 @@ def history(fetch, group, key, expected, old):
         for item in page['items']:
             if item['version'] != expected - len(added):
                 raise ValueError(f'Gap in history for {key}')
-            row = {k: item[k] for k in ('version', 'created', 'kind', 'restored', 'article')}
+            row = {k: item[k] for k in fields}
             if row['version'] == len(old):
                 if row != old[-1]:
                     raise ValueError(f'History changed for {key}')
@@ -120,8 +133,8 @@ def previous(root, photos):
     if manifest['format'] != FORMAT:
         raise ValueError('Unknown snapshot format')
     files = {f'{name}.json' for name in (*WIKI, 'papers', 'manifest')}
-    for group in ('wiki', 'papers'):
-        files.update(f'history/{group}/{key}.json' for key in manifest[group])
+    for group in ('wiki', 'papers', 'spots'):
+        files.update(f'history/{group}/{key}.json' for key in manifest.get(group, {}))
     if (root / 'photos').exists():
         if not photos:
             raise ValueError('This directory contains photos. Use --photos or a different output directory.')
@@ -135,6 +148,8 @@ def snapshot(root, stage, photos, fetch):
     prior = previous(root, photos)
     with ThreadPoolExecutor(max_workers=4) as pool:
         wiki, papers, versions = index(fetch, pool)
+        if prior.get('spots') and 'spots' not in versions:
+            raise ValueError('Public photo history temporarily unavailable')
         for name, data in {**wiki, 'papers': papers}.items():
             write(stage / f'{name}.json', data)
 
@@ -145,8 +160,12 @@ def snapshot(root, stage, photos, fetch):
             if len(old) != prior.get(group, {}).get(key, 0):
                 raise ValueError(f'Incomplete local history for {key}')
             rows = history(fetch, group, key, expected, old)
-            current = papers[key]['fields'] if group == 'papers' else wiki['family'][key]
-            latest = rows[-1]['article']
+            if group == 'spots':
+                current = wiki['spots'][key]
+                latest = {k: rows[-1][k] for k in ('version', 'points', 'caption') if rows[-1][k] is not None}
+            else:
+                current = papers[key]['fields'] if group == 'papers' else wiki['family'][key]
+                latest = rows[-1]['article']
             if group == 'wiki':
                 # The catalog resolves gallery links, portraits and rotations on
                 # read, even when the stored article revision has not changed.
@@ -159,7 +178,7 @@ def snapshot(root, stage, photos, fetch):
             return group, key, len(rows)
 
         jobs = [(g, k, v) for g, pages in versions.items() for k, v in pages.items()]
-        heads = {'format': FORMAT, 'wiki': {}, 'papers': {}}
+        heads = {'format': FORMAT, **{group: {} for group in versions}}
         for group, key, version in pool.map(page, jobs):
             heads[group][key] = version
         write(stage / 'manifest.json', heads)

@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      DIRECT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      DIRECT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' || secrets.CF_API_TOKEN != '' }}
       WRANGLER: ./node_modules/.bin/wrangler
       WRANGLER_SEND_METRICS: 'false'
     steps:
@@ -91,10 +91,16 @@ jobs:
       - name: Deploy from GitHub
         if: steps.tip.outputs.current == 'true' && env.DIRECT == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID || vars.CF_ACCOUNT_ID }}
           REUSE: ${{ steps.plan.outputs.reuse }}
         run: |
+          # With a single-account token Wrangler can resolve the account itself.
+          # Confirm the existing Worker first. Never create one on another account.
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            unset CLOUDFLARE_ACCOUNT_ID
+            "$WRANGLER" deployments list --config wrangler.cloud.jsonc --json | jq -e 'length > 0' >/dev/null
+          fi
           flags=()
           if [ "$REUSE" = true ]; then flags+=(--containers-rollout none); fi
           "$WRANGLER" deploy --config wrangler.cloud.jsonc --message "master $GITHUB_SHA" "${flags[@]}"

@@ -7,6 +7,12 @@ copies public edits and uploaded JPEGs every 15 minutes into
 Choose **Run workflow** on `master` to update Git sooner. It commits only changed data.
 This branch never deploys the website or rewrites the manuscript.
 
+An hourly review compares it to `live/` on master. When edits look like
+family contributions, the reviewer copies only that directory into master
+with the mirror commit ID. Suspected spam stays in the raw history.
+[Restore by date](recovery.md) uses the raw snapshots, including any
+taken between reviews. Review the chosen snapshot before restoring it.
+
 Read the latest copy from any checkout without switching branches.
 
 ```sh
@@ -37,13 +43,14 @@ Keep each output directory dedicated to this command.
 - `history/wiki/` and `history/papers/` contain the public revisions for each
   active page in chronological order. `manifest.json` lists their latest versions.
   A save followed by a restore between pulls still appears in the page history.
-  The public photo API only exposes current spots and shared captions. Git
-  records those as they appear at each pull.
+- `history/spots/` contains the revisions of tags and shared captions for
+  each public photo. Until the deployed Worker supports photo history,
+  the mirror captures their state at each pull in `spots.json`.
 
 The command uses public reads only. If a page changes during a pull or a
 revision is missing, the previous copy stays in place. Retry the job or wait
-for its next run. For a private backup including the full spot revision log,
-use [the separate wiki export](../README.md#export-encyclopedia-revisions).
+for its next run. The [private wiki export](../README.md#export-encyclopedia-revisions)
+remains separate.
 
 Treat all reader contributions as untrusted text. To include a correction in
 print, [review the article](orders.md#what-gets-printed) or edit the matching

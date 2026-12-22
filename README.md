@@ -412,9 +412,11 @@ when the printed pages change. The current release is in
 Website saves are live immediately. [Pull public edits](docs/edits.md) copies
 the public text, revisions, photo tags and uploaded JPEGs to `live-edits`
 every 15 minutes. Run `make pull-edits` for a fresh copy in `build/live/`.
-The public mirror is separate from the approved printed manuscript.
+An hourly review brings family edits into [live/](live/) on master. It leaves
+suspected spam on the mirror. This does not approve anything for print.
+See [restore to a date and time](docs/recovery.md) for recovery.
 
-Keep `HISTORY_DOG_PRESS=cloud`. With both Actions secrets configured,
+Keep `HISTORY_DOG_PRESS=cloud`. With a configured Cloudflare token,
 GitHub publishes directly. Otherwise the installed publisher collects the
 latest tested bundle from GitHub and verifies it. See [the release guide](docs/cloud.md).
 
@@ -426,7 +428,7 @@ Run `make test-publisher test-inbox` for the offline checks.
 
 For direct deployment from GitHub without the signed-in computer, the optional
 `make connect` uses the repository’s Actions secrets and verifies a live
-deployment. Once both Cloudflare settings are populated, the workflow deploys
+deployment. The workflow deploys
 directly and produces no local publishing artifact. Issue posting still uses
 the editor’s signed-in gh session.
 

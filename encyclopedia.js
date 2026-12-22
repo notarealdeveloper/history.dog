@@ -693,6 +693,22 @@ export class Encyclopedia {
     return row ? {version:row.version, points:JSON.parse(row.points), caption:row.caption || undefined} : {version:0, points:[]};
   }
 
+  // Only current public photographs have a history route. The private export
+  // also contains retired plates, hidden uploads and internal row IDs.
+  spotHistory(file, params) {
+    if (!photographs.has(file) && !this.uploads.has(file))
+      return reply(404, {error:'Unknown photograph.'});
+    const {version} = this.latestSpots(file);
+    const before = Number(params.get('before') ?? (version + 1));
+    if (!Number.isSafeInteger(before) || before < 1) return reply(400, {error:'Invalid history range.'});
+    const rows = this.sql.exec(`SELECT version, created, points, caption FROM spot_revisions
+      WHERE file=? AND version<? ORDER BY version DESC LIMIT ?`, file, before, pageSize + 1);
+    const items = Array.from(rows, ({version, created, points, caption}) =>
+      ({version, created, points:JSON.parse(points), caption}));
+    const next = items.length > pageSize ? items.pop().version + 1 : null;
+    return reply(200, {version, items, next});
+  }
+
   appendSpots(file, version, points, caption) {
     this.sql.exec('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,?,?,?,?)',
       file, version, new Date().toISOString(), json(points), caption || null);
@@ -989,6 +1005,7 @@ export class Encyclopedia {
       const catalog = this.catalog(versions);
       if (versions) {
         catalog.versions = Object.fromEntries(versions);
+        catalog.spotHistory = true; // Per-file versions already live in catalog.spots.
         catalog.recovery = this.recovery;
       }
       return reply(200, catalog);
@@ -1001,8 +1018,12 @@ export class Encyclopedia {
         return reply(503, {error:'The photograph could not be saved. Please try again.'});
       });
     }
-    if (pathname.startsWith('/api/wiki/photos/'))
-      return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length), searchParams.get('angle')) : reply(405, {});
+    if (pathname.startsWith('/api/wiki/photos/')) {
+      if (request.method !== 'GET') return reply(405, {});
+      const file = pathname.slice('/api/wiki/photos/'.length);
+      if (file.endsWith('/history')) return this.spotHistory(file.slice(0, -'/history'.length), searchParams);
+      return this.photo(file, searchParams.get('angle'));
+    }
     if (pathname === '/api/wiki/identify') {
       if (request.method !== 'POST') return reply(405, {error:'Use POST to identify a photograph.'});
       const input = await request.json();

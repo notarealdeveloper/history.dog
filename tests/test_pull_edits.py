@@ -77,6 +77,57 @@ class PullEdits(unittest.TestCase):
         self.assertEqual(first, self.files())
         self.assertEqual(self.calls.count(PAPER + '?before=2'), 1)
 
+    def test_photo_history_upgrades_and_incremental_caption_restore(self):
+        pull(self.root, fetch=self.fetch)
+        self.assertNotIn('spots', self.read('manifest.json'))
+        photo = 'api/wiki/photos/' + PHOTO + '/history'
+        plate = 'api/wiki/photos/plate.webp/history'
+        self.api[WIKI]['spotHistory'] = True
+        origin = {**self.api[WIKI]['spots'][PHOTO], 'created': '2026-12-22T00:00:00Z'}
+        self.api[photo] = dict(version=1, items=[origin], next=None)
+        self.api[WIKI]['spots']['plate.webp'] = dict(version=1, points=[])
+        self.api[plate] = dict(version=1, items=[dict(version=1, created=origin['created'], points=[],
+                                                    caption=None, id=100)], next=None)
+        pull(self.root, fetch=self.fetch)
+        self.assertEqual(self.read('manifest.json')['spots'], {PHOTO: 1, 'plate.webp': 1})
+        self.assertNotIn('id', self.read('history/spots/plate.webp.json')[0])
+        self.calls.clear()
+        self.api[WIKI]['spots'][PHOTO]['version'] = 3
+        self.api[photo] = dict(version=3, items=[dict(origin, version=3), dict(origin, version=2, caption='Changed'),
+                                               origin], next=None)
+        pull(self.root, fetch=self.fetch)
+        self.assertNotIn(plate, self.calls)
+        self.assertEqual([row['caption'] for row in self.read(f'history/spots/{PHOTO}.json')],
+                         ['Shared', 'Changed', 'Shared'])
+        first = self.files()
+        self.calls.clear()
+        pull(self.root, fetch=self.fetch)
+        self.assertEqual(first, self.files())
+        self.assertFalse(any('/history' in path for path in self.calls))
+        del self.api[WIKI]['spots']['plate.webp']
+        pull(self.root, fetch=self.fetch)
+        self.assertFalse((self.root / 'history/spots/plate.webp.json').exists())
+
+    def test_missing_history_and_invalid_photo_paths_preserve_the_previous_snapshot(self):
+        self.api[WIKI]['spotHistory'] = True
+        photo = 'api/wiki/photos/' + PHOTO + '/history'
+        current = {**self.api[WIKI]['spots'][PHOTO], 'created': '2026-12-22T00:00:00Z'}
+        self.api[photo] = dict(version=1, items=[current], next=None)
+        pull(self.root, fetch=self.fetch)
+        first = self.files()
+        del self.api[WIKI]['spotHistory']
+        with self.assertRaises(ValueError):
+            pull(self.root, fetch=self.fetch)
+        self.api[WIKI]['spotHistory'] = True
+        self.api[WIKI]['spots'][PHOTO]['version'] = 2
+        self.api[photo] = dict(version=2, items=[dict(current, version=2, caption='Wrong')], next=None)
+        with self.assertRaises(ValueError):
+            pull(self.root, fetch=self.fetch)
+        self.api[WIKI]['spots']['../unknown.webp'] = dict(version=1, points=[])
+        with self.assertRaises(ValueError):
+            pull(self.root, fetch=self.fetch)
+        self.assertEqual(self.files(), first)
+
     def test_photos_opt_in_and_immutable(self):
         url = 'api/wiki/photos/' + PHOTO + '?angle=0'
         pull(self.root, photos=True, fetch=self.fetch)

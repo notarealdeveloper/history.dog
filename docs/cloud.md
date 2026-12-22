@@ -99,10 +99,19 @@ make orders
 
 ## Automatic publishing
 
-The **Publish history.dog** workflow uses the reviewed GitHub secrets for
-direct deployment when both are set. Otherwise GitHub builds and tests the
-printer, extracts its prepared manuscript and bundles it with the Worker
-and public site. Only the contents of `site/` are served as public files.
+The **Publish history.dog** workflow uses the repository's Actions secret
+`CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) for direct deployment. It accepts
+`CLOUDFLARE_ACCOUNT_ID` or `CF_ACCOUNT_ID` as a secret or variable. Without an ID,
+Wrangler must resolve one account and find the existing history-dog deployments.
+Without a token, GitHub queues the bundle for the signed-in publisher.
+Only the contents of `site/` are served as public files.
+
+GitHub reuses the proof-tested print package for the same print inputs.
+A changed print key requires a new proof. Small browser changes get syntax
+checks on changed scripts. The installed publisher still needs the full bundle.
+The direct path uses Wrangler's asset sync and verifies changed files.
+A successful queue step confirms a build only. Check the live
+[release](https://history.dog/release.json) before reporting deployment.
 
 On the signed-in Linux publishing computer with Docker and Wrangler, run
 `make install-cloud-publisher` after reviewing the checkout. This builds

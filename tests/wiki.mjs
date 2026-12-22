@@ -745,6 +745,48 @@ test('The subject cap counts existing links, and a full batch of Unicode spot na
   assert.equal((await read()).identifications[file].length, 24);
 });
 
+test('Public spot history pages cover only current plates and visible uploads', async t => {
+  const {read, request, upload, db, deploy} = fixture(t);
+  assert.equal((await read()).spotHistory, undefined);
+  assert.equal((await read('?versions=1')).spotHistory, true);
+  const {file} = await (await upload()).json();
+  const path = '/photos/' + file + '/history';
+  assert.deepEqual(await read(path), {version:0,items:[],next:null});
+  const points = [{kind:'human',x:.2,y:.3}];
+  assert.equal((await request('/identify', {file,version:0,points,
+    edit:{text:{slug:'unidentified',from:'',to:'Family picnic.'}}})).status, 201);
+  assert.equal((await request('/identify', {file,version:1,points:[],
+    edit:{text:{slug:'unidentified',from:'Family picnic.',to:''}}})).status, 201);
+  const {items} = await read(path);
+  assert.deepEqual(items.map(({created,...entry}) => entry), [
+    {version:2,points:[],caption:null}, {version:1,points,caption:'Family picnic.'}
+  ]);
+  assert.ok(items.every(row => Number.isFinite(Date.parse(row.created))));
+  assert.equal((await request(path, {})).status, 405);
+  assert.equal((await request(path + '?before=0')).status, 400);
+  assert.equal((await request(path + '?before=abc')).status, 400);
+  const plate = '/photos/' + pasture + '/history';
+  for (let version=1; version<=21; version++)
+    assert.equal((await request('/identify', {file:pasture,version,points:[{x:version/100,y:.5,kind:'dog'}]})).status, 201);
+  const first = await read(plate), last = await read(plate + '?before=' + first.next);
+  assert.equal(first.items.length, 20);
+  assert.deepEqual([...first.items,...last.items].map(i => i.version), Array.from({length:22}, (_,i) => 22-i));
+  assert.equal(last.next, null);
+
+  // The database keeps the originals after a recovery or a plate's retirement.
+  db.exec('CREATE TABLE recoveries (id TEXT PRIMARY KEY, hidden TEXT NOT NULL)');
+  db.prepare('INSERT INTO recoveries VALUES (?,?)').run('prior', JSON.stringify([file]));
+  db.prepare('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,1,?,?,?)')
+    .run('retired.webp', new Date().toISOString(), '[]', 'Former plate');
+  deploy();
+  assert.equal((await request(path)).status, 404);
+  assert.equal((await request('/photos/retired.webp/history')).status, 404);
+  const index = await read('?versions=1');
+  assert.equal(index.spots[file], undefined);
+  assert.equal(index.spots['retired.webp'], undefined);
+  assert.equal(index.spots[pasture].version, 22);
+});
+
 test('The private export pins the spot log at the same instant as the articles and photos', async t => {
   const {read, request} = fixture(t);
   const {spotsThrough:baseline} = await read(exportPath, exportHeaders);

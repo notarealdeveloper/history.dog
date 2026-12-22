@@ -59,6 +59,11 @@ the book. The publisher uses only its installed Dockerfile to package files.
 Verify the cloud book by generating an actual proof after the first deployment.
 Check the actual deployment and public files after every release.
 
+Website edits are mirrored on `live-edits`. Only pull the data under `live/`
+into master after reviewing it for obvious spam. Never execute reader data.
+For requests to restore history.dog to a time, use docs/recovery.md, verify
+both public catalogs and keep later revisions available for undo.
+
 Keep Petie’s complete signed portrait in his article and its printed screenshot.
 Article Edit and History use the Encyclopedia SQLite Durable Object.
 Keep revisions append-only. Check the current version before saving or
