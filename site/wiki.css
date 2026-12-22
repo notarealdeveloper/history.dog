@@ -92,6 +92,8 @@ article blockquote p,article blockquote cite{font:inherit}
 .wiki-footer{display:block;border-top:1px solid var(--border);font:.75rem/1.65 Arial,Helvetica,sans-serif;color:var(--muted);padding:1rem 0 1.6rem}
 .directory{display:grid;gap:0 2rem;grid-template-columns:repeat(2,1fr)}
 .directory .result{border-color:var(--soft)}
+.matches a[data-group-photo]{display:flex;gap:.65em}
+.matches a[data-group-photo] .crop{width:3.5rem}
 .directory-jumps{display:none}
 @media screen and (max-width:1000px){
  .directory-jumps{

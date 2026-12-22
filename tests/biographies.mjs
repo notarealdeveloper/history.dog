@@ -22,9 +22,9 @@ async function inspect() {
     throw Error('Check Buddy’s honorary membership');
   const counts=[];
   for (const section of [dogs,otherDogs,people,livestock]) {
-    const cards=Array.from(section.querySelectorAll('nav a'));
+    const cards=Array.from(section.querySelectorAll('nav a:not([hidden], [data-group-photo])'));
     const expected=Object.entries(encyclopedia).filter(([key,subject])=>{
-      if (subject.kind==='unidentified') return false;
+      if (subject.kind==='unidentified' || galleryOnly.has(key)) return false;
       if (subject.kind==='human') return section===people;
       if (['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie'].includes(key) ||
           subject.kind==='russell') return section===dogs;
@@ -43,6 +43,10 @@ async function inspect() {
     });
     counts.push(cards.length);
   }
+  const groups=[...document.querySelectorAll('.biographies a[data-group-photo]')];
+  const expected=Object.keys(photoGroups).filter(file=>!photoGroups[file].complete);
+  if (groups.length!==expected.length || expected.some(file=>!groups.some(link=>link.dataset.groupPhoto===file)))
+    throw Error('Missing or duplicated group photo');
   if (document.documentElement.scrollWidth>innerWidth) throw Error('Page overflow');
   return counts;
 }

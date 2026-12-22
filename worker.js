@@ -57,9 +57,13 @@ async function wikiPage(request, url, env) {
   }
   const result = await env.WIKI.getByName('family').fetch(url.origin + '/resolve/' + segment);
   if (!result.ok) return env.ASSETS.fetch(request);
-  const {path, asset} = await result.json();
+  const {path, asset, file} = await result.json();
   if (url.pathname !== '/wiki/' + path) {
     url.pathname = '/wiki/' + path;
+    if (file) {
+      url.searchParams.set('photo', file);
+      url.hash = file;
+    }
     return new Response(null, {status:302, headers:{Location:url.href, 'Cache-Control':'no-store'}});
   }
   url.pathname = '/wiki/' + asset;

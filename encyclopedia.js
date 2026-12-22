@@ -1,5 +1,6 @@
 import {jpegHeader, orientImage} from './orientation.js';
 import {cleanJPEG} from './photos.js';
+import reviewed from './group-photos.json' with {type:'json'};
 import family from './build/wiki-seed.json' with {type:'json'};
 
 const json = JSON.stringify;
@@ -191,11 +192,65 @@ function entrySlug(aliases, articles, name) {
   return slug;
 }
 
-function linkPhotos(article, files, dynamic) {
+const helenWagon = 'upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg';
+const groupUpload = 'upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg';
+const unknown = name => !name || /^(?:unidentified|unknown|unnamed)\b|^[\w -]+#\s*\d+$|^\?+$/i.test(name);
+const groupName = name => /^(?:unidentified|unknown|unnamed) (?:group|humans|people|animals|dogs)(?: #?\d+)?$/i.test(normalize(name));
+const groupError = () => reply(400, {error:'Use Edit on the photo to put a spot on each person or animal in the group.'});
+
+function sectionRank({kind, facts} = {}) {
+  if (kind === 'human') return 3;
+  if (!kind || kind === 'russell') return 0;
+  if (kind === 'dog' || /^dog$/i.test(facts?.Species)) return /\bjack[ -]russell\b/i.test(facts?.Breed) ? 0 : 1;
+  return 2;
+}
+
+// A photo is one file, regardless of how many galleries show it. The last
+// applicable section wins. A numbered placeholder is still an unknown sitter.
+function classifyPhotos({family:articles, spots}) {
+  const subjects = new Map([...photographs].map(([file, owners]) => [file, new Set(owners)]));
+  for (const [slug, article] of Object.entries(articles)) {
+    for (const file of article.identified || []) {
+      if (!subjects.has(file)) subjects.set(file, new Set());
+      subjects.get(file).add(slug);
+    }
+  }
+  const groups = {}, galleryOnly = [];
+  for (const file of new Set([...subjects.keys(), ...Object.keys(spots)])) {
+    const points = spots[file]?.points || [], owners = [...(subjects.get(file) || [])];
+    const reviewedGroup = Object.hasOwn(reviewed, file) || file === groupUpload;
+    if (!reviewedGroup && owners.length < 2) {
+      if (points.length < 2) continue;
+      // Oscar alone in the woods. Keep the reader's unlabelled dot on the
+      // ground, but don't count it as another subject unless moved or named.
+      if (file === 'upload-fdb4a141-ec5c-4a50-b06a-d19994d6e268.jpg' && points.length === 2 &&
+          points.some(p => p.kind === 'dog' && !p.label && Math.round(p.x*10000) === 571 && Math.round(p.y*10000) === 9655))
+        continue;
+    }
+    const rank = Math.max(0, ...owners.map(slug => sectionRank(articles[slug])),
+      ...points.map(point => sectionRank(articles[point.slug] || point)));
+    const complete = points.length ? points.length >= 2 &&
+      points.every(point => !unknown(articles[point.slug]?.name || point.label)) :
+      !reviewedGroup && owners.every(slug => !unknown(articles[slug].name));
+    groups[file] = {section:['core','otherDogs','otherAnimals','humans'][rank], complete};
+  }
+  for (const [slug, article] of Object.entries(articles)) {
+    if (slug === 'unidentified') continue;
+    const files = [...photoFiles(article)];
+    if (files.length && unknown(article.name) && files.every(file => groups[file])) galleryOnly.push(slug);
+    // Printed portraits carry source captions. The reader moves those into
+    // galleries, while new profiles can simply use their first solo photo.
+    if (!Object.hasOwn(family, slug)) linkPhotos(article, article.identified || [], true, groups);
+  }
+  return {groups, galleryOnly};
+}
+
+function linkPhotos(article, files, dynamic, groups = {}) {
   if (files.length) article.identified = files;
   else delete article.identified;
   if (dynamic) {
-    if (files.length) article.portrait = [files[0].replace(/\.(webp|jpg)$/, ''), 0, 0, 1];
+    const solo = files.find(file => !groups[file]);
+    if (solo) article.portrait = [solo.replace(/\.(webp|jpg)$/, ''), 0, 0, 1];
     else delete article.portrait;
   }
 }
@@ -272,6 +327,45 @@ export class Encyclopedia {
     this.loadNames();
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
     this.retireDuplicateHelen();
+    this.reviewGroups();
+  }
+
+  reviewGroups() {
+    // An early upload used one article for three humans. Preserve the
+    // original dots, the file and all revisions. Old links open the photo.
+    const slug = 'entry-unidentified-humans';
+    if (this.paths[slug] === 'unidentified-humans') {
+      const {article, version} = this.read(slug);
+      const {points} = this.latestSpots(groupUpload);
+      if (article.name === 'Unidentified Humans' && same(article.identified, [groupUpload]) &&
+          points.length > 1 && points.every(point => point.slug !== slug)) {
+        this.append(slug, version + 1, 'retire', {name:article.name, redirect:'unidentified', file:groupUpload});
+        this.loadNames();
+      }
+    }
+    // Seed only untouched files. A caption-only edit or Helen's earlier
+    // unlink may already have written an empty photo revision. Never undo
+    // a reader's placement, move or intentional removal on redeploy.
+    const pending = Object.keys(reviewed).filter(file =>
+      (photographs.has(file) || this.uploads.has(file)) &&
+      ![...this.sql.exec('SELECT 1 FROM spot_revisions WHERE file=? AND json_array_length(points)>0 LIMIT 1', file)].length);
+    if (!pending.length) return;
+    const {family:articles, galleryOnly} = this.catalog();
+    this.storage.transactionSync(() => {
+      for (const file of pending) {
+        const current = this.latestSpots(file);
+        const points = reviewed[file].map(point => galleryOnly.includes(point.slug)
+          ? {x:point.x, y:point.y, kind:articles[point.slug].kind} : point);
+        this.appendSpots(file, current.version + 1, points, current.caption);
+        // The family identified Helen in this photo, without specifying
+        // which rider is Helen. Link the album without guessing a dot.
+        if (file === helenWagon && !articles.helen.identified?.includes(file)) {
+          const {article, version} = this.read('helen');
+          linkPhotos(article, [...(article.identified || []), file], false);
+          this.append('helen', version + 1, 'identify', article);
+        }
+      }
+    });
   }
 
   // An upload was renamed after Helen's original article had been numbered.
@@ -297,6 +391,7 @@ export class Encyclopedia {
     // keeps every old link working after a cold start, an export or a restore.
     // Reserve the original static and reader IDs before allocating public URLs.
     this.retired = new Map();
+    this.photoRedirects = new Map();
     this.aliases = new Map(this.slugs().map(slug => [slug, slug]));
     // Both bookmarks for the retired wagon entry follow the surviving
     // article's current name. Its old revisions stay in the archive.
@@ -305,13 +400,16 @@ export class Encyclopedia {
     this.paths = Object.create(null);
     const names = this.sql.exec(`SELECT id, slug, json_extract(article,'$.name') AS name,
       CASE WHEN kind='retire' THEN json_extract(article,'$.redirect') END AS redirect,
-      json_extract(seed,'$.name') AS published FROM revisions ORDER BY id`);
-    for (const {id, slug, name, published, redirect} of names) {
+      json_extract(article,'$.file') AS file, json_extract(seed,'$.name') AS published FROM revisions ORDER BY id`);
+    for (const {id, slug, name, published, redirect, file} of names) {
       if (redirect) {
         // Replay earlier claims first so later names keep their original URLs.
         this.retired.set(slug, id);
         for (const [path, owner] of this.aliases)
-          if (owner === slug) this.aliases.set(path, redirect);
+          if (owner === slug) {
+            this.aliases.set(path, redirect);
+            if (file) this.photoRedirects.set(path, file);
+          }
         delete this.paths[slug];
       } else if (this.aliases.get(slug) === slug) this.recordName(slug, name, published);
     }
@@ -420,7 +518,7 @@ export class Encyclopedia {
       this.append(slug, version + 1, kind, article, restore, null, angles);
       for (const other of this.slugs()) {
         if (other === slug) continue;
-        const head = this.read(other);
+        const head = this.readHead(other);
         for (const file of this.files(head.article)) {
           if (!changes.has(file)) continue;
           this.append(other, head.version + 1, 'edit', head.article, null, null, angles);
@@ -441,6 +539,16 @@ export class Encyclopedia {
   }
 
   read(slug) {
+    // Another sitter may have been added through a different article.
+    if (!Object.hasOwn(family, slug)) {
+      const versions = new Map();
+      const {family:articles} = this.catalog(versions);
+      return {article:articles[slug], version:versions.get(slug)};
+    }
+    return this.readHead(slug);
+  }
+
+  readHead(slug) {
     const row = this.latest(slug);
     const article = JSON.parse(row.article);
     // A new edition can retire a photo without rewriting the public history.
@@ -457,12 +565,14 @@ export class Encyclopedia {
   catalog(versions) {
     const articles = {}, identifications = {};
     for (const slug of this.slugs()) {
-      const {article, version} = this.read(slug);
+      const {article, version} = this.readHead(slug);
       versions?.set(slug, version);
       articles[slug] = article;
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
-    return {family:articles, identifications, paths:this.paths, uploads:[...this.uploads.keys()].reverse(),
+    const spots = this.spots();
+    return {family:articles, identifications, spots, ...classifyPhotos({family:articles, spots}),
+      paths:this.paths, uploads:[...this.uploads.keys()].reverse(),
       rotations:Object.fromEntries(this.angles)};
   }
 
@@ -478,6 +588,7 @@ export class Encyclopedia {
       try { name = text(normalize(text(input.name, 160, true)), 160, true); }
       catch (error) { return reply(400, {error:error.message}); }
       if (!/[\p{L}\p{N}]/u.test(name)) return reply(400, {error:'Enter a name.'});
+      if (groupName(name)) return groupError();
       const conflict = duplicate(articles, name);
       if (conflict) return conflict;
       if (Object.keys(articles).length - Object.keys(family).length >= maxEntries)
@@ -528,6 +639,7 @@ export class Encyclopedia {
   }
 
   appendSubjects(subjects, versions, catalog, angles=this.angles) {
+    if (subjects.length) classifyPhotos(catalog);
     // Reserve every new ID before claiming public paths, just as loadNames does.
     for (const {slug, created} of subjects) if (created) this.aliases.set(slug, slug);
     for (const {slug, action='identify'} of subjects)
@@ -594,10 +706,23 @@ export class Encyclopedia {
       if (result instanceof Response) return result;
     }
     for (const point of input.points) {
-      if (!onlyKeys(point, ['x','y','slug','name','kind']) || !coordinate(point.x) || !coordinate(point.y))
+      if (!onlyKeys(point, ['x','y','slug','name','label','kind']) || !coordinate(point.x) || !coordinate(point.y))
         return reply(400, {error:'Choose a spot inside the photo.'});
       const {x, y, kind} = point;
       const existing = Object.hasOwn(point, 'slug');
+      if (Object.hasOwn(point, 'label')) {
+        if (existing || Object.hasOwn(point, 'name') || !['animal','dog','human'].includes(kind))
+          return reply(400, {error:'Use one name and type per spot.'});
+        let label;
+        try { label = text(normalize(text(point.label, 160, true)), 160, true); }
+        catch (error) { return reply(400, {error:error.message}); }
+        if (!/[\p{L}\p{N}]/u.test(label) || groupName(label))
+          return reply(400, {error:'Enter an individual name.'});
+        if (points.some(p => p.label?.toLowerCase() === label.toLowerCase()))
+          return reply(400, {error:'Use one spot per name.'});
+        points.push({x, y, kind, label});
+        continue;
+      }
       if (existing && (typeof point.slug !== 'string' || Object.hasOwn(point,'kind') || Object.hasOwn(point,'name')))
         return reply(400, {error:'Choose one article for this spot.'});
       if (!existing && !['animal','dog','human'].includes(kind))
@@ -615,6 +740,17 @@ export class Encyclopedia {
         return reply(400, {error:'Place each named subject only once per photo.'});
       points.push({x,y,slug});
     }
+    for (const {label} of points) if (label) {
+      if (points.some(p => p.slug && normalize(catalog.family[p.slug].name).toLowerCase() === label.toLowerCase()))
+        return reply(400, {error:'Use one spot per name.'});
+      // An unrelated edit must still work if someone has since made a page
+      // for a saved label. The picker offers to link it when revisited.
+      if (!current.points.some(p => p.label === label)) {
+        const conflict = duplicate(catalog.family, label);
+        if (conflict) return conflict;
+      }
+    }
+    catalog.spots[file] = {points};
     if (!turn && !revisions.size && caption === current.caption && same(current.points, points))
       return reply(200, {file, ...current});
 
@@ -654,13 +790,16 @@ export class Encyclopedia {
     // batch leaves both the original file order and revision count intact.
     const unchanged = batch && files.every(item => catalog.identifications[item]?.includes(slug));
     if (!unchanged) this.storage.transactionSync(() => {
-      this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
       if (remove) {
         const {version, points, caption} = this.latestSpots(file);
         // Even a first-time placement in an open editor must not silently
         // restore a link that someone else has just removed.
-        this.appendSpots(file, version + 1, points.filter(point => point.slug !== slug), caption);
+        const remaining = points.filter(point => point.slug !== slug);
+        this.appendSpots(file, version + 1, remaining, caption);
+        catalog.spots[file] = {points:remaining};
       }
+      classifyPhotos(catalog);
+      this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
     });
     if (batch) return reply(unchanged ? 200 : 201, {...subject, path:this.paths[slug], files});
     return reply(remove ? 200 : 201, {...subject, path:this.paths[slug], file, removed:remove});
@@ -779,12 +918,12 @@ export class Encyclopedia {
     const {pathname, searchParams} = new URL(request.url);
     // Internal Worker lookup. Public article APIs continue to use stable IDs.
     if (pathname.startsWith('/resolve/')) {
-      const slug = this.aliases.get(pathname.slice('/resolve/'.length));
+      const path = pathname.slice('/resolve/'.length), slug = this.aliases.get(path);
       if (!slug) return reply(404, {});
-      return reply(200, {path:this.paths[slug], asset:Object.hasOwn(family, slug) ? slug : 'entry'});
+      return reply(200, {path:this.paths[slug], file:this.photoRedirects.get(path), asset:Object.hasOwn(family, slug) ? slug : 'entry'});
     }
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
-    if (pathname === '/api/wiki') return reply(200, {...this.catalog(), spots:this.spots()});
+    if (pathname === '/api/wiki') return reply(200, this.catalog());
     if (pathname === '/api/wiki/photos') {
       if (request.method !== 'POST') return reply(405, {error:'Use POST to add a photograph.'});
       return this.upload(request).catch(() => {
@@ -855,6 +994,7 @@ export class Encyclopedia {
     }
     if (!changes.size && same(current, article)) return reply(400, {error:'There are no changes to save.'});
     if (article.name !== current.name) {
+      if (groupName(article.name)) return groupError();
       const conflict = duplicate(this.catalog().family, article.name, slug);
       if (conflict) return conflict;
     }

@@ -169,7 +169,7 @@ await withTab(async (tab, receive) => {
   await verify(remaining, '#linked-photos');
 
   await visit('petie');
-  await identify([petie[0], petie[2]], 'Human #1', 'Link Unidentified Human #1', true, true);
+  await identify([petie[0], petie[2]], 'Human #3', 'Link Unidentified Human #3', true, true);
   await run(async ({wait}) => {
     await wait(() => document.querySelector('.gallery-result a'), 'Missing confirmation');
     document.querySelector('.gallery-toggle').click();
@@ -177,9 +177,9 @@ await withTab(async (tab, receive) => {
   await verify(petie, '#linked-photos');
   const tagged = await read();
   assert.deepEqual(tagged.family.petie.identified, petie);
-  assert.deepEqual(tagged.family.helen.identified, [petie[0], petie[2]]);
-  await visit('helen');
-  await verify(tagged.family.helen.identified, '#linked-photos');
+  assert.deepEqual(tagged.family.christopher.identified, [petie[0], petie[2]]);
+  await visit('christopher');
+  await verify(tagged.family.christopher.identified, '#linked-photos');
 
   // In an original album Tag activates selection in a single click. A drag
   // must never navigate to the full-size photograph or change the original.

@@ -11,7 +11,8 @@ function search() {
   matches.hidden = !query;
   if (!query) return;
   const words = query.split(/\s+/);
-  const found = Object.entries(encyclopedia).filter(([,dog]) => {
+  const found = Object.entries(encyclopedia).filter(([slug,dog]) => {
+    if (galleryOnly.has(slug)) return false;
     const text = wikiText(dog).toLowerCase();
     return words.every(word => text.includes(word));
   });
@@ -23,7 +24,8 @@ function search() {
     link.textContent = dog.name;
     matches.append(link);
   }
-  if (!found.length) {
+  groupCards(matches, text => words.every(word => text.toLowerCase().includes(word)));
+  if (!matches.childElementCount) {
     const label = document.createElement('span');
     label.textContent = 'No matching articles.';
     matches.append(label);
@@ -136,7 +138,10 @@ function renderCaptions(slug, dog) {
     '|(?<![\\p{L}\\p{N}_])(?:' + pattern + ')(?![\\p{L}\\p{N}_]))', 'giu');
   for (const figure of document.querySelectorAll('figure[data-photo], #photograph')) {
     const file = figure.dataset.photo;
-    const raw = file ? dog.captions?.[file] ?? family[slug].gallery.find(p => p.file === file).caption : dog.role;
+    let raw = dog.role;
+    if (file) raw = dog.captions?.[file] ?? family[slug]?.gallery?.find(p => p.file === file)?.caption ?? dog.role;
+    else if (figure.dataset.linkedPhoto && figure.dataset.linkedPhoto !== originalPhoto(dog))
+      raw = sharedCaption(figure.dataset.linkedPhoto);
     const caption = figure.querySelector('figcaption');
     caption.replaceChildren();
     for (const [i, part] of raw.split(matcher).entries()) {
@@ -180,16 +185,12 @@ function photoSubjects(file) {
     .filter(key => Object.hasOwn(encyclopedia, key));
 }
 
-function editPhotoURL(file) {
-  return 'unidentified.html?photo=' + encodeURIComponent(file) + '#' + encodeURIComponent(file);
-}
-
 // A page owns its original captions and the description of its main photo.
 // Other copies use the photo's shared text, with the manuscript as fallback.
 function photoText(file, slug) {
   const article = encyclopedia[slug];
   if (article && slug !== 'unidentified') {
-    if (linkedPhoto(article) === file) return {slug, from:article.role};
+    if (originalPhoto(article) === file) return {slug, from:article.role};
     if (Object.hasOwn(article.captions || {}, file)) return {slug, from:article.captions[file]};
   }
   return {slug:'unidentified', from:photoSpots[file]?.caption || ''};
@@ -248,11 +249,21 @@ function displayUploads() {
   const album = document.querySelector('article .snapshot-album');
   const selected = new URLSearchParams(location.search).get('photo');
   const single = photoIndex.has(selected) || uploads.has(selected);
-  const files = single ? [selected] : [...uploads, ...photoIndex.keys()].filter(file => !offQueue.has(file));
+  if (single && photoGroups[selected]) {
+    const title = photoGroups[selected].complete ? 'Group photograph' : 'Unidentified group';
+    document.querySelector('#article h1').textContent = title;
+    document.title = title + ' — ' + document.querySelector('.wordmark').textContent.trim();
+  }
+  const files = single ? [selected] : [...uploads, ...photoIndex.keys()].filter(file => {
+    const group = photoGroups[file];
+    if (!group) return !offQueue.has(file) && !photoSubjects(file).length;
+    // Name-only tags can finish a photo before it has any profile to host
+    // it. Keep it available here so the family can create those pages later.
+    return !group.complete || !photoSubjects(file).some(slug => !galleryOnly.has(slug));
+  });
   // Keep a focused photo during selection, including on refresh.
   for (const figure of album.querySelectorAll('figure')) {
-    if (!files.includes(figure.id) || (!single && photoSubjects(figure.id).length &&
-        !figure.matches(':focus-within'))) figure.remove();
+    if (!files.includes(figure.id) && !figure.matches(':focus-within')) figure.remove();
   }
   album.id = 'photograph';
   album.toggleAttribute('data-single', single);
@@ -261,7 +272,6 @@ function displayUploads() {
     const names = photoSubjects(file).map(key => encyclopedia[key].name);
     let figure = document.getElementById(file);
     if (!figure) {
-      if (!single && names.length) continue;
       const original = photoIndex.has(file);
       const caption = sharedCaption(file);
       figure = identifiedFigure(file, caption);
@@ -271,14 +281,25 @@ function displayUploads() {
       added.append(figure);
     }
     const caption = figure.querySelector('figcaption');
-    caption.textContent = sharedCaption(file);
+    const group = photoGroups[file];
+    if (group) figure.dataset.groupPhoto = file;
+    else delete figure.dataset.groupPhoto;
+    const title = group && (group.complete ? groupNames(file).join(', ') : 'Unidentified group');
+    caption.textContent = [title, sharedCaption(file)].filter(Boolean).join(' · ');
     caption.hidden = !caption.textContent;
     figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
   }
   album.prepend(added);
   for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !album.childElementCount;
-  if (single && !window.wikiReady)
-    requestAnimationFrame(() => document.getElementById(selected)?.scrollIntoView({block:'center'}));
+  if (single && !window.wikiReady) requestAnimationFrame(() => {
+    const figure = document.getElementById(selected);
+    if (!figure) return;
+    figure.scrollIntoView({block:'center'});
+    if (wikiOnline && photoGroups[selected] && new URLSearchParams(location.search).get('edit') === 'group') {
+      editPhoto(figure, selected);
+      figure.querySelector('.spot-open').click();
+    }
+  });
 }
 
 // Only the live additions are disposable. The manuscript's own photographs,
@@ -289,6 +310,33 @@ function personalGallery(article, slug, dog) {
   original?.removeAttribute('id');
   const dynamic = !Object.hasOwn(family, slug);
   const portrait = dynamic && linkedPhoto(dog);
+  // A printed portrait can turn out to be a group. Keep it in its album
+  // under its own caption and use a solo photo for the biography if possible.
+  const album = !dynamic && article.querySelector('.snapshot-album');
+  let alternate;
+  if (album) {
+    const file = originalPhoto(family[slug]);
+    const primary = album.querySelector('figure#photograph');
+    if (photoGroups[file] || album.hasAttribute('data-regrouped')) {
+      if (primary) {
+        primary.removeAttribute('id');
+        primary.dataset.photo ||= file;
+      }
+      const cover = linkedPhoto(dog);
+      let figure = [...album.querySelectorAll('figure')].find(item => item.dataset.photo === cover);
+      if (cover && !figure) {
+        alternate = cover;
+        figure = identifiedFigure(cover, sharedCaption(cover));
+        figure.dataset.linkedPhoto = cover;
+      }
+      if (figure) {
+        figure.id = 'photograph';
+        album.prepend(figure);
+      }
+      album.dataset.regrouped = '';
+      for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !cover;
+    }
+  }
   if (dynamic) {
     for (const link of document.querySelectorAll('a[href="#photograph"]')) {
       link.hidden = !portrait || !!link.closest('.contents');
@@ -297,7 +345,7 @@ function personalGallery(article, slug, dog) {
   }
   const photos = new Set(portrait ? [portrait] : []);
   for (const file of dog.identified || []) {
-    if ((photoIndex.has(file) || uploads.has(file)) && !originalSitters.get(file)?.has(slug)) photos.add(file);
+    if (file !== alternate && (photoIndex.has(file) || uploads.has(file)) && !originalSitters.get(file)?.has(slug)) photos.add(file);
   }
   if (!photos.size) return original;
   const gallery = original || node('div');
@@ -319,18 +367,21 @@ function captionIdentifications(slug) {
   for (const figure of document.querySelectorAll('[data-linked-photo], figure[data-photo], figure#photograph')) {
     const file = figure.dataset.linkedPhoto || figure.dataset.photo || linkedPhoto(family[slug]);
     if (!photoIndex.has(file) && !uploads.has(file)) continue;
+    if (photoGroups[file]) figure.dataset.groupPhoto = file;
+    else delete figure.dataset.groupPhoto;
     editPhoto(figure, file);
     const caption = figure.querySelector('figcaption');
     const mentioned = new Set([...caption.querySelectorAll('a')].map(link => link.getAttribute('href')));
-    const names = photoSubjects(file).filter(key =>
+    const names = photoSubjects(file).filter(key => !galleryOnly.has(key) &&
       !(key === slug && (figure.id === 'photograph' || figure.dataset.photo) && caption.textContent) &&
       !mentioned.has(wikiHref(key)));
-    if (!names.length) continue;
+    const labels = (photoSpots[file]?.points || []).map(point => point.label).filter(Boolean);
+    if (!names.length && !labels.length) continue;
     if (caption.textContent) caption.append(' ', node('br'));
-    for (const key of names) {
-      if (key !== names[0]) caption.append(', ');
-      const name = encyclopedia[key].name;
-      caption.append(key === slug ? name : articleLink(key, name));
+    const credits = names.map(key => key === slug ? encyclopedia[key].name : articleLink(key, encyclopedia[key].name));
+    for (const [index, item] of [...credits, ...labels].entries()) {
+      if (index) caption.append(', ');
+      caption.append(item);
     }
     describePortrait(figure, caption.textContent);
   }

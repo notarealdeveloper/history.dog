@@ -1,4 +1,4 @@
-import {nameField, key} from './name-field.js';
+import {nameField, findPages, galleryPlaceholder, key} from './name-field.js';
 
 const labels = {human:'Unidentified human', dog:'Unidentified dog', animal:'Unidentified animal'};
 function kindOf(article) {
@@ -30,8 +30,8 @@ function turn(point, angle) {
   return {...point, x:Math.round(x * 1e6) / 1e6, y:Math.round(y * 1e6) / 1e6};
 }
 
-const subjectId = p => p.slug || (p.name && 'new:' + key(p.name));
-const subjectName = p => p.slug ? encyclopedia[p.slug].name : p.name || labels[p.kind];
+const subjectId = p => p.slug || ((p.name || p.label) && 'new:' + key(p.name || p.label));
+const subjectName = p => p.slug ? encyclopedia[p.slug].name : p.name || p.label || labels[p.kind];
 const subjectKind = p => p.slug ? kindOf(encyclopedia[p.slug]) : p.kind;
 
 // The links on the page, newly chosen names and the numbered pins form one
@@ -42,7 +42,7 @@ export function openSpots(file, alt, trigger) {
   let angle = originalAngle;
   const points = saved.points.map(point => turn(point, angle));
   const initial = JSON.stringify(points);
-  const original = new Set(photoSubjects(file));
+  const original = new Set(photoSubjects(file).filter(slug => !galleryPlaceholder(slug)));
   const links = new Map([...original].map(slug => [slug, {slug}]));
   const article = document.querySelector('button[data-article]')?.dataset.article;
   const subject = original.has(article) ? article : [...original][0];
@@ -152,13 +152,53 @@ export function openSpots(file, alt, trigger) {
       return;
     }
     const page = links.get(id) || change;
-    points[selected] = page.slug ? {x:point.x, y:point.y, slug:page.slug} :
-      {x:point.x, y:point.y, kind:page.kind || subjectKind(point), name:page.name};
+    const {x, y} = point;
+    points[selected] = page.slug ? {x, y, slug:page.slug} :
+      {x, y, kind:page.kind || subjectKind(point), ...(page.label ? {label:page.label} : {name:page.name})};
     select(selected);
+    if (page.label) choice.focus();
   }
-  const picker = nameField(fields, 'Name for this spot', assign, used);
+  const picker = nameField(fields, 'Name for this spot', assign, used, {spot:true});
   picker.input.placeholder = 'Name this spot (optional)';
-  picker.form.after(shortcuts);
+  const choice = node('div');
+  choice.className = 'spot-page';
+  choice.setAttribute('role', 'group');
+  choice.tabIndex = -1;
+  picker.form.after(choice, shortcuts);
+  picker.input.addEventListener('input', () => { choice.hidden = Boolean(picker.input.value.trim()); });
+
+  // Saving a label never creates a page. Readers can opt in now or when
+  // they reopen this photo. Recheck old labels against today's directory.
+  const kept = new WeakSet();
+  function pageChoice(point) {
+    choice.replaceChildren();
+    if (!point.label && !point.name) return;
+    const name = subjectName(point);
+    const [match] = findPages(key(name));
+    function prompt(text, ...controls) {
+      choice.setAttribute('aria-label', text);
+      choice.append(node('span', text), ...controls);
+    }
+    if (match?.rank === 0 && match.slug !== 'unidentified') {
+      if (used().includes(match.slug)) prompt(match.name + ' already has a spot.');
+      else prompt('There’s already a page for ' + match.name + '.',
+        button('Link ' + match.name, () => assign({slug:match.slug})));
+      return;
+    }
+    function toggle(create) {
+      const {x, y, kind} = point;
+      links.delete(subjectId(point));
+      points[selected] = {x, y, kind, ...(create ? {name} : {label:name})};
+      if (!create) kept.add(current());
+      select(selected);
+      choice.focus();
+    }
+    const create = button('Create page', () => toggle(true));
+    const keep = button('Keep name only', () => toggle(false));
+    if (point.name) prompt('Saving will create a wiki page for ' + name + '.', keep);
+    else if (kept.has(point)) prompt('Only the name will be saved.', create);
+    else prompt('Create a wiki page for ' + name + '?', create, keep);
+  }
 
   function named() {
     const result = new Map(links);
@@ -195,7 +235,8 @@ export function openSpots(file, alt, trigger) {
     names.replaceChildren();
     for (const [id, page] of named()) {
       const row = node('div'), name = subjectName(page);
-      row.append(page.slug ? articleLink(page.slug, name) : node('strong', name + ' (new page)'));
+      row.append(page.slug ? articleLink(page.slug, name) :
+        node('strong', name + (page.label ? ' (name only)' : ' (new page)')));
       if (page.name && !points.includes(page)) {
         row.append(subjectType('New page type for ' + name, page.kind, kind => { page.kind = kind; }));
       }
@@ -230,7 +271,16 @@ export function openSpots(file, alt, trigger) {
     moving = false;
     picker.close();
     picker.input.value = picker.status.textContent = status.textContent = '';
+    choice.hidden = false;
     render();
+  }
+
+  function editPoint(i) {
+    if (!ready()) return;
+    select(i);
+    if (current().label || current().name) choice.focus();
+    else if (!current().slug) picker.input.focus();
+    else info.scrollIntoView({block:'nearest'});
   }
 
   function place(x, y, index = moving ? selected : -1) {
@@ -260,6 +310,29 @@ export function openSpots(file, alt, trigger) {
   // A drag around a subject places one pin at the selection's center. Drag
   // an existing pin directly to its new position. Commit only on release.
   const frame = get('.spot-frame'), box = get('.spot-box');
+  // Enlarge the photograph around one subject, without enlarging the dots.
+  // Hit testing below uses the displayed image bounds at either scale.
+  const stage = get('.spot-stage');
+  let zoomed = false;
+  const zoom = button('', () => {
+    zoomed = !zoomed;
+    showZoom();
+    stage.scrollIntoView({block:'nearest'});
+  });
+  zoom.className = 'spot-zoom';
+  stage.after(zoom);
+  function showZoom(point = current()) {
+    zoom.hidden = points.length < 2 || !point;
+    if (zoom.hidden) zoomed = false;
+    zoom.textContent = zoomed ? 'Show full photo' : 'Zoom in on spot ' + (selected + 1);
+    const scale = zoomed ? 6 : 1;
+    frame.style.setProperty('--spot-scale', scale);
+    frame.classList.toggle('zoomed', zoomed);
+    if (!zoomed) return;
+    // Center the subject where possible, stopping at the edges of the print.
+    const origin = n => Math.max(0, Math.min(1, (n * scale - .5) / (scale - 1))) * 100 + '%';
+    frame.style.transformOrigin = origin(point.x) + ' ' + origin(point.y);
+  }
   let gesture;
   function position(event) {
     const {left, top, width, height} = image.getBoundingClientRect();
@@ -302,7 +375,7 @@ export function openSpots(file, alt, trigger) {
     const end = position(event);
     box.hidden = true;
     gesture = null;
-    if (pin && !dragging) select(index);
+    if (pin && !dragging) editPoint(index);
     else if (pin) place(end.x, end.y, index);
     else if (dragging) place((start.x + end.x) / 2, (start.y + end.y) / 2);
     else place(start.x, start.y);
@@ -316,6 +389,7 @@ export function openSpots(file, alt, trigger) {
 
   function render() {
     const point = current();
+    showZoom();
     hint.textContent = moving ? 'Tap the new position on the photo.' :
       'Tap or drag around someone to tag them. Drag a number to move it.';
     info.replaceChildren();
@@ -323,13 +397,14 @@ export function openSpots(file, alt, trigger) {
       info.append(node('b', String(selected + 1)));
       if (point.slug) info.append(articleLink(point.slug, subjectName(point)));
       else info.append(node('strong', subjectName(point) + (point.name ? ' (new page)' : '')));
-      if (point.slug || point.name) info.append(button('Clear name', () => {
+      if (subjectId(point)) info.append(button('Clear name', () => {
         points[selected] = {x:point.x, y:point.y, kind:subjectKind(point)};
         select(selected);
       }));
     }
     fields.hidden = !point;
     if (point) {
+      pageChoice(point);
       type.hidden = Boolean(point.slug);
       type.value = subjectKind(point);
       move.textContent = moving ? 'Cancel move' : 'Move';
@@ -344,13 +419,14 @@ export function openSpots(file, alt, trigger) {
     pins.replaceChildren();
     list.replaceChildren();
     points.forEach((p, i) => {
-      const choose = () => { if (ready()) select(i); };
+      const choose = () => editPoint(i);
       const pin = button(String(i + 1), choose);
       pin.className = 'spot-pin';
       pin.setAttribute('aria-label', (i + 1) + ' · ' + subjectName(p));
       pin.title = subjectName(p);
       pin.style.left = p.x * 100 + '%';
       pin.style.top = p.y * 100 + '%';
+      pin.onfocus = () => { if (zoomed) showZoom(p); };
       pin.onkeydown = event => {
         if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
         event.preventDefault();
@@ -360,7 +436,13 @@ export function openSpots(file, alt, trigger) {
               p.y + (event.key === 'ArrowUp' ? -d : event.key === 'ArrowDown' ? d : 0), i);
         pins.children[i].focus();
       };
-      const item = button('', choose);
+      const item = button('', () => {
+        if (!zoomed) return choose();
+        if (!ready()) return;
+        select(i);
+        pins.children[i].focus({preventScroll:true});
+        stage.scrollIntoView({block:'nearest'});
+      });
       item.append(node('b', String(i + 1)), node('span', subjectName(p)));
       for (const control of [pin, item]) control.setAttribute('aria-pressed', String(i === selected));
       pins.append(pin);
@@ -381,7 +463,7 @@ export function openSpots(file, alt, trigger) {
         caption.focus();
         return;
       }
-      if (!shared && !subjects.has(text.slug)) {
+      if (!shared && !subjects.has(text.slug) && !galleryPlaceholder(text.slug)) {
         status.textContent = 'Keep this page linked to edit its photo description.';
         return;
       }
@@ -392,9 +474,11 @@ export function openSpots(file, alt, trigger) {
     const removed = [...original].filter(id => !subjects.has(id));
     if (add.length) edit.add = add.map(([, page]) => page);
     if (removed.length) edit.remove = removed;
-    const create = [...subjects.values()].filter(p => p.name).map(p => '“' + p.name + '”');
+    // A spot has its own explicit Create page button. Confirm names added
+    // through the separate photo-level field before creating those pages.
+    const create = [...links.values()].filter(p => p.name).map(p => '“' + p.name + '”');
     const confirmEdits = [];
-    if (create.length) confirmEdits.push('Create public pages for ' + create.join(', ') + ' with this photo?');
+    if (create.length) confirmEdits.push('Create public pages for ' + create.join(', ') + ' and link this photo?');
     if (removed.length) confirmEdits.push('Unlink the photo from ' +
       removed.map(id => '“' + encyclopedia[id].name + '”').join(', ') + '? The pages will stay.');
     if (confirmEdits.length && !confirm(confirmEdits.join('\n'))) return;
@@ -407,6 +491,15 @@ export function openSpots(file, alt, trigger) {
       });
       const data = await response.json();
       if (!response.ok) {
+        // Another editor may have created this page while the draft was open.
+        if (response.status === 409 && data.slug && data.name) {
+          await window.refreshWiki();
+          const i = points.findIndex(p => (p.name || p.label) && key(subjectName(p)) === key(data.name));
+          if (i >= 0) {
+            select(i);
+            choice.scrollIntoView({block:'nearest'});
+          }
+        }
         status.textContent = data.error || 'Couldn’t save this photo.';
         return;
       }

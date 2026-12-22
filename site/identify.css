@@ -152,6 +152,10 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 .spot-header button{font-size:1.65rem;min-width:44px}
 .spot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(20rem,36%);overflow:auto;overscroll-behavior:contain}
 .spot-stage{background:var(--pale);display:grid;place-items:center;padding:15px;min-width:0;align-self:stretch}
+.spot-stage:has(.zoomed){overflow:clip}
+.spot-zoom:not([hidden]){display:block;margin:auto;font-weight:bold}
+.spot-frame.zoomed{transform:scale(var(--spot-scale))}
+.spot-frame.zoomed .spot-box{outline:none;box-shadow:none}
 .spot-frame{position:relative;max-width:100%;width:fit-content;touch-action:pinch-zoom;user-select:none;-webkit-touch-callout:none}
 .spot-image{display:block;max-height:53dvh;max-width:100%;width:auto;height:auto;cursor:crosshair}
 .spot-box{
@@ -168,6 +172,7 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
   box-shadow:0 1px 5px #0009;font:bold .88rem/1 Arial,sans-serif
 }
 .spot-pin::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+#spot-dialog .zoomed .spot-pin,.zoomed .spot-box::after{transform:translate(-50%,-50%) scale(calc(1 / var(--spot-scale)))}
 #spot-dialog .spot-pin[aria-pressed=true]{background:#36c;box-shadow:0 0 0 3px #36c8,0 1px 5px #0009;z-index:1}
 .spot-tools{min-width:0;padding:1rem;max-height:calc(96dvh - 9rem);overflow:auto}
 #spot-hint,.spot-bottom [role=status],.spot-already span{font-size:.9rem;color:var(--muted);margin:0}
@@ -184,6 +189,12 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 .spot-actions button,.spot-summary button,.spot-already button{font-size:.9rem}
 #spot-dialog .spot-actions button:last-child{color:var(--muted)}
 .spot-tools .identify{margin:.5rem 0}
+.spot-page:not([hidden]):not(:empty){
+  display:flex;flex-wrap:wrap;align-items:center;gap:0 .9rem;margin:.5rem 0;
+  padding:.6rem .75rem .2rem;background:var(--pale);border:1px solid var(--soft);font-size:.94rem
+}
+.spot-page span{flex:1 1 100%;min-width:0}
+.spot-page button{text-align:left;font-weight:bold}
 .spot-already:not(:empty){display:flex;align-items:center;flex-wrap:wrap;column-gap:.8rem}
 .spot-already button{text-align:left;font-weight:bold}
 .spot-list:not(:empty){margin-top:.75rem;border-top:1px solid var(--soft)}

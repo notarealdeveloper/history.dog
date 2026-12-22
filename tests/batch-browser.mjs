@@ -7,14 +7,14 @@ const read = async path => (await fetch(origin + '/api/wiki' + path, {redirect:'
 assert.equal((await read('/bucky')).auth, false, 'Use the anonymous local preview');
 const before = await read('');
 const name = 'Copper ' + Date.now();
-const withHelen = [0, 3, 6, 9];
+const withChristopher = [0, 3, 6, 9];
 const expected = Array.from({length:10}, (_, index) => {
   const tags = ['dog'];
   if (index === 0) tags.push('bucky');
-  if (withHelen.includes(index)) tags.push('helen');
+  if (withChristopher.includes(index)) tags.push('christopher');
   return tags;
 });
-const labels = {dog:name, bucky:before.family.bucky.name, helen:before.family.helen.name};
+const labels = {dog:name, bucky:before.family.bucky.name, christopher:before.family.christopher.name};
 
 async function exercise(action, data) {
   const check = (ok, why) => { if (!ok) throw Error(why); };
@@ -44,7 +44,7 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   };
   await visit('/wiki/unidentified');
-  await run(async ({check, wait, all, name, withHelen}) => {
+  await run(async ({check, wait, all, name, withChristopher}) => {
     await wait('.upload-add:not(:disabled)');
     const input = document.querySelector('#upload-photos input[type=file]');
     const files = new DataTransfer();
@@ -86,7 +86,7 @@ await withTab(async (tab, receive) => {
   });
   await touch('touchStart', (await centers())[1]);
   await touch('touchEnd');
-  await run(async ({check,wait,all,name,withHelen}) => {
+  await run(async ({check,wait,all,name,withChristopher}) => {
     check(all('.upload-preview [aria-pressed=true]').length === 3, 'Tap did not toggle one preview');
     document.querySelector('.upload-clear').click();
     const rows = all('.upload-preview');
@@ -125,10 +125,10 @@ await withTab(async (tab, receive) => {
       check(button.getAttribute('aria-pressed') === String(pressed), 'Wrong selection on photo ' + (index + 1));
     };
     toggle(2, true);
-    for (const index of withHelen) toggle(index, true);
+    for (const index of withChristopher) toggle(index, true);
     toggle(2, false);
     const selection = await wait('.upload-selection input[role=combobox]');
-    choose('Human #1', 'Link Unidentified Human #1', selection.closest('.upload-selection'));
+    choose('Human #3', 'Link Unidentified Human #3', selection.closest('.upload-selection'));
     check(!selection.checkVisibility() && !all('.upload-select[aria-pressed=true]').length,
       'Applying a name should close and reset the selection');
 
@@ -143,7 +143,7 @@ await withTab(async (tab, receive) => {
       check(tags(first).length === 3, 'Duplicate tag accepted');
     }
     type('');
-  }, {withHelen});
+  }, {withChristopher});
 
   const checkTags = () => run(({all, check, expected, labels}) => {
     const rows = all('.upload-preview');
@@ -180,7 +180,7 @@ await withTab(async (tab, receive) => {
   const files = after.uploads.filter(file => !before.uploads.includes(file));
   assert.equal(files.length, 10);
   assert.equal(new Set(files).size, 10);
-  const ids = {dog:slug, bucky:'bucky', helen:'helen'};
+  const ids = {dog:slug, bucky:'bucky', christopher:'christopher'};
   const paths = Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, '/wiki/' + after.paths[id]]));
   const subjects = Object.fromEntries(files.map(file => [file, after.identifications[file]]));
   for (const [page, id] of Object.entries(ids)) {
@@ -202,7 +202,7 @@ await withTab(async (tab, receive) => {
         check(subjects[file].length === tags.length && tags.every(key => subjects[file].includes(ids[key])),
           'Incorrect published tags on photo ' + (index + 1));
         const caption = image.closest('figure').querySelector('figcaption');
-        check(caption.checkVisibility() === (page !== 'helen'), 'Only the human album should hide captions');
+        check(caption.checkVisibility() === (page !== 'christopher'), 'Only the human album should hide captions');
         const links = [...caption.querySelectorAll('a')];
         const others = tags.filter(key => key !== page);
         check(links.length === others.length && others.every(key => links.some(link =>

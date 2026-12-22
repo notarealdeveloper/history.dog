@@ -39,7 +39,7 @@ const lifeEvents = [
 ];
 
 function placeLifePanel(article, panel) {
-  const portrait = article.querySelector('figure#photograph') || article.querySelector('figure');
+  const portrait = article.querySelector('figure#photograph');
   if (portrait) portrait.after(panel);
   else article.prepend(panel);
 }
@@ -84,6 +84,7 @@ function wikiNames(root) {
       (match[3] ? match[2] : pathKeys.get(match[2]));
     if (!slug || !Object.hasOwn(encyclopedia, slug)) continue;
     link.dataset.wikiKey = slug;
+    if (link.closest('.directory, .biographies, .wiki-menu, .onward')) link.hidden = galleryOnly.has(slug);
     link.href = (match[1] || '') + wikiHref(slug);
     const dog = encyclopedia[slug];
     const role = wikiCaption(dog);
@@ -94,7 +95,10 @@ function wikiNames(root) {
       // Editing their photo captions must never rewrite that text.
       const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
       link.querySelector('small').textContent = dog.kind === 'human' ? '' : wikiCaption(dog, dog.summary || bio || '');
-      describePortrait(link, role);
+      const cover = linkedPhoto(dog);
+      const alt = cover && cover !== originalPhoto(dog) ?
+        wikiCaption(dog, dog.captions?.[cover] || photoSpots[cover]?.caption || dog.name) : role;
+      describePortrait(link, alt);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
     }
@@ -103,6 +107,8 @@ function wikiNames(root) {
 
 let identifications = {};
 let photoSpots = {};
+let photoGroups = {};
+let galleryOnly = new Set();
 let uploads = new Set();
 let photoRotations = {};
 let wikiOnline = false;
@@ -148,23 +154,94 @@ function refreshPhotographs() {
   }
 }
 
-function linkedPhoto(article) {
-  const jpeg = article.portrait?.[0] + '.jpg';
+function originalPhoto(article) {
+  const stem = article?.portrait?.[0];
+  if (!stem) return null;
+  const jpeg = stem + '.jpg';
   if (uploads.has(jpeg)) return jpeg;
-  const file = article.portrait?.[0] + '.webp';
+  const file = stem + '.webp';
   return photoIndex.has(file) ? file : null;
 }
 
+// An album's original caption still belongs to its original file. Never
+// promote a group picture to a portrait, even for a one-photo biography.
+function linkedPhoto(article) {
+  const file = originalPhoto(article);
+  if (!file || !photoGroups[file]) return file;
+  return [...Object.keys(article.captions || {}), ...(article.identified || [])]
+    .find(file => !photoGroups[file] && (photoIndex.has(file) || uploads.has(file)));
+}
+
+function thumbnail(link, file, home) {
+  const photo = document.createElement('span');
+  photo.className = 'crop';
+  photo.dataset.snapshot = '';
+  const image = document.createElement('img');
+  image.src = photoURL(file, home);
+  image.loading = 'lazy';
+  image.style.width = '100%';
+  image.alt = '';
+  photo.append(image);
+  if (home) {
+    const mount = document.createElement('span');
+    mount.className = 'likeness';
+    mount.append(photo);
+    link.prepend(mount);
+  } else link.prepend(photo);
+}
+
+function editPhotoURL(file, open = false) {
+  const key = encodeURIComponent(file);
+  return 'unidentified.html?photo=' + key + (open ? '&edit=group' : '') + '#' + key;
+}
+
+function groupNames(file) {
+  const points = photoSpots[file]?.points || [];
+  return points.map(point => point.label || (!galleryOnly.has(point.slug) && encyclopedia[point.slug]?.name)).filter(Boolean);
+}
+
+// A group card points straight to the photo editor, without an article ID.
+function groupCards(target, matches, home = false) {
+  const lists = {core:'biographies', otherDogs:'dog-biographies',
+    otherAnimals:'animal-biographies', humans:'human-biographies'};
+  for (const [file, group] of Object.entries(photoGroups)) {
+    if (group.complete) continue;
+    const list = document.getElementById(lists[group.section]);
+    if (!matches && !list) continue;
+    const names = groupNames(file);
+    const title = 'Unidentified group';
+    if (matches && !matches([title, photoSpots[file]?.caption, ...names].join(' '))) continue;
+    const homepage = !target && list.classList.contains('biographies');
+    const link = document.createElement('a');
+    link.dataset.groupPhoto = file;
+    link.href = (home || homepage ? 'wiki/' : '') + editPhotoURL(file, true);
+    if (!homepage) link.className = 'result';
+    link.innerHTML = '<span><strong></strong><small></small></span>';
+    link.querySelector('strong').textContent = title;
+    link.querySelector('small').textContent = [...names, 'Edit names'].join(' · ');
+    thumbnail(link, file, home || homepage);
+    (target || list).append(link);
+  }
+}
+
 function listNewPages() {
-  document.querySelectorAll('[data-new-page]').forEach(link => link.remove());
+  document.querySelectorAll('[data-new-page], a[data-group-photo]').forEach(link => link.remove());
   // A reader may have identified a dog since the bundled portrait was printed.
   for (const link of document.querySelectorAll(':is(.biographies, .directory) a[data-wiki-key]')) {
-    const list = biographyList(encyclopedia[link.dataset.wikiKey]);
+    const slug = link.dataset.wikiKey, article = encyclopedia[slug];
+    const list = biographyList(article);
     if (list !== link.parentElement) list.append(link);
+    // Bundled thumbnails can also become group photos after tagging.
+    if (photoGroups[originalPhoto(family[slug])] || link.hasAttribute('data-replaced-cover')) {
+      link.querySelector('.likeness, .crop')?.remove();
+      const cover = linkedPhoto(article);
+      if (cover) thumbnail(link, cover, list.classList.contains('biographies'));
+      link.toggleAttribute('data-replaced-cover', cover !== originalPhoto(family[slug]));
+    }
   }
   const menu = document.querySelector('.wiki-menu hr');
   for (const [slug, article] of Object.entries(encyclopedia)) {
-    if (Object.hasOwn(family, slug)) continue;
+    if (Object.hasOwn(family, slug) || galleryOnly.has(slug)) continue;
     const list = biographyList(article);
     const home = list?.classList.contains('biographies');
     const link = document.createElement('a');
@@ -176,24 +253,10 @@ function listNewPages() {
     link.className = home ? '' : 'result';
     link.innerHTML = '<span><strong></strong><small></small></span>';
     const file = linkedPhoto(article);
-    if (file) {
-      const photo = document.createElement('span');
-      photo.className = 'crop';
-      photo.dataset.snapshot = '';
-      const image = document.createElement('img');
-      image.src = photoURL(file, Boolean(home));
-      image.loading = 'lazy';
-      image.style.width = '100%';
-      photo.append(image);
-      if (home) {
-        const mount = document.createElement('span');
-        mount.className = 'likeness';
-        mount.append(photo);
-        link.prepend(mount);
-      } else link.prepend(photo);
-    }
+    if (file) thumbnail(link, file, home);
     list.append(link);
   }
+  groupCards();
 }
 
 function readWiki(render) {
@@ -215,6 +278,8 @@ function readWiki(render) {
       photoRotations = data.rotations || {};
       identifications = data.identifications || {};
       photoSpots = data.spots || {};
+      photoGroups = data.groups || {};
+      galleryOnly = new Set(data.galleryOnly || []);
       uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();
       document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, .biographies, #inside').forEach(wikiNames);

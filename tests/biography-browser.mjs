@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {withTab} from '../book/browser.mjs';
 
 const origin = 'http://127.0.0.1:' + Number(process.argv[2] || 8080);
-const read = async () => (await fetch(origin + '/api/wiki/helen', {redirect:'error'})).json();
+const read = async () => (await fetch(origin + '/api/wiki/ron', {redirect:'error'})).json();
 const before = await read();
 assert.equal(before.auth, false);
-assert.equal(before.article.name, 'Unidentified Human #1', 'Use a fresh local wiki');
+assert.equal(before.article.name, 'Unidentified Human #2', 'Use a fresh local wiki');
 
 async function exercise(run, arg) {
   const $ = selector => document.querySelector(selector);
@@ -51,7 +51,7 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   };
   await size(320);
-  for (const [slug, type] of [['petie',null], ['caroline','animal'], ['dog-at-door','dog'], ['helen','human']]) {
+  for (const [slug, type] of [['petie',null], ['caroline','animal'], ['dog-at-door','dog'], ['ron','human']]) {
     await visit(slug);
     await run(({notice}, type) => {
       notice(type && 'This page is about an unknown ' + type + '. If you know who this is, please use the Edit button to add their name.');
@@ -60,13 +60,13 @@ await withTab(async (tab, receive) => {
   await load(() => run(async ({$, wait, check, fill, fits}) => {
     $('button[data-article]').click();
     const field = await wait('h1 [name=name]');
-    check(!field.value && field.placeholder === 'Unidentified Human #1', 'Placeholder leaked into name');
-    fill(field, 'Helen Test');
+    check(!field.value && field.placeholder === 'Unidentified Human #2', 'Placeholder leaked into name');
+    fill(field, 'Ron Test');
     fits();
     $('.inline-actions [type=submit]').click();
   }));
   await load(() => run(async ({$, all, wait, check, fill, notice, fits}) => {
-    check($('h1').textContent === 'Helen Test', 'Name missing');
+    check($('h1').textContent === 'Ron Test', 'Name missing');
     notice('This page could use more information.');
     (await wait('.edit-life')).click();
     const date = await wait('[name=birth-date]');
@@ -97,7 +97,7 @@ await withTab(async (tab, receive) => {
   assert.deepEqual(article.captions, before.article.captions);
   for (const width of [320,390,1366]) {
     await size(width);
-    await visit('helen');
+    await visit('ron');
     await run(async ({$, all, check, notice}, width) => {
       await window.refreshWiki();
       notice(null);
@@ -105,11 +105,12 @@ await withTab(async (tab, receive) => {
       for (const word of ['Born','April 1912','Worthing, Sussex','Died','Worthing, England'])
         check(panel.innerText.includes(word), 'Missing ' + word);
       const photos = all('article img').filter(img => img.src.includes('/plates/'));
-      check(photos.length === 2 && new Set(photos.map(img => img.src)).size === 2, 'Lost or duplicated a photograph');
+      check(photos.length === 4 && new Set(photos.map(img => img.src)).size === 4, 'Lost or duplicated a photograph');
       check(!all('article figcaption').some(el => el.checkVisibility()), 'Human captions must remain hidden');
+      check(all('figure[data-group-photo]').length === 3 && !$('#photograph[data-group-photo]'), 'Expected all three group photos in the gallery');
       const portrait = $('#photograph img');
       await portrait.decode();
-      check(portrait.alt.includes('Helen Test'), 'Portrait lost its description');
+      check(portrait.alt.includes('Ron Test'), 'Portrait lost its description');
       const image = portrait.getBoundingClientRect(), facts = panel.getBoundingClientRect();
       check(width < 640 ? facts.top >= image.bottom - 1 : facts.left >= image.right - 1,
         'Expected facts below the portrait on phones and alongside it on desktop');

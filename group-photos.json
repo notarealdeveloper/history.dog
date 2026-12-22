@@ -1,0 +1,54 @@
+{
+  "petie-helen.webp": [
+    {"x": 0.53, "y": 0.35, "slug": "helen"},
+    {"x": 0.59, "y": 0.62, "slug": "petie"}
+  ],
+  "helen-hats.webp": [
+    {"x": 0.37, "y": 0.61, "slug": "helen"},
+    {"x": 0.65, "y": 0.53, "kind": "human"}
+  ],
+  "ron-caroline.webp": [
+    {"x": 0.23, "y": 0.41, "slug": "ron"},
+    {"x": 0.45, "y": 0.37, "slug": "caroline"}
+  ],
+  "ron-caroline-chair.webp": [
+    {"x": 0.35, "y": 0.43, "slug": "ron"},
+    {"x": 0.58, "y": 0.64, "slug": "caroline"}
+  ],
+  "caroline-asleep.webp": [
+    {"x": 0.23, "y": 0.30, "slug": "ron"},
+    {"x": 0.43, "y": 0.61, "slug": "caroline"}
+  ],
+  "christopher-abbey.webp": [
+    {"x": 0.32, "y": 0.56, "slug": "christopher"},
+    {"x": 0.75, "y": 0.49, "slug": "abbey"}
+  ],
+  "dan-bucky.webp": [
+    {"x": 0.24, "y": 0.36, "slug": "dan"},
+    {"x": 0.49, "y": 0.62, "slug": "bucky"}
+  ],
+  "pasture-horses.webp": [
+    {"x": 0.24, "y": 0.55, "slug": "foal"},
+    {"x": 0.45, "y": 0.47, "slug": "chestnut"},
+    {"x": 0.79, "y": 0.37, "slug": "pasture-handler"}
+  ],
+  "foal.webp": [
+    {"x": 0.36, "y": 0.49, "slug": "foal"},
+    {"x": 0.65, "y": 0.32, "slug": "chestnut"},
+    {"x": 0.77, "y": 0.54, "slug": "pasture-handler"}
+  ],
+  "field-wagon.webp": [
+    {"x": 0.40, "y": 0.51, "kind": "human"},
+    {"x": 0.86, "y": 0.40, "kind": "human"}
+  ],
+  "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": [
+    {"x": 0.434, "y": 0.660, "kind": "animal"},
+    {"x": 0.301, "y": 0.290, "kind": "human"},
+    {"x": 0.380, "y": 0.265, "kind": "dog"},
+    {"x": 0.333, "y": 0.176, "kind": "human"},
+    {"x": 0.345, "y": 0.144, "kind": "human"},
+    {"x": 0.330, "y": 0.099, "kind": "human"},
+    {"x": 0.393, "y": 0.197, "kind": "dog"},
+    {"x": 0.366, "y": 0.117, "kind": "dog"}
+  ]
+}

@@ -254,7 +254,7 @@ function runSearch(){
    '<span><strong>'+page.title+'</strong><small>Archie Comics</small></span></a>';
  }
  for(const [key,dog] of Object.entries(encyclopedia).sort(([,a],[,b])=>named(b)-named(a))){
-  if(matches(wikiText(dog)))results+='<a class="result" href="wiki/'+wikiHref(key)+'"><span><strong></strong><small></small></span></a>';
+  if(!galleryOnly.has(key)&&matches(wikiText(dog)))results+='<a class="result" href="wiki/'+wikiHref(key)+'"><span><strong></strong><small></small></span></a>';
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
@@ -266,7 +266,9 @@ function runSearch(){
  if(words.length && matches(['About the archive',...bookends.caption,bookends.surnames,...bookends.quote].join(' '))){
   results+='<a class="result" href="#about"><img src="plates/'+bookends.portrait+'" alt=""><span><strong>About the archive</strong><small>Mickey’s portrait and Yogi’s last word</small></span></a>';
  }
- $('#results').innerHTML=results||'<p>No matches. Try a name, place or year.</p>';
+ $('#results').innerHTML=results;
+ groupCards($('#results'),matches,true);
+ if(!$('#results').childElementCount)$('#results').innerHTML='<p>No matches. Try a name, place or year.</p>';
  wikiNames($('#results'));
 }
 function route(){

@@ -2,10 +2,25 @@
 export const tidy = name => name.normalize('NFKC').trim().replace(/\s+/g, ' ');
 export const key = name => tidy(name).toLowerCase();
 
-export function findPages(query) {
+// A misspelling can still suggest a page. Never treat a near match as exact.
+function closeWord(word, candidate) {
+  if (word.length < 3 || Math.abs(word.length - candidate.length) > 1) return false;
+  let i = 0;
+  while (i < word.length && word[i] === candidate[i]) i++;
+  if (word.length !== candidate.length) return word.length < candidate.length
+    ? word.slice(i) === candidate.slice(i + 1)
+    : word.slice(i + 1) === candidate.slice(i);
+  return word.slice(i + 1) === candidate.slice(i + 1) ||
+    (word[i] === candidate[i+1] && word[i+1] === candidate[i] && word.slice(i+2) === candidate.slice(i+2));
+}
+
+export const galleryPlaceholder = slug => typeof galleryOnly !== 'undefined' && galleryOnly.has(slug);
+
+export function findPages(query, similar = false) {
   const words = query.split(' ');
   const pages = [];
   for (const [slug, article] of Object.entries(encyclopedia)) {
+    if (galleryPlaceholder(slug)) continue;
     const aliases = [key(article.name)];
     if (Object.hasOwn(family, slug)) {
       aliases.push(key(family[slug].name));
@@ -15,6 +30,10 @@ export function findPages(query) {
     if (words.every(word => aliases.some(alias => alias.includes(word)))) {
       const rank = match ? 0 : aliases.some(alias => alias.startsWith(query)) ? 1 : 2;
       pages.push({slug, name:article.name, rank});
+    } else if (similar) {
+      const tokens = aliases[0].split(/[\s-]+/);
+      if (words.every(word => aliases[0].includes(word) || tokens.some(token => closeWord(word, token))))
+        pages.push({slug, name:article.name, rank:3});
     }
   }
   pages.sort((a,b) => a.rank - b.rank || a.name.localeCompare(b.name));
@@ -26,7 +45,7 @@ function dismiss(event) { if (opened && !opened.form.contains(event.target)) ope
 document.addEventListener('click', dismiss);
 document.addEventListener('focusin', dismiss);
 
-export function nameField(parent, label, choose, linked = () => []) {
+export function nameField(parent, label, choose, linked = () => [], {spot = false} = {}) {
   const form = node('form');
   form.className = 'identify';
   form.innerHTML = `
@@ -69,7 +88,7 @@ export function nameField(parent, label, choose, linked = () => []) {
     list.replaceChildren();
     const name = tidy(input.value), query = key(name);
     if (!query || !wikiOnline) return;
-    const pages = findPages(query);
+    const pages = findPages(query, spot);
     exact = pages[0]?.rank === 0;
     const excluded = slug => slug === 'unidentified' || linked().includes(slug);
     if (exact && excluded(pages[0].slug)) {
@@ -79,7 +98,10 @@ export function nameField(parent, label, choose, linked = () => []) {
       return;
     }
     for (const {name,slug} of pages) if (!excluded(slug)) option('Link ' + name, {slug});
-    if (!exact) option('Create “' + name + '”…', {name});
+    if (!exact) {
+      if (spot) option('Use “' + name + '” on this spot', {label:name});
+      else option('Create “' + name + '”…', {name});
+    }
     opened?.close();
     opened = {form, close};
     list.hidden = false;
@@ -108,7 +130,7 @@ export function nameField(parent, label, choose, linked = () => []) {
     if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
     event.preventDefault();
     if (list.hidden) suggest();
-    if (!list.hidden) select(event.key === 'ArrowDown' ? active + 1 : Math.max(active, 0) - 1);
+    if (!list.hidden && list.childElementCount) select(event.key === 'ArrowDown' ? active + 1 : Math.max(active, 0) - 1);
   };
   form.onsubmit = event => {
     event.preventDefault();

@@ -329,6 +329,7 @@ summary{color:var(--accent);cursor:pointer}
 /* The same signed prints and captions as the encyclopedia's family index. */
 .biographies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3.2vw,48px)}
 .biographies a{display:flex;align-items:center;gap:clamp(12px,1.25vw,20px);padding:1rem 0;border-bottom:1px solid var(--line)}
+.biographies a[hidden],.directory a[hidden],.wiki-menu a[hidden]{display:none}
 .biographies strong{display:block;font:400 clamp(1.12rem,1.55vw,1.4rem)/1.17 var(--title);letter-spacing:-.02em;text-wrap:balance}
 .biographies small{display:block;margin-top:.38rem;font-size:.9rem;line-height:1.35;color:var(--quiet);text-wrap:pretty}
 .biographies small:empty{display:none}

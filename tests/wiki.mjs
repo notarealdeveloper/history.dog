@@ -273,12 +273,12 @@ test('One identification adds a mixed selection to an existing article exactly o
   for (const id of result.files) assert.deepEqual(identifications[id], ['petie']);
 });
 
-test('A batch creates one named article with its first portrait, public path and complete history', async t => {
+test('A batch creates one named article with its first solo portrait, public path and complete history', async t => {
   const {request, read, upload, deploy} = fixture(t);
-  const {file} = await (await upload()).json();
   for (const kind of ['human','dog','animal',undefined]) {
+    const {file} = await (await upload()).json();
     const name = 'Hazel ' + (kind || 'default');
-    const files = [file,foal,pasture];
+    const files = [foal,file,pasture];
     const saved = await request('/identify', {files, name, kind});
     assert.equal(saved.status, 201);
     const {slug, path, ...rest} = await saved.json();
@@ -385,8 +385,10 @@ test('A photograph accepts multiple subjects. One concurrent identification wins
 });
 
 test('New entries can be edited and restored without reviving unlinked portraits', async t => {
-  const {read, request, deploy} = fixture(t);
-  const response = await request('/identify', {file:pasture, name:'  Velvet  Star  '});
+  const {read, request, deploy, upload} = fixture(t);
+  const first = 'puppy-locket.webp';
+  const {file:second} = await (await upload()).json();
+  const response = await request('/identify', {file:first, name:'  Velvet  Star  '});
   assert.equal(response.status, 201);
   const {slug, name, created} = await response.json();
   assert.match(slug, /^entry-[a-z-]+$/);
@@ -395,16 +397,16 @@ test('New entries can be edited and restored without reviving unlinked portraits
   const path = '/' + slug;
   const draft = await read(path);
   assert.deepEqual(draft.article, {kind:'animal', name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
-    portrait:[seed.unidentified.portrait[0],0,0,1], identified:[pasture], lead:''});
+    portrait:['puppy-locket',0,0,1], identified:[first], lead:''});
   draft.article.lead = 'Velvet grew up on a farm.';
   assert.equal((await request(path, draft)).status, 201);
-  assert.equal((await request('/identify', {file:foal, slug})).status, 201);
-  assert.equal((await request('/identify', {file:pasture, slug, remove:true})).status, 200);
+  assert.equal((await request('/identify', {file:second, slug})).status, 201);
+  assert.equal((await request('/identify', {file:first, slug, remove:true})).status, 200);
   deploy();
   const live = await read(path);
-  assert.deepEqual(live.article.portrait, [foal.replace(/\.webp$/, ''),0,0,1]);
+  assert.deepEqual(live.article.portrait, [second.slice(0,-4),0,0,1]);
   assert.equal(live.article.lead, draft.article.lead);
-  assert.equal((await request('/identify', {file:foal, slug, remove:true})).status, 200);
+  assert.equal((await request('/identify', {file:second, slug, remove:true})).status, 200);
   assert.equal((await request(path, {version:live.version + 1, restore:1})).status, 201);
   const catalog = await read();
   assert.deepEqual(catalog.identifications, {});
@@ -413,7 +415,7 @@ test('New entries can be edited and restored without reviving unlinked portraits
   const {items} = await read(path + '/history');
   assert.deepEqual(items.map(x => x.kind), ['restore','unlink','unlink','identify','edit','identify']);
   assert.equal(items[0].article.lead, items.at(-1).article.lead);
-  assert.equal((await request('/identify', {file:pasture, slug})).status, 201);
+  assert.equal((await request('/identify', {file:first, slug})).status, 201);
   assert.deepEqual((await read(path)).article.portrait, items.at(-1).article.portrait);
 });
 
@@ -469,6 +471,7 @@ test('Names resolve to existing subjects, and colliding slugs and exports remain
 
 test('Only designated photographs can be identified through the guarded write route', async t => {
   const {env, read, request, deploy} = fixture(t);
+  const before = await read();
   const valid = {slug:'petie', file:pasture};
   for (const data of [{file:'petie.webp'}, {file:'../' + foal}, {slug:'missing'}, {slug:'unidentified'},
       {slug:[]}, {name:'Second subject'}, {remove:'true'}])
@@ -483,9 +486,8 @@ test('Only designated photographs can be identified through the guarded write ro
   assert.equal((await request('/identify', valid)).status, 401);
   env.WIKI_LIMIT.limit = async () => ({success:false});
   assert.equal((await request('/identify', valid)).status, 429);
-  const {paths, ...catalog} = await read();
-  assert.deepEqual(catalog, {family:seed, identifications:{}, uploads:[], spots:{}, rotations:{}});
-  assert.deepEqual(Object.keys(paths), Object.keys(seed));
+  assert.deepEqual(await read(), before);
+  assert.deepEqual(Object.keys(before.paths), Object.keys(seed));
 });
 
 test('One photo save updates names, spots, caption and rotation once per page, preserving unrelated edits', async t => {
@@ -497,7 +499,7 @@ test('One photo save updates names, spots, caption and rotation once per page, p
   const edit = {text:{slug:'petie',from:seed.petie.captions[file],to:caption}, rotation:{from:0,to:90},
     add:[{slug:'ron'}, {name:'Bingo',kind:'dog'}]};
   const points = [{x:.6,y:.5,slug:'helen'}, {x:.8,y:.5,slug:'ron'}, {x:.2,y:.3,kind:'animal'}];
-  const save = () => request('/identify', {file, version:0, points, edit});
+  const save = () => request('/identify', {file, version:1, points, edit});
   assert.equal((await save()).status, 201);
   assert.equal((await save()).status, 409);
   deploy();
@@ -507,17 +509,17 @@ test('One photo save updates names, spots, caption and rotation once per page, p
   assert.equal(catalog.family.helen.role, seed.helen.role);
   assert.deepEqual(catalog.identifications[file], ['ron', 'entry-bingo']);
   assert.equal(catalog.family['entry-bingo'].kind, 'dog');
-  assert.deepEqual(catalog.spots[file], {version:1,points});
+  assert.deepEqual(catalog.spots[file], {version:2,points});
   for (const [slug, version] of Object.entries({petie:3,helen:2,ron:2,'entry-bingo':1})) {
     assert.equal((await read('/' + slug)).version, version);
     assert.deepEqual(catalog.family[slug].rotations, {[file]:90});
   }
   const remaining = points.filter(p => p.slug !== 'ron');
-  assert.equal((await request('/identify', {file,version:1,points:remaining,
+  assert.equal((await request('/identify', {file,version:2,points:remaining,
     edit:{remove:['ron'],add:[{slug:'bucky'}],rotation:{from:90,to:0}}})).status, 201);
   const revised = await read();
   assert.deepEqual(revised.identifications[file], ['bucky','entry-bingo']);
-  assert.deepEqual(revised.spots[file], {version:2,points:remaining});
+  assert.deepEqual(revised.spots[file], {version:3,points:remaining});
   assert.deepEqual(revised.rotations, {});
   assert.equal(revised.family.ron.rotations, undefined);
   assert.equal((await read('/ron/history')).items[0].kind, 'unlink');
@@ -525,6 +527,7 @@ test('One photo save updates names, spots, caption and rotation once per page, p
 
 test('Shared captions survive older spot and unlink requests, cold starts and snapshot exports', async t => {
   const {read, request, deploy, upload, db} = fixture(t);
+  const {spotsThrough} = await read(exportPath, exportHeaders);
   const {file,slug} = await (await upload({name:'Dolly'})).json();
   const points = [{slug,x:.6,y:.7}];
   // A legacy database has spots, but no caption column.
@@ -543,7 +546,7 @@ test('Shared captions survive older spot and unlink requests, cold starts and sn
   deploy();
   assert.equal((await read('/' + slug)).article.role, 'Dolly on the farm.');
   assert.deepEqual((await read()).spots[file], {version:5,points:[],caption});
-  const {items} = await read(exportPath + '?spots=1', exportHeaders);
+  const {items} = await read(exportPath + '?spots=1&after=' + spotsThrough, exportHeaders);
   assert.deepEqual(items.map(row => row.caption), [null,caption,caption,caption,caption]);
   assert.equal((await request('/identify', {file,version:5,points:[],
     edit:{text:{slug:'unidentified',from:caption,to:''}}})).status, 201);
@@ -563,7 +566,7 @@ test('A stale caption, stale rotation, invalid link or database error saves no p
     {rotation:null}, {remove:[slug]}, {add:[null]}, {add:[{name:'Bingo'}]}, {add:[{slug:'ron',kind:'dog'}]},
     {add:[{name:'Bingo',kind:'plant'}]}, {remove:[slug,slug]}, {remove:'ron'}, {files:[file]}])
     assert.equal((await save(change)).status, 400, JSON.stringify(change));
-  assert.equal((await request('/identify',{file:'petie-helen.webp',version:0,points:[],
+  assert.equal((await request('/identify',{file:'petie-helen.webp',version:1,points:[],
     edit:{remove:['helen']}})).status, 400);
   assert.deepEqual(await read(), before);
   db.exec("CREATE TRIGGER no_spots BEFORE INSERT ON spot_revisions BEGIN SELECT RAISE(ABORT,'full'); END");
@@ -580,22 +583,28 @@ test('A stale caption, stale rotation, invalid link or database error saves no p
 
 test('Multiple unknown sitters share one photo without new pages. Locations persist per file and reject stale edits', async t => {
   const {read, request, upload, deploy} = fixture(t);
-  const {file, subjects:[album]} = await (await upload({targets:[{name:'Unidentified Humans',kind:'human'}]})).json();
+  assert.equal((await upload({targets:[{name:'Unidentified Humans',kind:'human'}]})).status, 400);
+  const {file, subjects:[album]} = await (await upload({targets:[{name:'Alice Gray',kind:'human'}]})).json();
   const {file:other} = await (await upload({slug:album.slug})).json();
   const save = (version, points) => request('/identify', {file, version, points});
   const before = await read();
+  assert.deepEqual(before.family[album.slug].portrait, [file.slice(0,-4),0,0,1]);
   const points = [{kind:'human',x:0,y:0}, {kind:'human',x:.47,y:.24}, {kind:'human',x:1,y:1},
     {kind:'dog',x:.34,y:.54}, {kind:'animal',x:.21,y:.91}];
   const results = await Promise.all([save(0, points), save(0, points)]);
   assert.deepEqual(results.map(r => r.status).sort(), [201,409]);
   assert.deepEqual(await results.find(r => r.ok).json(), {file,version:1,points});
   deploy();
-  assert.deepEqual(await read(), {...before, spots:{[file]:{version:1,points}}});
+  const after = await read();
+  const fallback = {...before.family[album.slug], portrait:[other.slice(0,-4),0,0,1]};
+  assert.deepEqual(after, {...before, family:{...before.family, [album.slug]:fallback},
+    groups:{...before.groups, [file]:{section:'humans', complete:false}},
+    spots:{...before.spots, [file]:{version:1,points}}});
   assert.equal((await save(1, points)).status, 200);
   assert.equal((await save(1, [])).status, 201);
   assert.equal((await save(0, points)).status, 409);
   assert.equal((await save(1, points)).status, 409);
-  assert.deepEqual((await read()).spots, {[file]:{version:2,points:[]}});
+  assert.deepEqual(await read(), {...before, spots:{...before.spots, [file]:{version:2,points:[]}}});
   assert.equal((await request('/identify', {file:other, version:0, points:[points[0]]})).status, 201);
   assert.deepEqual((await read()).family, before.family);
 });
@@ -639,13 +648,15 @@ test('A bulk tag keeps individual spot coordinates through rotations and removes
   const {read, request, upload, deploy} = fixture(t);
   const files = [(await (await upload()).json()).file, foal];
   const [file] = files;
+  const {spotsThrough} = await read(exportPath, exportHeaders);
   const {slug} = await (await request('/identify', {files, name:'Unidentified Dog #2', kind:'dog'})).json();
   const dog = {x:.27,y:.54,slug}, human = {x:.63,y:.83,kind:'human'};
-  for (const id of files)
-    assert.equal((await request('/identify', {file:id,version:0,points:[dog,human]})).status, 201);
+  for (const [id, version] of [[file,0], [foal,1]])
+    assert.equal((await request('/identify', {file:id,version,points:[dog,human]})).status, 201);
   const before = await read();
   const draft = await read('/' + slug);
   assert.equal(draft.version, 1);
+  assert.equal(draft.article.portrait, undefined);
   draft.rotations = {[file]:90, [foal]:270};
   assert.equal((await request('/' + slug, draft)).status, 201);
   deploy();
@@ -654,7 +665,7 @@ test('A bulk tag keeps individual spot coordinates through rotations and removes
   assert.deepEqual(after.rotations, draft.rotations);
   const snapshot = await read(exportPath, exportHeaders);
   assert.deepEqual(snapshot.rotations, draft.rotations);
-  assert.equal(snapshot.spotsThrough, 2);
+  assert.equal(snapshot.spotsThrough, spotsThrough + 2);
   assert.equal((await request('/identify', {files,slug})).status, 200);
   assert.equal((await request('/identify', {file,slug,remove:true})).status, 200);
   const unlinked = await read();
@@ -668,9 +679,9 @@ test('Original snapshot and Personal Life sitters are not linked twice when mark
   const {read, request} = fixture(t);
   const file = 'petie-helen.webp';
   const points = [{slug:'petie',x:.22,y:.7},{slug:'helen',x:.54,y:.3},{slug:'yogi',x:.7,y:.7}];
-  assert.equal((await request('/identify', {file,version:0,points})).status, 201);
+  assert.equal((await request('/identify', {file,version:1,points})).status, 201);
   const catalog = await read();
-  assert.deepEqual(catalog.spots[file], {version:1,points});
+  assert.deepEqual(catalog.spots[file], {version:2,points});
   assert.deepEqual(catalog.identifications, {[file]:['yogi']});
   assert.deepEqual(catalog.family.yogi.identified, [file]);
   assert.equal((await read('/petie')).version, 1);
@@ -721,20 +732,21 @@ test('The subject cap counts existing links, and a full batch of Unicode spot na
 
 test('The private export pins the spot log at the same instant as the articles and photos', async t => {
   const {read, request} = fixture(t);
+  const {spotsThrough:baseline} = await read(exportPath, exportHeaders);
   const save = version => request('/identify', {file:pasture,version,points:[{x:version/100,y:.5,kind:'dog'}]});
-  for (let i=0; i<21; i++) assert.ok((await save(i)).ok);
+  for (let i=1; i<=21; i++) assert.equal((await save(i)).status, 201);
   const {spotsThrough} = await read(exportPath, exportHeaders);
-  assert.equal(spotsThrough, 21);
-  assert.ok((await save(21)).ok);
+  assert.equal(spotsThrough, baseline + 21);
+  assert.equal((await save(22)).status, 201);
   const path = exportPath + '?spots=1&through=' + spotsThrough;
   assert.equal((await request(path)).status, 403);
-  const {items} = await read(path, exportHeaders);
+  const {items} = await read(path + '&after=' + baseline, exportHeaders);
   assert.equal(items.length, 20);
   const last = await read(path + '&after=' + items.at(-1).id, exportHeaders);
   assert.equal(last.items.length, 1);
   assert.equal(last.items[0].file, pasture);
-  assert.equal(last.items[0].version, 21);
-  assert.deepEqual(last.items[0].points, [{x:.2,y:.5,kind:'dog'}]);
+  assert.equal(last.items[0].version, 22);
+  assert.deepEqual(last.items[0].points, [{x:.21,y:.5,kind:'dog'}]);
 });
 
 test('Upload a photograph anonymously, link a second one, and create a new article with a third', async t => {
@@ -798,9 +810,10 @@ test('Group uploads save one photograph and an ordered mix of existing and new s
   assert.equal((await upload({targets:[{slug:'petie'},{name:'Mabel'}]})).status, 429);
   assert.equal(units, 2);
   deploy();
-  const {family, identifications, uploads} = await read();
+  const {family, identifications, uploads, groups} = await read();
   assert.deepEqual(uploads, [file]);
   assert.deepEqual(identifications[file].sort(), [...slugs].sort());
+  assert.deepEqual(groups[file], {section:'humans', complete:false});
   const {paths} = await read();
   assert.deepEqual(subjects.map(item => item.path), slugs.map(slug => paths[slug]));
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM photo_parts').get().count, 1);
@@ -815,7 +828,8 @@ test('Group uploads save one photograph and an ordered mix of existing and new s
       continue;
     }
     assert.equal(family[slug].kind, targets[i].kind ?? 'animal');
-    assert.deepEqual(family[slug].portrait, [file.slice(0, -4),0,0,1]);
+    assert.deepEqual(family[slug].identified, [file]);
+    assert.equal(family[slug].portrait, undefined);
     if (targets[i].kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
     else assert.equal(family[slug].lead, '');
   }
@@ -1416,4 +1430,111 @@ test('Special pages, unrelated assets and non-GET requests keep their original r
   const post = await page(path,'POST');
   assert.equal(post.headers.get('X-Method'), 'POST');
   assert.equal(post.headers.get('X-Asset'), '/wiki/'+path);
+});
+
+test('Group ranking uses the last section, while names can wait for their own pages', async t => {
+  const {request, read, upload, deploy} = fixture(t);
+  const {file} = await (await upload()).json();
+  const save = (version, points) => request('/identify', {file, version, points});
+  const dog = {slug:'petie', x:.2, y:.5};
+  const mark = {x:.8, y:.45};
+  for (const [version, [point, section, complete]] of [
+    [{slug:'archie'}, 'core', true],
+    [{kind:'dog'}, 'otherDogs', false],
+    [{kind:'animal'}, 'otherAnimals', false],
+    [{kind:'human'}, 'humans', false],
+    [{kind:'human',label:'  Jean  May '}, 'humans', true],
+  ].entries()) {
+    assert.equal((await save(version, [dog, {...mark, ...point}])).status, 201);
+    assert.deepEqual((await read()).groups[file], {section, complete});
+  }
+  deploy();
+  const named = await read();
+  assert.deepEqual(named.spots[file].points[1], {...mark,kind:'human',label:'Jean May'});
+  assert.deepEqual(Object.keys(named.family), Object.keys(seed));
+  assert.ok(named.family.petie.identified.includes(file));
+  assert.ok(named.family.archie.identified.includes(file));
+  assert.equal((await save(4, [])).status, 409);
+  for (const label of ['', '\n', '...', 'x'.repeat(161), 'Unidentified group']) {
+    assert.equal((await save(5, [dog,{...mark, kind:'human', label}])).status, 400);
+  }
+  const typed = {...mark, kind:'human', label:'Jean May'};
+  assert.equal((await save(5, [typed, {...typed, label:'JEAN MAY'}])).status, 400);
+  assert.equal((await save(5, [typed, {...typed, name:'Jean'}])).status, 400);
+  assert.equal((await save(5, [dog, {...typed,label:'Michael “Micky” Clegg Wilkes'}])).status, 409);
+  assert.deepEqual(await read(), named);
+  const create = {kind:'human', name:'Jean May', ...mark};
+  const result = await save(5, [dog, create]);
+  assert.equal(result.status, 201);
+  const {points:[,{slug}]} = await result.json();
+  assert.equal(slug, 'entry-jean-may');
+  const created = await read();
+  assert.equal(created.groups[file].complete, true);
+  assert.deepEqual(created.family[slug].identified, [file]);
+  assert.equal(created.family[slug].portrait, undefined);
+  assert.equal((await save(6, [dog, create])).status, 409);
+  const {file:solo} = await (await upload({slug})).json();
+  deploy();
+  assert.equal((await read('/' + slug)).article.portrait[0], solo.slice(0,-4));
+  assert.equal((await save(6, [dog, {...mark,kind:'human'}])).status, 201);
+  assert.equal((await read()).groups[file].complete, false);
+});
+
+test('Reviewed group dots survive edits and removals across deployments without reviving group articles', async t => {
+  const {read, request, deploy, db, page} = fixture(t);
+  const before = await read();
+  assert.equal(Object.keys(before.groups).length, 10);
+  assert.equal(Object.values(before.spots).flatMap(s => s.points).length, 22);
+  assert.ok(before.galleryOnly.includes('chestnut'));
+  assert.ok(!before.galleryOnly.includes('bucky'));
+  for (const [file, group] of Object.entries(before.groups)) {
+    assert.equal(group.section, 'humans');
+    const {points, version} = before.spots[file];
+    assert.equal(version, 1);
+    for (const {slug,x,y} of points) {
+      assert.ok(x>0 && x<1 && y>0 && y<1);
+      if (slug) {
+        const profile = before.family[slug];
+        assert.ok(!before.galleryOnly.includes(slug));
+        assert.ok(profile.portrait?.[0]+'.webp' === file || Object.hasOwn(profile.captions || {}, file));
+      }
+    }
+  }
+  assert.equal((await request('/identify', {file:pasture,version:1,points:[]})).status, 201);
+  const wagon = 'upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg';
+  const group = 'upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg';
+  const woods = 'upload-fdb4a141-ec5c-4a50-b06a-d19994d6e268.jpg';
+  const now = new Date().toISOString();
+  for (const file of [wagon, group, woods])
+    db.prepare('INSERT INTO photos(file,size) VALUES(?,?)').run(file, 1234);
+  const dots = [{kind:'human', x:.2,y:.51},{kind:'human',x:.38,y:.36},{kind:'human',x:.63,y:.53}];
+  const insert = db.prepare('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,1,?,?,?)');
+  insert.run(group, now, JSON.stringify(dots), 'Family snapshot');
+  insert.run(wagon, now, '[]', 'On the wagon');
+  insert.run(woods, now, JSON.stringify([{kind:'dog',x:.45,y:.48},{kind:'dog',x:.0571,y:.9655}]), null);
+  db.prepare("INSERT INTO revisions(slug,version,created,kind,article) VALUES('entry-unidentified-humans',1,?,'identify',?)")
+    .run(now, JSON.stringify({kind:'human',name:'Unidentified Humans',identified:[group]}));
+  deploy();
+  const current = await read();
+  assert.deepEqual(current.spots[pasture], {points:[],version:2});
+  assert.equal(current.groups[pasture].complete, false);
+  assert.equal(current.groups[woods], undefined);
+  assert.deepEqual(current.spots[group], {version:1,points:dots,caption:'Family snapshot'});
+  assert.equal(current.family['entry-unidentified-humans'], undefined);
+  assert.deepEqual(current.groups[group], {section:'humans',complete:false});
+  assert.equal(current.spots[wagon].version, 2);
+  assert.equal(current.spots[wagon].caption, 'On the wagon');
+  assert.equal(current.spots[wagon].points.length, 8);
+  assert.deepEqual(current.identifications[wagon], ['helen']);
+  assert.equal(current.groups[wagon].section, 'humans');
+  deploy();
+  assert.deepEqual(await read(), current);
+  const redirect = await page('unidentified-humans');
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('Location'), origin+'/wiki/unidentified?photo='+group+'#'+group);
+  assert.equal((await request('/identify', {files:[group],name:'Unidentified group',kind:'human'})).status, 400);
+  const points = current.spots[woods].points;
+  points[1].x = .7;
+  assert.equal((await request('/identify', {file:woods,version:1,points})).status, 201);
+  assert.deepEqual((await read()).groups[woods], {section:'otherDogs',complete:false});
 });

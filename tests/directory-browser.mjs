@@ -1,14 +1,15 @@
 // Run against a fresh local Wrangler database. This creates three test profiles.
 import assert from 'node:assert/strict';
 import {withTab} from '../book/browser.mjs';
+import {jpeg} from './photo-fixture.mjs';
 
 const origin = 'http://127.0.0.1:' + Number(process.argv[2] || 8080);
-const catalog = await (await fetch(origin + '/api/wiki', {redirect:'error'})).json();
-const files = [catalog.family.unidentified.portrait[0] + '.webp'];
+
 for (const kind of ['dog', 'animal', 'human']) {
-  const created = await fetch(origin + '/api/wiki/identify', {
-    method:'POST', redirect:'error', headers:{Origin:origin, 'Content-Type':'application/json'},
-    body:JSON.stringify({kind, name:'Directory ' + kind, files})
+  const targets = [{kind, name:'Directory ' + kind}];
+  const created = await fetch(origin + '/api/wiki/photos', {
+    method:'POST', redirect:'error', body:jpeg, headers:{Origin:origin, 'Content-Type':'image/jpeg',
+      'X-Photo-Target':encodeURIComponent(JSON.stringify({targets}))}
   });
   assert.equal(created.status, 201, 'Use a fresh disposable local wiki');
 }
@@ -30,13 +31,17 @@ async function inspect() {
     check(heading.textContent === names[index] && jumps[index].hash === '#' + heading.id, 'Wrong heading or jump link');
     for (const slug of examples[index]) {
       const card = list.querySelector('[data-wiki-key="' + slug + '"]');
+      if (galleryOnly.has(slug)) {
+        check(!card?.checkVisibility(), 'Group-only placeholder shown');
+        continue;
+      }
       check(card?.getAttribute('href') === wikiHref(slug), 'Missing or misplaced ' + slug);
       check(card.querySelector('strong').textContent === encyclopedia[slug].name, 'Stale name on ' + slug);
-      if (slug.startsWith('entry-')) check(card.querySelector('img').src.includes('/plates/'), 'Broken relative thumbnail');
+      if (slug.startsWith('entry-')) check(card.querySelector('img').src.includes('/api/wiki/photos/'), 'Broken relative thumbnail');
     }
   }
-  const keys = [...document.querySelectorAll('.directory .result')].map(card => card.dataset.wikiKey);
-  check(new Set(keys).size === keys.length && keys.length === Object.keys(encyclopedia).length - 1,
+  const keys = [...document.querySelectorAll('.directory .result:not([hidden], [data-group-photo])')].map(card => card.dataset.wikiKey);
+  check(new Set(keys).size === keys.length && keys.length === Object.keys(encyclopedia).length - galleryOnly.size - 1,
     'Missing or duplicated cards after refresh');
   check(document.documentElement.scrollWidth <= innerWidth, 'Horizontal overflow');
 }

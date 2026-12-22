@@ -6,7 +6,7 @@ const origin = new URL('http://127.0.0.1:' + Number(process.argv[2] || 8080)).or
 const read = async (path = '') => (await fetch(origin + '/api/wiki' + path, {redirect:'error'})).json();
 assert.equal((await read('/petie')).auth, false, 'Use the anonymous local preview');
 const before = await read();
-const name = 'Unidentified Humans ' + Date.now();
+const name = 'Martha Primrose';
 const points = [{x:.18,y:.53,kind:'human'}, {x:.50,y:.25,kind:'dog'}, {x:.81,y:.68,kind:'animal'}];
 
 async function exercise(action, data) {
@@ -57,15 +57,16 @@ await withTab(async (tab, receive) => {
   const touch = (type, point) => tab('Input.dispatchTouchEvent', {type, touchPoints:point ? [point] : []});
   const mouse = (type, point) => tab('Input.dispatchMouseEvent',
     {type, button:'left', buttons:type === 'mouseReleased' ? 0 : 1, clickCount:1, ...point});
-  const editPhoto = () => run(async ({find, all, check}) => {
-    const edit = await find('#photograph .spot-open');
-    check(edit.textContent === 'Edit' && all('#photograph .photo-names :is(button,a)').length === 1,
+  const editPhoto = () => run(async ({find, all, check, file}) => {
+    const frame = 'figure[data-linked-photo="' + file + '"]';
+    const edit = await find(frame + ' .spot-open');
+    check(edit.textContent === 'Edit' && all(frame + ' .photo-names :is(button,a)').length === 1,
       'A single Edit action should open the photo editor');
     edit.click();
     await find('#spot-dialog .photo-caption');
     await find('#spot-dialog .photo-links [role=combobox]');
     await find('#spot-dialog .wiki-turns');
-  });
+  }, {file});
   await viewport(320, 740, true);
   await visit('/wiki/unidentified');
   // A rectangular fixture reveals errors caused by measuring an outer container or a square thumbnail.
@@ -102,6 +103,7 @@ await withTab(async (tab, receive) => {
     await run(async ({all, wait, find, kind, count, check}) => {
       await wait(() => all('#spot-dialog .spot-pin').length === count, 'spot ' + count);
       check(document.activeElement === await find('#spot-dialog [aria-label="Name for this spot"]'), 'Spot name should be ready for typing');
+      check(!!all('.spot-zoom').length === (count >= 2), 'Zoom should only appear for multiple spots');
       const type = await find('#spot-dialog select[aria-label="Subject type"]');
       type.value = kind;
       type.dispatchEvent(new Event('change', {bubbles:true}));
@@ -165,18 +167,20 @@ await withTab(async (tab, receive) => {
   const linked = await read();
   assert.deepEqual(linked.spots[file].points.map(p => p.slug || p.kind), ['human','petie','animal']);
   assert.deepEqual(new Set(linked.identifications[file]), new Set([slug,'petie','archie']));
-  assert.equal(linked.family[slug].role, description);
+  assert.equal(linked.spots[file].caption, description);
   await reload();
   await editPhoto();
-  const link = await run(async ({find, all, check, description}) => {
+  const link = await run(async ({find, all, check, description, file}) => {
     check((await find('.photo-caption')).value === description && !all('article figcaption:not([hidden])').length,
       'A saved human description should remain editable without a visible caption');
-    check((await find('#photograph img')).alt.includes(description), 'Description lost or interpreted as HTML');
+    check(!all('#photograph img').length, 'A group should not serve as a portrait');
+    check((await find('figure[data-linked-photo="' + file + '"] img')).alt.includes(description),
+      'Description lost or interpreted as HTML');
     await find('.photo-links .identified a[href*="archie"]');
     await find('#spot-dialog .spot-pin');
     all('#spot-dialog .spot-pin')[1].click();
     return (await find('.spot-summary a[href*="petie"]')).href;
-  }, {description});
+  }, {description, file});
   assert.equal(new URL(link).origin, origin);
   // Rotate the shared photo after placement, then move a marker on the
   // displayed portrait. Its stored position still refers to the original.
@@ -207,15 +211,86 @@ await withTab(async (tab, receive) => {
   await mouse('mousePressed', from);
   await mouse('mouseMoved', to);
   await mouse('mouseReleased', to);
+  // Fine-tune a rotated point in close-up. Only the image should scale.
+  const fine = await run(async ({find, button, check}) => {
+    const pin = await find('.spot-pin'), image = await find('.spot-image');
+    const size = pin.getBoundingClientRect().width, width = image.getBoundingClientRect().width;
+    await button('Zoom in on spot 1');
+    const rect = image.getBoundingClientRect(), dot = pin.getBoundingClientRect();
+    check(rect.width > width * 3 && Math.abs(dot.width - size) < 1, 'Zoom should separate the dots');
+    const from = {x:dot.left + dot.width / 2, y:dot.top + dot.height / 2};
+    return {from, to:{x:from.x + rect.width * .02, y:from.y + rect.height * .02}};
+  });
+  await mouse('mousePressed', fine.from);
+  await mouse('mouseMoved', fine.to);
+  await mouse('mouseReleased', fine.to);
   await run(async ({all, button}) => {
+    await button('Show full photo');
     all('.spot-pin')[2].click();
     await button('Remove');
   });
   await save();
   const [moved, petie] = (await read()).spots[file].points;
-  assert.ok(Math.abs(moved.x - .35) < .01 && Math.abs(moved.y - .55) < .01);
+  assert.ok(Math.abs(moved.x - .37) < .01 && Math.abs(moved.y - .53) < .01);
   assert.deepEqual(petie, linked.spots[file].points[1]);
   assert.equal((await read()).spots[file].points.length, 2);
+
+  // A spot name can be kept independently of a page, then promoted later.
+  const label = 'Violet Cedar';
+  await viewport(320, 740, true);
+  await reload();
+  await editPhoto();
+  await run(async ({find, all, button, check, label}) => {
+    await button('Zoom in on spot 1');
+    all('.spot-list button')[1].click();
+    const stage = (await find('.spot-stage')).getBoundingClientRect();
+    const dot = all('.spot-pin')[1].getBoundingClientRect();
+    check(dot.left > stage.left && dot.right < stage.right && dot.top > stage.top && dot.bottom < stage.bottom,
+      'Selecting a different spot should bring it into view');
+    all('.spot-list button')[0].click();
+    await button('Show full photo');
+    check((await find('.spot-primary')).disabled, 'Zooming should leave no changes');
+    const field = await find('#spot-dialog [aria-label="Name for this spot"]');
+    const options = text => {
+      field.value = text;
+      field.dispatchEvent(new Event('input', {bubbles:true}));
+      return all('.spot-fields [role=option]').map(item => item.textContent);
+    };
+    check(options('Archie Hancock Mahna')[0] === 'Link Archie Hancock Mahan',
+      'A transposed name should suggest the existing page first');
+    const exact = options('  ARCHIE   Hancock Mahan ');
+    check(exact[0] === 'Link Archie Hancock Mahan' && exact.every(item => item.startsWith('Link ')),
+      'Exact matches should only offer existing pages');
+    options(label);
+    await button('Use “' + label + '” on this spot');
+    const choice = await find('.spot-page');
+    check(choice.textContent.includes(label) && choice.scrollWidth <= choice.clientWidth,
+      'Missing or overflowing page creation prompt');
+    await button('Keep name only');
+  }, {label});
+  await save();
+  const tagged = await read();
+  assert.deepEqual(tagged.spots[file].points[0], {...moved, label});
+  assert.deepEqual(tagged.identifications[file], linked.identifications[file]);
+  assert.deepEqual(Object.keys(tagged.family), Object.keys(linked.family));
+  await reload();
+  await editPhoto();
+  await run(async ({find, button, check, label}) => {
+    check((await find('.spot-pin')).title === label, 'The saved name was lost');
+    await button('Create page');
+    await button('Keep name only');
+    check((await find('.spot-primary')).disabled, 'Reversing creation should leave no changes');
+    await button('Create page');
+  }, {label});
+  assert.deepEqual(await read(), tagged, 'Creating a page was published before Save changes');
+  await save();
+  const created = await read();
+  const person = created.spots[file].points[0].slug;
+  assert.equal(created.family[person].name, label);
+  assert.equal(created.family[person].kind, 'human');
+  assert.deepEqual(created.family[person].identified, [file]);
+  assert.equal(Object.keys(created.family).length, Object.keys(linked.family).length + 1);
+  await viewport(1280, 900, false);
   await visit(new URL(link).pathname);
   await run(async ({find, all, check, file}) => {
     const photo = 'article img[src*="/' + file + '"]';
@@ -274,4 +349,4 @@ await withTab(async (tab, receive) => {
   });
   assert.deepEqual(await read(), beforeCancel, 'Cancel published a caption or rotation');
 });
-console.log('Verified a single photo editor, combined save, drag selection, touch tagging, rotation, pin movement and linked articles.');
+console.log('Verified combined photo editing, touch tagging, rotation, name suggestions, name-only spots, delayed page creation and linked articles.');

@@ -120,7 +120,8 @@ await withTab(async (tab, receive) => {
       if (!window.wikiReady) await new Promise(resolve => document.addEventListener('wiki-ready', resolve, {once:true}));
       check($(entry).textContent.includes(name) && $(entry).textContent.includes(summary), 'Listing is stale');
       check(!$(entry).textContent.includes(caption) && $(entry + ' img').alt === caption, 'Caption leaked into the summary');
-      check($(listing + ' a[href$="unidentified-human-1"]').textContent.trim() === 'Unidentified Human #1', 'Unwritten human summary is not blank');
+      check($(listing + ' a[href$="unidentified-human-2"]').textContent.trim() === 'Unidentified Human #2', 'Unwritten human summary is not blank');
+      check(!$(listing + ' a[href$="unidentified-human-1"]')?.checkVisibility(), 'Group-only placeholder in listing');
       fill($(home ? '#query' : '.article-search input'), summary);
       const result = await wait((home ? '#results' : '.matches') + ' a[href$="petie.html"]');
       check(result.textContent.includes(name) && !result.textContent.includes(caption), 'Search result is stale');
@@ -150,7 +151,9 @@ await withTab(async (tab, receive) => {
     (await wait('[data-article]')).click();
     await wait('[name=name]');
     check($('#article > p:first-child').textContent.includes('allied breeds and species'), 'Missing shared notice');
-    check(!$('article figcaption:not([hidden])') && $('#photograph img').alt.includes('Petie'),
+    check(!$('#photograph') && document.querySelectorAll('article figure[data-group-photo]').length === 2,
+      'Only group photos should be present in this album');
+    check(!$('article figcaption:not([hidden])') && $('article figure[data-group-photo="petie-helen.webp"] img').alt.includes('Petie'),
       'Human photos should keep image descriptions without visible captions');
     check(!$('#article textarea') && $('.wiki-turns button') && $('.snapshot-album .wiki-photo img'),
       'Human editor should keep names and rotations without captions');
@@ -269,7 +272,7 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/unidentified');
   await run(async ({$, wait, check, fill, editPhoto, savePhoto}) => {
     const field = await editPhoto('figure[data-photo="puppy-locket.webp"]');
-    check(!$('.snapshot-album img[src$="pasture-horses.webp"]'), 'Assigned original still in the inbox');
+    check($('.snapshot-album [data-group-photo="pasture-horses.webp"]'), 'Partially identified group missing from the inbox');
     fill(await wait('.photo-caption'), 'A <b data-ink>puppy</b> in a locket.');
     fill(field, 'petie');
     (await wait('.photo-links [role=option]')).click();
@@ -287,7 +290,7 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/unidentified');
   await run(async ({$,wait,check})=>{
     await wait('#upload-photos .upload-add');
-    check(!$('.snapshot-album figure'), 'Assigned photo still in the upload queue');
+    check(!$('.snapshot-album figure:not([data-group-photo])'), 'Assigned solo photo still in the upload queue');
   });
   await visit(pasture);
   await run(async ({wait, check, fill, fits, editPhoto, savePhoto}) => {
@@ -350,7 +353,8 @@ await withTab(async (tab, receive) => {
     page.click();
   }));
   await run(async ({$, check, wait, word}) => {
-    await wait('#photograph img[src$="pasture-horses.webp"]');
+    await wait('#linked-photos [data-group-photo="pasture-horses.webp"] img');
+    check(!$('#photograph'), 'New profile should have a gallery without a group portrait');
     check($('h1').textContent === word && $('article').textContent.includes(word), 'Wrong new article');
     await wait('[data-article]');
   });

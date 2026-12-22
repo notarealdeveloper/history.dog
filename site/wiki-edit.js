@@ -252,9 +252,10 @@ function editor(root, article, trigger) {
   }
 
   const album = original.querySelector('.snapshot-album');
-  const primary = subject ? album && subject.portrait?.[0] + '.webp' : linkedPhoto(article) || article.identified?.[0];
+  const primary = (album || !subject) && linkedPhoto(article);
+  const captionFile = (album || !subject) && originalPhoto(article);
   const pictures = new Map();
-  if (primary) pictures.set(primary, {label:'Main photograph', value:article.role});
+  if (captionFile) pictures.set(captionFile, {label:photoGroups[captionFile] ? 'Group photograph' : 'Main photograph', value:article.role});
   for (const {file, label, caption} of subject?.gallery || []) {
     pictures.set(file, {label:wikiCaption(article, label), value:article.captions?.[file] ?? caption});
   }
@@ -274,12 +275,16 @@ function editor(root, article, trigger) {
     }
     for (const [file, {label, value}] of pictures) {
       const {photo, info} = photoRow(gallery, article, file, label);
-      if (file === primary) photo.parentElement.id = 'photograph';
+      if (file === primary) {
+        photo.parentElement.id = 'photograph';
+        gallery.prepend(photo.parentElement);
+      }
+      if (photoGroups[file]) photo.parentElement.dataset.groupPhoto = file;
       if (value === undefined) continue;
       let input;
       if (!human) {
-        input = textBox(info, file === primary ? 'role' : 'caption', 'Caption · ' + label, value, 500);
-        if (file === primary) role = input;
+        input = textBox(info, file === captionFile ? 'role' : 'caption', 'Caption · ' + label, value, 500);
+        if (file === captionFile) role = input;
         else captions.set(file, input);
       }
       function describe() {
@@ -299,7 +304,7 @@ function editor(root, article, trigger) {
     placeLifePanel(body, panel);
   }
   const facts = editFacts(panel, article.facts);
-  if (!human && !role) role = textBox(body, 'role', 'Photograph caption', article.role, 500);
+  if (!human && !role && !pictures.size) role = textBox(body, 'role', 'Photograph caption', article.role, 500);
   for (const quote of original.querySelectorAll('blockquote')) body.append(quote.cloneNode(true));
 
   const replaced = new Map([[title,root.querySelector('h1')], [body,original]]);
@@ -329,7 +334,7 @@ function editor(root, article, trigger) {
       if (!human) {
         const references = Object.create(null);
         references.lead = article.references.lead;
-        Object.assign(draft, {summary:summary.value.trim(), role:role.value.trim(), lead:lead.value.trim() || article.lead,
+        Object.assign(draft, {summary:summary.value.trim(), role:role?.value.trim() ?? article.role, lead:lead.value.trim() || article.lead,
           sections:sections(references, article.references), references});
         if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
       }
@@ -363,10 +368,10 @@ function fields(article = {}, other = {}) {
     if (article.rotations?.[file] === other.rotations?.[file]) continue;
     const photo = subject?.gallery?.find(item => item.file === file);
     const index = article.identified?.indexOf(file) ?? -1;
-    const main = subject ? file === subject.portrait?.[0] + '.webp' : index === 0;
+    const main = file === originalPhoto(article);
     // Unlinking a photo removes it from this article without resetting its angle.
     if (!photo && !main && index < 0) continue;
-    const label = photo ? wikiCaption(article, photo.label) : main ? 'Main photograph' : 'Linked photo ' + (index + 1);
+    const label = photo ? wikiCaption(article, photo.label) : main ? (photoGroups[file] ? 'Group photograph' : 'Main photograph') : 'Linked photo ' + (index + 1);
     const angle = article.rotations?.[file] || 0;
     result.set('Rotation · ' + label, angle ? angle + '° clockwise' : 'Original orientation (0°)');
   }
