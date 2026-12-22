@@ -217,3 +217,43 @@ test('Cloud releases retain the selected mode and never fall back to sandbox pro
     assert.equal(JSON.stringify(catalog).includes('live-client'),false);
   }
 });
+
+test('Cloud proof files use manifest sizes when the proxy strips Content-Length',async()=>{
+  const sizes={reading:17,interior:15,cover:11,pages:41};
+  for(const legacy of [false,true]){
+    const press={fetch:async request=>{
+      const name=new URL(request.url).pathname.split('/').pop();
+      if(name==='build')return Response.json({pages:32,toc:[],issues:[],cover:{},printable:true,
+        images:{1:[0,10],32:[10,12],cover:[22,19]},sizes:legacy?undefined:sizes});
+      const headers=legacy?{'Content-Length':String(sizes[name])}:{};
+      return new Response(new Uint8Array(sizes[name]),{headers});
+    }};
+    const {orders}=shop({...sample,PRESS:{getByName:()=>press}});
+    const job={id:'fixture',lease:'fixture'};
+    orders.save({...job,status:'building',config:configuration({}),sizes:{},r2:false,
+      token:'fixture',request:'fixture'});
+    await orders.cloud(job);
+    assert.equal(orders.byId(job.id).status,'ready');
+    assert.deepEqual(orders.byId(job.id).sizes,sizes);
+  }
+});
+
+test('Failed press diagnostics expose only fixed stages and HTTP status',async()=>{
+  for(const [expected,fetch] of [
+    [{stage:'build',http:409},()=>new Response('sensitive data',{status:409})],
+    [{stage:'build'},()=>{throw Error('sensitive data');}],
+    [{stage:'size-reading'},req=>req.method==='POST'?Response.json({}):new Response('data')],
+    [{stage:'store-reading'},req=>req.method==='POST'?Response.json({sizes:{reading:50}}):new Response('data')]
+  ]){
+    const {orders,call}=shop({...sample,PRESS:{getByName:()=>({fetch})}});
+    const token='f'.repeat(64);
+    orders.save({id:'fixture',status:'queued',config:configuration({}),attempts:0,token,request:'fixture'});
+    await orders.alarm();
+    const receipt=await (await call(token)).json();
+    assert.equal(receipt.status,'failed');
+    assert.deepEqual(receipt.pressFailure,expected);
+    assert.equal(JSON.stringify(receipt).includes('sensitive data'),false);
+    const admin=await call('admin/orders',null,{Authorization:'Bearer editor'});
+    assert.deepEqual((await admin.json()).orders[0].pressFailure,expected);
+  }
+});

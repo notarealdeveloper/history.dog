@@ -18,6 +18,8 @@ with TemporaryDirectory() as tmp:
     folder = Path(tmp)
     result = render(job, folder)
     pages = result["pages"]
+    assert result["sizes"] == {name:(folder/(name+".pdf" if name!="pages" else "pages.bin")).stat().st_size
+                               for name in ("reading","interior","cover","pages")}
     assert result["printable"] and result["trimInches"] == [6, 9]
     for name, count in (("interior.pdf", pages), ("cover.pdf", 1), ("reading.pdf", pages+2)):
         assert sha256((folder/name).read_bytes()).hexdigest() == result["sha256"][name]

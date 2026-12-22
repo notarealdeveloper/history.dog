@@ -38,6 +38,8 @@ def render(job, output):
                     offsets['cover' if is_cover else str(n)]=[file.tell(),len(data)]
                     file.write(data)
     manifest['images']=offsets
+    # Preserve exact byte counts independently of the container's HTTP proxy.
+    manifest['sizes']={key:(output/name).stat().st_size for key,name in FILES.items()}
     (output/'manifest.json').write_text(json.dumps(manifest))
     return manifest
 
@@ -51,11 +53,15 @@ class Press(BaseHTTPRequestHandler):
             return self.send_error(400)
         job = json.loads(self.rfile.read(n))
         if str(UUID(job['id']))!=job['id']: return self.send_error(400)
+        if job['config']['revision'] != revision: return self.send_error(409)
         if self.server.last: self.server.last.cleanup()
         self.server.last=tempfile.TemporaryDirectory()
         self.server.job=job['id']
         try:
             result = json.dumps(render(job,Path(self.server.last.name))).encode()
+        except subprocess.TimeoutExpired:
+            self.server.last.cleanup()
+            return self.send_error(504)
         except Exception:
             self.server.last.cleanup()
             return self.send_error(422)

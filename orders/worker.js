@@ -39,6 +39,7 @@ function receipt(o) {
   const {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires}=o;
   const base=privatePath+token+'/';
   return {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires,mode:o.mode,
+    pressFailure:o.pressFailure,
     files:pages?Object.fromEntries(files.slice(0,3).map(k=>[k,base+k+'.pdf'])):undefined,
     totalCents:o.quote?.totalCents,delivery:o.delivery||o.quote?.delivery,production:o.production};
 }
@@ -141,24 +142,42 @@ export class Orders {
     else return json({},404);
     return json({ok:true});
   }
-  fail(job) {
+  fail(job,pressFailure) {
     const o=this.leased(job);
+    o.pressFailure=pressFailure;
     o.status='failed';o.message='The press could not finish this book. Please check your selections and try again.';
     o.expires=Date.now()+60*minute;
     this.save(o);
   }
-  async cloud(job) {
+  async cloud(job,progress={}) {
+    // Persist only named stages and numeric HTTP codes on failure. Do not
+    // include request paths, provider responses, exceptions or customer text.
     const stub=this.env.PRESS.getByName('archive');
     const call=async (path,init)=>{
       const response=await stub.fetch(new Request('http://container/'+path,init));
-      if(!response.ok)throw Error('Rendering failed');
+      if(!response.ok) {
+        progress.http=response.status;
+        await response.body?.cancel();
+        throw Error('Rendering failed');
+      }
       return response;
     };
-    const manifest=await (await call('build',{method:'POST',body:JSON.stringify(job)})).json();
+    progress.stage='build';
+    const build=await call('build',{method:'POST',body:JSON.stringify(job)});
+    progress.stage='manifest';
+    const manifest=await build.json();
     for(const name of files){
+      progress.stage='fetch-'+name;
       const response=await call('file/'+job.id+'/'+name);
-      await this.put(job,name,response.body,Number(response.headers.get('Content-Length')));
+      progress.stage='size-'+name;
+      // A streamed response can lose Content-Length between the press and
+      // this object. Older images supply the length only in the HTTP header.
+      const size=manifest.sizes?.[name] ?? Number(response.headers.get('Content-Length'));
+      requireThat(Number.isSafeInteger(size) && size>0,502,'Missing press file size.');
+      progress.stage='store-'+name;
+      await this.put(job,name,response.body,size);
     }
+    progress.stage='verify';
     this.finish(job,manifest);
   }
   async admin(request,[action,key]) {
@@ -168,7 +187,7 @@ export class Orders {
         renderer:this.env.PRESS?'Cloudflare':'private proofs only',storage:this.env.BOOKS?'R2':'SQLite',
         databaseBytes:this.sql.databaseSize,
         orders:this.rows('ORDER BY rowid DESC').map(o=>({id:o.id,number:o.number,status:o.status,mode:o.mode,production:o.production,
-          created:o.created,expires:o.expires,pages:o.pages,bytes:Object.values(o.sizes||{}).reduce((s,n)=>s+n,0),
+          pressFailure:o.pressFailure,created:o.created,expires:o.expires,pages:o.pages,bytes:Object.values(o.sizes||{}).reduce((s,n)=>s+n,0),
           support:!!o.support,job:o.jobId,totalCents:o.quote?.totalCents}))});
     }
     if(action==='settings') {
@@ -271,7 +290,8 @@ export class Orders {
     if(this.env.PRESS) {
       const job=this.claim(snapshot.revision);
       if(job) {
-        try {await this.cloud(job);} catch {this.fail(job);}
+        const progress={stage:'connect'};
+        try {await this.cloud(job,progress);} catch {this.fail(job,progress);}
         await this.wake(500);
       }
     }
