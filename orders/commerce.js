@@ -80,9 +80,9 @@ async function lulu(env) {
     body:'grant_type=client_credentials'
   }, 'Lulu');
   if (!token.access_token) fail(502, 'Lulu did not authorize this request.');
-  return (path, body) => request(origin + path, {
+  return (path, body, method=body ? 'POST' : 'GET') => request(origin + path, {
     headers:{Authorization:'Bearer ' + token.access_token, 'Content-Type':'application/json'},
-    method:body ? 'POST' : 'GET', body:JSON.stringify(body)
+    method, body:JSON.stringify(body)
   }, 'Lulu');
 }
 
@@ -257,6 +257,22 @@ function jobInfo(job) {
   }
   const dates = job.estimated_shipping_dates || {};
   return {jobId,status:name,tracking,delivery:delivery(dates.arrival_min,dates.arrival_max)};
+}
+
+// Close a simulated job before refunding the test charge. Check the
+// external reference and state at Lulu before changing anything.
+export async function cancelTest(env, order) {
+  if (live(env) || order.mode !== 'sandbox' || !order.editionFiles ||
+      !Number.isSafeInteger(order.jobId) || order.jobId<=0)
+    fail(409, 'Choose a sandbox book with a print job.');
+  const api = await lulu(env);
+  const path = '/print-jobs/'+order.jobId+'/';
+  const job = await api(path);
+  if (job.external_id!==order.id || job.id!==order.jobId || job.status?.name!=='UNPAID')
+    fail(409, 'Only an unpaid sandbox job for this order can be canceled.');
+  const result = await api(path+'status/',{name:'CANCELED'},'PUT');
+  if (result.name!=='CANCELED') fail(502,'Reconcile the job before refunding.');
+  return {jobId:job.id,status:result.name};
 }
 
 export async function status(env, jobId) {

@@ -59,6 +59,7 @@ def main():
     for command in ['detail','reconcile','refund'] + ([] if shop_name=='ld' else ['download','validate']):
         commands.add_parser(command).add_argument('number', help='Receipt number')
     if shop_name=='ld':
+        commands.add_parser('canceltest').add_argument('number', help='Unpaid LD sandbox job')
         commands.add_parser('approve').add_argument('book', choices=json.loads((root/'orders/editions.json').read_text()).keys())
     args = parser.parse_args()
     if args.action=='approve':
@@ -75,7 +76,7 @@ def main():
     if len(matching)!=1:
         raise SystemExit('Choose one order number from make orders')
     order_id = matching[0]['id']
-    if action in ('reconcile','refund','validate'):
+    if action in ('reconcile','refund','validate','canceltest'):
         if action=='refund' and input('Re-enter the order number to issue a refund: ') != args.number:
             raise SystemExit('Cancelled')
         data = request(f'admin/{action}/{order_id}',{'confirm':args.number})

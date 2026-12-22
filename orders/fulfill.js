@@ -122,7 +122,9 @@ export class Fulfillment {
   }
   async process(o,action='poll') {
     requireThat(o.paymentIntent && o.mode===mode(this.env) && available(this.env),409,'Payment or provider settings unavailable.');
-    if(action==='refund') {
+    if(action==='canceltest') {
+      updateJob(o,await this.api.cancelTest(this.env,o));
+    } else if(action==='refund') {
       requireThat(!o.jobId || ['REJECTED','CANCELED','CANCELLED','ERROR'].includes(o.production),409,'Cancel printing at Lulu before refunding.');
       if(o.submitted && !o.jobId) requireThat(!await this.api.findJob(this.env,o.id),409,'Reconcile this print job first.');
       if(o.refund?.status==='succeeded')return;

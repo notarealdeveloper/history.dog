@@ -240,3 +240,25 @@ test('Indeterminate print response is never automatically retried or disclosed',
   await assert.rejects(print(env,order),{message:'Lulu returned HTTP 500.'});
   assert.equal(calls.mock.callCount(),2); // token, then exactly one submission
 });
+
+test('LD cleanup only cancels the verified, unpaid sandbox print job',async t=>{
+  const {cancelTest}=await import('../orders/commerce.js');
+  let state='UNPAID';
+  const fake=providers(t,(path,body,options)=>{
+    if(path==='/print-jobs/11/')return {id:11,external_id:id,status:{name:state}};
+    assert.equal(path,'/print-jobs/11/status/');
+    assert.equal(options.method,'PUT');
+    assert.deepEqual(body,{name:'CANCELED'});
+    return body;
+  });
+  const simulated={id,mode:'sandbox',editionFiles:{},jobId:11};
+  await assert.rejects(cancelTest({...env,ORDER_MODE:'live',LIVE_ORDERS:'approved'},simulated));
+  await assert.rejects(cancelTest(env,{...simulated,mode:'live'}));
+  await assert.rejects(cancelTest(env,{...simulated,editionFiles:undefined}));
+  assert.equal(fake.mock.callCount(),0);
+  await assert.rejects(cancelTest(env,{...simulated,id:'different'}));
+  state='IN_PRODUCTION';
+  await assert.rejects(cancelTest(env,simulated));
+  state='UNPAID';
+  assert.deepEqual(await cancelTest(env,simulated),{jobId:11,status:'CANCELED'});
+});

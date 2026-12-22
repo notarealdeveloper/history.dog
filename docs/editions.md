@@ -51,9 +51,17 @@ a job. Check for unpaid printer invoices and resolve them with Lulu.
 The first deployment runs in the sandbox with the archive's existing test
 connections. Use the sample address and a Stripe test card. Check the
 private return link, the order number and the single corresponding sandbox
-job. Drain test checkouts and jobs before switching.
+job. Drain test checkouts and jobs before switching. For an unpaid sandbox
+job that you created, use `ORDER_SHOP=ld python3 -I orders/admin.py canceltest LD-XXXXXXXX`,
+then `ORDER_SHOP=ld python3 -I orders/admin.py refund LD-XXXXXXXX`. Substitute
+the receipt number both times. The cancellation command checks the order
+reference at Lulu and refuses real jobs.
+
 
 For a live launch, confirm proof, pricing and live sales with the owner.
+Check [Lulu API billing](https://help.api.lulu.com/en/support/solutions/articles/64000293838).
+Stripe collects the reader’s payment. The printer bills the publisher
+separately. Enable automatic payments for hands-off fulfillment.
 Stage production credentials with `make order-live` as described in
 [providers.md](providers.md) if they are not already installed. Keep
 the shared provider connection in place for active archive orders.

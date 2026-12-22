@@ -234,7 +234,7 @@ export class Orders {
     const {confirm}=action==='detail' ? {} : await input(request);
     const o=this.byId(key);requireThat(o,404,'No such order.');
     if(action==='detail') return json({...receipt(o),job:o.jobId,support:o.support,customer:o.email,refund:o.refund,sha256:o.sha256,providerError:o.providerError});
-    requireThat(confirm===o.number && ['reconcile','refund','validate'].includes(action),400,'Confirm the order number.');
+    requireThat(confirm===o.number && ['reconcile','refund','validate','canceltest'].includes(action),400,'Confirm the order number.');
     if(action==='validate') {
       requireThat(mode(this.env)==='sandbox' && o.status==='ready' && o.printable,409,'Choose a printable sandbox proof.');
       await this.fulfill.exclusive(o,()=>this.fulfill.validate(o));
