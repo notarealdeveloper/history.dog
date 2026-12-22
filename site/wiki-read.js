@@ -15,8 +15,10 @@ function describePortrait(root, caption) {
   root.querySelector('.portrait-card')?.setAttribute('aria-label', caption);
 }
 
-function biographyList(subject) {
-  return document.getElementById(subject.kind === 'human' ? 'human-biographies' : 'biographies');
+function biographyList({kind = 'russell'}) {
+  if (kind === 'human') return document.getElementById('human-biographies');
+  if (kind === 'russell' || kind === 'dog') return document.getElementById('biographies');
+  return document.getElementById('animal-biographies');
 }
 
 function wikiNames(root) {

@@ -333,8 +333,8 @@ summary{color:var(--accent);cursor:pointer}
 @media(max-width:680px){
  .biographies{grid-template-columns:1fr}
  .biographies a{padding:.75rem 0;gap:1rem}
- :is(#encyclopedia,#humancyclopedia) .bar{gap:10px;margin-bottom:6px}
- :is(#encyclopedia,#humancyclopedia) h2{font-size:clamp(1.1rem,5.45vw,1.44rem)}
+ .papers:has(.biographies) .bar{gap:10px;margin-bottom:6px}
+ .papers:has(.biographies) h2{font-size:clamp(1.1rem,5.45vw,1.44rem)}
  #encyclopedia .book-link{gap:.4em;white-space:nowrap}
  #encyclopedia .book-link img{width:1.5rem;height:1.5rem}
 }

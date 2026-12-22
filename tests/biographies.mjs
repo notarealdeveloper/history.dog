@@ -8,15 +8,21 @@ async function inspect() {
   if (location.protocol==='https:' && !window.wikiReady)
     await new Promise(done=>document.addEventListener('wiki-ready',done,{once:true}));
   await document.fonts.ready;
-  const animals=document.querySelector('#encyclopedia');
-  const people=animals.nextElementSibling;
-  if (people.id!=='humancyclopedia' || people.nextElementSibling.id!=='comic-shelf' ||
+  const dogs=document.querySelector('#encyclopedia');
+  const people=dogs.nextElementSibling;
+  const livestock=people.nextElementSibling;
+  if (people.id!=='humancyclopedia' || livestock.nextElementSibling.id!=='comic-shelf' ||
+      livestock.querySelector('h2').textContent!=='Live Stock Photos' ||
       people.querySelector('h2').textContent!=='The Humancyclopedia (Non-dogs)')
     throw Error('Check homepage section titles and order');
   const counts=[];
-  for (const section of [animals,people]) {
+  for (const section of [dogs,people,livestock]) {
     const cards=Array.from(section.querySelectorAll('nav a'));
-    const expected=Object.entries(encyclopedia).filter(([,s])=>(s.kind==='human')===(section===people));
+    const expected=Object.entries(encyclopedia).filter(([,subject])=>{
+      const dog=[undefined,'russell','dog'].includes(subject.kind);
+      if (section===dogs) return dog;
+      return !dog && (subject.kind==='human')===(section===people);
+    });
     if (expected.length!==cards.length) throw Error('Missing or duplicated card');
     expected.forEach(([key,subject],i)=>{
       const card=cards[i];
@@ -40,6 +46,7 @@ await withTab(async (tab,receive)=>{
       expression:'('+inspect+')()',awaitPromise:true,returnByValue:true
     });
     assert.ok(!exceptionDetails,exceptionDetails?.exception?.description);
-    console.log(width+'px · '+result.value[0]+' animal links · '+result.value[1]+' people');
+    const [dogs,people,other]=result.value;
+    console.log(width+'px · '+dogs+' dogs · '+people+' people · '+other+' other animal links');
   }
 });

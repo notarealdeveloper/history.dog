@@ -95,8 +95,9 @@ story text in book/*.tex and the biographical articles in book/family.json.
 Cite the manuscript IDs under each section in references. Number citations
 in order of first mention. Title the section “The Encyclopedia”.
 On the homepage, follow The Encyclopedia with The Humancyclopedia (Non-dogs).
-Route people there by `kind: human`. Keep the other animals in The Encyclopedia.
-Show names alone for photo albums. Keep each photograph's caption on its own
+Route people there by `kind: human`. Keep dogs in The Encyclopedia. Put the
+other animals and the unidentified gallery in Live Stock Photos, immediately
+before Archie Comics. Show names alone for photo albums. Keep each photograph's caption on its own
 page and retain the dogs' biographical summaries on the homepage.
 
 Keep the full masthead on each article, using WORDMARK
