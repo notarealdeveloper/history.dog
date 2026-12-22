@@ -216,6 +216,10 @@ lines = [unescape(re.sub("<[^>]+>", "", line)).strip() for line in transcript.sp
 assert lines[-3:] == ending
 assert lines[:2] == ["“Walk me home, Mickey?”", "“Sure, Pipes!”"]
 assert "Let’s take the long way." in lines[2]
+beach = unescape(re.sub("<[^>]+>", "", strips["in-a-fix"]))
+assert re.findall("“([^”]+)”", beach) == ["I’m fixed.", "Can you fix me?", "Fine."]
+assert beach.index("Fine.") < beach.index(ending[1]) < beach.index("Three beachgoers")
+assert beach.endswith(ending[2])
 layout = (ROOT / "build/the-long-way.html").read_text()
 for text in ending:
     assert text.strip("“”") in " ".join(unescape(re.sub("<[^>]+>", " ", layout)).replace(" .", ".").split())
