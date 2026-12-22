@@ -3,6 +3,7 @@ import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import worker, {Encyclopedia} from '../worker.js';
 import seed from '../build/wiki-seed.json' with {type:'json'};
+import {jpeg} from './photo-fixture.mjs';
 
 const origin = 'https://history.dog';
 const exportPath = '/export.json';
@@ -11,7 +12,18 @@ const exportHeaders = {Authorization:'Bearer test-export'};
 function fixture(t) {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
-  const sql = {exec:(query, ...args) => db.prepare(query).all(...args)};
+  const sql = {databaseSize:0, exec:(query, ...args) => db.prepare(query).all(...args)};
+  const storage = {sql, transactionSync(fn) {
+    db.exec('BEGIN');
+    try {
+      const result = fn();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }};
   let wiki;
   const env = {
     WIKI_EXPORT_KEY:'test-export',
@@ -19,7 +31,7 @@ function fixture(t) {
     WIKI:{getByName:() => ({fetch:(...args) => wiki.fetch(new Request(...args))})}
   };
   function deploy() {
-    wiki = new Encyclopedia({storage:{sql}}, env);
+    wiki = new Encyclopedia({storage}, env);
   }
   deploy();
   function request(path, data, headers={}) {
@@ -28,8 +40,12 @@ function fixture(t) {
       headers:{Origin:origin, 'Content-Type':'application/json', ...headers}
     }), env);
   }
+  function upload(target = {}, body = jpeg, headers = {}) {
+    return worker.fetch(new Request(origin + '/api/wiki/photos', {method:'POST', body,
+      headers:{Origin:origin, 'Content-Type':'image/jpeg', 'X-Photo-Target':encodeURIComponent(JSON.stringify(target)), ...headers}}), env);
+  }
   const read = async (path='', headers) => (await request(path, null, headers)).json();
-  return {read, request, env, deploy, publish:(...args) => wiki.publish(...args)};
+  return {read, request, env, deploy, upload, db, sql, publish:(...args) => wiki.publish(...args)};
 }
 
 test('The public edition starts from all the generated articles and remains separate from suggestions', async t => {
@@ -178,7 +194,139 @@ test('Only designated photographs can be identified through the guarded write ro
   assert.equal((await request('/identify', valid)).status, 401);
   env.WIKI_LIMIT.limit = async () => ({success:false});
   assert.equal((await request('/identify', valid)).status, 429);
-  assert.deepEqual(await read(), {family:seed, identifications:{}});
+  assert.deepEqual(await read(), {family:seed, identifications:{}, uploads:[]});
+});
+
+test('Upload a photograph anonymously, link a second one, and create a new article with a third', async t => {
+  const {read, request, upload, deploy} = fixture(t);
+  const withMetadata = Uint8Array.of(255, 216, 255, 225, 0, 6, 1, 2, 3, 4, 255, 254, 0, 4, 5, 6, ...jpeg.slice(2));
+  const first = await upload({}, withMetadata);
+  assert.equal(first.status, 201);
+  const blank = await first.json();
+  assert.deepEqual(blank, {file:blank.file, slug:null, name:null, created:false});
+  const second = await upload({slug:'helen'});
+  assert.equal(second.status, 201);
+  const linked = await second.json();
+  assert.deepEqual(linked, {file:linked.file, slug:'helen', name:seed.helen.name, created:false});
+  const third = await upload({name:'Chloë'});
+  assert.equal(third.status, 201);
+  const added = await third.json();
+  assert.equal(added.created, true);
+  assert.equal(added.name, 'Chloë');
+  assert.match(added.slug, /^entry-[a-z-]+$/);
+  deploy();
+  const {family, identifications, uploads} = await read();
+  assert.deepEqual(uploads, [added.file, linked.file, blank.file]);
+  assert.deepEqual(identifications, {[linked.file]:['helen'], [added.file]:[added.slug]});
+  assert.deepEqual(family[added.slug].portrait, [added.file.slice(0, -4),0,0,1]);
+  assert.deepEqual(family.helen, {...seed.helen, identified:[linked.file]});
+  for (const file of uploads) {
+    assert.match(file, /^upload-[a-f0-9-]{36}\.jpg$/);
+    const response = await request('/photos/' + file);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'image/jpeg');
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), jpeg);
+  }
+  const snapshot = await read(exportPath, exportHeaders);
+  assert.deepEqual(snapshot.uploads, uploads);
+  assert.ok(snapshot.slugs.includes(added.slug));
+  assert.equal((await request('/identify', {file:blank.file, slug:added.slug})).status, 201);
+  assert.equal((await request('/identify', {file:added.file, slug:added.slug, remove:true})).status, 200);
+  assert.equal((await read('/' + added.slug)).article.portrait[0], blank.file.slice(0, -4));
+  assert.equal((await read()).identifications[added.file], undefined);
+  assert.equal((await request('/photos/' + added.file)).status, 200);
+});
+
+test('Large images reassemble in order after a restart', async t => {
+  const {upload, request, db, deploy} = fixture(t);
+  // Repeat the same JPEG quantization table before the frame. This gives
+  // us two SQLite chunks without checking in a megabyte of test data.
+  const table = jpeg.slice(2, 71);
+  const size = Math.ceil(1024 * 1024 / table.length) * table.length;
+  const large = new Uint8Array(size + jpeg.length);
+  large.set(jpeg.slice(0, 2));
+  for (let i = 0; i < size; i += table.length) large.set(table, i + 2);
+  large.set(jpeg.slice(2), size + 2);
+  const response = await upload({}, large);
+  assert.equal(response.status, 201);
+  assert.equal(db.prepare('SELECT COUNT(*) AS total FROM photo_parts').get().total, 2);
+  deploy();
+  const {file} = await response.json();
+  assert.deepEqual(new Uint8Array(await (await request('/photos/' + file)).arrayBuffer()), large);
+});
+
+test('Invalid uploads and conflicting names leave no new photographs, links or pages', async t => {
+  const {upload, request, read, deploy, env} = fixture(t);
+  const previous = await read();
+  assert.equal((await upload({}, jpeg, {Origin:'https://example.com'})).status, 403);
+  assert.equal((await upload({}, jpeg, {'Content-Type':'image/png'})).status, 415);
+  assert.equal((await upload({}, new Uint8Array([1,2,3]))).status, 400);
+  const tooWide = jpeg.slice();
+  const frame = tooWide.findIndex((pixel, i) => pixel === 255 && tooWide[i+1] === 192);
+  tooWide.set([8,1], frame + 7); // Width 2,049.
+  assert.equal((await upload({}, tooWide)).status, 400);
+  assert.equal((await upload({}, new Uint8Array(1310721))).status, 413);
+  assert.equal((await upload({}, jpeg, {'X-Photo-Target':'%ZZ'})).status, 400);
+  for (const target of [[], {slug:'unknown'}, {slug:'unidentified'}, {name:''},
+    {name:'Sparky',slug:'petie'}, {file:pasture}, {remove:true}])
+    assert.equal((await upload(target)).status, 400);
+  assert.equal((await upload({name:seed.petie.name})).status, 409);
+  assert.equal((await request('/photos/upload-00000000-0000-4000-8000-000000000000.jpg')).status, 404);
+  env.WIKI_LIMIT.limit = async () => ({success:false});
+  assert.equal((await upload()).status, 429);
+  deploy();
+  assert.deepEqual(await read(), previous);
+});
+
+test('Storage failures roll back the photograph and subject. Full photo storage leaves edits open', async t => {
+  const {read, request, upload, db, sql, deploy} = fixture(t);
+  const previous = await read();
+  db.exec("CREATE TRIGGER no_parts BEFORE INSERT ON photo_parts BEGIN SELECT RAISE(ABORT,'storage unavailable'); END");
+  assert.equal((await upload({name:'Cricket'})).status, 503);
+  assert.equal((await upload({slug:'helen'})).status, 503);
+  db.exec('DROP TRIGGER no_parts');
+  deploy();
+  assert.deepEqual(await read(), previous);
+  sql.databaseSize = 720 * 1024 * 1024;
+  assert.equal((await upload()).status, 507);
+  assert.deepEqual(await read(), previous);
+  const draft = await read('/helen');
+  draft.article.role = 'Helen with Petie.';
+  assert.equal((await request('/helen', draft)).status, 201);
+});
+
+test('Optional summaries survive old clients and new editions independently of portrait captions', async t => {
+  const {request, read, publish} = fixture(t);
+  for (const slug of ['helen','petie','caroline']) {
+    const path = '/' + slug;
+    const draft = await read(path);
+    for (const summary of [false, 'x'.repeat(501)])
+      assert.equal((await request(path, {...draft, article:{...draft.article, summary}})).status, 400);
+    draft.article.summary = '  A reader’s account.  ';
+    assert.equal((await request(path, draft)).status, 201);
+    const original = await read(path);
+    assert.equal(original.article.summary, 'A reader’s account.');
+    assert.equal(original.article.role, draft.article.role);
+    const edition = {...seed[slug], role:'New caption.', summary:'A different account.'};
+    publish(slug, edition);
+    const legacy = await read(path);
+    assert.equal(legacy.article.summary, original.article.summary);
+    assert.equal(legacy.article.role, edition.role);
+    delete legacy.article.summary;
+    legacy.article.role = 'Corrected caption.';
+    assert.equal((await request(path, legacy)).status, 201);
+    const clear = await read(path);
+    assert.equal(clear.article.summary, original.article.summary);
+    clear.article.summary = ' ';
+    assert.equal((await request(path, clear)).status, 201);
+    publish(slug, {...edition, summary:'Another printing.'});
+    const empty = await read(path);
+    assert.equal(empty.article.summary, undefined);
+    assert.equal(empty.article.role, legacy.article.role);
+    assert.equal((await request(path, {version:empty.version, restore:original.version})).status, 201);
+    assert.equal((await read(path)).article.summary, original.article.summary);
+  }
 });
 
 test('Concurrent saves, cold start, per-article history, exact restore and a stale restore', async t => {

@@ -5,6 +5,8 @@ const same = (a, b) => json(a) === json(b);
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const pageSize = 20;
 const maxEntries = 100, maxSubjects = 24;
+const MiB = 1024 * 1024;
+const maxPhotoBytes = 512 * MiB, maxDatabaseBytes = 720 * MiB, maxPhotos = 4096;
 const photographs = new Set(Object.keys(family.unidentified?.captions ?? {}));
 if (family.unidentified?.portrait) photographs.add(family.unidentified.portrait[0] + '.webp');
 export const authEnabled = env => String(env.WIKI_AUTH_ENABLED) === 'true';
@@ -40,6 +42,10 @@ function merge(old, live, next) {
   const article = {...next};
   for (const key of ['name', 'role']) {
     if (live[key] !== old[key]) article[key] = live[key];
+  }
+  if (live.summary !== old.summary) {
+    if (live.summary) article.summary = live.summary;
+    else delete article.summary;
   }
   if (next.captions) article.captions = captions(next.captions, live.captions, old.captions);
   if (live.identified) article.identified = live.identified;
@@ -80,6 +86,10 @@ function edited(current, input) {
   }
   if (!object(input)) throw Error('Missing article.');
   const article = {...current, name:text(input.name, 160, true), role:text(input.role, 500)};
+  if (input.summary !== undefined) {
+    if (typeof input.summary === 'string' && input.summary.length <= 500 && !input.summary.trim()) delete article.summary;
+    else article.summary = text(input.summary, 500);
+  }
   delete article.alt; // Older revisions stored a separate image description.
   if (current.captions && input.captions !== undefined) {
     if (!object(input.captions)) throw Error('Check the photograph captions.');
@@ -109,7 +119,7 @@ function edited(current, input) {
 function restored(current, past) {
   // Keep the shared notice and current portrait even for older human revisions.
   if (current.kind === 'human')
-    past = {...current, name:past.name, role:past.role, captions:past.captions};
+    past = {...current, name:past.name, role:past.role, summary:past.summary, captions:past.captions};
   delete past.alt;
   // Restoring a text revision cannot silently identify or unidentify a subject.
   if (current.identified) past.identified = current.identified;
@@ -158,7 +168,7 @@ function linkPhotos(article, files, dynamic) {
   if (files.length) article.identified = files;
   else delete article.identified;
   if (dynamic) {
-    if (files.length) article.portrait = [files[0].replace(/\.webp$/, ''), 0, 0, 1];
+    if (files.length) article.portrait = [files[0].replace(/\.(webp|jpg)$/, ''), 0, 0, 1];
     else delete article.portrait;
   }
 }
@@ -167,6 +177,7 @@ function linkPhotos(article, files, dynamic) {
 // on restore. The last row for each slug is also its current article.
 export class Encyclopedia {
   constructor(ctx, env) {
+    this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
     this.auth = authEnabled(env);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS revisions (
@@ -175,6 +186,16 @@ export class Encyclopedia {
       article TEXT NOT NULL, seed TEXT, UNIQUE(slug, version))`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS editions ON revisions(slug, version) WHERE seed IS NOT NULL');
     this.sql.exec('CREATE INDEX IF NOT EXISTS entries ON revisions(id) WHERE version=1 AND seed IS NULL');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY, file TEXT UNIQUE NOT NULL, size INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS photo_parts (file TEXT, part INTEGER, data BLOB NOT NULL, PRIMARY KEY(file, part))');
+    // Cache only the bounded index, never the image data. Linked photos
+    // can then be resolved in memory during an encyclopedia search.
+    this.uploads = new Map();
+    this.photoBytes = 0;
+    for (const {file, size} of this.sql.exec('SELECT file, size FROM photos ORDER BY id')) {
+      this.uploads.set(file, size);
+      this.photoBytes += size;
+    }
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
   }
 
@@ -212,7 +233,7 @@ export class Encyclopedia {
     const article = JSON.parse(row.article);
     // A new edition can retire a photo without rewriting the public history.
     if (article.identified)
-      linkPhotos(article, article.identified.filter(file => photographs.has(file)), !Object.hasOwn(family, slug));
+      linkPhotos(article, article.identified.filter(file => photographs.has(file) || this.uploads.has(file)), !Object.hasOwn(family, slug));
     return {version:row.version, article};
   }
 
@@ -223,13 +244,14 @@ export class Encyclopedia {
       articles[slug] = article;
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
-    return {family:articles, identifications};
+    return {family:articles, identifications, uploads:[...this.uploads.keys()].reverse()};
   }
 
   // One append saves both sides of the association, including the first
   // revision of a new subject. The ordinary history export backs it up.
-  identify(input) {
-    if (!object(input) || !photographs.has(input.file)) return reply(400, {error:'Choose an unidentified photograph.'});
+  identify(input, uploading = false) {
+    if (!object(input) || (!uploading && !photographs.has(input.file) && !this.uploads.has(input.file)))
+      return reply(400, {error:'Choose an unidentified photograph.'});
     const {file, remove = false} = input;
     const created = Object.hasOwn(input, 'name');
     if (created === Object.hasOwn(input, 'slug') || typeof remove !== 'boolean' || (created && remove))
@@ -264,7 +286,62 @@ export class Encyclopedia {
     if (new TextEncoder().encode(json(article)).length > 49152)
       return reply(400, {error:'Keep the article under 48 KiB.'});
     this.append(slug, version + 1, remove ? 'unlink' : 'identify', article);
-    return reply(remove ? 200 : 201, {slug, name:article.name, file, created, removed:remove});
+    const result = {slug, name:article.name, file, created};
+    if (!uploading) result.removed = remove;
+    return reply(remove ? 200 : 201, result);
+  }
+
+  async upload(request) {
+    let target;
+    try { target = JSON.parse(decodeURIComponent(request.headers.get('X-Photo-Target'))); }
+    catch { return reply(400, {error:'Invalid photograph target.'}); }
+    if (!object(target) || Object.keys(target).length > 1 ||
+        Object.keys(target).some(key => key !== 'slug' && key !== 'name'))
+      return reply(400, {error:'Choose one article, a new name, or no subject.'});
+    // The Worker checks dimensions and strips metadata before forwarding
+    // the image. Read the whole body before checking quotas and writing.
+    const data = await request.arrayBuffer();
+    const image = new Uint8Array(data), size = data.byteLength;
+    if (size > 1310720) return reply(413, {error:'The photograph is too large.'});
+    if (size < 4 || image[0] !== 255 || image[1] !== 216 || image.at(-2) !== 255 || image.at(-1) !== 217)
+      return reply(400, {error:'Choose a JPEG photograph.'});
+    if (this.uploads.size >= maxPhotos || this.photoBytes + size > maxPhotoBytes ||
+        this.sql.databaseSize + size > maxDatabaseBytes)
+      return reply(507, {error:'The photograph collection is full.'});
+
+    const file = 'upload-' + crypto.randomUUID() + '.jpg';
+    // A failed target check writes nothing. A storage error rolls back
+    // the article revision, photograph index and every chunk together.
+    const result = this.storage.transactionSync(() => {
+      const response = Object.keys(target).length
+        ? this.identify({...target, file}, true)
+        : reply(201, {file, slug:null, name:null, created:false});
+      if (!response.ok) return response;
+      this.sql.exec('INSERT INTO photos(file, size) VALUES (?, ?)', file, size);
+      for (let offset = 0; offset < size; offset += MiB)
+        this.sql.exec('INSERT INTO photo_parts(file, part, data) VALUES (?, ?, ?)', file, offset / MiB,
+          data.slice(offset, offset + MiB));
+      return response;
+    });
+    if (result.ok) {
+      this.uploads.set(file, size);
+      this.photoBytes += size;
+    }
+    return result;
+  }
+
+  photo(file) {
+    const size = this.uploads.get(file);
+    if (!size) return reply(404, {error:'Unknown photograph.'});
+    const image = new Uint8Array(size);
+    let offset = 0;
+    for (const {data} of this.sql.exec('SELECT data FROM photo_parts WHERE file=? ORDER BY part', file)) {
+      image.set(new Uint8Array(data), offset);
+      offset += data.byteLength;
+    }
+    if (offset !== size) return reply(503, {error:'Photograph unavailable.'});
+    return new Response(image, {headers:{'Content-Type':'image/jpeg', 'X-Content-Type-Options':'nosniff',
+      'Content-Length':String(size), 'Cache-Control':'public, max-age=86400, immutable'}});
   }
 
   // Pin a high-water mark so a busy wiki can be exported in bounded pages.
@@ -276,13 +353,21 @@ export class Encyclopedia {
       return reply(400, {error:'Invalid export range.'});
     const rows = this.sql.exec('SELECT * FROM revisions WHERE id>? AND id<=? ORDER BY id LIMIT ?', after, through, pageSize);
     const items = Array.from(rows, ({seed, ...row}) => ({...revision(row), seed:JSON.parse(seed)}));
-    return reply(200, {slugs:this.slugs(through), through, items});
+    const snapshot = {slugs:this.slugs(through), through, items};
+    if (after === 0) snapshot.uploads = [...this.uploads.keys()].reverse();
+    return reply(200, snapshot);
   }
 
   async fetch(request) {
     const {pathname, searchParams} = new URL(request.url);
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
     if (pathname === '/api/wiki') return reply(200, this.catalog());
+    if (pathname === '/api/wiki/photos') {
+      if (request.method !== 'POST') return reply(405, {error:'Use POST to add a photograph.'});
+      return this.upload(request).catch(() => reply(503, {error:'The photograph could not be saved. Please try again.'}));
+    }
+    if (pathname.startsWith('/api/wiki/photos/'))
+      return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length)) : reply(405, {});
     if (pathname === '/api/wiki/identify')
       return request.method === 'POST' ? this.identify(await request.json()) : reply(405, {error:'Use POST to identify a photograph.'});
     const [, slug, history] = pathname.match(/^\/api\/wiki\/([a-z-]+)(\/history)?$/) || [];

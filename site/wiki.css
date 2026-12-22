@@ -187,3 +187,8 @@ article blockquote p,article blockquote cite{font:inherit}
  .personal-gallery figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
 }
 @media print{.section-edit{display:none}}
+
+.byline .add-photos,.photo-names a{display:inline-flex;align-items:center;min-height:2.65rem;white-space:nowrap}
+.photo-names{text-align:center;font-size:.875rem}
+.wiki-summary{overflow-wrap:anywhere}
+@media print{.add-photos,.photo-names,#upload-photos{display:none}}

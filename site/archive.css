@@ -32,7 +32,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .nav,.find{font-size:1rem;letter-spacing:.005em}
 .nav .current{color:var(--accent);position:relative}
 .nav .current:after{content:'';height:1px;position:absolute;left:0;right:0;bottom:-.36em;background:currentColor}
-.utilities{border-left:1px solid var(--line);padding-left:clamp(24px,3vw,50px)}
+.utilities{gap:1.25rem;white-space:nowrap;border-left:1px solid var(--line);padding-left:clamp(24px,3vw,50px)}
 .find{gap:.55em}
 .feature{display:grid;grid-template-columns:49% 51%;padding:clamp(38px,4vw,64px) 0;align-items:center}
 .intro{padding:1rem 0 1rem 1.6vw;position:relative}
@@ -145,16 +145,26 @@ dialog::backdrop{background:#1d160ec2}
  #summary{font-size:1.05rem;margin:1.15em 0 1.4em}
  .caption{font-size:.85rem}.nav,.find{font-size:.95rem}
 }
+@media(max-width:1020px){
+ .utilities{gap:0}
+ .utilities .find{width:44px;min-height:44px;justify-content:center}
+ .utilities .find span{display:none}
+}
+@media(min-width:741px) and (max-width:900px){
+ .mast{gap:1rem}
+ .mast .brand{font-size:1.65rem}
+ .mast .nav{gap:1rem;font-size:.91rem}
+ .utilities{padding-left:.5rem}
+}
 @media(max-width:840px){
  .mast{height:75px}.nav{gap:23px}.actions{gap:15px}.read{font-size:.9rem;gap:7px}
  .display{--size:39vw}.stamp{width:79px;right:-5%}.facts i{margin-inline:4px}.eyebrow{font-size:.77rem;gap:10px}.eyebrow:before{width:28px}
  .facts{font-size:.875rem}.caption{font-size:.81rem}
- .find span{display:none}
 }
 @media(max-width:740px){
  .wrap{width:89%}
  .mast{height:70px;gap:clamp(6px,2vw,14px)}
- .brand{flex:none;font-size:clamp(1.125rem,9vw - .7rem,1.93rem)}.brand img{width:1.32em}
+ .brand{flex:none;font-size:clamp(1rem,8vw - .60rem,1.93rem)}.brand img{width:1.32em}
  .nav .current,.nav button{display:none}
  .encyclopedia{display:flex;align-items:center;min-height:44px;color:var(--accent);font-size:clamp(.84rem,4vw,1rem);line-height:1.2}
  .find{height:44px;width:44px;justify-content:center}
@@ -338,7 +348,11 @@ summary{color:var(--accent);cursor:pointer}
  #encyclopedia .book-link{gap:.4em;white-space:nowrap}
  #encyclopedia .book-link img{width:1.5rem;height:1.5rem}
 }
-@media(max-width:365px){#encyclopedia .book-link img{display:none}}
+@media(max-width:365px){
+ #encyclopedia .book-link img{display:none}
+ .mast{gap:5px}
+ .mast .encyclopedia{font-size:.79rem}
+}
 
 /* Treat each illustrated paper as a spread. A narrow screen reads it in order. */
 #info.paper-reader{width:min(94vw,80rem);max-width:96vw;max-height:94dvh}
@@ -384,4 +398,14 @@ summary{color:var(--accent);cursor:pointer}
 @media(max-width:380px){
  .actions .read .ico,.order-book .ico{display:none}
  .order-book,.actions .read{padding-inline:.65em}
+}
+
+.directory .result small:empty,#results small:empty{display:none}
+.result,.byline{overflow-wrap:anywhere}
+.add-photos::before{content:"+";margin-right:.25em;font-size:1.2em}
+@media(max-width:600px){
+ #encyclopedia .bar{flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+ #encyclopedia .bar h2{width:100%}
+ #encyclopedia .bar .divider{display:none}
+ #encyclopedia .bar .book-link{min-height:44px}
 }

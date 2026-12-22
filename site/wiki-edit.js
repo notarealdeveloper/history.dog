@@ -51,11 +51,14 @@ function editor(body, article) {
     (album ? ' Type a full name in a caption to link to that person or animal’s article.' :
              ' Leave a blank line between paragraphs.'));
   const name = field(body, 'name', 'Name', article.name, 160);
+  const summary = field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2);
+  summary.required = false;
+  summary.placeholder = 'Shown in the family index and search results';
   function photoField(file, key, label, value) {
     const row = add(body, 'div');
     row.className = 'wiki-photo';
     const photo = add(row, 'img');
-    photo.src = '../plates/' + file;
+    photo.src = photoURL(file);
     const input = field(row, key, label, value, 500, 2);
     photo.alt = input.value;
     input.oninput = () => { photo.alt = input.value; };
@@ -117,7 +120,7 @@ function editor(body, article) {
     captions.set(file, photoField(file, 'caption', title, article.captions?.[file] ?? caption));
   });
   return () => {
-    const draft = {...article, name:name.value.trim(), role:role.value.trim()};
+    const draft = {...article, name:name.value.trim(), summary:summary.value.trim(), role:role.value.trim()};
     if (!human) {
       const references = Object.create(null);
       references.lead = article.references.lead;
@@ -132,7 +135,7 @@ function editor(body, article) {
 
 function fields(article = {}) {
   const result = new Map();
-  const labels = {name:'Name', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait', identified:'Identified photographs'};
+  const labels = {name:'Name', summary:'Summary', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait', identified:'Identified photographs'};
   for (const [key, value] of Object.entries(article)) {
     if (key === 'captions') {
       for (const {file, label} of family[edit.dataset.article]?.gallery || [])

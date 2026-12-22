@@ -129,11 +129,48 @@ function renderCaptions(slug, dog) {
 
 function identifiedFigure(file, caption) {
   const figure = node('figure'), image = node('img'), link = node('a');
-  link.href = image.src = '../plates/' + file;
+  link.href = image.src = photoURL(file);
+  image.loading = 'lazy';
   image.alt = caption;
   link.append(image);
   figure.append(link, node('figcaption', caption));
   return figure;
+}
+
+function editNames(figure, file) {
+  if (!uploads.has(file)) return;
+  const actions = node('div'), link = node('a', 'Edit names');
+  actions.className = 'photo-names';
+  link.href = 'unidentified.html?photo=' + file + '#' + file;
+  actions.append(link);
+  figure.append(actions);
+}
+
+// Keep the current card in place while a reader adds more names. On the
+// next visit only unclaimed photos and the requested card are shown.
+function displayUploads() {
+  const album = document.querySelector('article .snapshot-album');
+  const selected = new URLSearchParams(location.search).get('photo');
+  const added = document.createDocumentFragment();
+  for (const file of uploads) {
+    const named = identifications[file]?.length;
+    let figure = document.getElementById(file);
+    if (!figure) {
+      if (named && file !== selected) continue;
+      figure = identifiedFigure(file, 'Unidentified animal');
+      figure.id = figure.dataset.upload = file;
+      figure.querySelector('figcaption').remove();
+      added.append(figure);
+    }
+    const names = (identifications[file] || []).map(key => encyclopedia[key]?.name);
+    figure.querySelector('img').alt = names.join(', ') || 'Unidentified animal';
+  }
+  album.prepend(added);
+  if (uploads.has(selected) && !window.wikiReady) {
+    const target = document.getElementById(selected);
+    album.prepend(target);
+    requestAnimationFrame(() => target.scrollIntoView({block:'center'}));
+  }
 }
 
 function showIdentifications(slug, dog) {
@@ -146,21 +183,23 @@ function showIdentifications(slug, dog) {
     if (portrait) {
       const figure = identifiedFigure(portrait, dog.role);
       figure.id = 'photograph';
+      editNames(figure, portrait);
       album.append(figure);
     }
     for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !portrait;
   }
-  const others = (dog.identified || []).filter(file => file !== portrait && photoIndex.has(file));
+  const others = (dog.identified || []).filter(file => file !== portrait && (photoIndex.has(file) || uploads.has(file)));
   if (!others.length) return;
   const section = node('section'), album = node('div');
   section.id = 'linked-photos';
   album.className = 'snapshot-album';
   for (const file of others) {
-    const figure = identifiedFigure(file, photoIndex.get(file));
+    const figure = identifiedFigure(file, photoIndex.get(file) || '');
+    editNames(figure, file);
     const caption = figure.querySelector('figcaption');
     const names = (identifications[file] || []).filter(key => Object.hasOwn(encyclopedia, key));
     if (names.length) {
-      caption.append(' ', node('br'));
+      if (caption.textContent) caption.append(' ', node('br'));
       for (const key of names) {
         if (key !== names[0]) caption.append(', ');
         const name = node(key === slug ? 'span' : 'a', encyclopedia[key].name);
@@ -178,6 +217,12 @@ function showIdentifications(slug, dog) {
 function renderArticle(slug, dog) {
   document.title = dog.name + ' — ' + document.querySelector('.wordmark').textContent.trim();
   document.querySelector('#article h1').textContent = dog.name;
+  document.querySelector('.wiki-summary')?.remove();
+  if (dog.summary) {
+    const summary = node('p', dog.summary);
+    summary.className = 'wiki-summary';
+    document.querySelector('.byline').after(summary);
+  }
   showIdentifications(slug, dog);
   renderCaptions(slug, dog);
   if (dog.kind === 'human') return;
@@ -263,7 +308,15 @@ function renderArticle(slug, dog) {
 
 const editButton = document.querySelector('button[data-article]');
 const isEntry = editButton?.dataset.article === 'entry';
+const uploadPanel = document.getElementById('upload-photos');
+if (!uploadPanel && location.protocol !== 'file:') {
+  const add = node('a', 'Add photos');
+  add.className = 'add-photos';
+  add.href = 'unidentified.html#upload-photos';
+  document.querySelector('.byline').append(' · ', add);
+}
 readWiki(() => {
+  if (uploadPanel) displayUploads();
   const slug = isEntry ? new URLSearchParams(location.search).get('id') : editButton?.dataset.article;
   if (isEntry && (!/^entry-[a-z-]+$/.test(slug) || !Object.hasOwn(encyclopedia, slug))) {
     document.querySelector('article p').textContent = wikiOnline

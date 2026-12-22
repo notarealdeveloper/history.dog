@@ -1,3 +1,4 @@
+import {uploadPhoto} from './photos.js';
 import {orderRoute} from './orders/worker.js';
 export {Orders} from './orders/worker.js';
 import {authEnabled, Encyclopedia} from './encyclopedia.js';
@@ -56,14 +57,17 @@ async function wiki(request, url, env) {
   const editable = papers ? /^\/api\/wiki\/papers\/(?:about|(?:story|hero)\/[a-z-]+)$/ : /^\/api\/wiki\/[a-z-]+$/;
   if (request.method !== 'POST' || !editable.test(pathname)) return reply(405, {});
   if (request.headers.get('Origin') !== site) return reply(403, {error:'Save from the page you are editing.'});
-  if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || ''))
-    return reply(415, {error:'Send JSON.'});
+  const photo = pathname === '/api/wiki/photos';
+  const mediaType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (mediaType !== (photo ? 'image/jpeg' : 'application/json'))
+    return reply(415, {error:photo ? 'Choose a JPEG photograph.' : 'Send JSON.'});
   const {success} = await env.WIKI_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'local'});
   if (!success) return reply(429, {error:'Please wait a minute before saving again.'});
   if (authEnabled(env) &&
       (!env.WIKI_USERNAME || !env.WIKI_PASSWORD ||
        authorization !== 'Basic ' + btoa(env.WIKI_USERNAME + ':' + env.WIKI_PASSWORD)))
     return reply(401, {error:'Check the editing username and password.'});
+  if (photo) return uploadPhoto(request, book);
   const input = await readInput(request, pathname === '/api/wiki/identify' ? 2048 : 65536).catch(() => null);
   if (!input || typeof input !== 'object') return reply(400, {error:'Check the length and format of the revision.'});
   return book.fetch(url.href, {method:'POST', body:JSON.stringify(input)});

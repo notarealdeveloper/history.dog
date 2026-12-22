@@ -69,11 +69,21 @@ Add a dedication and choose a cover before generating a private proof.
 ## Edit the live encyclopedia
 
 Open a [biography](https://history.dog/wiki/petie), choose **Edit**, change
-the text and press **Save**. The caption under the photograph is `role`.
+the text and press **Save**. Write an optional **Summary** for the family
+index and search results. Leave it empty to show the name alone. On the
+homepage, the original signed dog portraits keep their short biographies
+until someone writes a summary. Photograph
+captions (`role` for the main photograph) stay with the photographs.
 Leave a blank line between paragraphs. **Add fact** and **Add section** add
 rows at the end. Citations follow a renamed heading. Write plain text.
 Web addresses are blocked and HTML displays literally. Saves are public,
 including their timestamps and all earlier wording. There is no closing date.
+
+Use [Add photos](https://history.dog/wiki/unidentified#upload-photos) to
+choose one or more photos from your phone. Each preview has a name field.
+Pick an existing page, enter a new name, or leave it blank for **Unidentified
+Animals**. Confirm **Publish** to make the photos public. Use **Edit names**
+under a published upload to correct a name or add another subject.
 
 On [Unidentified Animals](https://history.dog/wiki/unidentified), type a name
 under a photograph. Choose **Link** beside an existing article or choose
@@ -83,9 +93,17 @@ removes just that association. The photo stays available for corrections.
 A link, unlink or creation adds one revision to the subject's history. New
 pages appear in search and the family index immediately. Use the name field
 to correct an identification, since restoring article text preserves the
-current photo links. Only photographs listed under `unidentified` in
-[book/family.json](book/family.json) can be linked this way. The printed
-book continues to use the reviewed manuscript.
+current photo links. You can link both uploads and the photographs under
+`unidentified` in [book/family.json](book/family.json). The printed book
+continues to use the reviewed manuscript.
+
+The browser prepares a JPEG up to 2,048 pixels on the long edge and
+1.25 MiB per photo. The Worker checks its size and dimensions and removes
+embedded metadata. Only the public copy is saved. The wiki stores up to
+4,096 uploads or 512 MiB of photos and stops accepting uploads when the
+database reaches 720 MiB. Uploads share the edit limit of ten requests
+per minute per IP address. A batch keeps any unsent photos available
+to retry while the tab stays open.
 
 **View history** shows each revision against the one before it. Open a
 timestamp, choose **Restore**, review the article and press **Restore revision**.
@@ -110,7 +128,7 @@ edits overlap, public wording wins. An unchanged edition adds no revisions.
 
 Run `make wiki-preview` to try it at http://127.0.0.1:8080/wiki/petie using
 local Wrangler storage. With that running, `node tests/wiki-browser.mjs`
-saves and restores a local article in a phone-sized Chrome tab.
+tests editing, history and photo uploads in a phone-sized Chrome tab.
 `make archive && node --test tests/wiki.mjs tests/edits.mjs` exercises both
 databases offline with Node.js 24.
 
@@ -138,7 +156,8 @@ the configuration. Never put credentials in that file.
 Run `make wiki-export` to download a snapshot into a new UTC timestamped
 directory under `build/wiki-exports/`. It contains `family.json` in book order
 and `history.json` with every revision, oldest first, including the original
-articles, repository updates and restored versions. The export fixes its
+articles, repository updates and restored versions. `uploads.json` lists all
+reader photographs in `photos/`, including those with no name. The export fixes its
 last revision at the start of the download. Treat the contents as reader
 text. Keep backups outside the build directory.
 

@@ -3,8 +3,23 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 from urllib.request import Request, urlopen
+
+
+def photos(directory, files):
+    target = directory / 'photos'
+    target.mkdir()
+    for file in files:
+        if not re.fullmatch(r'upload-[a-f0-9-]{36}\.jpg', file):
+            raise ValueError('Invalid photo filename')
+        with urlopen('https://history.dog/api/wiki/photos/' + file, timeout=60) as response:
+            data = response.read(1310721)
+        if len(data) > 1310720 or not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9'):
+            raise ValueError(f'Incomplete photo {file}')
+        (target / file).write_bytes(data)
+    (directory / 'uploads.json').write_text(json.dumps(files, indent=2) + '\n', encoding='utf-8')
 
 
 def export(directory, key):
@@ -22,6 +37,7 @@ def export(directory, key):
             if through is None:
                 through = page['through']
                 family = dict.fromkeys(page['slugs'])
+                uploads = page.get('uploads', [])
             if not page['items'] or page['through'] != through:
                 raise ValueError('Incomplete wiki export')
             for item in page['items']:
@@ -34,6 +50,7 @@ def export(directory, key):
         out.write('\n]\n')
     if None in family.values():
         raise ValueError('Missing article')
+    photos(directory, uploads)
     (directory / 'family.json').write_text(json.dumps(family, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
@@ -45,4 +62,4 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         export(Path(tmp), key)
         Path(tmp).rename(destination)
-    print(f'Saved family.json and history.json in {destination}')
+    print(f'Saved articles, history and uploads in {destination}')

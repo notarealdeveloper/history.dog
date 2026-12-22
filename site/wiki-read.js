@@ -5,7 +5,7 @@
 let encyclopedia = family;
 
 function wikiText(dog) {
-  return [dog.name, dog.role, ...Object.entries(dog.facts).flat(),
+  return [dog.name, dog.summary, dog.role, ...Object.entries(dog.facts).flat(),
     dog.lead, ...Object.entries(dog.sections).flat(), ...Object.values(dog.captions || {})].join(' ');
 }
 
@@ -30,10 +30,10 @@ function wikiNames(root) {
     const name = link.querySelector('strong');
     if (name) {
       name.textContent = dog.name;
-      // An album's role describes the first photograph, not the subject.
-      const photoCaption = link.closest('.biographies') && link.querySelector('[data-snapshot]');
-      link.querySelector('small').textContent = (link.closest('#results') ? 'The Encyclopedia · ' : '') +
-        (photoCaption || dog.role === dog.name ? '' : dog.role);
+      // Only the homepage's original signed portraits have a printed biography.
+      // Editing their photo captions must never rewrite that text.
+      const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
+      link.querySelector('small').textContent = dog.summary || bio || '';
       describePortrait(link, dog.role);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
@@ -42,6 +42,7 @@ function wikiNames(root) {
 }
 
 let identifications = {};
+let uploads = new Set();
 let wikiOnline = false;
 const photoIndex = new Map(family.unidentified ? [
   [family.unidentified.portrait[0] + '.webp', family.unidentified.role],
@@ -52,7 +53,13 @@ function wikiHref(slug) {
   return Object.hasOwn(family, slug) ? slug + '.html' : 'entry.html?id=' + encodeURIComponent(slug);
 }
 
+function photoURL(file, home = false) {
+  return uploads.has(file) ? '/api/wiki/photos/' + file : (home ? '' : '../') + 'plates/' + file;
+}
+
 function linkedPhoto(article) {
+  const jpeg = article.portrait?.[0] + '.jpg';
+  if (uploads.has(jpeg)) return jpeg;
   const file = article.portrait?.[0] + '.webp';
   return photoIndex.has(file) ? file : null;
 }
@@ -79,7 +86,8 @@ function listNewPages() {
       photo.className = 'crop';
       photo.dataset.snapshot = '';
       const image = document.createElement('img');
-      image.src = (home ? '' : '../') + 'plates/' + file;
+      image.src = photoURL(file, Boolean(home));
+      image.loading = 'lazy';
       image.style.width = '100%';
       photo.append(image);
       if (home) {
@@ -108,6 +116,7 @@ function readWiki(render) {
         if (/^entry-[a-z-]+$/.test(slug)) encyclopedia[slug] = article;
       }
       identifications = data.identifications || {};
+      uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();
       document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, .biographies, #inside').forEach(wikiNames);
     }

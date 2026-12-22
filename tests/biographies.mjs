@@ -26,10 +26,10 @@ async function inspect() {
     if (expected.length!==cards.length) throw Error('Missing or duplicated card');
     expected.forEach(([key,subject],i)=>{
       const card=cards[i];
-      const caption=['human','animal','unidentified'].includes(subject.kind)?'':subject.role;
+      const summary=subject.summary || (subject.kind?'':family[key].role);
       if (card.getAttribute('href')!=='wiki/'+wikiHref(key) ||
           card.querySelector('strong').textContent!==subject.name ||
-          card.querySelector('small').textContent!==caption ||
+          card.querySelector('small').textContent!==summary ||
           card.scrollWidth>card.clientWidth) throw Error('Check the link, text or width of '+key);
     });
     counts.push(cards.length);

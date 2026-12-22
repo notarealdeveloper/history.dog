@@ -10,7 +10,8 @@ assert.equal(auth, false, 'Use the anonymous local preview');
 const word = 'Monocle' + Date.now();
 const name = 'Petie <em data-ink>Jr.</em>';
 const caption = 'A portrait in profile';
-const sample = {article, version, name, caption, word};
+const summary = 'Collector of ' + word + 's';
+const sample = {article, version, name, caption, word, summary};
 
 // Run interactions in the page, waiting for each response instead of assuming network timing.
 async function exercise(run, data) {
@@ -62,13 +63,15 @@ await withTab(async (tab, receive) => {
     fits();
     button('Cancel');
   });
-  await load(() => run(async ({$, check, wait, button, fill, fits, article, name, caption, word}) => {
+  await load(() => run(async ({$, check, wait, button, fill, fits, article, name, caption, word, summary}) => {
     (await wait('[data-article]')).click();
     const title = await wait('#wiki-dialog [name=name]');
     check(title.value === article.name && $('[name=lead]').value === article.lead, 'Editor did not load the current revision');
     check(!$('[name=alt]'), 'Unexpected separate description field');
+    check($('[name=summary]').value === (article.summary || ''), 'Summary defaulted to a caption');
     fill(title, name);
     fill($('[name=role]'), caption);
+    fill($('[name=summary]'), summary);
     fill($('[data-original="Personal Life"] textarea'), article.sections['Personal Life'] + '\n\nA family memory.');
     fill($('[name=caption]'), 'Petie at home.');
     fill($('[name=fact-value]'), 'Autumn');
@@ -95,15 +98,18 @@ await withTab(async (tab, receive) => {
   });
   for (const path of ['/wiki/', '/#find']) {
     await visit(path);
-    await run(async ({$, check, wait, fill, word, name, caption}) => {
+    await run(async ({$, check, wait, fill, summary, name, caption}) => {
       const home = location.hash === '#find';
-      const entry = (home ? '#biographies' : '.directory') + ' a[href$="petie.html"]';
+      const listing = home ? '.biographies' : '.directory';
+      const entry = listing + ' a[href$="petie.html"]';
       await wait(entry);
       if (!window.wikiReady) await new Promise(resolve => document.addEventListener('wiki-ready', resolve, {once:true}));
-      check($(entry).textContent.includes(name) && $(entry).textContent.includes(caption), 'Listing is stale');
-      fill($(home ? '#query' : '.article-search input'), word);
+      check($(entry).textContent.includes(name) && $(entry).textContent.includes(summary), 'Listing is stale');
+      check(!$(entry).textContent.includes(caption) && $(entry + ' img').alt === caption, 'Caption leaked into the summary');
+      check($(listing + ' a[href$="helen.html"]').textContent.trim() === 'Helen Mahan', 'Unwritten human summary is not blank');
+      fill($(home ? '#query' : '.article-search input'), summary);
       const result = await wait((home ? '#results' : '.matches') + ' a[href$="petie.html"]');
-      check(result.textContent.includes(name), 'Search result is stale');
+      check(result.textContent.includes(name) && !result.textContent.includes(caption), 'Search result is stale');
     });
   }
   await visit('/wiki/petie');
@@ -132,6 +138,7 @@ await withTab(async (tab, receive) => {
     check($('#photograph a[href="petie.html"]') && $('#article > p:first-child').textContent.includes('allied breeds and species'),
       'Missing Helen photograph caption or shared notice');
     check(!$('#wiki-dialog [name=alt]') && $('#photograph img').alt === $('#photograph figcaption').textContent, 'Check human caption');
+    check($('[name=summary]').value === '', 'An unwritten human summary should be blank');
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
     fits();
   });
@@ -144,7 +151,8 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/unidentified');
   await run(async ({$, wait, check, fill, fits}) => {
     const input = await wait('#photograph [role=combobox]');
-    check(document.querySelectorAll('.identify input').length === 7, 'Missing photograph pickers');
+    check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelector('.identify input')),
+      'Missing photograph picker');
     fill(input, '  bUcK  ');
     const choice = await wait('#photograph [role=option]');
     check(choice.textContent === 'Link Bucky', 'Expected a suggestion for an existing article');
@@ -193,8 +201,80 @@ await withTab(async (tab, receive) => {
     await wait('.history');
     check(!$('#linked-photos img[src$="pasture-horses.webp"]'), 'Unlinked photo still shown');
   });
+
+  // Select three synthetic camera-roll images. No files from the tester's phone are read.
+  const catalog = async () => (await fetch(origin + '/api/wiki', {redirect:'error'})).json();
+  const before = await catalog();
+  sample.newName = 'Copper ' + word;
+  await visit('/wiki/unidentified');
+  await run(async ({$, check, wait, fill, newName, fits}) => {
+    await wait('#photograph [role=combobox]');
+    const input = $('#upload-photos input[type=file]');
+    check(input.multiple && input.accept.includes('image/'), 'Missing multi-photo chooser');
+    const files = new DataTransfer();
+    for (const [color, height] of [['gold', 1200], ['green', 1800], ['blue', 2400]]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2400;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.fillStyle = color;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve));
+      files.items.add(new File([blob], color + '.png', {type:blob.type}));
+    }
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', {bubbles:true}));
+    await wait('.upload-publish:not(:disabled)');
+    const [existing, create, blank] = document.querySelectorAll('.upload-preview [role=combobox]');
+    check(!blank.value, 'Unidentified upload needs a blank name option');
+    fill(existing, 'Buc');
+    const choice = await wait('.upload-preview [role=option]');
+    check(choice.textContent === 'Link Bucky', 'Missing existing-page suggestion on upload');
+    choice.click();
+    fill(create, newName);
+    fits();
+  });
+  const publish = async ({wait}) => (await wait('.upload-publish:not(:disabled)')).click();
+  await confirm(false, publish);
+  assert.deepEqual((await catalog()).uploads, before.uploads, 'Cancel must leave all photos private');
+  await confirm(true, publish);
+  await run(async ({check, wait}) => {
+    await wait('#upload-photos:has(.upload-result):not(:has(.upload-preview))');
+    check(document.querySelectorAll('#upload-photos .upload-result').length === 3, 'Missing upload results');
+  });
+  const after = await catalog();
+  const files = after.uploads.filter(file => !before.uploads.includes(file));
+  assert.equal(files.length, 3);
+  const slug = Object.keys(after.family).find(key => after.family[key].name === sample.newName);
+  assert.ok(slug, 'New page missing');
+  sample.newSlug = slug;
+  const fileFor = id => files.find(file => id ? after.identifications[file]?.includes(id) : !after.identifications[file]?.length);
+  for (const [id, page, selector, ratio] of [
+    [null, '/wiki/unidentified', 'figure[data-upload]', 1],
+    ['bucky', '/wiki/bucky', '#linked-photos', 0.5],
+    [slug, '/wiki/entry.html?id=' + slug, '#photograph', 0.75]
+  ]) {
+    const file = fileFor(id);
+    assert.ok(file, 'Incorrect destination for ' + page);
+    sample.photo = selector + ' img[src$="/' + file + '"]';
+    sample.ratio = ratio;
+    await visit(page);
+    if (id === slug) await load(() => tab('Page.reload', {ignoreCache:true}));
+    await run(async ({wait, check, photo, ratio}) => {
+      const image = await wait(photo);
+      image.loading = 'eager';
+      await image.decode();
+      check(image.naturalWidth <= 2048 && image.naturalHeight === image.naturalWidth * ratio,
+        'Wrong photo, aspect ratio or image size on ' + location.href);
+    });
+  }
+  await visit('/wiki/');
+  await run(async ({wait, check, newName, newSlug}) => {
+    const link = await wait('.directory a[data-new-page="' + newSlug + '"]');
+    check(link.textContent.trim() === newName, 'An unwritten summary must not duplicate the new page caption');
+  });
 });
 const restored = await read();
 assert.deepEqual(restored.article, article);
 assert.ok(restored.version > version);
-console.log('Verified mobile edit, article links, listings, search, history, restoration and photo identification.');
+console.log('Verified mobile editing, summaries, search, history, restoration, identification and photo uploads.');

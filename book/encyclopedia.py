@@ -90,6 +90,7 @@ def page(title, body, family, *, slug=None):
                    '<button type="button" class="history" hidden>View history</button>')
         if subject.get("kind") == "unidentified":
             actions = ""
+            body = '<div id="upload-photos"></div>\n    ' + body
             identification = ('\n<link rel="stylesheet" href="../identify.css">'
                               '\n<script src="../identify.js" defer></script>')
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
@@ -329,7 +330,7 @@ def main():
         body = web_article(dog, photo, stories, following, family)
         write(wiki / (slug + ".html"), page(dog["name"], body, family, slug=slug))
         directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
-                         f'<small>{escape(dog["role"])}</small></span></a>')
+                         f'<small>{escape(dog.get("summary", ""))}</small></span></a>')
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
     # Reader-created articles live in the public wiki, outside the printed manuscript.
     shell = ('<article><p role="status">Loading article…</p><dl class="snapshot-facts"></dl>'
