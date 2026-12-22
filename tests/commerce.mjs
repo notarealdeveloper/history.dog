@@ -169,7 +169,7 @@ test('Checkout and refunds preserve their reference and idempotency key across r
     }
     assert.equal(path,'/v1/checkout/sessions');
     assert.equal(fields.get('client_reference_id'),id);
-    assert.equal(fields.get('payment_method_types[0]'),'card');
+    assert.equal(fields.get('allowed_payment_method_types[0]'),'card');
     const total = [...fields].filter(([k])=>k.endsWith('[unit_amount]')).reduce((n,[,v])=>n+Number(v),0);
     assert.equal(total,selected.totalCents);
     return {id:'cs_test_example', amount_total:total, currency:'usd',livemode:false,url:'https://checkout.stripe.com/c/pay/example'};

@@ -109,7 +109,10 @@ include deploy/inbox.mk
 configure-inbox:
 	python3 -I deploy/configure_inbox.py $(WRANGLER)
 
-.PHONY: order-sandbox order-provision
+.PHONY: order-sandbox order-provision stripe-test
+stripe-test:
+	@python3 -I orders/setup.py stripe-test $(WRANGLER)
+
 order-sandbox:
 	@python3 -I orders/setup.py sandbox $(WRANGLER)
 
@@ -136,6 +139,7 @@ orders:
 	@python3 -I orders/admin.py
 
 test-worker: archive
+	python3 -B tests/test_catalog.py
 	node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs tests/order-plan.mjs tests/orders.mjs tests/commerce.mjs
 
 # Keep the earlier public target names, pointed at the configurable press.

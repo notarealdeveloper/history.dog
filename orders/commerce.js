@@ -307,7 +307,7 @@ export async function checkout(env,{id,config,quote,email,successUrl,cancelUrl})
   const fields = {
     mode:'payment', customer_email:contact(email), client_reference_id:id,
     'metadata[orderId]':id, 'payment_intent_data[metadata][orderId]':id,
-    'adaptive_pricing[enabled]':'false', 'payment_method_types[0]':'card',
+    'adaptive_pricing[enabled]':'false', 'allowed_payment_method_types[0]':'card',
     success_url:successUrl, cancel_url:cancelUrl
   };
   // The quote covers the whole run, including volume discounts and flat fees.

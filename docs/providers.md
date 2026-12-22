@@ -37,6 +37,12 @@ provider is missing or the administrator has paused orders.
    test case. Use `python3 -I orders/admin.py pause` when finished. Sandbox shipping may stop short of
    a real tracking number. The automated tests also exercise shipment data.
 
+To set up a fresh Stripe test destination automatically, run `make stripe-test`
+with a test key that can also manage Webhook Endpoints. It checks for an
+existing destination, creates only the two test event subscriptions above
+and stores the signing secret and key in Cloudflare. It never creates a
+payment. To reuse an existing webhook, use `make order-sandbox` instead.
+
 ## Paper and costs
 
 The [Lulu catalog](https://assets.lulu.com/media/specs/lulu-print-api-spec-sheet.xlsx)
