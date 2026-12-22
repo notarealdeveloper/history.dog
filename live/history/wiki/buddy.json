@@ -1,0 +1,80 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-21T23:53:33.878Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "name": "Captain Buddy Tillotson",
+      "role": "Commander of Operation Retriever",
+      "portrait": [
+        "sea",
+        0.14,
+        0.01,
+        0.36
+      ],
+      "facts": {
+        "Rank": "Captain",
+        "Command": "Rescue launch",
+        "Title": "Golden Retriever"
+      },
+      "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of Whiskers Hancock Mahan off the Scottish coast. His promotion to Golden Retriever was made retroactive to birth.",
+      "sections": {
+        "Operation Retriever": "Tillotson took down the airman’s position on his shirt cuff. He and Yogi Clegg Wilkes located Mahan with the aid of two tins of Campbell’s soup, one red flare and a tin opener.\n\nAfter bringing Mahan aboard, Tillotson spent the voyage home drying him with warm towels. He continued for half an hour after docking.",
+        "Post-war years": "Tillotson drove the brothers into the country on Sundays. Two of his photographs survive. In neither does he appear, despite the purchase of a camera with a self-timer.\n\nFriends recalled that on one occasion, after eating mushrooms, the captain jumped into a pond and waited for a stick to fetch him."
+      },
+      "references": {
+        "lead": [
+          "greatest",
+          "call"
+        ],
+        "Operation Retriever": [
+          "call",
+          "comics"
+        ],
+        "Post-war years": [
+          "postwar"
+        ]
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "name": "Captain Buddy Tillotson",
+      "role": "Commander of Operation Retriever",
+      "portrait": [
+        "sea",
+        0.14,
+        0.01,
+        0.36
+      ],
+      "facts": {
+        "Rank": "Captain",
+        "Command": "Rescue launch",
+        "Title": "Golden Retriever"
+      },
+      "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of Whiskers Hancock Mahan off the Scottish coast. His promotion to Golden Retriever was made retroactive to birth.",
+      "sections": {
+        "Operation Retriever": "Tillotson took down the airman’s position on his shirt cuff. He and Yogi Clegg Wilkes located Mahan with the aid of two tins of Campbell’s soup, one red flare and a tin opener.\n\nAfter bringing Mahan aboard, Tillotson spent the voyage home drying him with warm towels. He continued for half an hour after docking.",
+        "Post-war years": "Tillotson drove the brothers into the country on Sundays. Two of his photographs survive. In neither does he appear, despite the purchase of a camera with a self-timer.\n\nFriends recalled that on one occasion, after eating mushrooms, the captain jumped into a pond and waited for a stick to fetch him."
+      },
+      "references": {
+        "lead": [
+          "greatest",
+          "call"
+        ],
+        "Operation Retriever": [
+          "call",
+          "comics/fluff-dry"
+        ],
+        "Post-war years": [
+          "postwar"
+        ]
+      }
+    }
+  }
+]

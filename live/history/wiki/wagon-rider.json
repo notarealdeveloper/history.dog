@@ -1,0 +1,98 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T01:03:50.988Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #8",
+      "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+      "portrait": [
+        "field-wagon",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8"
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T02:14:48.493Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason",
+      "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+      "portrait": [
+        "field-wagon",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8"
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T02:15:03.925Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason Wilkes",
+      "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+      "portrait": [
+        "field-wagon",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8"
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T04:37:55.398Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason Wilkes",
+      "role": "[[Name]] in the wagon.",
+      "portrait": [
+        "field-wagon",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8"
+    }
+  }
+]

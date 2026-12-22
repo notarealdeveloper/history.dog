@@ -1,0 +1,23 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:10:00.367Z",
+    "kind": "original",
+    "restored": null,
+    "article": [
+      {
+        "label": "Portrait caption",
+        "text": "Michael “Micky” Clegg Wilkes, 1923.\nDuring the stock market bubble\nof the late 1990s before the crash,\nhe was known simply as Mickey."
+      },
+      {
+        "label": "Family names",
+        "text": "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.” This accounts for the six surnames adopted by the various members of the family."
+      },
+      {
+        "label": "Yogi’s last word",
+        "source": "master.tex",
+        "text": "“It ain’t over ’til it’s over.”\n-Yogi"
+      }
+    ]
+  }
+]

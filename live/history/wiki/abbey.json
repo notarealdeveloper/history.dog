@@ -1,0 +1,88 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:32:19.817Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Abbey Myles",
+      "role": "Abbey Myles in round glasses.",
+      "portrait": [
+        "abbey-portrait",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "abbey-print.webp": "The full print of Abbey Myles’s portrait.",
+        "abbey-overalls.webp": "Abbey Myles in overalls.",
+        "christopher-abbey.webp": "Christopher Myles and Abbey Myles, both in blue."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:57:41.160Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #4",
+      "role": "[[Name]] in round glasses.",
+      "portrait": [
+        "abbey-portrait",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #4",
+      "captions": {
+        "abbey-print.webp": "The full print of [[Name]]’s portrait.",
+        "abbey-overalls.webp": "[[Name]] in overalls.",
+        "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T06:27:02.019Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Abbey Myles",
+      "role": "[[Name]] in round glasses.",
+      "portrait": [
+        "abbey-portrait",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #4",
+      "captions": {
+        "abbey-print.webp": "The full print of [[Name]]’s portrait.",
+        "abbey-overalls.webp": "[[Name]] in overalls.",
+        "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
+      }
+    }
+  }
+]

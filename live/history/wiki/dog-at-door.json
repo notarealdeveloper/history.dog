@@ -1,0 +1,54 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T01:03:50.988Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Dog #1",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Dog #1",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  }
+]
