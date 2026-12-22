@@ -70,7 +70,6 @@ def resolve_family(templates, *, caption_names=None):
 
 def read_family(*, templates=False, printing=False):
     family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
-    notice = (ROOT / "book/humans.txt").read_text(encoding="utf-8").strip()
     # The interactive wiki supplies its own notice. Keep the approved print
     # manuscript independent of prompts shown to contributors.
     prompt = ("If anyone has any information on the history or whereabouts of [[Name]], "
@@ -79,7 +78,7 @@ def read_family(*, templates=False, printing=False):
         if not printing and person.get("lead") == prompt:
             person["lead"] = ""
         if person.get("kind") == "human":
-            person.update(lead=notice, facts={}, sections={}, references={"lead": []})
+            person.update(lead="", facts={}, sections={}, references={"lead": []})
     identify(family)
     return family if templates else resolve_family(family)
 
@@ -175,12 +174,11 @@ def page(title, body, family, *, slug=None, printing=False):
     names = "" if printing else "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>'
                                       for key, dog in family.items())
     index = "The Encyclopedia" if printing else "Family index"
-    notice = ""
     identification = ""
     if slug:
         subject = family[slug] if slug != "entry" else {"kind": "animal", "sections": {}}
         actions = (f'<button type="button" data-article="{slug}" hidden>Edit</button> '
-                   '<button type="button" class="history" hidden>View history</button>')
+                   '<button type="button" class="history" hidden>History</button>')
         if subject.get("kind") == "unidentified":
             actions = ""
             body = '<div id="upload-photos"></div>\n    ' + body
@@ -188,8 +186,6 @@ def page(title, body, family, *, slug=None, printing=False):
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in subject["sections"])
         tab = "Article"
-        if subject.get("kind") == "human":
-            notice = f'<p>{escape(subject["lead"])}</p>\n    '
         if subject.get("kind") == "unidentified":
             companion = '<a href="#upload-photos">Add photos</a>'
         elif has_album(subject):
@@ -254,7 +250,7 @@ def page(title, body, family, *, slug=None, printing=False):
     <a href="#top">(Top)</a>{sections}
   </nav>
   <main id="article">
-    {notice}<h1>{escape(title)}</h1>
+    <h1>{escape(title)}</h1>
     <div class="article-tabs">
       <nav><span>{tab}</span>{companion}</nav>
       <nav><span>Read</span>{actions}

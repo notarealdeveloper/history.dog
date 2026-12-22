@@ -146,7 +146,7 @@ function edited(current, input) {
 }
 
 function restored(current, past) {
-  // Keep the shared notice and current portrait even for older human revisions.
+  // Older human revisions may include a retired introduction or photograph.
   if (current.kind === 'human')
     past = {...current, name:past.name, role:past.role, summary:past.summary, captions:past.captions,
       facts:past.facts ?? {}};
@@ -272,7 +272,7 @@ function photoFiles(article) {
 // Compare just the field the reader saw. Preserve concurrent changes to
 // other parts of the article, including an updated name or unrelated tags.
 // Shared text belongs to the photo. An album's own captions remain part of
-// its article, so an editor can compare and restore them in View history.
+// its article, so an editor can compare and restore them in History.
 function prepareCaption(articles, file, caption, change) {
   if (!onlyKeys(change, ['slug','from','to']) || typeof change.slug !== 'string' ||
       typeof change.from !== 'string' || !Object.hasOwn(articles, change.slug))
@@ -607,8 +607,7 @@ export class Encyclopedia {
       if (Object.keys(articles).length - Object.keys(family).length >= maxEntries)
         return reply(409, {error:'The limit for new articles has been reached.'});
       slug = entrySlug(this.aliases, articles, name);
-      article = {kind, name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
-        lead:kind === 'human' ? family.helen.lead : ''};
+      article = {kind, name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]}, lead:''};
     } else {
       if (typeof slug !== 'string' || !Object.hasOwn(articles, slug) || slug === 'unidentified')
         return reply(400, {error:'Select an article from the encyclopedia.'});
@@ -936,7 +935,12 @@ export class Encyclopedia {
       return reply(200, {path:this.paths[slug], file:this.photoRedirects.get(path), asset:Object.hasOwn(family, slug) ? slug : 'entry'});
     }
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
-    if (pathname === '/api/wiki') return reply(200, this.catalog());
+    if (pathname === '/api/wiki') {
+      const versions = searchParams.get('versions') === '1' ? new Map() : null;
+      const catalog = this.catalog(versions);
+      if (versions) catalog.versions = Object.fromEntries(versions);
+      return reply(200, catalog);
+    }
     if (pathname === '/api/wiki/photos') {
       if (request.method !== 'POST') return reply(405, {error:'Use POST to add a photograph.'});
       return this.upload(request).catch(() => {

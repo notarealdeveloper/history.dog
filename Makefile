@@ -2,12 +2,15 @@ WRANGLER ?= npx --yes wrangler@4.176.0
 PORT ?= 8080
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
-.PHONY: preview deploy check wiki-preview wiki-export
+.PHONY: preview deploy check wiki-preview wiki-export pull-edits
 preview: screenshots web-book
 	python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site
 
 wiki-preview: archive web-book
 	$(WRANGLER) dev --local --infer-origin-from-routes=false --ip 127.0.0.1 --port $(PORT)
+
+pull-edits:
+	python3 -I deploy/pull_edits.py --photos
 
 wiki-export:
 	python3 -I deploy/export_wiki.py

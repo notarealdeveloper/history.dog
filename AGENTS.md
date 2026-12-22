@@ -60,12 +60,12 @@ Verify the cloud book by generating an actual proof after the first deployment.
 Check the actual deployment and public files after every release.
 
 Keep Petie’s complete signed portrait in his article and its printed screenshot.
-Article Edit and View history use the Encyclopedia SQLite Durable Object.
+Article Edit and History use the Encyclopedia SQLite Durable Object.
 Keep revisions append-only. Check the current version before saving or
 restoring. Preserve public edits when the bundled book changes and keep
 all reader text out of HTML markup and the printed book. The caption
 is role. Use the caption as the image description for each wiki portrait
-and gallery photograph. Put the shared human notice above the article title.
+and gallery photograph. Start human articles with the name.
 Use make wiki-preview and node tests/wiki-browser.mjs to edit
 a disposable local copy. Use make wiki-export for production backups.
 Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
@@ -210,7 +210,7 @@ Keep the original family reference photos outside the public checkout.
 
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg, site/edit-catalog.json and site/wiki/ files. Commit those with their sources.
-Use make edition to test and refresh the reading copy before publishing. Use make preview
+Use make edition only for changes to printed pages. Keep web updates independent of print. Use make preview
 for local testing, make cloud-deploy for Cloudflare and make check for comparisons
 over public HTTPS. Attach history-dog.pdf to the matching GitHub release.
 

@@ -234,7 +234,7 @@ function openPanel(kind,id){
   edit.title=kind==='about'?'Edit the archive introduction':'Edit this story';
   edit.setAttribute('aria-label',edit.title);
   info.querySelector('.dismiss').before(edit.cloneNode(true));
-  edit.insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
+  edit.insertAdjacentHTML('afterend','<button data-paper-history>History</button>');
  }
  wikiNames(inside);
  if(!info.open)info.showModal();
@@ -368,7 +368,7 @@ for(const el of [$('#display'),$('.view-area')]){
  },{passive:true});
  el.addEventListener('click',e=>{if(skip){e.preventDefault();e.stopPropagation()}},true);
 }
-$('#edit-hero').insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
+$('#edit-hero').insertAdjacentHTML('afterend','<button data-paper-history>History</button>');
 select(0,false);
 route();
 readWiki(() => { if ($('#query')) runSearch(); });

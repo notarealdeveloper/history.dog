@@ -91,7 +91,7 @@ the page its new address. Older links still work. In a caption, write
 `[[Name]]` for this sitter or `[[Human #2]]` for the second human in the
 archive. For instance, `[[Name]] riding [[Horse #1]] bareback.` follows
 both names as relatives identify the riders and horses. The original
-numbers stay with their subjects. The human introduction is shared.
+numbers stay with their subjects.
 
 Use [Add photos](https://history.dog/wiki/unidentified#upload-photos) to
 choose one or more photos from your phone. Type a name beside any preview.
@@ -169,7 +169,7 @@ per minute per IP address. Each photo uses one request, even with the
 maximum of 24 names. A batch keeps any unsent photos available
 to retry while the tab stays open.
 
-**View history** shows each revision against the one before it. Open a
+**History** shows each revision against the one before it. Open a
 timestamp, choose **Restore**, review the article and press **Restore revision**.
 Restoring adds another revision. If another reader saves first, the editor
 keeps your draft open. Open the latest article in a new tab and transfer your
@@ -259,8 +259,7 @@ the citation numbers. Two newlines in a section start a new paragraph.
 For a Personal Life gallery, follow Petie’s entry. Each photograph in
 `site/plates/` has a filename, a short label for the Edit menu and an editable
 caption. The wiki uses each photograph’s caption as its alternate text. Give human entries `"kind": "human"` and
-follow Helen Mahan’s example. The shared paragraph for all human articles
-comes from [book/humans.txt](book/humans.txt).
+follow Helen Mahan’s example.
 
 For a portrait use the picture ID and the left edge, top edge and side of a
 square as fractions of the image width. For a solo sitting use `["album"]`.
@@ -340,7 +339,7 @@ homepage rotation. A pair of `\Snapshots` can open an era too, as in
 
 Open a story, choose **Edit** and select a passage. You can change several
 passages before saving. **Save** publishes them together immediately. Use
-**View history** beside Edit to compare revisions and restore an earlier
+**History** beside Edit to compare revisions and restore an earlier
 version. Each generation’s introduction has its own controls in the footer.
 The album, letters, comic transcripts and About page work the same way.
 
@@ -403,19 +402,21 @@ binding at the left. The book has extra space on the binding side.
 
 ## Publish on push
 
-Every push to `master`, including a mobile push or merged pull request,
-runs [Publish history.dog](https://github.com/notarealdeveloper/history.dog/actions/workflows/deploy.yml).
-It rebuilds the reader, runs the tests and includes the committed
-`history-dog.pdf`. For book changes run `make edition` and commit that PDF.
+Push to `master` from any device. [Publish history.dog](https://github.com/notarealdeveloper/history.dog/actions/workflows/deploy.yml)
+compares the checkout with the published edition. A browser-only change checks
+changed JavaScript and reuses the tested press. Changes to the Worker or the
+book run the service tests. Run `make edition` and commit the refreshed PDF
+when the printed pages change. The current release is in
+[release.json](https://history.dog/release.json).
 
-The cloud edition uses `HISTORY_DOG_PRESS=cloud` on GitHub. On the
-publishing machine use `make install-cloud-publisher` with Docker and a
-Wrangler login that can deploy Containers and R2. GitHub builds the book
-and website. The timer checks the latest successful master build, validates
-the configuration and artifact digest, publishes and verifies the public
-files. Customer books are always generated on Cloudflare. See the
-[cloud release guide](docs/cloud.md) for the first deployment, credentials
-and how to inspect or update the publisher.
+Website saves are live immediately. [Pull public edits](docs/edits.md) copies
+the public text, revisions, photo tags and uploaded JPEGs to `live-edits`
+every 15 minutes. Run `make pull-edits` for a fresh copy in `build/live/`.
+The public mirror is separate from the approved printed manuscript.
+
+Keep `HISTORY_DOG_PRESS=cloud`. With both Actions secrets configured,
+GitHub publishes directly. Otherwise the installed publisher collects the
+latest tested bundle from GitHub and verifies it. See [the release guide](docs/cloud.md).
 
 Inspect the last result with
 `journalctl --user -u history-dog-publish.service -n 30`.

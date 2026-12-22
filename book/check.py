@@ -276,6 +276,8 @@ for slug, following in zip(web_ids, web_ids[1:] + web_ids[:1]):
     article = (site / f"wiki/{slug}.html").read_text()
     assert record["name"] == seed[slug]["name"] == archive[slug]["name"]
     assert f'<h1>{escape(record["name"])}</h1>' in article
+    if record.get("kind") == "human":
+        assert not seed[slug]["lead"] and '<main id="article">\n    <h1>' in article, slug
     assert f'href="{following}.html">{escape(archive[following]["name"])} →</a>' in article
     assert record["thumbnail"].replace('src="plates/', 'src="../plates/') in article, slug
     for paragraph in [archive[slug]["lead"], *archive[slug]["sections"].values()]:
@@ -415,7 +417,7 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     for item in dog.get("gallery", []):
         assert compact(item["caption"]) in printed
     if dog.get("kind") == "human":
-        assert html.count(dog["lead"]) == 1 and html.index(dog["lead"]) < html.index("<h1>"), slug
+        assert not dog["lead"] and '<main id="article">\n    <h1>' in html, slug
     if has_album(dog):
         assert html.count("<figure ") == len(dog.get("gallery", [])) + 1
         assert compact(dog["role"]) in printed and 'id="photograph"' in html

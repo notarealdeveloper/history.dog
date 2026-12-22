@@ -430,7 +430,7 @@ const family = {
         "caption": "[[Name]] and Unknown Person."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -506,7 +506,7 @@ const family = {
         "caption": "[[Pig #1]] asleep on [[Name]]’s chest."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -543,7 +543,7 @@ const family = {
         "caption": "[[Name]] smiling in the sunshine."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -565,11 +565,6 @@ const family = {
     ],
     "gallery": [
       {
-        "file": "abbey-print.webp",
-        "label": "Full print",
-        "caption": "The full print of [[Name]]’s portrait."
-      },
-      {
         "file": "abbey-overalls.webp",
         "label": "Overalls",
         "caption": "[[Name]] in overalls."
@@ -580,7 +575,7 @@ const family = {
         "caption": "[[Human #3]] and [[Name]], both in blue."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -612,7 +607,7 @@ const family = {
         "caption": "[[Name]] carrying a striped frame."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -668,7 +663,7 @@ const family = {
         "caption": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
       }
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -790,7 +785,7 @@ const family = {
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {

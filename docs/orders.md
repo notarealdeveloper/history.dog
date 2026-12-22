@@ -26,8 +26,7 @@ make test-orders
 ```
 
 Use the revision ID from the review. No change goes live until publication.
-Keep artwork paths, citations and the shared notice for human subjects in
-the manuscript. Add a new approved article in `book/family.json` using an
+Keep artwork paths and citations in the manuscript. Add a new approved article in `book/family.json` using an
 existing entry as a model. Give a new Jack Russell the kind `russell`.
 For other animals set `kind` to `animal` and record the species in
 `facts.Species`. For a person use `human`.

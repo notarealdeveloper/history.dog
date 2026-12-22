@@ -18,6 +18,22 @@ def dump(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
 
+def print_revision(root):
+    # The press captures the wiki using shared CSS, its imports and the globe.
+    # Browser-only scripts and the other web readers do not change the book.
+    files = [root/name for name in ('master.tex', 'Makefile', 'Dockerfile',
+                                    'orders/catalog.py', 'orders/renderer.py')]
+    files.extend(root.glob('deploy/*.mk'))
+    for folder in ['book','include','site/comics','site/plates','site/fonts','site/wiki']:
+        files.extend(p for p in (root/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.md')
+    files.extend(root.glob('site/*.svg'))
+    files.extend(p for p in root.glob('site/*.css') if p.name not in {'comic.css', 'order.css', 'papers.css'})
+    fingerprint = sha256()
+    for path in sorted(files):
+        fingerprint.update(path.relative_to(root).as_posix().encode()+b'\0')
+        fingerprint.update(sha256(path.read_bytes()).digest())
+    return fingerprint.hexdigest()
+
 def catalog():
     family, policy = read(family_path), read(publication)
     subjects = [dict(id=slug, name=article['name'], group=group(slug, article))
@@ -29,16 +45,7 @@ def catalog():
             raise ValueError(f'Check cover artwork for {key}')
         covers.append(dict(id=key, name=cover['name'], src=cover['src']))
     # Bind each build to the reviewed files, never to an unversioned live wiki.
-    files = [ROOT/'master.tex', ROOT/'orders/renderer.py', ROOT/'Dockerfile']
-    for folder in ['book','include','site/comics','site/plates','site/fonts','site/wiki']:
-        files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.md')
-    files.extend(ROOT.glob('site/wiki*.css'))
-    fingerprint = sha256()
-    for path in sorted(files):
-        if path.is_file():
-            fingerprint.update(path.relative_to(ROOT).as_posix().encode()+b'\0')
-            fingerprint.update(sha256(path.read_bytes()).digest())
-    dump(ROOT/'build/approved.json', dict(revision=fingerprint.hexdigest(), subjects=subjects,covers=covers))
+    dump(ROOT/'build/approved.json', dict(revision=print_revision(ROOT), subjects=subjects,covers=covers))
 
 def reader_entry(key, article, family):
     """Convert a named animal using only photographs already in the archive."""

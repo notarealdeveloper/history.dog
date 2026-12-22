@@ -58,6 +58,8 @@ function fixture(t) {
 test('The public edition starts from all the generated articles and remains separate from suggestions', async t => {
   const {read, request} = fixture(t);
   assert.deepEqual((await read()).family, seed);
+  assert.equal((await read()).versions, undefined);
+  assert.deepEqual((await read('?versions=1')).versions, Object.fromEntries(Object.keys(seed).map(slug => [slug,1])));
   for (const [slug, article] of Object.entries(seed)) {
     const path = '/' + slug;
     assert.deepEqual(await read(path), {article, version:1, auth:false});
@@ -289,7 +291,7 @@ test('A batch creates one named article with its first solo portrait, public pat
     assert.equal(family[slug].kind, kind || 'animal');
     assert.deepEqual(family[slug].identified, files);
     assert.deepEqual(family[slug].portrait, [file.slice(0,-4),0,0,1]);
-    if (kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
+    assert.equal(family[slug].lead, '');
     const {items} = await read('/' + slug + '/history');
     assert.equal(items.length, 1);
     assert.deepEqual(items[0].article, family[slug]);
@@ -843,8 +845,7 @@ test('Group uploads save one photograph and an ordered mix of existing and new s
     assert.equal(family[slug].kind, targets[i].kind ?? 'animal');
     assert.deepEqual(family[slug].identified, [file]);
     assert.equal(family[slug].portrait, undefined);
-    if (targets[i].kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
-    else assert.equal(family[slug].lead, '');
+    assert.equal(family[slug].lead, '');
   }
 });
 
@@ -1115,13 +1116,37 @@ test('Readers edit caption text only. Revised captions follow the same files acr
   assert.equal(restored['another.webp'], 'Added.');
 });
 
-test('Helen and Ron can have their captions corrected independently of the shared human notice', async t => {
+test('Retiring a portrait duplicate and the old introduction keeps names and facts across upgrades and restores', async t => {
+  const {read, request, deploy, publish} = fixture(t);
+  const path = '/abbey';
+  assert.equal(seed.abbey.lead, '');
+  assert.deepEqual(seed.abbey.portrait, ['abbey-portrait',0,0,1]);
+  assert.deepEqual(Object.keys(seed.abbey.captions), ['abbey-overalls.webp', 'christopher-abbey.webp']);
+  const previous = {...seed.abbey, lead:'Old introduction.',
+    captions:{'abbey-print.webp':'Old print.', ...seed.abbey.captions}};
+  publish('abbey', previous);
+  const edit = await read(path);
+  edit.article.name = 'Abbey Myles';
+  edit.article.facts = {Occupation:'Writer'};
+  assert.equal((await request(path, edit)).status, 201);
+  deploy();
+  const upgraded = await read(path);
+  const expected = {...seed.abbey, name:edit.article.name, facts:edit.article.facts};
+  assert.deepEqual(upgraded.article, expected);
+  const change = structuredClone(upgraded);
+  change.article.facts = {};
+  assert.equal((await request(path, change)).status, 201);
+  assert.equal((await request(path, {version:upgraded.version + 1, restore:edit.version + 1})).status, 201);
+  assert.deepEqual((await read(path)).article, expected);
+});
+
+test('Helen and Ron can have their captions corrected without an introduction', async t => {
   const {read, request, publish} = fixture(t);
   for (const slug of ['helen', 'ron']) {
     const path = '/' + slug;
     const {article, version} = await read(path);
     assert.equal(article.kind, 'human');
-    assert.equal(article.lead, seed.helen.lead);
+    assert.equal(article.lead, '');
     assert.deepEqual(article.sections, {});
     assert.deepEqual(article.facts, {});
     const [file] = Object.keys(article.captions);
@@ -1135,16 +1160,16 @@ test('Helen and Ron can have their captions corrected independently of the share
       sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
     assert.equal((await request(path, {version, article:draft})).status, 201);
     assert.deepEqual((await read(path)).article, {...article, ...changes});
-    const next = {...article, lead:'New notice.', captions:{...article.captions, [file]:'New edition.'}};
+    const next = {...article, captions:{...article.captions, [file]:'New edition.'}};
     publish(slug, next);
     const latest = await read(path);
     assert.deepEqual(latest.article, {...next, ...changes});
     assert.equal((await request(path, {version:latest.version, restore:version})).status, 201);
-    assert.deepEqual((await read(path)).article, {...article, lead:next.lead});
+    assert.deepEqual((await read(path)).article, article);
   }
 });
 
-test('Human facts survive a new edition and restore independently of the shared notice', async t => {
+test('Human facts survive a new edition and restore without an introduction', async t => {
   const {read, request, publish} = fixture(t);
   const initial = await read('/helen');
   const save = (version, facts) => request('/helen', {version, article:{...initial.article, facts}});
@@ -1154,13 +1179,13 @@ test('Human facts survive a new edition and restore independently of the shared 
   assert.equal((await save(1, birth)).status, 201);
   const facts = {...birth, Died:'1980', 'Death time':'10 am', 'Place of death':birth.Birthplace, Occupation:'Writer'};
   assert.equal((await save(2, facts)).status, 201);
-  publish('helen', {...initial.article, lead:'New notice.', facts:{Born:'1901', Residence:'London'}});
+  publish('helen', {...initial.article, facts:{Born:'1901', Residence:'London'}});
   const latest = await read('/helen');
   assert.deepEqual(latest.article.facts, {...facts, Residence:'London'});
   assert.equal((await request('/helen', {version:latest.version, restore:2})).status, 201);
   const restored = await read('/helen');
   assert.deepEqual(restored.article.facts, birth);
-  assert.equal(restored.article.lead, 'New notice.');
+  assert.equal(restored.article.lead, '');
   assert.equal((await save(restored.version, {})).status, 201);
   assert.deepEqual((await read('/helen')).article.facts, {});
 });

@@ -532,13 +532,7 @@ function renderArticle(slug, dog) {
   const article = document.querySelector('article');
   const gallery = personalGallery(article, slug, dog);
   if (dog.kind === 'human') {
-    if (isEntry) {
-      article.querySelector('p[role=status]')?.remove();
-      document.querySelector('.human-notice')?.remove();
-      const notice = node('p', dog.lead);
-      notice.className = 'human-notice';
-      document.querySelector('#article h1').before(notice);
-    }
+    if (isEntry) article.querySelector('p[role=status]')?.remove();
     finishGallery(article, gallery, slug, dog);
     hideHumanCaptions();
     biographyPanel(article, slug, dog);

@@ -73,10 +73,11 @@ export class Papers {
 
   // Only send changed passages to the homepage. "before" lets an older
   // cached page skip a replacement if its print edition is out of date.
-  changes() {
-    const pages = {};
+  changes(includeVersions) {
+    const pages = {}, versions = includeVersions ? {} : undefined;
     for (const [key, entry] of Object.entries(catalog)) {
-      const {article} = this.head(key);
+      const {article, version} = this.head(key);
+      if (versions) versions[key] = version;
       const edits = [];
       article.forEach(({text}, index) => {
         const before = entry.fields[index].text;
@@ -84,13 +85,13 @@ export class Papers {
       });
       if (edits.length) pages[key] = edits;
     }
-    return reply(200, {pages});
+    return reply(200, {pages, versions});
   }
 
   async fetch(request) {
     if (!this.ready) this.setup();
     const {pathname, searchParams} = new URL(request.url);
-    if (pathname === prefix) return this.changes();
+    if (pathname === prefix) return this.changes(searchParams.get('versions') === '1');
     const history = pathname.endsWith('/history');
     const key = pathname.slice(prefix.length + 1).replace(/\/history$/, '');
     if (!Object.hasOwn(catalog, key)) return reply(404, {error:'Unknown paper.'});

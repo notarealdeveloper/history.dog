@@ -6,7 +6,9 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
+# Keep one publisher and the newest waiting checkout. Never interrupt a rollout.
 concurrency:
   group: history-dog-production
   cancel-in-progress: false
@@ -17,7 +19,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      PRESS: ${{ vars.HISTORY_DOG_PRESS }}
+      DIRECT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      WRANGLER: ./node_modules/.bin/wrangler
+      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -26,35 +30,56 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Build the reader and check edits, proofs and checkout
-        run: |
-          make archive web-book test-publisher test-inbox
-          node --check site/archive.js
-          node --check site/wiki.js
-          node --check site/edit.js
-          node --check site/wiki-edit.js
-          node --check site/wiki-read.js
-          make test-worker
-          test "$(head -c 5 site/history-dog.pdf)" = '%PDF-'
-          test "$(wc -c < site/history-dog.pdf)" -lt 26214400
-      - name: Check publication settings
-        id: setup
+      - name: Compare with the live edition
+        id: plan
         env:
-          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          GH_TOKEN: ${{ github.token }}
+          PRESS: ${{ vars.HISTORY_DOG_PRESS }}
+          CODE: ${{ hashFiles('*.js', '*.json', 'wrangler.jsonc', 'orders/**', 'deploy/**', 'site/caption-links.js', 'site/edit-request.js', 'site/order-plan.js', 'site/edit-catalog.json', 'tests/**', '.github/workflows/deploy.yml') }}
+        run: |
+          test "$PRESS" = cloud
+          make archive web-book
+          python3 -B orders/cloud.py
+          python3 -B deploy/release.py plan
+      - name: Check changed services and print inputs
+        if: steps.plan.outputs.major == 'true'
+        run: |
+          make test-publisher test-inbox test-worker
+          python3 -B deploy/test_press_key.py
+          python3 -B deploy/test_release.py
+      - name: Reuse publishing tools
+        if: steps.plan.outputs.unchanged != 'true'
+        id: tools
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: node_modules
+          key: linux-node24-wrangler-4.176.0-containers-0.3.7
+      - name: Install publishing tools once
+        if: steps.plan.outputs.unchanged != 'true' && steps.tools.outputs.cache-hit != 'true'
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund wrangler@4.176.0 @cloudflare/containers@0.3.7
+      - name: Reuse the exact proof-tested press for the installed publisher
+        if: env.DIRECT != 'true' && steps.plan.outputs.unchanged != 'true'
+        id: press
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: build/publish/press
+          key: history-dog-press-${{ steps.plan.outputs.press }}
+      - name: Build and proof a new print edition
+        if: steps.plan.outputs.unchanged != 'true' && steps.plan.outputs.reuse != 'true' && steps.press.outputs.cache-hit != 'true'
+        run: make prepare-press
+      - name: Skip superseded pushes before publishing
+        if: steps.plan.outputs.unchanged != 'true'
+        id: tip
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
-          echo "ready=$READY" >> "$GITHUB_OUTPUT"
-      - name: Bundle the Worker and public assets for the local publisher
-        if: steps.setup.outputs.ready != 'true'
-        run: |
-          if [ "$PRESS" = cloud ]; then
-            make cloud-publisher-bundle
-          else
-            make publisher-bundle
-          fi
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then echo current=true >> "$GITHUB_OUTPUT"; fi
+      - name: Bundle only the current Worker and site
+        if: steps.tip.outputs.current == 'true' && env.DIRECT != 'true'
+        run: make bundle-worker package-site
       - name: Queue the edition for the local publisher
-        if: steps.setup.outputs.ready != 'true'
+        if: steps.tip.outputs.current == 'true' && env.DIRECT != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: history-dog-${{ github.run_attempt }}
@@ -62,29 +87,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
-      - name: Report the queued edition
-        if: steps.setup.outputs.ready != 'true'
-        run: |
-          echo "Queued $GITHUB_SHA for the history-dog publisher. The signed-in computer will deploy and verify it when online if it is still the master tip." >> "$GITHUB_STEP_SUMMARY"
-      - name: Deploy Worker, site and reading copy
-        if: steps.setup.outputs.ready == 'true'
+      - name: Deploy from GitHub
+        if: steps.tip.outputs.current == 'true' && env.DIRECT == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REUSE: ${{ steps.plan.outputs.reuse }}
         run: |
-          if [ "$PRESS" = cloud ]; then
-            make cloud-deploy
-          else
-            make deploy
-          fi
+          flags=()
+          if [ "$REUSE" = true ]; then flags+=(--containers-rollout none); fi
+          "$WRANGLER" deploy --config wrangler.cloud.jsonc --message "master $GITHUB_SHA" "${flags[@]}"
       - name: Verify the public edition
-        if: steps.setup.outputs.ready == 'true'
-        run: |
-          for attempt in 1 2 3; do
-            if make check; then
-              echo "Verified https://history.dog/ at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+        if: steps.tip.outputs.current == 'true' && env.DIRECT == 'true'
+        run: python3 -B deploy/release.py verify

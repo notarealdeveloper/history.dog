@@ -38,6 +38,7 @@ test('Each catalog entry has independent permanent history, with no manuscript c
     const article = fields.map(f => f.text);
     article[0] += ' A correction.';
     assert.equal((await request(path, {version:1, article})).status, 201);
+    assert.equal((await read('?versions=1')).versions[page], 2);
     assert.deepEqual((await read()).pages[page], [{index:0, before:fields[0].text, text:article[0]}]);
   }
 });

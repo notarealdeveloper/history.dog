@@ -150,15 +150,14 @@ await withTab(async (tab, receive) => {
   await run(async ({$, wait, check, fits}) => {
     (await wait('[data-article]')).click();
     await wait('[name=name]');
-    check($('#article > p:first-child').textContent.includes('allied breeds and species'), 'Missing shared notice');
+    check($('#article > h1:first-child'), 'The name should open a human article');
     check(!$('#photograph') && document.querySelectorAll('article figure[data-group-photo]').length === 2,
       'Only group photos should be present in this album');
     check(!$('article figcaption:not([hidden])') && $('article figure[data-group-photo="petie-helen.webp"] img').alt.includes('Petie'),
       'Human photos should keep image descriptions without visible captions');
     check(!$('#article textarea') && $('.wiki-turns button') && $('.snapshot-album .wiki-photo img'),
       'Human editor should keep names and rotations without captions');
-    check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
-    check(getComputedStyle($('#article > p:first-child')).fontStyle==='italic', 'Human notice should be italic');
+    check(!$('[name=lead]') && !$('.wiki-section'), 'Human articles should have no stock introduction');
     check(location.pathname==='/wiki/unidentified-human-1', 'Old link did not resolve to the new name');
     fits();
   });

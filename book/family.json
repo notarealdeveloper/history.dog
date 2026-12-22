@@ -462,11 +462,6 @@
     ],
     "gallery": [
       {
-        "file": "abbey-print.webp",
-        "label": "Full print",
-        "caption": "The full print of [[Name]]’s portrait."
-      },
-      {
         "file": "abbey-overalls.webp",
         "label": "Overalls",
         "caption": "[[Name]] in overalls."

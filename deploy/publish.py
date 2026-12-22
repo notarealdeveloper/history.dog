@@ -133,7 +133,7 @@ def press_matches(revision):
     return isinstance(catalog, dict) and catalog.get("generating") is True and catalog.get("revision") == revision
 
 
-def verify(site, revision=None):
+def verify(site, revision=None, files=None):
     def matches(path):
         name = path.relative_to(site).as_posix()
         url = "https://history.dog/" + ("" if name == "index.html" else quote(name))
@@ -141,10 +141,11 @@ def verify(site, revision=None):
                                  "--max-filesize", str(LIMIT), url], stdout=subprocess.PIPE)
         return result.returncode == 0 and result.stdout == path.read_bytes()
 
-    files = [p for p in site.rglob("*") if p.is_file()]
+    if files is None:
+        files = [p for p in site.rglob("*") if p.is_file()]
     pending = files
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for delay in (0, 10, 20, 30):
+        for delay in (0, 1, 2, 4, 8, 15, 30):
             time.sleep(delay)
             pending = [p for p, ok in zip(pending, pool.map(matches, pending)) if not ok]
             if not pending and (not revision or press_matches(revision)):

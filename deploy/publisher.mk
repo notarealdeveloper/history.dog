@@ -8,20 +8,33 @@ publisher-bundle: archive web-book
 	cp build/bundle/worker.js wrangler.jsonc build/publish/
 	cp -R site build/publish/
 
+# Keep compatibility with the installed, offline-capable publisher. CI restores
+# just the tested press on an exact hit, never a previous website or Worker.
 cloud-publisher-bundle: cloud-config
-	$(WRANGLER) deploy --dry-run --containers-rollout none --config wrangler.cloud.jsonc --outdir build/cloud-bundle
+	$(MAKE) prepare-press bundle-worker package-site
+
+.PHONY: prepare-press bundle-worker package-site
+prepare-press:
 	docker build -t history-dog:check .
 	@revision=$$(python3 -c 'import json; print(json.load(open("build/approved.json"))["revision"])'); \
 	docker run --rm -i --network none history-dog:check python3 -B - "$$revision" < tests/press.py
-	rm -rf build/publish
+	rm -rf build/publish/press
 	mkdir -p build/publish/press
-	cp build/cloud-bundle/cloud-entry.js build/publish/worker.js
-	cp wrangler.cloud.jsonc build/publish/wrangler.jsonc
-	cp -R site build/publish/
 	@set -eu; image=$$(docker create history-dog:check); \
 	trap 'docker rm "$$image" >/dev/null' EXIT; \
 	docker cp "$$image:/archive/." build/publish/press/
 	cmp build/approved.json build/publish/press/build/approved.json
+
+bundle-worker:
+	$(WRANGLER) deploy --dry-run --containers-rollout none --config wrangler.cloud.jsonc --outdir build/cloud-bundle
+
+package-site:
+	cmp build/approved.json build/publish/press/build/approved.json
+	test -s build/publish/press/build/history-dog.pdf
+	rm -rf build/publish/site
+	cp build/cloud-bundle/cloud-entry.js build/publish/worker.js
+	cp wrangler.cloud.jsonc build/publish/wrangler.jsonc
+	cp -R site build/publish/
 
 PUBLISHER_HOME := $(HOME)/.local/share/history-dog-publish
 PUBLISHER_UNITS := $(HOME)/.config/systemd/user
