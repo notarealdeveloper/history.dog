@@ -320,6 +320,7 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     for item in dog.get("gallery", []):
         assert compact(item["caption"]) in printed
     if dog.get("kind") == "human":
+        assert html.count(dog["lead"]) == 1 and html.index(dog["lead"]) < html.index("<h1>"), slug
         assert compact(dog["role"]) in printed and 'id="photograph"' in html
         assert 'id="references"' not in html and not dog["sections"]
         continue

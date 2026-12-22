@@ -78,14 +78,18 @@ def page(title, body, family, *, slug=None):
     """One standalone page with ordinary links for the archive and local mirrors."""
     wordmark = " ".join(f"<span>{part}</span>" for part in WORDMARK)
     names = "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>' for key, dog in family.items())
+    notice = ""
     if slug:
         actions = (f'<button type="button" data-article="{slug}" hidden>Edit</button> '
                    '<button type="button" class="history" hidden>View history</button>')
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in family[slug]["sections"])
         tab = "Article"
-        companion = ('<a href="#photograph">Photograph</a>' if family[slug].get("kind") == "human"
-                     else '<a href="#references">References</a>')
+        if family[slug].get("kind") == "human":
+            notice = f'<p>{escape(family[slug]["lead"])}</p>\n    '
+            companion = '<a href="#photograph">Photograph</a>'
+        else:
+            companion = '<a href="#references">References</a>'
         sections += companion
     else:
         actions = ""
@@ -138,7 +142,7 @@ def page(title, body, family, *, slug=None):
     <a href="#top">(Top)</a>{sections}
   </nav>
   <main id="article">
-    <h1>{escape(title)}</h1>
+    {notice}<h1>{escape(title)}</h1>
     <div class="article-tabs">
       <nav><span>{tab}</span>{companion}</nav>
       <nav><span>Read</span>{actions}
@@ -226,7 +230,7 @@ def web_article(dog, image, stories, following, family):
     onward = f'<nav class="onward"><a href="index.html">The Russell Dynasty</a>{following}</nav>'
     if dog.get("kind") == "human":
         url = "../plates/" + dog["portrait"][0] + ".webp"
-        return f'''<article><p>{escape(dog["lead"])}</p>
+        return f'''<article>
     <figure id="photograph"><a href="{url}">{image}</a>
       <figcaption>{link(dog["role"])}</figcaption>
     </figure></article>
