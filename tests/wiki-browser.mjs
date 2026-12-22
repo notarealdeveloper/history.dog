@@ -66,6 +66,7 @@ await withTab(async (tab, receive) => {
     (await wait('[data-article]')).click();
     const title = await wait('#wiki-dialog [name=name]');
     check(title.value === article.name && $('[name=lead]').value === article.lead, 'Editor did not load the current revision');
+    check(!$('[name=alt]'), 'Unexpected separate description field');
     fill(title, name);
     fill($('[name=role]'), caption);
     fill($('[data-original="Personal Life"] textarea'), article.sections['Personal Life'] + '\n\nA family memory.');
@@ -81,6 +82,8 @@ await withTab(async (tab, receive) => {
   await run(async ({$, check, wait, name, caption, word}) => {
     await wait('.history');
     check($('h1').textContent === name && $('.infobox div').textContent === caption, 'Wrong name or caption');
+    check($('.infobox img').alt === caption, 'Portrait description differs from caption');
+    check($('.personal-gallery img').alt === 'Petie at home.', 'Gallery description differs from caption');
     check($('.infobox dd').textContent === 'Autumn', 'Fact missing');
     check($('article p + p').textContent.includes('A second paragraph.'), 'Paragraph missing');
     check($('article').textContent.includes('A family memory.'), 'Personal Life text missing');
@@ -119,14 +122,16 @@ await withTab(async (tab, receive) => {
   await run(async ({$, wait, check, article}) => {
     await wait('.history');
     check($('h1').textContent === article.name, 'Restored article not visible');
+    check($('.personal-gallery img').alt === $('.personal-gallery figcaption').textContent, 'Description not restored');
     check($('.personal-gallery figcaption').textContent === Object.values(article.captions)[0], 'Caption not restored');
   });
   await visit('/wiki/helen');
   await run(async ({$, wait, check, fits}) => {
     (await wait('[data-article]')).click();
     await wait('[name=role]');
-    check($('#photograph a[href="petie.html"]') && $('article p').textContent.includes('allied breeds and species'),
+    check($('#photograph a[href="petie.html"]') && $('#article > p:first-child').textContent.includes('allied breeds and species'),
       'Missing Helen photograph caption or shared notice');
+    check(!$('#wiki-dialog [name=alt]') && $('#photograph img').alt === $('#photograph figcaption').textContent, 'Check human caption');
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
     fits();
   });

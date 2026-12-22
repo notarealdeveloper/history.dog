@@ -140,8 +140,8 @@ each section a list of manuscript IDs. Their first appearance determines
 the citation numbers. Two newlines in a section start a new paragraph.
 
 For a Personal Life gallery, follow Petie’s entry. Each photograph in
-`site/plates/` has a filename, a short label for the Edit menu, alternate
-text and an editable caption. Give human entries `"kind": "human"` and
+`site/plates/` has a filename, a short label for the Edit menu and an editable
+caption. The wiki uses each photograph’s caption as its alternate text. Give human entries `"kind": "human"` and
 follow Helen Mahan’s example. The shared paragraph for all human articles
 comes from [book/humans.txt](book/humans.txt).
 

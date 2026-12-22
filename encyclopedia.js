@@ -34,7 +34,7 @@ function captions(photos, edits, original = {}) {
 // forward by field and by label, including deliberate deletions.
 function merge(old, live, next) {
   const article = {...next};
-  for (const key of ['name', 'role', 'alt']) {
+  for (const key of ['name', 'role']) {
     if (live[key] !== old[key]) article[key] = live[key];
   }
   if (next.kind === 'human') return article;
@@ -74,8 +74,7 @@ function edited(current, input) {
   }
   if (!object(input)) throw Error('Missing article.');
   const article = {...current, name:text(input.name, 160, true), role:text(input.role, 500)};
-  if (input.alt) article.alt = text(input.alt, 1000);
-  else delete article.alt;
+  delete article.alt; // Older revisions stored a separate image description.
   if (current.kind === 'human') return article;
   if (current.captions && input.captions !== undefined) {
     if (!object(input.captions)) throw Error('Check the photograph captions.');
@@ -101,8 +100,9 @@ function edited(current, input) {
 }
 
 function restored(current, past) {
+  delete past.alt;
   if (current.kind === 'human')
-    return {...current, name:past.name, role:past.role, alt:past.alt};
+    return {...current, name:past.name, role:past.role};
   if (current.captions) {
     // Older articles predate the entire Personal Life section.
     if (!past.captions && current.sections['Personal Life'] && !past.sections['Personal Life']) {

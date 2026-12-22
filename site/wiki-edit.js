@@ -36,7 +36,7 @@ function button(parent, text, action) {
 
 function field(parent, name, label, value, maxLength, rows) {
   const control = add(add(parent, 'label', label), rows ? 'textarea' : 'input');
-  Object.assign(control, {name, maxLength, value, required:name !== 'alt'});
+  Object.assign(control, {name, maxLength, value, required:true});
   if (rows) control.rows = rows;
   return control;
 }
@@ -45,7 +45,6 @@ function editor(body, article) {
   add(body, 'p', 'Save publishes your changes immediately. Leave a blank line between paragraphs.');
   const name = field(body, 'name', 'Name', article.name, 160);
   const role = field(body, 'role', 'Photograph caption', article.role, 500, 2);
-  const alt = field(body, 'alt', 'Image description (optional)', article.alt || '', 1000, 2);
 
   function rows(title, entries, section) {
     add(body, 'h3', title);
@@ -93,24 +92,25 @@ function editor(body, article) {
   const photos = family[edit.dataset.article].gallery || [];
   const captions = new Map();
   if (photos.length) add(body, 'h3', 'Photographs');
-  photos.forEach(({file, label, alt, caption}, index) => {
+  photos.forEach(({file, label, caption}, index) => {
     const row = add(body, 'div');
     row.className = 'wiki-photo';
     const photo = add(row, 'img');
     photo.src = '../plates/' + file;
-    photo.alt = alt;
-    captions.set(file, field(row, 'caption', 'Photo ' + (index + 1) + ' · ' + label,
-      article.captions?.[file] ?? caption, 500, 2));
+    const input = field(row, 'caption', 'Photo ' + (index + 1) + ' · ' + label,
+      article.captions?.[file] ?? caption, 500, 2);
+    photo.alt = input.value;
+    input.oninput = () => { photo.alt = input.value; };
+    captions.set(file, input);
   });
   return () => {
-    const draft = {...article, name:name.value.trim(), role:role.value.trim(), alt:alt.value.trim()};
+    const draft = {...article, name:name.value.trim(), role:role.value.trim()};
     if (!human) {
       const references = Object.create(null);
       references.lead = article.references.lead;
       Object.assign(draft, {lead:lead.value.trim(), facts:facts(), sections:sections(references), references});
     }
     if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
-    if (!draft.alt) delete draft.alt;
     if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
       throw Error('Please shorten the article to less than 48 KiB.');
     return {article:draft};

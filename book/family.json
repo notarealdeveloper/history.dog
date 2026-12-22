@@ -34,36 +34,30 @@
       ],
       "Personal Life": []
     },
-    "alt": "Petie Mahan Clegg in a worn campaign hat and monocle, with his name in pencil.",
     "gallery": [
       {
         "file": "petie-standing.webp",
         "label": "Standing",
-        "alt": "Petie standing on a red tile floor beside a pair of doors.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-looking-up.webp",
         "label": "Looking up",
-        "alt": "Petie looking up at the camera with one ear raised.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-held.webp",
         "label": "Being held",
-        "alt": "Petie in a dark harness, held by someone in a flowered dress.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-drinking.webp",
         "label": "Drinking",
-        "alt": "Petie leaning over the edge of a round water trough.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-helen.webp",
         "label": "With Helen",
-        "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
         "caption": "Petie. Location unknown."
       }
     ]
@@ -140,7 +134,6 @@
       0,
       1
     ],
-    "alt": "Charcoal sketch of Piper, a black-and-white Jack Russell with one dark eye patch.",
     "facts": {
       "Surname": "Unknown",
       "Nickname": "Pipes",
@@ -351,7 +344,6 @@
       0,
       0,
       1
-    ],
-    "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan."
+    ]
   }
 }

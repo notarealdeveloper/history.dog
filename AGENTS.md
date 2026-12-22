@@ -59,7 +59,9 @@ Article Edit and View history use the Encyclopedia SQLite Durable Object.
 Keep revisions append-only. Check the current version before saving or
 restoring. Preserve public edits when the bundled book changes and keep
 all reader text out of HTML markup and the printed book. The caption
-is role. Use make wiki-preview and node tests/wiki-browser.mjs to edit
+is role. Use the caption as the image description for each wiki portrait
+and gallery photograph. Put the shared human notice above the article title.
+Use make wiki-preview and node tests/wiki-browser.mjs to edit
 a disposable local copy. Use make wiki-export for production backups.
 Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
 

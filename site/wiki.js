@@ -104,7 +104,7 @@ function renderArticle(dog) {
   document.querySelector('#article h1').textContent = dog.name;
   const photograph = document.getElementById('photograph');
   if (photograph) {
-    photograph.querySelector('img').alt = dog.alt || '';
+    describePortrait(photograph, dog.role);
     const caption = photograph.querySelector('figcaption');
     if (caption.textContent !== dog.role) caption.textContent = dog.role;
     return;
@@ -113,14 +113,7 @@ function renderArticle(dog) {
   box.setAttribute('aria-label', dog.name);
   box.querySelector('strong').textContent = dog.name;
   box.querySelector('div').textContent = dog.role;
-  const image = box.querySelector('img');
-  if (image) image.alt = dog.alt || '';
-  const card = box.querySelector('.portrait-card');
-  if (card) {
-    card.setAttribute('aria-hidden', String(!dog.alt));
-    card.setAttribute('role', 'img');
-    card.setAttribute('aria-label', dog.alt || '');
-  }
+  describePortrait(box, dog.role);
   box.querySelector('dl').replaceChildren(...Object.entries(dog.facts)
     .flatMap(([key,value]) => [node('dt',key), node('dd',value)]));
 
@@ -132,6 +125,7 @@ function renderArticle(dog) {
     gallery.querySelectorAll('figcaption').forEach((caption, index) => {
       const photo = photos[index];
       caption.textContent = dog.captions?.[photo.file] ?? photo.caption;
+      caption.parentElement.querySelector('img').alt = caption.textContent;
     });
   }
   const references = document.querySelector('ol.references');

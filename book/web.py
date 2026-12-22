@@ -50,9 +50,10 @@ def portrait_offsets(side):
     return photo - 400, label - 400
 
 
-def mounted_portrait(side):
+def mounted_portrait(side, caption=None):
     photo, label = portrait_offsets(side)
-    return (f'<span class="portrait-card" aria-hidden="true">'
+    attrs = f'role="img" aria-label="{escape(caption)}"' if caption else 'aria-hidden="true"'
+    return (f'<span class="portrait-card" {attrs}>'
             f'<span class="print" style="--left:{photo+40}"></span>'
             f'<span class="nameplate" style="--left:{label+64}"></span></span>')
 

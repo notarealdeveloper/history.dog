@@ -30,7 +30,7 @@ def portrait(dog, stories):
     key, *window = dog["portrait"]
     if key == "silent" and len(window) == 1:
         side, = window
-        return mounted_portrait(side)
+        return mounted_portrait(side, dog["role"])
     filename = key + ".webp"
     if key == "album":
         # A solo sitting already carries the subject's name. A joint sitting
@@ -46,7 +46,7 @@ def portrait(dog, stories):
     else:
         x, y, size = window
     style = f"width:{100/size:.4f}%;left:{-100*x/size:.4f}%;top:{-100*y/size:.4f}%"
-    alt = escape(dog.get("alt", ""))
+    alt = escape(dog["role"])
     paper = ' data-paper="ivory"' if key == 'album' and name == 'Archie Hancock Mahan' else ''
     if dog.get("kind") == "human":
         paper = " data-snapshot"
@@ -217,7 +217,7 @@ def personal_gallery(dog):
         if not re.fullmatch(r"[a-z0-9-]+\.webp", filename) or not (ROOT / "site/plates" / filename).is_file():
             raise ValueError(f"Check photograph {filename}")
         url = "../plates/" + filename
-        pictures.append(f'<figure><a href="{url}"><img src="{url}" alt="{escape(photo["alt"])}"></a>'
+        pictures.append(f'<figure><a href="{url}"><img src="{url}" alt="{escape(photo["caption"])}"></a>'
                         f'<figcaption>{escape(photo["caption"])}</figcaption></figure>')
     return '<div class="personal-gallery">' + "\n".join(pictures) + '</div>'
 

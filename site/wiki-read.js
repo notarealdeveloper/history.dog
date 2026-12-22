@@ -5,8 +5,14 @@
 let encyclopedia = family;
 
 function wikiText(dog) {
-  return [dog.name, dog.role, dog.alt, ...Object.entries(dog.facts).flat(),
+  return [dog.name, dog.role, ...Object.entries(dog.facts).flat(),
     dog.lead, ...Object.entries(dog.sections).flat(), ...Object.values(dog.captions || {})].join(' ');
+}
+
+function describePortrait(root, caption) {
+  const image = root.querySelector('img');
+  if (image) image.alt = caption;
+  root.querySelector('.portrait-card')?.setAttribute('aria-label', caption);
 }
 
 function wikiNames(root) {
@@ -18,8 +24,7 @@ function wikiNames(root) {
     if (name) {
       name.textContent = dog.name;
       link.querySelector('small').textContent = (link.closest('#results') ? 'The Encyclopedia · ' : '') + dog.role;
-      const image = link.querySelector('img');
-      if (image) image.alt = dog.alt || '';
+      describePortrait(link, dog.role);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
     }

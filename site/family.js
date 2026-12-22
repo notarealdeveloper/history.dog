@@ -35,36 +35,30 @@ const family = {
       ],
       "Personal Life": []
     },
-    "alt": "Petie Mahan Clegg in a worn campaign hat and monocle, with his name in pencil.",
     "gallery": [
       {
         "file": "petie-standing.webp",
         "label": "Standing",
-        "alt": "Petie standing on a red tile floor beside a pair of doors.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-looking-up.webp",
         "label": "Looking up",
-        "alt": "Petie looking up at the camera with one ear raised.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-held.webp",
         "label": "Being held",
-        "alt": "Petie in a dark harness, held by someone in a flowered dress.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-drinking.webp",
         "label": "Drinking",
-        "alt": "Petie leaning over the edge of a round water trough.",
         "caption": "Petie. Location unknown."
       },
       {
         "file": "petie-helen.webp",
         "label": "With Helen",
-        "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
         "caption": "Petie. Location unknown."
       }
     ],
@@ -73,7 +67,7 @@ const family = {
       "album",
       "comics"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/petie.webp\" alt=\"Petie Mahan Clegg in a worn campaign hat and monocle, with his name in pencil.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/petie.webp\" alt=\"Founding patriarch of The Russell Dynasty\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   },
   "charles": {
     "name": "Charles Hancock Mahan",
@@ -111,7 +105,7 @@ const family = {
       "album",
       "comics"
     ],
-    "thumbnail": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>"
+    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>"
   },
   "mickey": {
     "name": "Michael “Micky” Clegg Wilkes",
@@ -152,7 +146,7 @@ const family = {
       "album",
       "comics"
     ],
-    "thumbnail": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>"
+    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>"
   },
   "piper": {
     "name": "Piper",
@@ -163,7 +157,6 @@ const family = {
       0,
       1
     ],
-    "alt": "Charcoal sketch of Piper, a black-and-white Jack Russell with one dark eye patch.",
     "facts": {
       "Surname": "Unknown",
       "Nickname": "Pipes",
@@ -196,7 +189,7 @@ const family = {
       "mick",
       "comics"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Charcoal sketch of Piper, a black-and-white Jack Russell with one dark eye patch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Correspondent of Michael “Micky” Clegg Wilkes\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   },
   "whiskers": {
     "name": "Whiskers Hancock Mahan",
@@ -245,7 +238,7 @@ const family = {
       "album",
       "postwar"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"\" style=\"width:227.2727%;left:-6.8182%;top:-6.8182%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"American airman\" style=\"width:227.2727%;left:-6.8182%;top:-6.8182%\"></span>"
   },
   "yogi": {
     "name": "Yogi Clegg Wilkes",
@@ -293,7 +286,7 @@ const family = {
       "postwar",
       "comics"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"\" style=\"width:227.2727%;left:-120.4545%;top:-6.8182%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"Royal Navy helmsman\" style=\"width:227.2727%;left:-120.4545%;top:-6.8182%\"></span>"
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
@@ -333,7 +326,7 @@ const family = {
       "comics",
       "postwar"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/sea.webp\" alt=\"\" style=\"width:277.7778%;left:-38.8889%;top:-2.7778%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/sea.webp\" alt=\"Commander of Operation Retriever\" style=\"width:277.7778%;left:-38.8889%;top:-2.7778%\"></span>"
   },
   "jack": {
     "name": "Jack Hancock Mahan",
@@ -366,7 +359,7 @@ const family = {
       "album",
       "millenials"
     ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600.0000%;left:-400.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/album.jpg\" alt=\"The first of the creative types\" style=\"width:600.0000%;left:-400.0000%;top:0.0000%\"></span>"
   },
   "archie": {
     "name": "Archie Hancock Mahan",
@@ -407,7 +400,7 @@ const family = {
       "comics",
       "call"
     ],
-    "thumbnail": "<span class=\"crop\" data-paper=\"ivory\"><img src=\"plates/album.jpg\" alt=\"\" style=\"width:600.0000%;left:-500.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\" data-paper=\"ivory\"><img src=\"plates/album.jpg\" alt=\"Cartoonist and creator of Archie Comics\" style=\"width:600.0000%;left:-500.0000%;top:0.0000%\"></span>"
   },
   "helen": {
     "kind": "human",
@@ -419,7 +412,6 @@ const family = {
       0,
       1
     ],
-    "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
     "facts": {},
     "sections": {},
@@ -427,6 +419,6 @@ const family = {
       "lead": []
     },
     "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/petie-helen.webp\" alt=\"Petie resting on the arm of a chair beside a sleeping Helen Mahan.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/petie-helen.webp\" alt=\"Asleep beside Petie\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   }
 };

@@ -153,8 +153,8 @@ test('Human articles retain the shared notice through edits, publication and res
   assert.equal(article.kind, 'human');
   assert.deepEqual(article.sections, {});
   assert.deepEqual(article.facts, {});
-  const changes = {name:'Helen', role:'Helen asleep beside Petie.', alt:'Helen and Petie.'};
-  const draft = {...article, ...changes, lead:'Replacement', kind:'dog', facts:{Name:'Helen'},
+  const changes = {name:'Helen', role:'Helen asleep beside Petie.'};
+  const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog', facts:{Name:'Helen'},
     sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
   assert.equal((await request('/helen', {version, article:draft})).status, 201);
   assert.deepEqual((await read('/helen')).article, {...article, ...changes});
