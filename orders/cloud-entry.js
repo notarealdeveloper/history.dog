@@ -21,7 +21,7 @@ export class BookPress extends Container {
             portReadyTimeoutMS:75_000, waitInterval:750}
         });
       } catch {
-        return new Response(null, {status:503});
+        return new Response(null, {status:503,headers:{'X-Press-Status':'not-forwarded'}});
       }
     }
     // The Python renderer closes each HTTP/1.0 connection. Tell the proxy

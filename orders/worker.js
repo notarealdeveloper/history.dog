@@ -187,6 +187,8 @@ export class Orders {
       const response=await stub.fetch(new Request('http://container/'+path,init));
       if(!response.ok) {
         progress.http=response.status;
+        if(path==='build' && response.status===503 && response.headers.get('X-Press-Status')==='not-forwarded')
+          progress.stage='starting';
         await response.body?.cancel();
         throw Error('Rendering failed');
       }
@@ -339,7 +341,22 @@ export class Orders {
       const job=this.claim(snapshot.revision);
       if(job) {
         const progress={stage:'connect'};
-        try {await this.cloud(job,progress);} catch {this.fail(job,progress);}
+        try {await this.cloud(job,progress);} catch {
+          // During rollout the old renderer returns 409 before accepting any
+          // work. A cold start can also fail before the proxy forwards a POST.
+          // Keep the same receipt and revision. Never replay an ambiguous POST.
+          const refused=progress.stage==='starting' || (progress.stage==='build' && progress.http===409);
+          const order=this.leased(job);
+          if(refused && Date.now()-order.created<10*minute) {
+            order.status='queued';
+            order.attempts--;
+            order.message='The press is starting up. Your place in line is saved.';
+            this.save(order);
+            await this.wake(15_000);
+            return;
+          }
+          this.fail(job,progress);
+        }
         await this.wake(500);
       }
     }

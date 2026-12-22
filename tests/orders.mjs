@@ -277,9 +277,47 @@ test('Cloud proof files use manifest sizes when the proxy strips Content-Length'
   }
 });
 
+test('A rollout or a cold start keeps one private receipt until the press accepts its edition',async()=>{
+  const requests=[];
+  const press={fetch:async request=>{
+    if(request.method!=='POST')return new Response(new Uint8Array(4));
+    requests.push(await request.json());
+    if(requests.length===1)return new Response(null,{status:409});
+    if(requests.length===2)return new Response(null,{status:503,headers:{'X-Press-Status':'not-forwarded'}});
+    return Response.json({pages:32,toc:[],issues:[],cover:{},printable:true,
+      images:{1:[0,1],32:[1,1],cover:[2,1]},sizes:{reading:4,interior:4,cover:4,pages:4}});
+  }};
+  const {orders,call}=shop({...sample,PRESS:{getByName:()=>press}});
+  const body={requestId:crypto.randomUUID(),dedication:'For Luna'};
+  const first=await (await call('preview',body)).json();
+  for(const status of ['queued','queued','ready']) {
+    await orders.alarm();
+    const receipt=await (await call('preview',body)).json();
+    assert.equal(receipt.token,first.token);
+    assert.equal(receipt.status,status);
+    assert.deepEqual(receipt.config,first.config);
+  }
+  await orders.alarm();
+  assert.equal(requests.length,3);
+  assert.equal(new Set(requests.map(job=>job.id)).size,1);
+  assert.equal(orders.rows()[0].attempts,1);
+});
+
+test('A printer with the wrong manuscript eventually reports the mismatch',async()=>{
+  const press={fetch:async()=>new Response(null,{status:409})};
+  const {orders,call}=shop({...sample,PRESS:{getByName:()=>press}});
+  const receipt=await (await call('preview',{})).json();
+  const [entry]=orders.rows();
+  orders.save({...entry,created:Date.now()-11*60_000});
+  await orders.alarm();
+  const ended=await (await call(receipt.token)).json();
+  assert.equal(ended.status,'failed');
+  assert.deepEqual(ended.pressFailure,{stage:'build',http:409});
+});
+
 test('Failed press diagnostics expose only fixed stages and HTTP status',async()=>{
   for(const [expected,fetch] of [
-    [{stage:'build',http:409},()=>new Response('sensitive data',{status:409})],
+    [{stage:'build',http:503},()=>new Response('sensitive data',{status:503})],
     [{stage:'build'},()=>{throw Error('sensitive data');}],
     [{stage:'size-reading'},req=>req.method==='POST'?Response.json({}):new Response('data')],
     [{stage:'store-reading'},req=>req.method==='POST'?Response.json({sizes:{reading:50}}):new Response('data')]
@@ -407,7 +445,9 @@ test('The press waits for a cold container before sending a build exactly once',
   press.startAndWaitForPorts=async options=>{calls.push(options)};
   press.forward=async request=>{calls.push(request.method);return new Response(null,{status:503})};
   const first=build();
-  assert.equal((await press.fetch(first)).status,503);
+  const forwarded=await press.fetch(first);
+  assert.equal(forwarded.status,503);
+  assert.equal(forwarded.headers.has('X-Press-Status'),false);
   assert.equal(calls[0].ports,8080);
   assert.equal(calls[0].cancellationOptions.abort,first.signal);
   assert.ok(calls[0].cancellationOptions.instanceGetTimeoutMS>=30_000);
@@ -415,7 +455,9 @@ test('The press waits for a cold container before sending a build exactly once',
   assert.deepEqual(calls.slice(1),['POST']);
   calls.length=0;
   press.startAndWaitForPorts=async()=>{throw Error('unavailable')};
-  assert.equal((await press.fetch(build())).status,503);
+  const refused=await press.fetch(build());
+  assert.equal(refused.status,503);
+  assert.equal(refused.headers.get('X-Press-Status'),'not-forwarded');
   assert.deepEqual(calls,[]);
   await press.fetch(new Request('http://container/file/test/cover'));
   press.ctx.container.running=true;
