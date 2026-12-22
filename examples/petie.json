@@ -1,8 +1,6 @@
 {
-  "narrative": false,
-  "photographs": false,
-  "diaries": false,
-  "comics": false,
-  "encyclopedia": ["petie"],
+  "humans": false,
+  "otherAnimals": false,
+  "otherDogs": false,
   "subtitle": "Petie Mahan Clegg"
 }

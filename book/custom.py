@@ -14,19 +14,18 @@ import unicodedata
 import pymupdf as pdf
 
 import lulu
-from encyclopedia import print_subjects, read_family
+from encyclopedia import read_print_family
 from reading import compact_images
 from print_layout import add_covers, render, wraparound
+from subjects import GROUPS, selected_ids
 from web import read_stories
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MASTER = BUILD / "history-dog.pdf"
-FAMILY = ROOT / "book/family.json"
 COVERS = ROOT / "book/covers.json"
-POLICY = ROOT / "book/publication.json"
-PARTS = ("narrative", "photographs", "diaries", "comics")
+LEGACY = {"narrative", "photographs", "diaries", "comics", "encyclopedia"}
 PLAIN = {"recipient":80, "dedication":480, "inscription":200, "subtitle":100}
 OPTIONS = {"binding": ("hardcover", "paperback"), "color": ("premium", "standard"),
            "finish": ("matte", "glossy")}
@@ -34,34 +33,22 @@ PER_INDEX = 12
 
 
 def load(path):
-    if path == FAMILY:
-        return print_subjects(read_family())
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def eligible(family):
-    withheld = set(load(POLICY)["exclude"])
-    return {slug: article for slug, article in print_subjects(family).items()
-            if slug not in withheld and article.get("print", True)}
 
 
 def validate(raw, family, covers):
     """No arbitrary path, template, executable or markup comes from a customer."""
     if not isinstance(raw, dict):
         raise ValueError("Expected one JSON object")
-    allowed = set(PARTS) | set(PLAIN) | set(OPTIONS) | {"quantity", "encyclopedia", "cover", "revision"}
+    # Older files can still supply personalization and print options. Their
+    # section switches and individual article lists no longer affect the book.
+    allowed = LEGACY | set(GROUPS) | set(PLAIN) | set(OPTIONS) | {"quantity", "cover", "revision"}
     if raw.keys() - allowed:
         raise ValueError("Unknown edition options: " + ", ".join(sorted(raw.keys() - allowed)))
-    config = {key: raw.get(key, True) for key in PARTS}
+    config = {key: raw.get(key, True) for key in GROUPS}
     if any(type(value) is not bool for value in config.values()):
-        raise ValueError("Content switches must be true or false")
-    entries = raw.get("encyclopedia", list(family))
-    if not isinstance(entries, list) or not all(isinstance(s, str) and s in family for s in entries):
-        raise ValueError("Unknown entry. Use a list of approved article IDs from book/family.json.")
-    chosen = set(entries)
-    if not chosen and not any(config.values()):
-        raise ValueError("Select at least one section or article")
-    config["encyclopedia"] = [slug for slug in family if slug in chosen]
+        raise ValueError("Encyclopedia group choices must be true or false")
+    config["encyclopedia"] = selected_ids(family, config)
     for key, choices in OPTIONS.items():
         config[key] = raw.get(key, choices[0])
         if config[key] not in choices:
@@ -98,7 +85,7 @@ def plan(config, family, labels, toc):
     pages = [{"kind":"title", "title":"The Russell Dynasty"}]
     if any(config[k] for k in ("dedication", "recipient", "inscription")):
         pages.extend([{"kind":"seal"}, {"kind":"dedication", "title":"Dedication"}])
-    pages += [{"kind":"frontispiece", "src":2} if config["photographs"] else {"kind":"quote"},
+    pages += [{"kind":"frontispiece", "src":2},
               {"kind":"contents", "title":"Contents", "key":"contents"}]
     papers = [(key, page) for key, page in labels.items() if key.startswith("paper:")]
     stories = read_stories(split_spreads=True)
@@ -112,25 +99,13 @@ def plan(config, family, labels, toc):
     for (key, first), (_, stop) in zip(papers, papers[1:]):
         slug = key.split(":")[1]
         story = stories[slug]
-        diary = "card" in story
-        letter = "owner" in story and not diary
+        letter = "owner" in story and "card" not in story
         group = running.get(first, group)
-        full = range(first, stop)
-        if "sitters" in story:
-            selection = full if config["photographs"] else ()
-        elif "pages" in story:
-            selection = full if config["comics"] else ()
+        if "pages" in story:
             group = chapters[first]
-        elif letter:
-            selection = full if config["diaries"] else ()
-        else:
-            if diary and not config["diaries"]:
-                continue
-            selection = [n for n in full if (config["photographs"] if n == first
-                                              else diary or config["narrative"])]
-        for i, n in enumerate(selection):
+        for n in range(first, stop):
             page = {"kind":"paper", "src":n, "running":group, "slug":slug, "letter":letter}
-            if not i:
+            if n == first:
                 page.update(key=key, title=chapters[first])
                 if slug in continuations:
                     page["child"] = True
@@ -140,27 +115,26 @@ def plan(config, family, labels, toc):
                 page.update(title=chapters[n], child=True)
             pages.append(page)
     selected = config["encyclopedia"]
-    if selected:
-        for start in range(0, len(selected), PER_INDEX):
-            page = {"kind":"index", "ids":selected[start:start+PER_INDEX]}
-            if not start:
-                page.update(title="The Encyclopedia", key="paper:encyclopedia")
-            pages.append(page)
-        for index, slug in enumerate(selected):
-            pages.append({"kind":"article", "slug":slug, "title":family[slug]["name"],
-                          "key":"dog:"+slug, "child":True,
-                          "next":selected[index+1] if index+1 < len(selected) else None})
+    for start in range(0, len(selected), PER_INDEX):
+        page = {"kind":"index", "ids":selected[start:start+PER_INDEX]}
+        if not start:
+            page.update(title="The Encyclopedia", key="paper:encyclopedia")
+        pages.append(page)
+    for index, slug in enumerate(selected):
+        pages.append({"kind":"article", "slug":slug, "title":family[slug]["name"],
+                      "key":"dog:"+slug, "child":True,
+                      "next":selected[index+1] if index+1 < len(selected) else None})
     if len(pages) % 2:
         pages.append({"kind":"colophon"})
     return pages
 
 
 def compile_book(config, out, date, dimensions):
-    family, covers = load(FAMILY), load(COVERS)
+    family, covers = read_print_family(), load(COVERS)
     revision = load(BUILD/"approved.json")["revision"]
     if "revision" in config and config["revision"] != revision:
         raise ValueError("This edition belongs to another printing snapshot")
-    config = validate(config, eligible(family), covers)
+    config = validate(config, family, covers)
     labels = press_labels((BUILD/"history-dog.aux").read_text(encoding="utf-8"))
     if [key[4:] for key in labels if key.startswith("dog:")] != list(family):
         raise ValueError("Approved articles have changed. Rebuild the press master.")
@@ -220,7 +194,7 @@ def main():
         parser.error("Supply both cover dimensions")
     dimensions = (args.cover_width, args.cover_height) if args.cover_width is not None else None
     config = load(args.config)
-    validate(config, eligible(load(FAMILY)), load(COVERS))
+    validate(config, read_print_family(), load(COVERS))
     if not args.prepared:
         subprocess.run(["make","book-pdf"], cwd=ROOT, check=True)
     os.umask(0o077)

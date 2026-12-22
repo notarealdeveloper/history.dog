@@ -1,18 +1,14 @@
 import './accessibility.js';
-import {sections, printChoices, personal, money, plan, sharedURL, startingChoices} from './order-plan.js';
+import {groups, selectedSubjects, printChoices, personal, money, plan, sharedURL, startingChoices} from './order-plan.js';
 import {showEdition, clearEdition} from './order-proof.js';
 
 const $ = selector=>document.querySelector(selector);
 const form = $('#book-form');
 const title = document.title;
-const groupNav = $('#groups');
-const search = $('#name-search');
 const controls = form.elements;
-const selected = new Set();
-const groups = [];
 const attempts = new Map();
 const names = {paperback:'Paperback',hardcover:'Hardcover',premium:'Premium',standard:'Standard',matte:'Matte',glossy:'Glossy'};
-let catalog, active, generating=false, lastEntries=[];
+let catalog, active, generating=false;
 let timer, routeId=0;
 const check = (selector,value)=>$(selector).checked=value;
 
@@ -68,83 +64,6 @@ function populateProducts(state) {
     matching=matching.filter(item=>item[key]===current);
   }
 }
-function pick(ids, value) {
-  for (const id of ids) {
-    if(value) selected.add(id); else selected.delete(id);
-  }
-  refresh();
-}
-
-function subjectRow(person) {
-  const row=element('div',null,'subject');
-  const label=element('label');
-  const box=element('input');
-  box.type='checkbox';
-  box.setAttribute('aria-label','Include '+person.name);
-  box.addEventListener('change',()=>pick([person.id],box.checked));
-  label.append(box);
-  const link=element('a');
-  link.href='/wiki/'+encodeURIComponent(person.id);
-  link.target='_blank';
-  link.rel='noopener noreferrer';
-  const portrait=element('span',null,'likeness');
-  portrait.setAttribute('aria-hidden','true');
-  // Only the bundled portrait template, never a wiki edit or personal text.
-  if (person.thumbnail?.startsWith('<span')) portrait.innerHTML=person.thumbnail;
-  else {
-    const image=element('img');
-    image.alt='';
-    image.src=person.thumbnail || '/terrier.svg';
-    portrait.append(image);
-  }
-  link.append(portrait,person.name);
-  row.append(label,link);
-  return {row,box,person};
-}
-function category(title, people) {
-  const group=element('details');
-  const summary=element('summary',title);
-  const tally=element('small');
-  summary.append(tally);
-  const buttons=element('div',null,'group-actions');
-  const rows=people.map(subjectRow);
-  for (const value of [true,false]) {
-    const button=element('button', value?'Select All':'Select None');
-    button.type='button';
-    button.setAttribute('aria-label',button.textContent+' in '+title);
-    button.onclick=()=>pick(rows.filter(({row})=>!row.hidden).map(({person})=>person.id),value);
-    buttons.append(button);
-  }
-  group.open=true;
-  group.append(summary,buttons,...rows.map(({row})=>row));
-  groupNav.append(group);
-  groups.push({group,tally,rows});
-}
-const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
-function filter() {
-  const term=normalize(search.value);
-  let shown=0;
-  for(const record of groups) {
-    const {group,rows}=record;
-    for (const {row,person} of rows) {
-      row.hidden=!!term && !normalize(person.name+' '+person.id).includes(term);
-      if (!row.hidden) shown++;
-    }
-    group.hidden=rows.every(({row})=>row.hidden);
-    if (term) {
-      record.previous ??= group.open;
-      group.open=true;
-    } else if (record.previous !== undefined) {
-      group.open=record.previous;
-      delete record.previous;
-    }
-  }
-  $('#matches').textContent = !term ? 'All entries' : shown ? shown+' matching '+(shown===1?'entry':'entries') : 'No matching names';
-  for(const button of form.querySelectorAll('[data-subjects]')) {
-    button.disabled=!shown;
-    button.textContent=button.dataset.subjects==='all' ? (term?'Select Matches':'Select All') : (term?'Clear Matches':'Select None');
-  }
-}
 function availability() {
   const offline=catalog.generating===false;
   $('#generate').hidden=offline;
@@ -165,8 +84,7 @@ async function checkPress(event) {
     if(next.revision!==catalog.revision) {
       const config=current();
       catalog=next;
-      groups.length=0;
-      for(const el of [groupNav,$('#covers'),controls.quantity])el.replaceChildren();
+      for(const el of [$('#covers'),controls.quantity])el.replaceChildren();
       init();
       loadConfig(config);
     }else{
@@ -185,12 +103,10 @@ $('#press').onclick=checkPress;
 document.addEventListener('visibilitychange',checkPress);
 
 function init() {
-  const byCategory=new Map();
-  for(const person of catalog.subjects){
-    if(!byCategory.has(person.category)) byCategory.set(person.category,[]);
-    byCategory.get(person.category).push(person);
+  for (const key of groups) {
+    const count=catalog.subjects.filter(subject=>subject.group===key).length;
+    controls[key].querySelector('span').textContent='('+count+')';
   }
-  for(const [title,people] of byCategory) category(title,people);
   for(const {id,name,src} of catalog.covers) $('#covers').append(radio('cover',id,name,src));
   for(let i=1;i<=25;i++) controls.quantity.add(new Option(i,i));
   availability();
@@ -202,58 +118,40 @@ function init() {
 }
 
 function loadConfig(state) {
-  selected.clear();
-  for(const id of state.encyclopedia) if(catalog.subjects.some(s=>s.id===id)) selected.add(id);
-  for(const key of sections) controls[key].checked=state[key];
+  for(const key of groups) controls[key].setAttribute('aria-pressed',String(state[key]!==false));
   for(const key of personal) controls[key].value=state[key] || '';
   controls.quantity.value=state.quantity;
   const cover=catalog.covers.find(c=>c.id===state.cover) || catalog.covers[0];
   check('input[name=cover][value="'+CSS.escape(cover.id)+'"]',true);
   populateProducts(state);
-  search.value='';
-  lastEntries=[];
-  filter();
   refresh();
 }
 
 function current() {
   const state={revision:catalog.revision, quantity:Number(controls.quantity.value)};
-  for(const key of sections) state[key]=controls[key].checked;
+  for(const key of groups) state[key]=controls[key].getAttribute('aria-pressed')==='true';
   for(const key of personal) state[key]=controls[key].value.trim();
   for(const key of ['cover',...printChoices]) state[key]=controls[key].value;
-  state.encyclopedia=catalog.subjects.filter(s=>selected.has(s.id)).map(s=>s.id);
   return state;
 }
 
 function refresh() {
   const state=current();
   const {pages,toc,product,cost}=plan(state,catalog,stories);
-  controls.encyclopedia.checked=selected.size>0;
-  $('#tally').textContent=selected.size+' / '+catalog.subjects.length;
-  for (const {tally,rows} of groups) {
-    let checked=0;
-    for (const {box,person} of rows) {
-      box.checked=selected.has(person.id);
-      if(box.checked) checked++;
-    }
-    tally.textContent=checked+' / '+rows.length;
-  }
   const cover=catalog.covers.find(c=>c.id===state.cover);
   if ($('#jacket').getAttribute('src')!==cover.src) $('#jacket').src=cover.src;
   $('#jacket-subtitle').textContent=state.subtitle;
   const costText=Number.isFinite(cost) ? money(cost) : '—';
   $('#price').textContent=costText;
   $('#length').textContent=pages;
-  $('#count').textContent=selected.size;
+  $('#count').textContent=selectedSubjects(state,catalog).length;
   $('#format').textContent='6 × 9 in · '+names[state.binding]+' · '+names[state.color]+' color · '+names[state.finish];
   $('#price-note').textContent='For '+state.quantity+(state.quantity===1?' copy':' copies')+', before fees, shipping and tax.';
   $('#condensed').replaceChildren(element('b',pages+' pages'),costText==='—'?'':costText+' est.');
-  $('#bottom-summary').textContent=pages ? 'About '+pages+' pages · '+costText+' estimated printing for '+state.quantity+(state.quantity===1?' copy':' copies')+'. Fees, tax and shipping are extra.' : '';
-  $('#size-note').textContent=!pages ? 'Choose at least one section or biography.' :
-    pages<product.minPages || pages>product.maxPages ?
+  $('#bottom-summary').textContent='About '+pages+' pages · '+costText+' estimated printing for '+state.quantity+(state.quantity===1?' copy':' copies')+'. Fees, tax and shipping are extra.';
+  $('#size-note').textContent=pages<product.minPages || pages>product.maxPages ?
       'A PDF is available. This binding needs '+product.minPages+'–'+product.maxPages+' pages to print.' : '';
-  $('#generate').disabled=generating || !pages;
-  $('#show-contents').disabled=!pages;
+  $('#generate').disabled=generating;
   $('#toc .contents').replaceChildren(...toc.map(item=>{
     const li=element('li');
     li.append(element('span',item.title),element('span',item.page));
@@ -290,31 +188,19 @@ $('#reset').onclick=()=>{
   loadConfig(startingChoices(catalog));
   history.replaceState(null,'','/order');
 };
-form.querySelectorAll('[data-every]').forEach(button=>button.onclick=()=>{
-  const all=button.dataset.every==='all';
-  for(const key of sections)controls[key].checked=all;
-  lastEntries=[];
-  pick(catalog.subjects.map(s=>s.id),all);
-});
-form.querySelectorAll('[data-subjects]').forEach(button=>button.onclick=()=>{
-  pick(groups.flatMap(g=>g.rows).filter(({row})=>!row.hidden).map(({person})=>person.id),button.dataset.subjects==='all');
-});
-search.oninput=filter;
+for(const key of groups) {
+  const button=controls[key];
+  button.onclick=()=>{
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    refresh();
+  };
+}
 form.addEventListener('keydown',event=>{
   if (event.key==='Enter' && event.target.tagName==='INPUT') event.preventDefault();
 });
 form.oninput=event=>{
   const key=event.target.name;
   if(!key) return;
-  if(key==='encyclopedia'){
-    if(!controls.encyclopedia.checked){
-      lastEntries=[...selected];
-      selected.clear();
-    }else{
-      const ids = lastEntries.length?lastEntries:catalog.subjects.map(s=>s.id);
-      for (const id of ids) selected.add(id);
-    }
-  }
   if(printChoices.includes(key)) populateProducts(current());
   refresh();
 };
@@ -328,7 +214,10 @@ function error(error) {
 }
 async function attempt(config,reset=false) {
   // Only the digest and a random retry identifier are retained per tab.
-  const bytes=new TextEncoder().encode(JSON.stringify(config,Object.keys(config).sort()));
+  // Returned receipts also carry the resolved profiles. Hash the input fields
+  // alone so Make another book can clear the original retry identifier.
+  const keys=['revision', ...groups, ...personal, 'cover', ...printChoices, 'quantity'];
+  const bytes=new TextEncoder().encode(JSON.stringify(config,keys.sort()));
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   const key='edition-'+hash;
   if(reset) {

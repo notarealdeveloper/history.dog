@@ -18,34 +18,35 @@ order or collect payment.
 
 ## Choose the contents
 
-Start with [Luna’s selection](../examples/luna.json) for a book about Petie,
-Yogi and Helen Mahan, or [Luna’s complete edition](../examples/luna-complete.json)
-for the same gift with every approved article. [The album](../examples/album.json)
-uses a different cover and omits the encyclopedia. [The encyclopedia](../examples/encyclopedia.json)
-and [Petie alone](../examples/petie.json) demonstrate shorter reading copies.
+Every book includes the frontispiece, Six sittings, all four generations,
+the stories, photographs, diaries, letters, Archie Comics and The Encyclopedia.
+The core family profiles always appear together in The Encyclopedia.
+Only identified subjects with approved names get an article in print.
 
 Each configuration is one UTF-8 JSON object. All fields are optional.
-An [empty object](../examples/complete.json) includes the whole approved archive.
-For a book of just the articles on Petie and Yogi, save this as `build/pair.json`
-after the first build and run `make preview-book CONFIG=build/pair.json`.
+An [empty object](../examples/complete.json) includes all three optional groups.
+[Luna’s selection](../examples/luna.json) adds humans to the core articles.
+[Her complete edition](../examples/luna-complete.json) includes all groups.
+[The album](../examples/album.json) adds other animals and uses the garden
+cover. [The dogs of the family](../examples/encyclopedia.json) includes
+every named, approved dog.
+
+To keep just the core encyclopedia articles, use
+[`examples/petie.json`](../examples/petie.json) or set all three groups to false.
 
 ```json
 {
-  "narrative": false,
-  "photographs": false,
-  "diaries": false,
-  "comics": false,
-  "encyclopedia": ["petie", "yogi"]
+  "humans": false,
+  "otherAnimals": false,
+  "otherDogs": false
 }
 ```
 
 | Field | Accepted values | Default |
 | --- | --- | --- |
-| `narrative` | Boolean. Stories on the facing pages | `true` |
-| `photographs` | Boolean. Frontispiece, six sittings, photographs and their captions | `true` |
-| `diaries` | Boolean. Diaries and complete letters, with introductory portraits when photographs are enabled | `true` |
-| `comics` | Boolean. Archie’s introduction and strips | `true` |
-| `encyclopedia` | List of approved subject IDs. Use `[]` to omit the section | All approved articles |
+| `humans` | Include articles about people | `true` |
+| `otherAnimals` | Include articles about animals other than dogs | `true` |
+| `otherDogs` | Include articles about dogs outside the core family | `true` |
 | `recipient` | Plain text up to 80 characters, such as “For Luna,” | Empty |
 | `dedication` | Plain text up to 480 characters, with `\n` for line breaks | Empty |
 | `inscription` | Plain text up to 200 characters | Empty |
@@ -57,8 +58,9 @@ after the first build and run `make preview-book CONFIG=build/pair.json`.
 | `quantity` | Integer from 1 to 25. Each PDF represents a single copy | `1` |
 | `revision` | Optional exact snapshot ID from `build/approved.json` | Current snapshot |
 
-Keep at least one section or article. Articles appear once in archive order,
-regardless of list order. Images within an article or a comic stay with it.
+Articles appear once in archive order. Older section switches and individual
+article lists are ignored when creating a new book. Images within an article
+or a comic stay with it.
 The dedication leaf appears when any of the recipient, dedication or
 inscription fields has text. Line breaks count against the limits. The
 compositor fits the text to its frame and rejects excessive lines. Personal
@@ -94,7 +96,7 @@ The press files use a single flattened RGB image at 360 ppi per page.
 Each interior page includes 0.125 inches of bleed on every edge. The
 reading copy keeps the original type and lighter images. The selected
 80 lb white coated stock supports 24–800 pages for casewrap and
-32–800 for paperback. Short selections stay short. Where a final verso
+32–800 for paperback. Where a final verso
 is needed, the archive mark and edition date close the volume.
 
 See the [Lulu Book Creation Guide](https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf)
@@ -116,18 +118,19 @@ and revision ID shown in the diff. This prepares the reviewed version in
 Reader-created animal albums must have a photograph already present in
 Unidentified Animals. The first identified photograph becomes the portrait.
 Additional photographs retain their archive captions. Entries with missing
-artwork or unknown sources stay out of print. New albums start in Other
-Animals. Set their slug under `categories` in
-[publication.json](publication.json) to choose Horses, Pigs or another
-category. Use `"print": false` on an article or list its ID under `exclude`
-to withhold it. The next build includes approved subjects automatically.
+artwork or unknown sources stay out of print. The subject’s kind, species
+and breed determine its group. Sitters known only by a number stay
+web-only. [publication.json](publication.json) records approved names for
+print under `printNames`. Names in `captionNames` identify people or animals
+in photographs without adding an article. Use `"print": false` on an
+article or list its ID under `exclude` to withhold it.
 
 Run `make book-pdf` after changing the source or the artwork. Its TeX
 labels define the chapter boundaries. The same Chromium captures used by
 the original book provide the approved articles. The compositor replaces
 the onward link with navigation for the selected entries, rebuilds the
-index, running titles and folios, and sends references to omitted articles
-to the public archive. Inspect `build/approved.json` to find subject IDs,
+index, running titles and folios, and keeps navigation within the selected
+edition. Inspect `build/approved.json` to find subject IDs,
 available covers and the current snapshot.
 
 To compose many selections from one unchanged press master, use the
@@ -141,7 +144,7 @@ build/pdf-env/bin/python3 -B tests/custom.py
 build/pdf-env/bin/python3 -B tests/custom.py --render
 ```
 
-The short tests check every combination of content switches, page order,
+The short tests check every combination of encyclopedia groups, page order,
 eligibility, personalization and product geometry. The render run also
 checks generated PDFs, including mixed-species albums. Neither test
 uses Lulu or Stripe credentials.

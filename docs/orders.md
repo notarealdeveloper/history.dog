@@ -1,9 +1,12 @@
 # Run the family press
 
-Use [the ordering page](https://history.dog/order) to choose subjects, see
-the estimated length and compare bindings. Search affects the subjects in
-view. Each biography opens separately. A share link makes an editable copy
-without anyone's inscription, destination or private order link.
+Use [the ordering page](https://history.dog/order) to choose a cover, add
+a dedication, see the estimated length and compare bindings. Every book
+includes the complete family papers and the Encyclopedia. All three
+optional groups start selected. Tap a highlighted group to leave out
+profiles of humans, other animals or dogs outside the dynasty. A share
+link copies the group and printing choices without anyone’s inscription,
+destination or private order link.
 
 [Generate a custom PDF](../book/CUSTOM.md) locally with an ordinary JSON file.
 After configuring [Cloudflare](cloud.md), the website builds with the same
@@ -25,11 +28,17 @@ make test-orders
 Use the revision ID from the review. No change goes live until publication.
 Keep artwork paths, citations and the shared notice for human subjects in
 the manuscript. Add a new approved article in `book/family.json` using an
-existing entry as a model. Use `kind` values `human`, `dog`, `horse`, `pig`,
-`russell` (default) or another species. Overrides and withheld IDs live in
-`book/publication.json`. Marking a subject `"print": false` also withholds it
-from customized volumes. The original archive PDF remains an independent
-release of all its authored material.
+existing entry as a model. Give a new Jack Russell the kind `russell`.
+For other animals set `kind` to `animal` and record the species in
+`facts.Species`. For a person use `human`.
+
+The complete PDF and the custom press share the selection rules in
+`book/subjects.py`. Blank and numbered sitters and the upload desk stay
+on the web. In `book/publication.json`, `printNames` records confirmed
+identifications for the press independently of the editable web copy.
+`captionNames` preserves names on photographs without adding profiles.
+Use `exclude` or `"print": false` to withhold an article. Run `make edition`
+to refresh the downloadable book whenever printed content changes.
 
 For an additional cover, put the print in `include/`, put its thumbnail in
 `site/plates/`, and add its name and both paths to `book/covers.json`.

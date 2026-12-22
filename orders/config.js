@@ -1,5 +1,6 @@
 import snapshot from '../build/approved.json' with {type:'json'};
 import {products} from './commerce.js';
+import {groups,selectedSubjects} from '../site/order-plan.js';
 
 export {snapshot};
 export const day = 86400000;
@@ -13,15 +14,12 @@ export function configuration(raw) {
   requireThat(raw && typeof raw === 'object' && !Array.isArray(raw),400,'Choose a book configuration.');
   requireThat(!raw.revision || raw.revision === snapshot.revision,409,'The archive has a new edition. Please refresh the page.');
   const config = {revision:snapshot.revision};
-  for (const key of ['narrative','photographs','diaries','comics']) {
+  for (const key of groups) {
     config[key] = Object.hasOwn(raw,key) ? raw[key] : true;
     requireThat(typeof config[key] === 'boolean',400,'Check your selection.');
   }
-  const approved = snapshot.subjects.map(s=>s.id);
-  const chosen = raw.encyclopedia === undefined ? approved : raw.encyclopedia;
-  requireThat(Array.isArray(chosen) && chosen.every(s=>approved.includes(s)),400,'Choose approved articles only.');
-  config.encyclopedia = approved.filter(s=>chosen.includes(s));
-  requireThat(config.encyclopedia.length || Object.values(config).includes(true),400,'Choose at least one section or article.');
+  // A frozen list travels with the receipt. Only the server can choose its IDs.
+  config.encyclopedia = selectedSubjects(config,snapshot).map(s=>s.id);
   for (const [name,max] of Object.entries({recipient:80,dedication:480,inscription:200,subtitle:100})) {
     const value = raw[name] ?? '';
     requireThat(typeof value === 'string' && !/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f\p{Cs}]/u.test(value)

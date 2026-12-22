@@ -3,9 +3,9 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {withTab} from './browser.mjs';
 
-const seed = JSON.parse(readFileSync('build/wiki-seed.json', 'utf8'));
-// The upload tool has a wiki record but no page or destination in the book.
-const family = Object.fromEntries(Object.entries(seed).filter(([,entry]) => entry.kind !== 'unidentified'));
+// Capture only the reviewed print roster, in the same order as the press.
+const {subjects} = JSON.parse(readFileSync('build/approved.json', 'utf8'));
+const family = new Set(subjects.map(subject => subject.id));
 const width = 760;
 const scale = 2;
 const output = 'build/wiki';
@@ -81,7 +81,8 @@ function printLinks(page) {
     if (story && story !== 'find') target = 'paper:'+story;
     else if (citation) target = 'paper:'+page.references[Number(citation)-1];
     else if (dog === 'index') target = 'paper:encyclopedia';
-    else if (dog && Object.hasOwn(family,dog)) target = 'dog:'+dog;
+    else if (dog && family.has(dog)) target = 'dog:'+dog;
+    else if (dog) throw Error('Missing print article: '+dog);
     if (!target || !width || !height) continue;
     const rectangle = [x/page.width,y/page.height,width/page.width,height/page.height];
     result.push('\\ArticleLink'+rectangle.map(n => '{'+n.toFixed(6)+'}').join('')+'{'+target+'}');
@@ -125,13 +126,15 @@ async function capture(tab, receive) {
     console.log(id+' · '+width+' × '+Math.ceil(height));
   }
   await tab('Emulation.setDeviceMetricsOverride',{width,height:640,deviceScaleFactor:scale,mobile:false});
-  for (const [slug,dog] of Object.entries(family)) {
-    await openPage('site/wiki/'+slug+'.html');
+  for (const {id:slug,name} of subjects) {
+    await openPage(join(output,slug+'.html'));
     const {result,exceptionDetails} = await tab('Runtime.evaluate',{
       expression:'('+measure.toString()+')()',awaitPromise:true,returnByValue:true});
     if (exceptionDetails) throw Error(slug+': '+exceptionDetails.exception.description);
     const page = result.value;
-    if (page.title !== dog.name || page.width !== width) throw Error('Check title and width for '+slug);
+    if (page.title !== name || page.width !== width) throw Error('Check title and width for '+slug);
+    if (/\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[/i.test(page.text))
+      throw Error('Review unidentified print reference in '+slug);
     const {data} = await tab('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
       clip:{x:0,y:0,width,height:page.height,scale:1}});
     const file = join(output,slug);

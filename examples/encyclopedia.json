@@ -1,7 +1,6 @@
 {
-  "narrative": false,
-  "photographs": false,
-  "diaries": false,
-  "comics": false,
-  "subtitle": "The Encyclopedia"
+  "humans": false,
+  "otherAnimals": false,
+  "otherDogs": true,
+  "subtitle": "The dogs of the family"
 }

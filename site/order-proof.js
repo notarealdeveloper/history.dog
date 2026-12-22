@@ -1,4 +1,4 @@
-import {money,format,personal,sections} from './order-plan.js';
+import {money,format,personal} from './order-plan.js';
 
 const $ = selector=>document.querySelector(selector);
 const shipping=$('#shipping');
@@ -48,7 +48,10 @@ function receipt(order,catalog) {
     if(!value) return;
     details.append(text('strong',label),text('p',value));
   }
-  const parts=sections.filter(k=>config[k]).map(k=>$('#sections input[name="'+k+'"]+span').textContent);
+  // Older receipts can omit individual sections of the manuscript.
+  const sections={narrative:'The historical narrative',photographs:'Photographs and illustrations',
+    diaries:'Diaries and personal correspondence',comics:'Archie’s comics'};
+  const parts=Object.keys(sections).filter(k=>config[k]!==false).map(k=>sections[k]);
   field('Contents',parts.join(' · '));
   const names=new Map(catalog.subjects.map(({id,name})=>[id,name]));
   field('Encyclopedia',config.encyclopedia.map(id=>names.get(id) || id).join(', '));

@@ -1,5 +1,7 @@
 {
-  "encyclopedia": [],
+  "humans": false,
+  "otherAnimals": true,
+  "otherDogs": false,
   "subtitle": "The family papers",
   "cover": "garden",
   "binding": "paperback",

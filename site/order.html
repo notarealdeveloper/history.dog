@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f2e7">
 <title>Order a Book · The Russell Dynasty · history.dog</title>
-<meta name="description" content="Choose stories, portraits and family biographies for your own edition of The Russell Dynasty.">
+<meta name="description" content="Choose a cover photograph, add a dedication and preview your own edition of The Russell Dynasty.">
 <link rel="icon" href="/terrier.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/archive.css">
@@ -19,7 +19,7 @@
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
  <symbol id="chain" viewBox="0 0 24 24"><path d="M10 7 12 5a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8"/></symbol>
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
- <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H3m7-7-7 7 7 7"/></symbol>
  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4.7v14Q8 17 12 20q4-3 10-1.3v-14Q16 3 12 6Zm0 0v14"/></symbol>
 </svg>
@@ -40,7 +40,7 @@
   <div class="lead">
    <div class="eyebrow">The Russell Dynasty</div>
    <h1 id="heading" tabindex="-1">Order a Book</h1>
-   <p>Make a family edition of your own. Choose who goes in, put a favorite face on the cover and write a few words for the reader.</p>
+   <p>Make a family edition of your own. Put a favorite face on the cover and write a few words for the reader.</p>
    <p class="notice" role="status" id="availability"></p>
    <a id="original" class="text-link" href="/history-dog.pdf" target="_blank" rel="noopener" hidden>Read the family edition (PDF)</a>
   </div>
@@ -79,30 +79,13 @@
   <form id="book-form" autocomplete="off">
    <div class="section">
     <div class="bar"><h2>Contents</h2><span class="divider"></span><button type="button" class="text-link" id="reset">Reset to Defaults</button></div>
-    <div class="group-actions">
-     <button type="button" data-every="all">Select All</button>
-     <button type="button" data-every="none">Select None</button>
+    <p>Every book includes the family stories, photographs, diaries, letters and Archie’s comics, plus the Encyclopedia with all the Jack Russells. Only named profiles appear in print.</p>
+    <p id="group-hint">Tap a highlighted group to leave its profiles out.</p>
+    <div id="groups" role="group" aria-label="Optional Encyclopedia profiles" aria-describedby="group-hint">
+     <button type="button" name="humans" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Humans <span></span></button>
+     <button type="button" name="otherAnimals" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Other animals <span></span></button>
+     <button type="button" name="otherDogs" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Dogs outside the dynasty <span></span></button>
     </div>
-    <div id="sections">
-     <label><input type="checkbox" name="narrative" checked><span>The historical narrative</span></label>
-     <label><input type="checkbox" name="photographs" checked><span>Photographs and illustrations</span></label>
-     <label><input type="checkbox" name="diaries" checked><span>Diaries and personal correspondence</span></label>
-     <label><input type="checkbox" name="comics" checked><span>Archie’s comics</span></label>
-     <label><input type="checkbox" name="encyclopedia" checked><span>The encyclopedia</span><span id="tally"></span></label>
-    </div>
-   </div>
-   <div class="section" id="subjects">
-    <div class="bar"><h2>Who’s in the book?</h2><span class="divider"></span></div>
-    <p>Choose individual entries for the encyclopedia. Open a name or portrait to read the article in a new tab.</p>
-    <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input type="search" id="name-search" aria-label="Search by name" placeholder="Search by name" maxlength="100"></label>
-    <div class="byline">
-     <span id="matches" role="status"></span>
-     <div class="group-actions">
-      <button type="button" data-subjects="all">Select All</button>
-      <button type="button" data-subjects="none">Select None</button>
-     </div>
-    </div>
-    <div id="groups"></div>
    </div>
    <div class="section">
     <div class="bar"><h2>Cover photograph</h2><span class="divider"></span></div>

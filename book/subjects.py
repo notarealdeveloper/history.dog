@@ -1,0 +1,49 @@
+"""One manuscript order and eligibility policy for every printed edition."""
+import json
+from pathlib import Path
+import re
+
+GROUPS = ("humans", "otherAnimals", "otherDogs")
+POLICY = Path(__file__).with_name("publication.json")
+# Stable article IDs keep the dynasty together even when a breed or title changes.
+CORE = frozenset(("petie", "charles", "mickey", "piper", "whiskers",
+                  "yogi", "buddy", "jack", "archie"))
+PLACEHOLDER = re.compile(
+    r"^(?:(?:the\s+)?(?:unidentified|unnamed|unknown|unassigned|anonymous|nameless)\b"
+    r"|(?:[\w -]+)?#\s*\d+\b|\[\[|\?+$)", re.I)
+
+
+def group(slug, article):
+    kind = article.get("kind", "").casefold()
+    facts = article.get("facts", {})
+    species = facts.get("Species", kind).casefold()
+    breed = facts.get("Breed", "")
+    if slug in CORE or kind == "russell" or re.search(r"\bjack[ -]russell\b", breed, re.I):
+        return "core"
+    if kind == "human" or species == "human":
+        return "humans"
+    if kind == "dog" or species == "dog":
+        return "otherDogs"
+    return "otherAnimals"
+
+
+def eligible(family, policy=None):
+    """Never print a numbered sitter or upload desk, even after web numbering."""
+    if policy is None:
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    names = policy.get("printNames", {})
+    reviewed = {}
+    for slug, article in family.items():
+        if (slug == "unidentified" or article.get("kind") == "unidentified"
+                or slug in policy.get("exclude", ()) or not article.get("print", True)):
+            continue
+        name = names.get(slug, article.get("name", "")).strip()
+        if not name or PLACEHOLDER.match(name) or not any(c.isalpha() for c in name):
+            continue
+        reviewed[slug] = dict(article, name=name)
+    return reviewed
+
+
+def selected_ids(family, config):
+    omitted = {key for key in GROUPS if config.get(key) is False}
+    return [slug for slug, article in eligible(family).items() if group(slug, article) not in omitted]

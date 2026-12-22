@@ -8,7 +8,9 @@ from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
-from encyclopedia import ARCHIVE, WORDMARK, has_album, print_subjects, read_family, source_ids
+from encyclopedia import (ARCHIVE, WORDMARK, has_album, print_subjects, read_family,
+                          read_print_family, source_ids, tex)
+from subjects import CORE, PLACEHOLDER, group
 from web import ROOT, bookends, mounted_portrait, read_stories
 
 
@@ -245,26 +247,47 @@ for index, comic in enumerate(comics, start=1):
         assert image.is_file()
 
 archive = read_family()
-family = print_subjects(archive)
 directory = json.loads((site / "family.js").read_text().split("const family = ", 1)[1].strip().removesuffix(";"))
-assert list(directory) == list(archive), "Use the archive order on the homepage"
-assert list(print_subjects(directory)) == list(family)
+seed = json.loads((ROOT / "build/wiki-seed.json").read_text())
+assert list(directory) == list(seed) == list(archive), "Use the archive order on the homepage and wiki"
+web_ids = [slug for slug, article in archive.items() if article.get("kind") != "unidentified"]
+index = (site / "wiki/index.html").read_text()
+assert re.findall(r'<a class="result" href="([a-z-]+)\.html">', index) == web_ids
 landing = (site / "wiki/unidentified.html").read_text()
 assert 'id="upload-photos"' in landing and '<div class="snapshot-album"></div>' in landing
-assert '<figure' not in landing and 'href="unidentified.html"' in (site / "wiki/index.html").read_text()
-assert "wiki.unidentified.2" not in destinations and "{dog:unidentified}" not in aux
-for slug, record in print_subjects(directory).items():
+assert '<figure' not in landing and 'href="unidentified.html"' in index
+for slug, following in zip(web_ids, web_ids[1:] + web_ids[:1]):
+    record = directory[slug]
     article = (site / f"wiki/{slug}.html").read_text()
+    assert record["name"] == seed[slug]["name"] == archive[slug]["name"]
+    assert f'<h1>{escape(record["name"])}</h1>' in article
+    assert f'href="{following}.html">{escape(archive[following]["name"])} →</a>' in article
     assert record["thumbnail"].replace('src="plates/', 'src="../plates/') in article, slug
+    for paragraph in [archive[slug]["lead"], *archive[slug]["sections"].values()]:
+        assert compact(paragraph) in compact(unescape(re.sub("<[^>]+>", "", article))), slug
+
+family = read_print_family()
+ids = list(family)
+approved = json.loads((ROOT / "build/approved.json").read_text())["subjects"]
+assert [s["id"] for s in approved] == list(print_subjects(directory)) == ids
+assert [s["name"] for s in approved] == [a["name"] for a in family.values()]
+assert CORE <= family.keys() and all(not PLACEHOLDER.match(a["name"]) for a in family.values())
+assert {key for key in destinations if key.startswith("wiki.")} == {f"wiki.{slug}.2" for slug in ids}
+assert re.findall(r"\\newlabel\{dog:([^}]+)\}", aux) == ids
+assert re.findall(r"https://history\.dog/wiki/(\S+)", urls) == ids
+assert (ROOT / "build/encyclopedia.tex").read_text().splitlines()[1:] == [
+    rf"\Article{{{slug}}}{{{tex(article['name'])}}}" for slug, article in family.items()]
+following_ids = dict(zip(ids, ids[1:] + ids[:1]))
 assert "Big Stick diplomacy" in family["petie"]["lead"]
 assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"
 petie_html = (site / "wiki/petie.html").read_text()
 assert 'id="section-personal-life">Personal Life</h2>' in petie_html
-assert f'href="helen.html">{escape(family["helen"]["name"], quote=False)}</a>' in petie_html.split("<article>")[1]
+assert f'href="helen.html">{escape(archive["helen"]["name"], quote=False)}</a>' in petie_html.split("<article>")[1]
 for item in family["petie"]["gallery"]:
     assert f'src="../plates/{item["file"]}"' in petie_html
 assert petie_html.count('<figcaption>Petie. Location unknown.</figcaption>') == 5
-assert family["helen"]["portrait"][0] + ".webp" == family["petie"]["gallery"][-1]["file"]
+assert archive["helen"]["portrait"][0] + ".webp" == family["petie"]["gallery"][-1]["file"]
+assert "Helen Mahan" in family["petie"]["sections"]["Personal Life"]
 assert "speak softly and carry a big stick" in family["petie"]["lead"]
 assert family["buddy"]["lead"].startswith("Captain Buddy Tillotson of Camp Bell commanded Operation Retriever")
 assert "stick outside" not in (site / "wiki/petie.html").read_text()
@@ -324,7 +347,7 @@ encyclopedia = labels["encyclopedia"]
 globe = (site / "globe.svg").read_text()
 embedded = re.search(r'href="data:image/svg\+xml;base64,([^"]+)"', globe)
 assert embedded and b64decode(embedded[1]) == (site / "terrier.svg").read_bytes()
-for slug in ("index", *family):
+for slug in ("index", *archive):
     assert 'src="../globe.svg"' in (site / f"wiki/{slug}.html").read_text()
 assert images[encyclopedia] == struct.unpack(">II", (ROOT / "build/wiki/globe.png").read_bytes()[16:24])
 for filename in ("index.html", "piper.html"):
@@ -350,16 +373,30 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
                            "build/history-dog.pdf"]).split(b"\n", 3)[-1]
     article_tops[slug] = next(row for row, pixel in enumerate(struct.iter_unpack("3s", column))
                               if pixel[0] != column[:3])
-    printed = compact(stem.with_suffix(".txt").read_text())
+    text = stem.with_suffix(".txt").read_text()
+    html = unescape(stem.with_suffix(".html").read_text())
+    assert f'<h1>{dog["name"]}</h1>' in html and dog["name"] in text, slug
+    assert "<script" not in html and "Family index" not in text
+    assert not re.search(r"\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[", html+text, re.I), slug
+    # The next article belongs to the full edition. Only the body survives
+    # in a custom edition, so every link there must work with all other groups off.
+    body, onward = html.split('<nav class="onward">')
+    following = following_ids[slug]
+    assert f'href="{following}.html">{family[following]["name"]} →</a>' in onward, slug
+    for target in re.findall(r'href="([a-z-]+)\.html"', body):
+        if target != "index":
+            assert group(target, family[target]) in ("core", group(slug, dog)), (slug, target)
+    printed = compact(text)
     if slug == "petie":
         assert compact(dates) in printed
     assert compact(byline) in printed, slug
     assert compact(" ".join(WORDMARK)) in printed
-    html = unescape((site / "wiki" / (slug + ".html")).read_text())
     for paragraph in [dog["lead"], *dog["sections"].values()]:
         assert compact(paragraph) in printed, (slug, paragraph)
         assert compact(paragraph) in compact(re.sub("<[^>]+>", "", html)), slug
     links = stem.with_suffix(".tex").read_text()
+    assert set(re.findall(r"\{dog:([^}]+)\}", links)) <= family.keys(), slug
+    assert f"{{dog:{following}}}" in links, slug
     for item in dog.get("gallery", []):
         assert compact(item["caption"]) in printed
     if dog.get("kind") == "human":

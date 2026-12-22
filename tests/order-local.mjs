@@ -14,7 +14,7 @@ await withTab(async(tab,receive)=>{
     if(exceptionDetails)throw Error(exceptionDetails.exception.description);
     return result.value;
   };
-  await visit(origin+'/order?include=petie,yogi,helen');
+  await visit(origin+'/order');
   const expected=await evaluate(async()=>{
     const $=sel=>document.querySelector(sel);
     const start=performance.now();
@@ -22,7 +22,10 @@ await withTab(async(tab,receive)=>{
       if(performance.now()-start>5000)throw Error(document.body.innerText.slice(0,180));
       await new Promise(requestAnimationFrame);
     }
-    if($('#count').innerText!=='3')throw Error('Expected three profiles');
+    const buttons=document.querySelectorAll('#groups button[aria-pressed=true]');
+    if(buttons.length!==3)throw Error('Expected all three groups selected');
+    for(const button of buttons)button.click();
+    if(!$('#toc').textContent.includes('Captain Buddy Tillotson'))throw Error('Core profile missing');
     const field=$('[name=dedication]');
     field.value='For Luna,\nSo that you may know your ancestors.';
     field.dispatchEvent(new Event('input',{bubbles:true}));
@@ -51,7 +54,11 @@ await withTab(async(tab,receive)=>{
   assert.equal(receipt.status,'ready');
   assert.equal(receipt.pages,expected);
   assert.ok(receipt.config.dedication.includes('For Luna'));
-  assert.deepEqual(receipt.config.encyclopedia,['petie','yogi','helen']);
+  const catalog=await (await fetch(origin+'/api/order/catalog')).json();
+  const core=catalog.subjects.filter(s=>s.group==='core').map(s=>s.id);
+  assert.deepEqual(receipt.config.encyclopedia,core);
+  assert.ok(core.includes('buddy') && core.includes('petie'));
+  assert.deepEqual([receipt.config.humans,receipt.config.otherAnimals,receipt.config.otherDogs],[false,false,false]);
   console.log(receipt.pages+' pages. Printable '+receipt.printable+'. '+(receipt.issues||[]).join(' '));
   for(const file of ['reading','interior','cover']){
     const response=await fetch(path+'/'+file+'.pdf',{redirect:'error'});

@@ -11,6 +11,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'orders'))
 import catalog
 
 
+class PrintedSubjects(unittest.TestCase):
+    def test_numbered_sitters_are_web_only(self):
+        placeholders = ('', '  ', 'Unidentified Human #7', 'UNNAMED HORSES', 'Human #1',
+                        'Unknown', 'Unidentified Animals', 'The Unnamed', '[[Name]]', '?')
+        family = {str(i): dict(name=name) for i, name in enumerate(placeholders)}
+        family.update(hidden=dict(name='Hidden', print=False), withheld=dict(name='Withheld'),
+                      desk=dict(name='Uploads', kind='unidentified'), named=dict(name='Della'))
+        self.assertEqual(list(catalog.eligible(family, {'exclude':['withheld']})), ['named'])
+
+    def test_approved_names_do_not_change_the_public_article(self):
+        family = dict(person=dict(name='Unidentified Human #3', kind='human'))
+        policy = dict(printNames={'person':'Marty'})
+        self.assertEqual(catalog.eligible(family, policy)['person']['name'], 'Marty')
+        self.assertEqual(family['person']['name'], 'Unidentified Human #3')
+
+    def test_named_entries_use_species_and_breed(self):
+        for kind, facts, group in (
+                ('human', {}, 'humans'), ('animal', {'Species':'Horse'}, 'otherAnimals'),
+                ('animal', {'Species':'Dog'}, 'otherDogs'), ('dog', {}, 'otherDogs'),
+                ('dog', {'Breed':'Jack Russell Terrier'}, 'core'), ('russell', {}, 'core')):
+            with self.subTest(kind=kind, facts=facts):
+                self.assertEqual(catalog.group('new', dict(kind=kind, facts=facts)), group)
+
+
 class Approval(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -28,7 +52,7 @@ class Approval(unittest.TestCase):
         self.family = {'unidentified':dict(portrait=['mare', 0, 0, 1], role='The mare.',
                          gallery=[dict(file='foal.webp', caption='The foal.')])}
         catalog.dump(catalog.family_path, self.family)
-        catalog.dump(catalog.publication, dict(categories={}, exclude=[], approvals={}))
+        catalog.dump(catalog.publication, dict(exclude=[], approvals={}))
         self.slug = 'entry-fawn'
         self.article = dict(name='Fawn', kind='animal', role='Fawn', lead='A small horse.',
                             facts={}, sections={}, references={'lead':[]},
@@ -60,7 +84,7 @@ class Approval(unittest.TestCase):
         self.assertNotIn('print', added)
         policy = catalog.read(catalog.publication)
         self.assertEqual(policy['approvals'], {self.slug:7})
-        self.assertEqual(policy['categories'][self.slug], 'Other Animals')
+        self.assertEqual(catalog.group(self.slug, added), 'otherAnimals')
         catalog.review('approve', self.slug, '12')
         self.assertEqual(catalog.read(catalog.family_path)[self.slug]['lead'], 'The latest text.')
 

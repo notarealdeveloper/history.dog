@@ -265,7 +265,7 @@ def article_page(page, box, build, item, family, targets):
     image = pdf.Pixmap(str(stem.with_suffix(".png")))
     if not .5 < end <= 1:
         raise ValueError("Check the article navigation for " + slug)
-    # Only the live web navigation is replaced. The article, its pictures and
+    # Only the complete book's navigation is replaced. The article, its pictures and
     # every reference are taken from the same approved screenshot as the book.
     height = round(image.height * end)
     body = pdf.Pixmap(pdf.csRGB, pdf.IRect(0,0,image.width,height), False)
@@ -280,12 +280,8 @@ def article_page(page, box, build, item, family, targets):
             continue
         x0, y0 = left+float(x)*image.width*scale, top+float(y)*image.height*scale
         rect = pdf.Rect(x0,y0,x0+float(width)*image.width*scale,y0+float(h)*image.height*scale)
-        if dest in targets:
-            link(page, rect, targets[dest])
-        else:
-            kind, key = dest.split(":")
-            article = "wiki/"+key if kind=="dog" else "#story/"+key
-            link(page, rect, "https://history.dog/"+article)
+        # Every citation and in-article link must resolve inside this edition.
+        link(page, rect, targets[dest])
     next_id = item["next"]
     x = (box.x0+box.x1)/2
     rule(page, x, HEIGHT-63, box.width/2, BRASS)
@@ -312,10 +308,6 @@ def front(page, box, cfg, kind, date):
         rule(page, x, 165+offset, 39)
         paragraph(page, pdf.Rect(box.x0,176+offset,box.x1,406+offset), cfg["dedication"], ITALIC, 20, INK)
         paragraph(page, pdf.Rect(box.x0,418+offset,box.x1,534+offset), cfg["inscription"], REGULAR, 14, RUST)
-    elif kind == "quote":
-        words, name = bookends()["quote"]
-        paragraph(page, pdf.Rect(box.x0,210+offset,box.x1,326+offset), words, ITALIC, 23, PINE)
-        text(page, x, 328+offset, name, 16, REGULAR, RUST)
     else:
         size = 106 if kind == "seal" else 55
         mark = pdf.open(str(ROOT/"site/terrier.svg"))

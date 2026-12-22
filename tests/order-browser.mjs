@@ -7,6 +7,7 @@ import {extname,resolve,sep} from 'node:path';
 import {once} from 'node:events';
 import {withTab} from '../book/browser.mjs';
 import {configuration,publicCatalog} from '../orders/config.js';
+import {sharedURL,startingChoices} from '../site/order-plan.js';
 
 const site=resolve('site');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp',
@@ -47,7 +48,7 @@ const server=createServer(async (req,res)=>{
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;
-const checkPage=async (run,total)=>{
+const checkPage=async (run,subjects)=>{
   const $=sel=>document.querySelector(sel);
   const check=(ok,reason)=>{if(!ok)throw Error(reason);};
   const wait=async sel=>{
@@ -70,7 +71,7 @@ const checkPage=async (run,total)=>{
     check(!$('[data-personal]'),'Personal text became HTML');
   };
   const click=sel=>$(sel).click();
-  await run({$,click,check,wait,fill,fits,total});
+  await run({$,click,check,wait,fill,fits,subjects});
   fits();
 };
 
@@ -79,44 +80,65 @@ try {
     const visit=async suffix=>Promise.all([receive('Page.loadEventFired'),tab('Page.navigate',{url:origin+'/order'+suffix})]);
     const run=async test=>{
       const {exceptionDetails}=await tab('Runtime.evaluate',{
-        expression:'('+checkPage+')('+test+','+catalog.subjects.length+')',awaitPromise:true});
+        expression:'('+checkPage+')('+test+','+JSON.stringify(catalog.subjects)+')',awaitPromise:true});
       if(exceptionDetails)throw Error(exceptionDetails.exception.description);
     };
+    // Read the actual selected colors, without an intermediate transition.
+    await tab('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     for(const width of [1366,390,320]){
       posts=[];
       Object.assign(catalog,{ordering:false,mode:'proof',generating:true});
       await tab('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
-      await visit('?include=petie,yogi,helen');
-      await run(async ({$,click,check,wait,fill,fits,total})=>{
+      const shared=new URL(sharedURL({...startingChoices(catalog),humans:false,otherDogs:false},origin));
+      await visit(shared.search);
+      await run(async ({$,click,check,wait,fill,fits,subjects})=>{
         await wait('#customize');
         await document.fonts.ready;
         check($('#availability').textContent.includes('paused'),'Proof-only notice missing');
-        check($('#count').textContent==='3','Shared selection did not load');
+        const buttons=[...document.querySelectorAll('#groups button')];
+        const included=()=>buttons.filter(button=>button.getAttribute('aria-pressed')==='true').map(b=>b.name);
+        const profiles=()=>subjects.filter(s=>s.group==='core' || included().includes(s.group));
+        const checkProfiles=()=>{
+          check(Number($('#count').textContent)===profiles().length,'Wrong number of profiles');
+          const entries=[...document.querySelectorAll('#toc li span:first-child')].map(s=>s.textContent);
+          check(entries.includes('Six sittings') && entries.includes('The Encyclopedia'),'Missing core contents');
+          const names=entries.slice(entries.indexOf('The Encyclopedia')+1);
+          check(names.join()===profiles().map(s=>s.name).join(),'Profile list differs from selection');
+          check(!names.some(name=>/^(Unidentified|Unnamed|Unknown)\b/i.test(name)),'Placeholder in book');
+        };
+        check(included().join()==='otherAnimals','Shared selection did not load');
+        checkProfiles();
         click('#reset');
-        check(Number($('#count').textContent)===total,'Reset did not restore all subjects');
-        const full=Number($('#length').textContent);
+        check(included().join()==='humans,otherAnimals,otherDogs' && buttons.length===3,'Missing default groups');
+        check(!$('#book-form input[type=checkbox], #name-search'),'Individual content controls still offered');
+        checkProfiles();
         check($('#generate').getBoundingClientRect().bottom<=innerHeight,'Generate button off screen');
-        click('[data-every=none]');
-        check($('#generate').disabled,'Cannot submit an empty edition');
-        click('[data-every=all]');
-        click('#groups .group-actions button:last-child');
-        check(Number($('#count').textContent)<total,'Group deselection failed');
-        click('#groups .group-actions button:first-child');
-        check(Number($('#count').textContent)===total,'Group reselection failed');
-        fill('#name-search','yógi');
-        check(document.querySelectorAll('.subject:not([hidden])').length===1,'Search failed');
-        const link=$('.subject:not([hidden]) a');
-        check(link.target==='_blank' && link.pathname==='/wiki/yogi','Link would replace choices');
-        click('[data-subjects=none]');
-        check(Number($('#count').textContent)===total-1,'Search changed hidden results');
-        click('[data-subjects=all]');
-        fill('#name-search','');
-        click('input[name=encyclopedia]');
-        check(Number($('#length').textContent)<full,'Disabling encyclopedia ignored');
-        click('input[name=encyclopedia]');
+        for(const button of buttons){
+          const selectedColor=getComputedStyle(button).backgroundColor;
+          check(button.type==='button' && button.tabIndex===0 && button.offsetHeight>=44,'Inaccessible group');
+          button.click();
+          check(!included().includes(button.name) && getComputedStyle(button).backgroundColor!==selectedColor,
+            'Group still selected');
+          checkProfiles();
+        }
+        check(!$('#generate').disabled && !included().length,'Core edition unavailable');
+        check($('#toc').textContent.includes('Captain Buddy Tillotson'),'Missing core profile');
+        click('#accessibility-toggle');
+        fits();
+        click('#accessibility-toggle');
+        click('[name=otherAnimals]');
+        check(included().join()==='otherAnimals','Could not reselect a group');
+        checkProfiles();
+        const full=Number($('#length').textContent);
+        click('[name=color][value=standard]');
+        click('[name=finish][value=glossy]');
+        click('[name=binding][value=paperback]');
+        fill('[name=quantity]','2');
         click('#covers label:last-child input');
         check($('#jacket').src===$('#covers label:last-child img').src,'Cover did not update');
         const privateText='<em data-personal>For Luna</em>';
+        fill('[name=recipient]','Luna');
+        fill('[name=inscription]','For Luna');
         fill('input[name=subtitle]',privateText);
         fill('[name=dedication]',privateText);
         check($('#jacket-subtitle').textContent===privateText,'Subtitle altered');
@@ -127,7 +149,9 @@ try {
         click('#toc [data-close]');
         click('#share');
         const url=new URL($('#link').value);
-        check(url.searchParams.get('include').split(',').length===total && !url.href.includes('Luna'),'Unsafe link');
+        check(!url.searchParams.has('include') && !url.searchParams.has('sections') && !url.href.includes('Luna'),'Unsafe link');
+        check(url.searchParams.get('omit')==='humans,otherDogs','Shared groups missing');
+        check(url.searchParams.get('cover')===$('#covers input:checked').value,'Shared cover missing');
         fits();
         click('#share-link [data-close]');
         click('#generate');
@@ -149,6 +173,8 @@ try {
         check($('#page').src.endsWith('/page/5'),'Contents navigation failed');
         click('#specifics summary');
         check($('#configuration').textContent.includes(privateText),'Receipt lost dedication');
+        check($('#configuration').textContent.includes('Archie’s comics') &&
+          $('#configuration').textContent.includes('Captain Buddy Tillotson'),'Receipt lost core content');
         click('#help summary');
         fill('[name=message]','Private question');
         click('#support button');
@@ -157,9 +183,15 @@ try {
         fits();
         click('#change');
         check($('[name=dedication]').value===privateText && !location.hash,'Back lost choices');
+        check(included().join()==='otherAnimals','Back lost group choices');
       });
       assert.deepEqual(posts.map(p=>p.route),['/api/order/preview',path+'/support']);
-      assert.match(posts[0].input.requestId,/^[a-f0-9-]{36}$/);
+      const {input}=posts[0];
+      assert.match(input.requestId,/^[a-f0-9-]{36}$/);
+      assert.deepEqual([input.humans,input.otherAnimals,input.otherDogs],[false,true,false]);
+      assert.deepEqual([input.binding,input.color,input.finish,input.quantity],['paperback','standard','glossy',2]);
+      assert.deepEqual([input.recipient,input.inscription,input.cover],['Luna','For Luna',catalog.covers.at(-1).id]);
+      for(const key of ['narrative','photographs','diaries','comics','encyclopedia']) assert.ok(!(key in input));
       Object.assign(catalog,{ordering:true,mode:'sandbox'});
       await visit('?test=checkout#order='+token);
       await run(async ({$,click,check,wait,fill,fits})=>{
@@ -195,13 +227,18 @@ try {
     await run(async ({$,check,wait,fill})=>{
       await wait('#press');
       check($('#generate').hidden,'Preview offered while the press is offline');
+      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===3,'Missing default selection');
       fill('input[name=subtitle]','Save these choices');
+      $('[name=humans]').focus();
     });
+    for(const type of ['keyDown','keyUp'])
+      await tab('Input.dispatchKeyEvent',{type,key:' ',code:'Space',windowsVirtualKeyCode:32});
     catalog.generating=true;
     await run(async ({$,click,wait,check})=>{
       click('#press');
       await wait('#generate');
       check($('input[name=subtitle]').value==='Save these choices','Lost changes while the press was offline');
+      check($('[name=humans]').getAttribute('aria-pressed')==='false','Lost keyboard change');
     });
     order.status='checkout';
     await visit('?test=resume#order='+token);
@@ -229,6 +266,29 @@ try {
       check($('#receipt a').href==='https://example.test/track','Tracking link');
       check($('#shipping').hidden && $('#resume').hidden,'Paid orders cannot check out again');
       check($('#page').src.endsWith('/page/cover'),'Cover not shown');
+    });
+    // Returning to the same choices after purchase must start a fresh order.
+    await run(async ({click,wait})=>{
+      click('#change');
+      await wait('#customize');
+      click('#generate');
+      await wait('#working');
+    });
+    assert.equal(posts.at(-1).route,'/api/order/preview');
+    assert.notEqual(posts.at(-1).input.requestId,posts[0].input.requestId);
+    // An earlier edition still describes exactly what that reader ordered.
+    order.config={cover:'original',quantity:1,binding:'hardcover',finish:'matte',color:'premium',
+      narrative:false,photographs:false,diaries:true,comics:false,encyclopedia:['yogi']};
+    await visit('?test=legacy#order='+token);
+    await run(async ({$,click,wait,check})=>{
+      await wait('#receipt a');
+      click('#specifics summary');
+      const text=$('#configuration').innerText;
+      check(text.includes('Diaries') && !text.includes('Archie’s comics'),'Old sections changed');
+      check(text.includes('Yogi Clegg Wilkes') && !text.includes('Buddy'),'Old profiles changed');
+      click('#change');
+      await wait('#customize');
+      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===3,'New edition lacks defaults');
     });
   });
 }finally{server.close();}

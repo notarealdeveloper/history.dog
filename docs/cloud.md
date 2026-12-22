@@ -20,7 +20,7 @@ npx --yes wrangler@4.176.0 dev --local --config wrangler.cloud.jsonc --ip 127.0.
 ```
 
 From another terminal run `node tests/order-local.mjs 8916` for a Chrome
-check of a personalized edition with Petie, Yogi and Helen.
+check of a personalized edition with all three optional groups off.
 Open [the local configurator](http://127.0.0.1:8916/order), add a sample
 dedication and generate the book. Verify the reading PDF, interior, cover,
 page viewer and return link. Use synthetic data. Local URLs and request

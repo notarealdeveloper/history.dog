@@ -8,16 +8,12 @@ from copy import deepcopy
 from html import escape
 from shutil import copyfile
 
+from subjects import POLICY, eligible as print_subjects, group
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 
 def has_album(subject):
     return subject.get("kind") in ("human", "animal", "unidentified")
-
-
-def print_subjects(family):
-    """The photo upload desk has wiki metadata but no printed biography."""
-    return {slug: subject for slug, subject in family.items() if subject.get("kind") != "unidentified"}
 
 
 def identify(family):
@@ -44,9 +40,10 @@ def identify(family):
             raise ValueError(f"Missing name or species for {slug}")
 
 
-def resolve_family(templates):
+def resolve_family(templates, *, caption_names=None):
     """Use the same approved names in prose, photo captions and descriptions."""
-    names = {s["reference"].casefold(): s["name"] for s in templates.values() if "reference" in s}
+    names = dict(caption_names or {})
+    names.update({s["reference"].casefold(): s["name"] for s in templates.values() if "reference" in s})
     family = deepcopy(templates)
     for slug, subject in family.items():
         def resolve(text):
@@ -79,6 +76,17 @@ def read_family(*, templates=False):
             person.update(lead=notice, facts={}, sections={}, references={"lead": []})
     identify(family)
     return family if templates else resolve_family(family)
+
+
+def read_print_family():
+    """Number the complete archive before choosing pages and resolving their text."""
+    templates = read_family(templates=True)
+    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    # A name on an archive photograph need not have a biography in the book.
+    # In particular the final picture in Petie's gallery identifies Helen.
+    captions = {templates[slug]["reference"].casefold(): name
+                for slug, name in policy.get("captionNames", {}).items()}
+    return resolve_family(print_subjects(templates, policy), caption_names=captions)
 
 
 def tex(text):
@@ -137,10 +145,12 @@ def section_id(title):
     return "section-" + re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
-def page(title, body, family, *, slug=None):
+def page(title, body, family, *, slug=None, printing=False):
     """One standalone page with ordinary links for the archive and local mirrors."""
     wordmark = " ".join(f"<span>{part}</span>" for part in WORDMARK)
-    names = "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>' for key, dog in family.items())
+    names = "" if printing else "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>'
+                                      for key, dog in family.items())
+    index = "The Encyclopedia" if printing else "Family index"
     notice = ""
     identification = ""
     if slug:
@@ -168,6 +178,15 @@ def page(title, body, family, *, slug=None):
         actions = ""
         sections = names
         tab, companion = "Family index", '<a href="../index.html#album">Six sittings</a>'
+    # Share the local fonts, styles and plates, but never load the web roster
+    # or the live wiki in the press browser.
+    base = '<base href="../../site/wiki/">\n' if printing else ""
+    scripts = "" if printing else f'''
+<script src="../family.js" defer></script>
+<script src="../stories.js" defer></script>
+<script src="../wiki-read.js" defer></script>
+<script type="module" src="../wiki-edit.js"></script>
+<script src="../wiki.js" defer></script>{identification}'''
     return f'''<!doctype html>
 <!-- Generated from book/family.json by book/encyclopedia.py -->
 <html lang="en">
@@ -175,15 +194,10 @@ def page(title, body, family, *, slug=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} — {" ".join(WORDMARK)}</title>
-<link rel="icon" href="../terrier.svg" type="image/svg+xml">
+{base}<link rel="icon" href="../terrier.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../archive.css">
 <link rel="stylesheet" href="../wiki.css">
-<link rel="stylesheet" href="../wiki-edit.css">
-<script src="../family.js" defer></script>
-<script src="../stories.js" defer></script>
-<script src="../wiki-read.js" defer></script>
-<script type="module" src="../wiki-edit.js"></script>
-<script src="../wiki.js" defer></script>{identification}
+<link rel="stylesheet" href="../wiki-edit.css">{scripts}
 </head>
 <body id="top">
 <a class="skip" href="#article">Jump to content</a>
@@ -192,7 +206,7 @@ def page(title, body, family, *, slug=None):
     <summary aria-label="Main menu"><span></span></summary>
     <nav aria-label="Main menu">
       <strong>The Russell Dynasty</strong>
-      <a href="index.html">Family index</a>{names}
+      <a href="index.html">{index}</a>{names}
       <hr><a href="../index.html">History.dog</a>
       <a href="../index.html#album">Six sittings</a>
       <a href="../index.html#comics">Archie Comics</a>
@@ -207,7 +221,7 @@ def page(title, body, family, *, slug=None):
     <button type="submit">Search</button>
     <div class="matches" aria-live="polite" hidden></div>
   </form>
-  <nav class="wiki-links"><a href="../index.html">History.dog</a><a href="index.html">Family index</a></nav>
+  <nav class="wiki-links"><a href="../index.html">History.dog</a><a href="index.html">{index}</a></nav>
 </header>
 <div class="wiki-layout">
   <nav class="contents" aria-label="Contents">
@@ -220,7 +234,7 @@ def page(title, body, family, *, slug=None):
       <nav><span>{tab}</span>{companion}</nav>
       <nav><span>Read</span>{actions}
         <details class="tools"><summary>Tools</summary>
-          <nav><a href="index.html">Family index</a><a href="../index.html#find">Search the archive</a>
+          <nav><a href="index.html">{index}</a><a href="../index.html#find">Search the archive</a>
           <a href="../history-dog.pdf">Download book (PDF)</a>
           <button type="button" id="print">Print this page</button></nav>
         </details>
@@ -247,7 +261,7 @@ def page(title, body, family, *, slug=None):
     </fieldset>
   </aside>
 </div>
-<footer class="wiki-footer">The Russell Dynasty · <a href="../index.html">History.dog</a> · <a href="index.html">Family index</a> · <a href="#top">Back to top</a></footer>
+<footer class="wiki-footer">The Russell Dynasty · <a href="../index.html">History.dog</a> · <a href="index.html">{index}</a> · <a href="#top">Back to top</a></footer>
 </body>
 </html>
 '''
@@ -372,6 +386,37 @@ def web_directory(directory):
             '<div class="directory">' + "\n".join(directory) + '</div>')
 
 
+def write_print_articles(stories):
+    """Build one set of approved screenshots shared by all editions."""
+    wiki = ROOT / "build/wiki"
+    wiki.mkdir(exist_ok=True)
+    family = read_print_family()
+    # Remove only our obsolete captures when an article leaves the book.
+    for metadata in wiki.glob("*.print.json"):
+        slug = metadata.name.removesuffix(".print.json")
+        if slug not in family and re.fullmatch("[a-z-]+", slug):
+            for suffix in (".html", ".png", ".tex", ".txt", ".print.json"):
+                (wiki / (slug + suffix)).unlink(missing_ok=True)
+    ids = list(family)
+    articles = [rf"\Encyclopedia{{{ids[0]}}}"]
+    for slug, next_id in zip(ids, ids[1:] + ids[:1]):
+        if not re.fullmatch("[a-z-]+", slug):
+            raise ValueError(f"Check print article ID for {slug}")
+        dog = family[slug]
+        dog["sources"] = source_ids(dog, stories)
+        photo = portrait(dog, stories)
+        # A shared screenshot may only link to entries guaranteed to accompany
+        # this one. The custom compositor replaces the full book's onward bar.
+        groups = {"core", group(slug, dog)}
+        linked = {key: article for key, article in family.items() if group(key, article) in groups}
+        following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
+        body = web_article(dog, photo, stories, following, linked)
+        html = page(dog["name"], body, family, slug=slug, printing=True)
+        write(wiki / (slug + ".html"), html)
+        articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
+    write(ROOT / "build/encyclopedia.tex", "\n".join(articles) + "\n")
+
+
 def main():
     stories = read_stories()
     templates = read_family(templates=True)
@@ -384,8 +429,9 @@ def main():
     globe = (ROOT / "book/globe.svg").read_text()
     terrier = b64encode((ROOT / "site/terrier.svg").read_bytes()).decode("ascii")
     write(ROOT / "site/globe.svg", globe.replace("../site/terrier.svg", "data:image/svg+xml;base64," + terrier))
-    articles, directory = [], []
-    ids = list(print_subjects(family))
+    directory = []
+    # Numbered sitters keep their place in both public directories.
+    ids = [slug for slug, dog in family.items() if dog.get("kind") != "unidentified"]
     following_ids = dict(zip(ids, ids[1:] + ids[:1]))
     for slug, dog in family.items():
         if not re.fullmatch("[a-z-]+", slug):
@@ -402,7 +448,6 @@ def main():
             raw["facts"] = {"Sitting": dog["facts"]["Sitting"], **raw["facts"]}
         following = ""
         if slug in following_ids:
-            articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
             next_id = following_ids[slug]
             following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
             directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
@@ -416,7 +461,6 @@ def main():
              '<nav class="onward"><a href="index.html">Family index</a>'
              '<a href="unidentified.html">Unidentified Animals</a></nav>')
     write(wiki / "entry.html", page("The Encyclopedia", shell, family, slug="entry"))
-    write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
     # The Worker gets the same sitting dates, without presentation HTML.
     seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources", "gallery")}
             for slug, dog in templates.items()}
@@ -426,6 +470,7 @@ def main():
     write(ROOT / "build/wiki-seed.json", json.dumps(seed, ensure_ascii=False))
     data = json.dumps(templates, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
+    write_print_articles(stories)
 
 
 if __name__ == "__main__":

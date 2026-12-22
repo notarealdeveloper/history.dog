@@ -8,6 +8,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 book = ROOT / 'book'
+sys.path.insert(0, str(book))
+from subjects import eligible, group
+
 publication = book / 'publication.json'
 family_path = book / 'family.json'
 read = lambda path: json.loads(path.read_text(encoding='utf8'))
@@ -15,22 +18,10 @@ def dump(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
 
-def approved(family, policy):
-    return {key: subject for key,subject in family.items()
-            if subject.get('kind') != 'unidentified' and key not in policy['exclude'] and subject.get('print', True)}
-
 def catalog():
     family, policy = read(family_path), read(publication)
-    generated = json.loads((ROOT/'site/family.js').read_text().split('const family = ',1)[1].strip().removesuffix(';'))
-    subjects = []
-    for slug, article in approved(family, policy).items():
-        kind = article.get('kind','russell')
-        if kind == 'animal':
-            kind = article['facts'].get('Species','').lower()
-        category = {'human':'Humans','horse':'Horses','pig':'Pigs','dog':'Other Dogs',
-                    'russell':'The Russell Dynasty'}.get(kind, 'Other Animals')
-        subjects.append(dict(id=slug, name=generated[slug]['name'], thumbnail=generated[slug]['thumbnail'],
-            href='/wiki/'+slug, category=policy['categories'].get(slug,category)))
+    subjects = [dict(id=slug, name=article['name'], group=group(slug, article))
+                for slug, article in eligible(family, policy).items()]
     covers = []
     for key, cover in read(book/'covers.json').items():
         source = (ROOT/cover['file']).resolve()
@@ -139,8 +130,7 @@ def review(action, slug=None, revision=None):
                 raise SystemExit('Review this name locally before including it as a typeset heading.')
             family[key] = updated
             policy['approvals'][key] = latest['id']
-            if not current:
-                policy['categories'].setdefault(key, 'Other Animals')
+            policy.get('printNames', {}).pop(key, None)
             policy['exclude'] = [s for s in policy['exclude'] if s != key]
             dump(family_path,family)
             dump(publication,policy)

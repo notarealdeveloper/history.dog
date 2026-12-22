@@ -11,7 +11,7 @@ def structure(doc):
         for p in doc])
 
 
-def compact_images(doc):
+def compact_images(doc, *, quality=82):
     """Compress each image reference once, including shared album crops."""
     # Keep the fonts, masks, annotations and drawings intact. In this
     # book only the 909 dpi album panorama needs a lower resolution.
@@ -23,7 +23,7 @@ def compact_images(doc):
         bitmap = pdf.Pixmap(doc, ref)
         if panorama:
             bitmap.shrink(1)
-        encoded = bitmap.tobytes('jpeg', jpg_quality=82)
+        encoded = bitmap.tobytes('jpeg', jpg_quality=quality)
         if len(encoded) >= len(doc.xref_stream_raw(ref)):
             continue
         doc.update_stream(ref, encoded, compress=False)
@@ -38,7 +38,8 @@ def prepare(source, output):
         raise ValueError('Keep the press original separate.')
     with pdf.open(source) as doc:
         original = structure(doc)
-        compact_images(doc)
+        # Keep the public download compact without resampling article text.
+        compact_images(doc, quality=76)
         doc.save(output, garbage=3, deflate=True)
     with pdf.open(output) as doc:
         if structure(doc) != original:

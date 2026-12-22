@@ -1,5 +1,16 @@
 {
-  "categories": {"buddy": "Other Dogs", "piper": "Other Dogs", "bucky": "Horses", "caroline": "Pigs"},
+  "printNames": {
+    "caroline": "Caroline",
+    "ron": "Ron Mahan",
+    "christopher": "Christopher Myles",
+    "dan": "Dan Myles",
+    "wagon-rider": "Jason Wilkes"
+  },
+  "captionNames": {
+    "helen": "Helen Mahan",
+    "abbey": "Abbey Myles",
+    "bucky": "Bucky"
+  },
   "exclude": [],
   "approvals": {}
 }

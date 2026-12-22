@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"book"))
@@ -22,13 +22,19 @@ from orders.renderer import Press
 RENDER = "--render" in sys.argv
 if RENDER:
     sys.argv.remove("--render")
-ONLY_ARTICLES = dict.fromkeys(custom.PARTS, False)
+CORE = ["petie", "charles", "mickey", "piper", "whiskers", "yogi", "buddy", "jack", "archie"]
+CORE_ONLY = dict(humans=False, otherAnimals=False, otherDogs=False)
+
+
+def combinations():
+    for switches in product((True, False), repeat=len(CORE_ONLY)):
+        yield dict(zip(CORE_ONLY, switches))
 
 
 class Editions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.family = custom.eligible(custom.load(custom.FAMILY))
+        cls.family = custom.read_print_family()
         cls.covers = custom.load(custom.COVERS)
         cls.labels = custom.press_labels((custom.BUILD/"history-dog.aux").read_text())
         with pdf.open(custom.MASTER) as source:
@@ -62,27 +68,50 @@ class Editions(unittest.TestCase):
                 self.assertTrue(all(p["kind"] for p in pages))
 
     def test_every_combination_and_facing_pages(self):
-        for switches in product([True, False], repeat=len(custom.PARTS)):
-            cfg = dict(zip(custom.PARTS, switches))
+        # Exercise every group even if the current archive has no named
+        # additions of one species. Preserve the approved manuscript order.
+        family = {slug:self.family[slug] for slug in CORE}
+        family.update(pony=dict(kind="animal", name="Fawn", facts={"Species":"Horse"}),
+                      blank=dict(kind="human", name="  "),
+                      aunt=dict(kind="human", name="Mary"),
+                      retriever=dict(kind="animal", name="Rex", facts={"Species":"Dog"}),
+                      numbered=dict(kind="animal", name="Unidentified Dog #3", facts={"Species":"Dog"}),
+                      pig=dict(kind="animal", name="Penny", facts={"Species":"Pig"}),
+                      withheld=dict(kind="animal", name="Jasper", print=False))
+        additions = {"pony":"otherAnimals", "aunt":"humans", "retriever":"otherDogs", "pig":"otherAnimals"}
+        for cfg in combinations():
             with self.subTest(**cfg):
-                pages = self.pages(cfg)
+                pages = self.pages(cfg, family)
                 self.assertEqual(len(pages)%2, 0)
+                self.assertEqual(pages[1]["kind"], "frontispiece")
                 self.assertEqual(pages[2]["kind"], "contents")
-                keys = {p.get("key") for p in pages}
-                for key, switch in (("petie", cfg["narrative"] or cfg["photographs"]),
-                                    ("album", cfg["photographs"]), ("comics", cfg["comics"]),
-                                    ("charles", cfg["diaries"]), ("piper", cfg["diaries"])):
-                    self.assertEqual("paper:"+key in keys, switch)
+                self.assertEqual([p["src"] for p in pages if p["kind"] == "paper"],
+                                 list(range(self.labels["paper:album"], self.labels["paper:encyclopedia"])))
+                self.assertEqual([p["key"] for p in pages if p.get("key","").startswith("paper:")],
+                                 [key for key in self.labels if key.startswith("paper:")])
                 for i, page in enumerate(pages, 1):
                     if page.get("letter") and "key" in page:
                         self.assertEqual(i%2, 0)
                         self.assertEqual(pages[i]["slug"], page["slug"])
-                    if page.get("key") == "paper:petie" and cfg["narrative"] and cfg["photographs"]:
+                    if page.get("key") == "paper:petie":
                         self.assertEqual(i%2, 0)
                         self.assertEqual(pages[i]["src"], page["src"]+1)
+                selected = CORE + [slug for slug, group in additions.items() if cfg[group]]
+                self.assertEqual([k for p in pages if p["kind"] == "index" for k in p["ids"]], selected)
                 articles = [p for p in pages if p["kind"] == "article"]
-                self.assertEqual([p["slug"] for p in articles], list(self.family))
-                self.assertEqual([p["next"] for p in articles], list(self.family)[1:] + [None])
+                self.assertEqual([p["slug"] for p in articles], selected)
+                self.assertEqual([p["next"] for p in articles], selected[1:] + [None])
+
+    def test_legacy_content_options_cannot_change_the_book(self):
+        legacy = dict(narrative=False, photographs=False, diaries=False, comics=False,
+                      dedication="For Luna", binding="paperback", cover="garden")
+        for ids in ([], ["petie"], ["unidentified", "helen", "../petie"]):
+            for groups in ({}, CORE_ONLY):
+                with self.subTest(ids=ids, groups=groups):
+                    cfg = custom.validate(dict(legacy, encyclopedia=ids, **groups), self.family, self.covers)
+                    expected = dict(dedication="For Luna", binding="paperback", cover="garden", **groups)
+                    self.assertEqual(cfg, custom.validate(expected, self.family, self.covers))
+                    self.assertEqual(cfg["encyclopedia"], CORE if groups else list(self.family))
 
     def test_contents_follow_the_reader(self):
         pages = self.pages({})
@@ -92,47 +121,47 @@ class Editions(unittest.TestCase):
         self.assertNotIn("Sunday drives", chapters)
         self.assertTrue({"paper:call","paper:sea","paper:rescue"} <= {part.get("key") for part in pages})
 
-    def test_approval_and_new_species(self):
-        family = {**self.family, "pony":{"kind":"horse","name":"Test Horse"},
-                  "pig":{"kind":"pig","name":"Test Pig"}, "hidden":{"print":False},
-                  "pending":{"name":"Held for approval"}}
-        with patch.object(custom, "load", return_value={"exclude":["pending"]}):
-            eligible = custom.eligible(family)
-        for slug in ("hidden","pending"):
-            with self.assertRaises(ValueError):
-                custom.validate({"encyclopedia":[slug]}, eligible, self.covers)
-        chosen = ["pig","pony","petie","helen","petie"]
-        pages = self.pages({**ONLY_ARTICLES,"encyclopedia":chosen}, eligible)
-        articles = [p["slug"] for p in pages if p["kind"] == "article"]
-        self.assertEqual(articles, [k for k in eligible if k in chosen])
+    def test_default_matches_approved_named_articles(self):
+        catalog = custom.load(custom.BUILD/"approved.json")
+        config = custom.validate({}, self.family, self.covers)
+        for key in CORE_ONLY:
+            self.assertIs(config[key], True)
+        expected = [(s["id"], s["name"]) for s in catalog["subjects"]]
+        articles = [(p["slug"], p["title"]) for p in self.pages({}) if p["kind"] == "article"]
+        self.assertEqual(articles, expected)
+        self.assertEqual(articles, [(k, s["name"]) for k,s in self.family.items()])
+        self.assertEqual([p["slug"] for p in self.pages(CORE_ONLY) if p["kind"] == "article"], CORE)
+        for slug, name in articles:
+            self.assertNotEqual(slug, "unidentified")
+            self.assertTrue(name.strip())
+            self.assertNotRegex(name, r"(?i)^\s*(unknown|unnamed|unidentified)\b")
 
     def test_web_estimates(self):
         # The mobile contents group consecutive spreads within one story.
         # Every displayed starting page must land on a printed heading.
         cases = []
-        for switches in product((True, False), repeat=len(custom.PARTS)):
-            for end in (0, 1, 3, len(self.family)):
-                if not end and not any(switches):
-                    continue
-                for text in ("", "For Luna"):
-                    raw = dict(zip(custom.PARTS, switches), dedication=text,
-                               encyclopedia=list(self.family)[:end])
-                    pages = self.pages(raw)
-                    cases.append(dict(config=custom.validate(raw, self.family, self.covers),
-                                      pages=len(pages),
-                                      headings=[i for i,p in enumerate(pages,1) if "title" in p]))
+        for groups in ({}, *combinations()):
+            for text in ("", "For Luna"):
+                raw = dict(groups, dedication=text)
+                pages = self.pages(raw)
+                cases.append(dict(config=raw, pages=len(pages),
+                                  headings=[i for i,p in enumerate(pages,1) if "title" in p],
+                                  articles=[[p["title"],i] for i,p in enumerate(pages,1)
+                                            if p["kind"] == "article"]))
         verify = """
             import {readFileSync} from 'node:fs';
             import assert from 'node:assert/strict';
-            import {publicCatalog} from './orders/config.js';
+            import {configuration, publicCatalog} from './orders/config.js';
             import {plan} from './site/order-plan.js';
             const catalog = publicCatalog({});
             const js = readFileSync('site/stories.js','utf8');
             const stories = JSON.parse(js.split('const stories = ')[1].trim().slice(0,-1));
             for (const sample of JSON.parse(readFileSync(0,'utf8'))) {
-                const estimate = plan(sample.config, catalog, stories);
+                const estimate = plan(configuration(sample.config), catalog, stories);
                 assert.equal(estimate.pages, sample.pages);
                 assert.ok(estimate.toc.every(row=>sample.headings.includes(row.page)));
+                assert.deepEqual(estimate.toc.slice(-sample.articles.length).map(row=>[row.title,row.page]),
+                                 sample.articles);
             }
         """
         subprocess.run(["node", "--input-type=module", "-e", verify], cwd=ROOT,
@@ -140,11 +169,12 @@ class Editions(unittest.TestCase):
 
     def test_long_index_and_limits(self):
         # Grow an in-memory fixture until the printer's maximum is reached.
-        family = {}
-        while 3 + len(family) + (len(family)+custom.PER_INDEX-1)//custom.PER_INDEX < lulu.MAX_PAGES:
+        baseline = next(i for i,p in enumerate(self.pages({})) if p["kind"] == "index")
+        family = {slug:self.family[slug] for slug in CORE}
+        while baseline + len(family) + (len(family)+custom.PER_INDEX-1)//custom.PER_INDEX < lulu.MAX_PAGES-1:
             key = "subject-"+str(len(family))
-            family[key] = {"name":key}
-        pages = self.pages(ONLY_ARTICLES, family)
+            family[key] = {"kind":"human", "name":key}
+        pages = self.pages({}, family)
         self.assertEqual(len(pages), lulu.MAX_PAGES)
         self.assertEqual([key for p in pages if p["kind"] == "index" for key in p["ids"]], list(family))
         for binding, minimum in lulu.MIN_PAGES.items():
@@ -176,8 +206,7 @@ class Editions(unittest.TestCase):
     def test_reject_unsafe_or_ambiguous_input(self):
         for raw in ({"dedication":"x"*481}, {"subtitle":7}, {"title":"Hi"}, {"recipient":"x\0"},
                     {"quantity":False}, {"quantity":26}, {"cover":"../../include/x.png"},
-                    {"encyclopedia":["../petie"]}, {"encyclopedia":"petie"}, {"comics":1},
-                    {**ONLY_ARTICLES, "encyclopedia":[]}):
+                    {"humans":1}, {"otherAnimals":"yes"}, {"otherDogs":None}):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 self.pages(raw)
 
@@ -190,54 +219,13 @@ class Editions(unittest.TestCase):
             self.assertEqual(" ".join(page.get_text().split()), note)
             self.assertFalse(page.get_links())
 
-    def test_mixed_species_proof(self):
-        # Use the same approved category map as the order page. The albums
-        # for Bucky and Caroline both use the underlying wiki kind "animal".
-        catalog = custom.load(custom.BUILD/"approved.json")
-        categories = ("The Russell Dynasty", "Humans", "Pigs", "Horses", "Other Animals")
-        by_category = {}
-        for subject in catalog["subjects"]:
-            by_category.setdefault(subject["category"], subject["id"])
-        selected = [by_category[k] for k in categories if k in by_category]
-        raw = {**ONLY_ARTICLES, "encyclopedia":selected}
-        config = custom.validate(raw, self.family, self.covers)
-        pages = self.pages(raw)
-        articles = [p["slug"] for p in pages if p["kind"] == "article"]
-        self.assertCountEqual(articles, selected)
-        if not RENDER:
-            return
-        with tempfile.TemporaryDirectory() as folder:
-            proof = Path(folder)/"interior.pdf"
-            with pdf.open(custom.MASTER) as source, layout.render(
-                    source, pages, self.family, config, "2026-12-21", custom.BUILD) as doc:
-                for page, item in zip(doc, pages):
-                    if item["kind"] == "article":
-                        self.assertIn("history.dog/wiki/"+item["slug"], page.get_text())
-                        self.assertEqual(len(page.get_image_info()), 1)
-                lulu.flatten(doc, proof, lulu.BLEED)
-                lulu.preflight(proof, len(pages), lulu.WIDTH+2*lulu.BLEED, lulu.HEIGHT+2*lulu.BLEED)
-
     @unittest.skipUnless(RENDER, "pass --render to exercise the full PDF compositor")
     def test_print_files(self):
-        entries = list(self.family)
-        dogs = [s for s in entries if self.family[s].get("kind", "russell") in ("russell","dog")
-                or self.family[s].get("facts",{}).get("Species") == "Dog"]
-        people = [s for s in entries if self.family[s].get("kind") == "human"]
         cases = {p.stem:custom.load(p) for p in (ROOT/"examples").glob("*.json")}
-        cases["dogs"] = {**ONLY_ARTICLES, "encyclopedia":dogs}
-        cases["people"] = {**ONLY_ARTICLES, "encyclopedia":people}
-        cases["histories"] = {**ONLY_ARTICLES, "narrative":True, "encyclopedia":[]}
         for binding, minimum in lulu.MIN_PAGES.items():
-            # Find a minimum-length edition from available combinations.
-            for switches in product((True, False), repeat=len(custom.PARTS)):
-                base = dict(zip(custom.PARTS, switches), binding=binding)
-                candidates = [dict(base, encyclopedia=entries[:end]) for end in range(len(entries)+1)
-                              if end or any(switches)]
-                valid = next((c for c in candidates if len(self.pages(c)) == minimum), None)
-                if valid:
-                    cases["minimum-"+binding] = valid
-                    break
-            self.assertIn("minimum-"+binding, cases)
+            # The shortest book now includes the complete manuscript and nine articles.
+            cases["core-"+binding] = dict(CORE_ONLY, binding=binding)
+            self.assertGreaterEqual(len(self.pages(CORE_ONLY)), minimum)
         for name, raw in cases.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
                 out = Path(folder)
@@ -267,6 +255,7 @@ class Editions(unittest.TestCase):
                             self.assertTrue(all(im["height"] >= 400 for im in portraits))
                         if part["kind"] == "article":
                             self.assertIn("history.dog/wiki/"+part["slug"], p.get_text())
+                            self.assertEqual(len(p.get_image_info()), 1)
                         pixels = p.get_pixmap(matrix=pdf.Matrix(.18,.18),colorspace=pdf.csGRAY)
                         self.assertGreater(max(pixels.samples) - min(pixels.samples), 15)
                     if raw.get("dedication"):
