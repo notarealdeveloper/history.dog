@@ -90,16 +90,15 @@
 .upload-apply{color:var(--link);font-weight:bold;min-height:44px;text-align:left}
 .upload-result a{display:inline-block;max-width:100%;padding:.5rem 0;vertical-align:middle}
 
-.gallery-selection,.gallery-result,.gallery-tools,.gallery-rotate{
+.gallery-selection,.gallery-result,.gallery-tools{
   font:normal .94rem/1.45 Arial,sans-serif
 }
 .gallery-selection{margin:0;clear:both}
 .gallery-selection select{grid-column:1/-1;min-height:44px;font:inherit;color:var(--link);background:var(--surface);border:1px solid var(--soft)}
-.gallery-rotate{min-height:44px;color:var(--link)}
 .gallery-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;clear:both;margin:.75rem 0}
 .gallery-tools span{color:var(--muted);flex:1;min-width:8rem}
 .gallery-result:not(:empty){padding:.65rem .75rem;background:var(--highlight)}
-.photo-names:has(.photo-full,.gallery-rotate){display:flex;justify-content:space-evenly;gap:0 .45rem;flex-wrap:wrap}
+.photo-names:has(.photo-full){display:flex;justify-content:space-evenly;gap:0 .45rem;flex-wrap:wrap}
 .photo-names .photo-full{cursor:zoom-in}
 figure .upload-select{display:block;width:100%;min-height:44px}
 figure .upload-select img{object-fit:contain;max-height:18rem}
@@ -108,31 +107,19 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 }
 @media(max-width:759px){
   .snapshot-album:has(.upload-select){grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-  .snapshot-album:has(.upload-select) .photo-names,.snapshot-album .gallery-rotate{font-size:.84rem}
-  .snapshot-album:has(.upload-select) .identify{margin:.1rem 0}
-  .snapshot-album:has(.upload-select) .identify input{padding:.5rem}
+  .snapshot-album:has(.upload-select) .photo-names{font-size:.84rem}
 }
-@media print{.gallery-tools,.photo-selection,.gallery-result,.gallery-rotate,.upload-select::after{display:none}}
+@media print{.gallery-tools,.photo-selection,.gallery-result,.upload-select::after{display:none}}
 
 /* Photo-relative tags are only shown in the viewer. Leave the prints and
    the full-size image links untouched. */
 .photo-names,.upload-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1rem}
-/* The printed gallery's narrow portrait column also needs room for Tag.
-   Reflow the album using the space left by the reader's sidebars. */
-@media screen and (min-width:641px){
-  #article:has(.personal-gallery .spot-open){container-type:inline-size}
-  .personal-gallery:not([data-linked-only]):has(.spot-open){
-    grid-template-columns:repeat(2,1fr) minmax(8rem,.64fr) repeat(2,1fr)
-  }
-  @container (width < 43rem){
-    .personal-gallery:not([data-linked-only]):has(.spot-open){grid-template-columns:repeat(3,1fr)}
-    .personal-gallery:not([data-linked-only]):has(.spot-open)>figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
-  }
-}
 .personal-gallery figure:has(.spot-open){display:flex;flex-direction:column}
 .personal-gallery .photo-names{margin-top:auto}
+[data-accessible] .photo-names{padding-block:.4rem .15rem}
 #spot-dialog{
-  width:min(66rem,96vw);max-width:100%;max-height:96dvh;
+  container:photo-editor / inline-size;
+  width:min(68rem,96vw);max-width:100%;max-height:96dvh;
   color:var(--text);background:var(--surface);font:1rem/1.4 Arial,sans-serif;
   border:1px solid var(--border);border-radius:4px;overflow-wrap:anywhere
 }
@@ -145,11 +132,28 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 .spot-header,.spot-bottom{flex:none;padding:.45rem 1rem}
 .spot-header{border-bottom:1px solid var(--soft)}
 #spot-title{flex:auto;border:none;margin:0}
+.photo-sheet{min-width:0;margin:1rem 0 1rem 1rem;background:var(--pale);border:1px solid var(--soft);align-self:start}
+#spot-dialog .wiki-turns{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.25em;font-size:.93em}
+#spot-dialog .wiki-turns output{color:var(--muted)}
+#spot-dialog .wiki-turns button::before{font-size:1.25em;vertical-align:middle;margin-right:.25em;content:'↶' / ''}
+#spot-dialog .wiki-turns button:last-of-type::before{content:'↷' / ''}
+.photo-text{display:block;padding:0 .9rem .9rem}
+.photo-text span{display:block;margin-bottom:.35em;font-weight:bold}
+.photo-caption{display:block;font:inherit;width:100%;padding:.5rem .65rem;resize:vertical;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:2px}
+#spot-dialog h3{font:normal 1.3em/1.4 var(--book-serif);border-bottom:1px solid var(--border);margin:0 0 .45rem;padding-bottom:.18rem}
+.photo-links{margin-top:1.25rem}
+.photo-links .identified>div{border:0;border-bottom:1px solid var(--soft);padding-block:.25rem;flex-wrap:wrap;gap:.25em}
+.photo-links .identified :is(strong,a){flex:1 1 45%}
+.photo-links .identified small{color:var(--muted)}
+.photo-links .identified:not(:empty){margin-bottom:.65rem}
+.photo-links select{max-width:100%;font:inherit;min-height:44px;color:var(--text);border:1px solid var(--border);background:var(--surface)}
+#spot-dialog .spot-tools [role=listbox]{max-height:12rem}
+#spot-dialog .spot-tools .identify{margin-inline:0}
 .spot-header button{font-size:1.65rem;min-width:44px}
-.spot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,32%);overflow:auto;overscroll-behavior:contain}
-.spot-stage{background:#181818;display:grid;place-items:center;padding:15px;min-width:0;align-self:stretch}
+.spot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(20rem,36%);overflow:auto;overscroll-behavior:contain}
+.spot-stage{background:var(--pale);display:grid;place-items:center;padding:15px;min-width:0;align-self:stretch}
 .spot-frame{position:relative;max-width:100%;width:fit-content;touch-action:pinch-zoom;user-select:none;-webkit-touch-callout:none}
-.spot-image{display:block;max-height:68dvh;max-width:100%;width:auto;height:auto;cursor:crosshair}
+.spot-image{display:block;max-height:53dvh;max-width:100%;width:auto;height:auto;cursor:crosshair}
 .spot-box{
   position:absolute;pointer-events:none;outline:2px solid white;box-shadow:0 0 0 3px #111b;
   background:#36c3;border-radius:4px;z-index:2
@@ -165,7 +169,7 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 }
 .spot-pin::after{content:"";position:absolute;inset:-5px;border-radius:50%}
 #spot-dialog .spot-pin[aria-pressed=true]{background:#36c;box-shadow:0 0 0 3px #36c8,0 1px 5px #0009;z-index:1}
-.spot-tools{min-width:0;padding:1rem;max-height:calc(68dvh + 30px);overflow:auto}
+.spot-tools{min-width:0;padding:1rem;max-height:calc(96dvh - 9rem);overflow:auto}
 #spot-hint,.spot-bottom [role=status],.spot-already span{font-size:.9rem;color:var(--muted);margin:0}
 .spot-summary:not(:empty){margin:.75rem 0}
 .spot-summary strong,.spot-summary a{min-width:0;flex:1;font-weight:700}
@@ -195,10 +199,40 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 @media(max-width:740px){
   #spot-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
   .spot-header,.spot-bottom{padding:.25rem .75rem}
-  .spot-body{display:block;flex:auto}
-  .spot-tools{padding:.75rem;max-height:none;overflow:visible}
-  .spot-image{max-height:46dvh}
+  .photo-text{padding:0 .55rem .55rem}
+  .spot-stage{padding:12px}
+  #spot-dialog .wiki-turns{column-gap:.85em;font-size:.88em}
   .spot-bottom [role=status]{flex-basis:100%}
   .spot-bottom small{flex:1 1 6rem}
+}
+@container photo-editor (width < 46rem){
+  .spot-body{display:block;flex:auto}
+  .photo-sheet{margin:.75rem .75rem 0}
+  .spot-tools{padding:.75rem;max-height:none;overflow:visible}
+  .spot-image{max-height:37dvh}
+}
+[data-accessible] #spot-dialog{font-size:1.15rem}
+[data-accessible] #spot-dialog :is(.identify,.identify input,.spot-tools button:not(.spot-pin),#spot-hint,.spot-already span,.spot-bottom small,.spot-bottom [role=status]){font-size:1.08rem}
+[data-accessible] #spot-dialog button:not(.spot-pin){min-height:50px;font-weight:bold}
+[data-accessible] #spot-dialog .spot-primary{background:#174887}
+[data-accessible] #spot-dialog .spot-pin{width:38px;height:38px;font-size:1.08rem}
+[data-accessible] #spot-dialog .spot-stage{padding:20px}
+[data-accessible] #spot-dialog .spot-actions select{min-width:min(8.8rem,100%)}
+[data-accessible] #spot-dialog .spot-bottom [role=status]{color:var(--text)}
+@media(max-width:480px){
+  [data-accessible] #spot-dialog .spot-bottom small{flex-basis:100%}
+  [data-accessible] #spot-dialog .spot-bottom{column-gap:.65rem}
+  [data-accessible] #spot-dialog .spot-actions{column-gap:.6rem}
+}
+/* With very large text or a short screen, let the controls scroll with the
+   photograph so the header and footer can't squeeze it out of view. */
+@container photo-editor (width < 18rem){
+  #spot-dialog .spot-body{flex:none;overflow:visible}
+  .spot-header{flex-wrap:nowrap;gap:.25rem}
+  #spot-title{font-size:1.2rem}
+  #spot-dialog .spot-primary{padding-inline:.4rem}
+}
+@media(max-height:26rem){
+  #spot-dialog .spot-body{flex:none;overflow:visible}
 }
 @media print{.spot-open,#spot-dialog[open]{display:none}}

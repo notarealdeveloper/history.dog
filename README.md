@@ -68,6 +68,10 @@ Add a dedication and choose a cover before generating a private proof.
 
 ## Edit the live encyclopedia
 
+Use **Accessibility** beside the wiki search box for large, high-contrast
+edit buttons. The switch applies across the site and stays on when you
+reopen the same browser. Switch it off to return to compact links.
+
 Open a [biography](https://history.dog/wiki/petie), choose **Edit**, change
 the text and press **Save**. Write an optional **Summary** for the family
 index and search results. Leave it empty to show the name alone. On the
@@ -103,37 +107,39 @@ name. You can tap a thumbnail again to deselect it, or use **Clear
 selection** to start over. Both leave existing tags in place.
 
 Tap **×** to remove a name from just one photo. Confirm **Publish** to
-make the entire batch public. Use **Edit names** under a published upload
-to correct a name or add another subject.
+make the entire batch public.
 
-On [Unidentified Animals](https://history.dog/wiki/unidentified), type a name
-under a photograph. Choose **Link** beside an existing article or choose
-**Create** and confirm the new page. Repeat for a second subject. **Unlink**
-removes just that association. The photo stays available for corrections.
+Choose **Edit** under any published gallery photo to change its caption,
+rotation, names and spots together. Human pages keep the image description
+available to screen readers and show the name alone. A shared caption
+appears on copies without a caption of their own.
+
+Under **Names on this photo**, type a name. Choose **Link** for an existing
+page or **Create** for a new one. Repeat for another subject. **Unlink**
+removes the photo from that page and leaves the page intact. Choose
+**Save changes** to publish the whole edit, or **Cancel** to discard it.
 
 To tag a group of published photos, tap their thumbnails on **Unidentified
 Animals**. Enter one name above the gallery, choose a page or create one,
 then confirm the count. Each group of up to 500 photos takes one save.
-On a subject's page, choose **Tag photos** in **Personal Life** to add a
+On a subject's page, choose **Tag** above the gallery to add a
 second name to any selection of uploaded pictures. Existing names stay in place.
 
-Choose **Tag spots** under a photo and tap each person, dog or other
+In the photo editor, tap or drag around each person, dog or other
 animal. Choose the type and leave the name blank for an unidentified
 subject. Each numbered spot belongs to that photo. Three unknown people
 can share one **Unidentified Humans** page without creating three articles.
 To add a name, choose a page already on the photo, search for one or
-create one. **Save spots** publishes the marked positions and links the
+create one. **Save changes** publishes the marked positions and links the
 photo to any pages you chose.
 
-Open **Who’s who** and tap a number to see its name. Choose **Edit spots**
-to identify, move or remove a spot. Removing a spot keeps the photo on
-its pages. Use **Edit names** to unlink a page. With a keyboard, focus the
+Tap a number under **Who’s who** to identify, move or remove a spot.
+Removing a spot keeps the photo on its pages. With a keyboard, focus the
 photo and press Enter to add a spot at the center. Use the arrow keys on
 a selected marker to move it. Hold Shift for larger steps.
 
-To turn a photograph, choose **Edit** on its article or **Rotate** under
-the photograph on **Unidentified Animals**. Turn left or right and choose
-**Save**. Each quarter turn is previewed before saving. A shared photograph
+To turn a photograph, choose **Edit** on its article or under the photo.
+Turn left or right and save. Each quarter turn is previewed before saving. A shared photograph
 changes on all its pages. Restoring a revision also restores the orientation
 of photographs still on that page. Signed prints and group portrait crops
 stay as published in the manuscript.

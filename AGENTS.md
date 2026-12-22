@@ -73,8 +73,11 @@ Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
 Edit the article, generation or family paper in its reading layout. Keep
 the title, pictures, facts and passages in place. Use the shared inline
 editor for Save, Cancel, version checks and unsaved changes. Keep revision
-history separate. Tag and Edit have the same touch target. The photo's Tag
-button takes a tap or a drag around a subject and stores a pin at its center.
+history separate. Keep the small wiki Edit links by default. The Accessibility
+switch in the wiki masthead enlarges edit controls across the archive and
+remembers the preference in this browser. Each editable photograph has one
+Edit link for its text, linked names, rotation and numbered spots. Save
+these together. A tap or drag around a subject stores a pin at its center.
 The gallery's Tag button enables dragging across several photos. Uploads
 and the identification queue allow selection immediately. Keep the normal
 full-size photo links when the gallery selection is closed.
@@ -126,7 +129,7 @@ name for human and animal URLs and keep old links working after each rename.
 Put linked photographs in the subject's Personal Life section exactly once.
 Keep the Unidentified Animals upload page web-only. Preserve its original
 photo IDs for the identification controls. Show only unassigned photos there
-unless a reader follows an Edit names link for one specific photograph.
+unless a reader follows an older link for one specific photograph.
 Keep wiki edits separate from print approval. Test against a disposable local
 wiki with node tests/wiki-browser.mjs PORT before pushing reader changes.
 

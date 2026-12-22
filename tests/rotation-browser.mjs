@@ -97,9 +97,10 @@ await withTab(async (tab, receive) => {
           field.files = queue.files;
           field.dispatchEvent(new Event('change'));
           await wait('.upload-publish:not(:disabled)');
-          button(await wait(figure), 'Rotate');
+          button(await wait(figure), 'Edit');
         }
-        const turns = await wait((named ? '#article.inline-editor' : '#wiki-dialog') + ' .wiki-photo[data-file="' + file + '"] .wiki-turns');
+        const turns = await wait(named ? '#article.inline-editor .wiki-photo[data-file="' + file + '"] .wiki-turns'
+                                      : '#spot-dialog .wiki-turns');
         const output = turns.querySelector('output');
         check(output.value === initial + '°', 'Wrong starting angle');
         button(turns, right ? 'Rotate right' : 'Rotate left');
@@ -107,7 +108,7 @@ await withTab(async (tab, receive) => {
         const dialog = turns.closest('.inline-editor,dialog');
         check(dialog.scrollWidth <= dialog.clientWidth, 'Rotation controls overflow the dialog');
       }, {named, figure, file, initial, right, angle});
-      const save = () => run(async ({wait}) => (await wait('#wiki-dialog [type=submit], .inline-actions [type=submit]')).click());
+      const save = () => run(async ({wait}) => (await wait('#spot-dialog .spot-primary:enabled, .inline-actions [type=submit]')).click());
       if (named) await load(save);
       else {
         await save();

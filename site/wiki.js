@@ -178,59 +178,71 @@ function editPhotoURL(file) {
   return 'unidentified.html?photo=' + encodeURIComponent(file) + '#' + encodeURIComponent(file);
 }
 
-function spotButton(file, alt) {
-  const button = node('button');
+// A page owns its original captions and the description of its main photo.
+// Other copies use the photo's shared text, with the manuscript as fallback.
+function photoText(file, slug) {
+  const article = encyclopedia[slug];
+  if (article && slug !== 'unidentified') {
+    if (linkedPhoto(article) === file) return {slug, from:article.role};
+    if (Object.hasOwn(article.captions || {}, file)) return {slug, from:article.captions[file]};
+  }
+  return {slug:'unidentified', from:photoSpots[file]?.caption || ''};
+}
+
+function sharedCaption(file) {
+  return photoSpots[file]?.caption || wikiCaption(encyclopedia.unidentified, photoIndex.get(file) || '');
+}
+
+function photoEditButton(file) {
+  const button = node('button', 'Edit');
   button.type = 'button';
   button.className = 'spot-open';
   button.dataset.spots = file;
-  labelSpots(button);
   button.setAttribute('aria-haspopup', 'dialog');
+  labelPhotoEdit(button);
   button.onclick = async () => {
     button.disabled = true;
     try {
       const {openSpots} = await import('./spots.js');
-      openSpots(file, alt);
+      openSpots(file, button.closest('figure')?.querySelector('img').alt || sharedCaption(file), button);
     } catch {
-      button.textContent = 'Retry loading spots';
+      alert('Could not open this photo. Please reload the page and try again.');
     } finally {
-      button.disabled = false;
+      button.disabled = !wikiOnline;
     }
   };
   return button;
 }
 
-function labelSpots(button) {
+function labelPhotoEdit(button) {
   const count = photoSpots[button.dataset.spots]?.points.length || 0;
-  button.textContent = 'Tag';
-  button.title = count ? 'Tag this photo · ' + count + (count === 1 ? ' spot' : ' spots') : 'Tag this photo';
+  button.title = 'Edit photo, names and tags' + (count ? ' · ' + count + (count === 1 ? ' spot' : ' spots') : '');
   button.setAttribute('aria-label', button.title);
   button.disabled = !wikiOnline;
 }
 
-document.addEventListener('wiki-ready', () => document.querySelectorAll('.spot-open').forEach(labelSpots));
+document.addEventListener('wiki-ready', () => document.querySelectorAll('.spot-open').forEach(labelPhotoEdit));
 
-function editNames(figure, file) {
+function editPhoto(figure, file) {
   if (figure.querySelector('.photo-names')) return;
   const actions = node('div');
   actions.className = 'photo-names';
-  const link = node('a', 'Edit names');
-  link.href = editPhotoURL(file);
-  actions.append(link, spotButton(file, figure.querySelector('img').alt));
+  const full = figure.querySelector('.photo-full');
+  if (full) actions.append(full);
+  actions.append(photoEditButton(file));
   figure.append(actions);
 }
 
-// Keep the current card in place while a reader adds more names. A fresh
-// visit shows either one requested card or the remaining unassigned photos.
+// A saved deep link can still open one assigned photo for corrections.
 function displayUploads() {
   const album = document.querySelector('article .snapshot-album');
   const selected = new URLSearchParams(location.search).get('photo');
   const single = photoIndex.has(selected) || uploads.has(selected);
   const files = single ? [selected] : [...uploads, ...photoIndex.keys()];
-  // Keep the active picker through a save. A refresh can also bring in
-  // changes from another reader or a previously unavailable upload.
+  // Keep a focused photo during selection, including on refresh.
   for (const figure of album.querySelectorAll('figure')) {
     if (!files.includes(figure.id) || (!single && photoSubjects(figure.id).length &&
-        !figure.querySelector('.identify[inert]') && !figure.matches(':focus-within'))) figure.remove();
+        !figure.matches(':focus-within'))) figure.remove();
   }
   album.id = 'photograph';
   album.toggleAttribute('data-single', single);
@@ -241,17 +253,17 @@ function displayUploads() {
     if (!figure) {
       if (!single && names.length) continue;
       const original = photoIndex.has(file);
-      const caption = original ? wikiCaption(encyclopedia.unidentified, photoIndex.get(file)) : '';
+      const caption = sharedCaption(file);
       figure = identifiedFigure(file, caption);
       figure.id = file;
       if (original) figure.dataset.photo = file;
-      else {
-        figure.dataset.upload = file;
-        figure.querySelector('figcaption').remove();
-      }
+      else figure.dataset.upload = file;
       added.append(figure);
     }
-    figure.querySelector('img').alt = names.join(', ') || figure.querySelector('figcaption')?.textContent || 'Unidentified animal';
+    const caption = figure.querySelector('figcaption');
+    caption.textContent = sharedCaption(file);
+    caption.hidden = !caption.textContent;
+    figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
   }
   album.prepend(added);
   for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !album.childElementCount;
@@ -284,7 +296,7 @@ function personalGallery(article, slug, dog) {
   gallery.id = 'linked-photos';
   for (const file of photos) {
     const main = file === portrait;
-    const text = main ? wikiCaption(dog) : wikiCaption(encyclopedia.unidentified, photoIndex.get(file) || '');
+    const text = main ? wikiCaption(dog) : sharedCaption(file);
     const figure = identifiedFigure(file, text);
     figure.dataset.linkedPhoto = file;
     if (main) figure.id = 'photograph';
@@ -297,7 +309,7 @@ function captionIdentifications(slug) {
   for (const figure of document.querySelectorAll('[data-linked-photo], figure[data-photo], figure#photograph')) {
     const file = figure.dataset.linkedPhoto || figure.dataset.photo || linkedPhoto(family[slug]);
     if (!photoIndex.has(file) && !uploads.has(file)) continue;
-    editNames(figure, file);
+    editPhoto(figure, file);
     const caption = figure.querySelector('figcaption');
     const mentioned = new Set([...caption.querySelectorAll('a')].map(link => link.getAttribute('href')));
     const names = photoSubjects(file).filter(key =>

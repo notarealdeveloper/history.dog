@@ -34,13 +34,24 @@ async function exercise(run, data) {
     field.value = text;
     field.dispatchEvent(new Event('input', {bubbles:true}));
   };
+  const editPhoto = async (figure = '#photograph') => {
+    const edit = await wait(figure + ' .spot-open');
+    check(edit.textContent === 'Edit' && !edit.closest('figure').querySelector('.identify, .gallery-rotate, a[href*="?photo="]'),
+      'Each photo should have a single Edit action');
+    edit.click();
+    return wait('#spot-dialog .photo-links [role=combobox]');
+  };
+  const savePhoto = async () => {
+    (await wait('#spot-dialog .spot-primary:enabled')).click();
+    await wait('body:not(:has(#spot-dialog[open]))');
+  };
   const fits = () => {
     check(document.documentElement.scrollWidth <= screen.width, 'Page overflows phone');
     const dialog = $('dialog[open]');
     check(!dialog || dialog.scrollWidth <= dialog.clientWidth, 'Dialog overflows phone');
     check(!$('[data-ink]'), 'Article text became HTML');
   };
-  await run({$, check, wait, button, fill, fits, ...data});
+  await run({$, check, wait, button, fill, fits, editPhoto, savePhoto, ...data});
   fits();
 }
 
@@ -254,18 +265,23 @@ await withTab(async (tab, receive) => {
     run(action)
   ]);
   const pasture = '/wiki/unidentified?photo=pasture-horses.webp';
+  const catalog = async () => (await fetch(origin + '/api/wiki', {redirect:'error'})).json();
   await visit('/wiki/unidentified');
-  await run(async ({$, wait, check, fill}) => {
-    const field = await wait('figure[data-photo="puppy-locket.webp"] [role=combobox]');
+  await run(async ({$, wait, check, fill, editPhoto, savePhoto}) => {
+    const field = await editPhoto('figure[data-photo="puppy-locket.webp"]');
     check(!$('.snapshot-album img[src$="pasture-horses.webp"]'), 'Assigned original still in the inbox');
+    fill(await wait('.photo-caption'), 'A <b data-ink>puppy</b> in a locket.');
     fill(field, 'petie');
-    (await wait('.identify [role=option]')).click();
-    await wait('figure[data-photo="puppy-locket.webp"] .identified a[href="petie.html"]');
+    (await wait('.photo-links [role=option]')).click();
+    await wait('.photo-links .identified a[href="petie.html"]');
+    await savePhoto();
   });
   await visit('/wiki/petie');
   await run(async ({$, wait, check})=>{
     const photo = await wait('article .personal-gallery [data-linked-photo="puppy-locket.webp"]');
-    check(photo.querySelector('.photo-names a') && $('#section-personal-life'), 'No way to correct the linked photo');
+    check(photo.querySelector('.photo-names .spot-open') && $('#section-personal-life'), 'No way to correct the linked photo');
+    check(photo.querySelector('figcaption').textContent.includes('A <b data-ink>puppy</b> in a locket.'),
+      'A shared caption should appear as plain text on the linked article');
     check(document.querySelectorAll('article img[src$="puppy-locket.webp"]').length===1, 'Duplicate linked photo');
   });
   await visit('/wiki/unidentified');
@@ -274,52 +290,62 @@ await withTab(async (tab, receive) => {
     check(!$('.snapshot-album figure'), 'Assigned photo still in the upload queue');
   });
   await visit(pasture);
-  await run(async ({$, wait, check, fill, fits}) => {
-    const input = await wait('#photograph [role=combobox]');
-    check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelector('.identify input')),
-      'Missing photograph picker');
+  await run(async ({wait, check, fill, fits, editPhoto, savePhoto}) => {
+    const input = await editPhoto();
+    check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelectorAll('.spot-open').length === 1),
+      'Missing or repeated photo editor');
     fill(input, '  hOrSe  ');
-    const choice = await wait('#photograph [role=option]');
+    const choice = await wait('.photo-links [role=option]');
     check(choice.textContent === 'Link Unidentified Horse #1', 'Expected a suggestion for an existing article');
     fits();
     choice.click();
-    await wait('#photograph .identified a[href="unidentified-horse-1"]');
+    await wait('.photo-links .identified a[href="unidentified-horse-1"]');
+    await savePhoto();
   });
-  const create = async ({$, check, fill, wait, word}) => {
-    fill($('#photograph input'), word);
-    const choice = await wait('#photograph [role=option]');
+  const beforeCreate = await catalog();
+  await run(async ({check, fill, wait, word, editPhoto}) => {
+    fill(await editPhoto(), word);
+    const choice = await wait('.photo-links [role=option]');
     check(choice.textContent.includes('Create') && choice.textContent.includes(word), 'Missing new page option');
     choice.click();
-    await wait('#photograph .identify:not([inert])');
-  };
-  await confirm(false, create);
-  await run(({check, word}) => {
-    check(![...document.querySelectorAll('.identified a')].some(a => a.textContent === word), 'Cancel created a link');
+    await wait('.photo-links select');
   });
-  await confirm(true, create);
-  await run(async ({$, check, fill, wait, word}) => {
-    check($('#photograph .identified').textContent.includes(word), 'New subject missing');
+  await confirm(false, ({button}) => button('Save changes'));
+  assert.deepEqual(await catalog(), beforeCreate, 'Cancel created an article or changed a link');
+  await confirm(true, ({savePhoto}) => savePhoto());
+  await run(async ({$, check, editPhoto, word, button}) => {
+    await editPhoto();
+    check($('.photo-links .identified').textContent.includes(word), 'New subject missing');
+    button('Cancel');
   });
   await visit('/wiki/unidentified?photo=foal.webp');
-  await run(async ({check, fill, wait, word}) => {
-    fill(await wait('figure[data-photo] input'), word.toLowerCase());
-    const choice = await wait('figure[data-photo] [role=option]');
+  await run(async ({check, fill, wait, word, editPhoto, button}) => {
+    const input = await editPhoto();
+    fill(input, word.toLowerCase());
+    const choice = await wait('.photo-links [role=option]');
     check(choice.textContent === 'Link ' + word, 'New subject not suggested under another photo');
+    fill(input, '');
+    button('Cancel');
   });
   await visit(pasture);
-  await load(() => run(async ({wait}) => (await wait('#photograph .identified a[href="unidentified-horse-1"]')).click()));
+  await load(() => run(async ({wait, editPhoto}) => {
+    await editPhoto();
+    (await wait('.photo-links .identified a[href="unidentified-horse-1"]')).click();
+  }));
   await run(async ({$,wait,check}) => {
     await wait('#linked-photos img[src$="pasture-horses.webp"]');
     check($('#section-personal-life').textContent==='Personal Life','Missing Personal Life for the linked horse');
   });
   await visit(pasture);
-  await confirm(true, async ({wait}) => {
-    (await wait('#photograph [aria-label="Unlink Unidentified Horse #1"]')).click();
-    await wait('#photograph .identify:not([inert])');
+  await confirm(true, async ({wait, editPhoto, savePhoto}) => {
+    await editPhoto();
+    (await wait('.photo-links [aria-label="Unlink Unidentified Horse #1"]')).click();
+    await savePhoto();
   });
-  await load(() => run(({$, check, word}) => {
-    check(!$('#photograph .identified a[href="unidentified-horse-1"]'), 'Unlink failed');
-    const page = [...document.querySelectorAll('#photograph .identified a')].find(a => a.textContent === word);
+  await load(() => run(async ({$, check, word, editPhoto}) => {
+    await editPhoto();
+    check(!$('.photo-links .identified a[href="unidentified-horse-1"]'), 'Unlink failed');
+    const page = [...document.querySelectorAll('.photo-links .identified a')].find(a => a.textContent === word);
     check(page, 'Unlink removed the other subject');
     page.click();
   }));
@@ -335,7 +361,6 @@ await withTab(async (tab, receive) => {
   });
 
   // Select three synthetic camera-roll images. No files from the tester's phone are read.
-  const catalog = async () => (await fetch(origin + '/api/wiki', {redirect:'error'})).json();
   const before = await catalog();
   sample.newName = 'Copper ' + word;
   await visit('/wiki/unidentified');
@@ -372,7 +397,10 @@ await withTab(async (tab, receive) => {
   await confirm(true, publish);
   await run(async ({check, wait}) => {
     await wait('#upload-photos:has(.upload-result):not(:has(.upload-preview))');
-    check(document.querySelectorAll('#upload-photos .upload-result').length === 3, 'Missing upload results');
+    const results = [...document.querySelectorAll('#upload-photos .upload-result')];
+    check(results.length === 3, 'Missing upload results');
+    check(results.every(row => row.querySelectorAll('button').length === 1 &&
+      row.querySelector('button').textContent === 'Edit'), 'Expected one Edit action per published photo');
   });
   const after = await catalog();
   const files = after.uploads.filter(file => !before.uploads.includes(file));

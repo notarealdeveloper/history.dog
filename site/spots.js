@@ -13,39 +13,63 @@ function button(text, action) {
   return control;
 }
 
-// The database always refers to the original orientation. Pin the viewer
-// to a particular angle so a simultaneous rotation cannot shift a draft.
+function subjectType(label, value, changed) {
+  const type = node('select');
+  type.setAttribute('aria-label', label);
+  for (const [id, title] of [['human','Human'],['dog','Dog'],['animal','Other animal']])
+    type.add(new Option(title, id));
+  type.value = value;
+  type.onchange = () => changed(type.value);
+  return type;
+}
+
+// Positions are always saved relative to the uncropped, unrotated original.
 function turn(point, angle) {
   let {x, y} = point;
   for (let n = 0; n < angle; n += 90) [x, y] = [1 - y, x];
   return {...point, x:Math.round(x * 1e6) / 1e6, y:Math.round(y * 1e6) / 1e6};
 }
 
-// A spot is relative to the uncropped photograph. Its number belongs to this
-// photo only. Anonymous spots never create or rename encyclopedia articles.
-export function openSpots(file, alt) {
+const subjectId = p => p.slug || (p.name && 'new:' + key(p.name));
+const subjectName = p => p.slug ? encyclopedia[p.slug].name : p.name || labels[p.kind];
+const subjectKind = p => p.slug ? kindOf(encyclopedia[p.slug]) : p.kind;
+
+// The links on the page, newly chosen names and the numbered pins form one
+// draft. A pin can use a name that's already here without creating a page.
+export function openSpots(file, alt, trigger) {
   const saved = photoSpots[file] || {version:0, points:[]};
-  const angle = photoRotations[file] || 0;
+  const originalAngle = photoRotations[file] || 0;
+  let angle = originalAngle;
   const points = saved.points.map(point => turn(point, angle));
   const initial = JSON.stringify(points);
-  const linked = photoSubjects(file);
+  const original = new Set(photoSubjects(file));
+  const links = new Map([...original].map(slug => [slug, {slug}]));
   const article = document.querySelector('button[data-article]')?.dataset.article;
-  const subject = linked.includes(article) ? article : linked[0];
+  const subject = original.has(article) ? article : [...original][0];
   const defaultKind = subject ? kindOf(encyclopedia[subject]) : 'animal';
+  const text = photoText(file, article);
+  const shared = text.slug === 'unidentified';
+  const human = encyclopedia[article]?.kind === 'human';
+  const originalText = shared ? sharedCaption(file) : text.from;
   let selected = points.length ? 0 : -1, moving = false;
   const dialog = node('dialog');
   dialog.id = 'spot-dialog';
   dialog.setAttribute('aria-labelledby', 'spot-title');
   dialog.innerHTML = `
-    <div class="spot-header"><h2 id="spot-title">Who’s who</h2></div>
+    <div class="spot-header"><h2 id="spot-title">Edit photo</h2></div>
     <div class="spot-body">
-      <div class="spot-stage">
-        <div class="spot-frame">
-          <img class="spot-image" draggable="false" tabindex="0" role="button" autofocus>
-          <div class="spot-pins"></div><div class="spot-box" hidden></div>
+      <div class="photo-sheet">
+        <div class="spot-stage">
+          <div class="spot-frame">
+            <img class="spot-image" draggable="false" tabindex="0" role="button" autofocus>
+            <div class="spot-pins"></div><div class="spot-box" hidden></div>
+          </div>
         </div>
+        <div class="wiki-turns" role="group" aria-label="Rotate photo"></div>
+        <label class="photo-text"><span></span><textarea class="photo-caption" rows="2" maxlength="500"></textarea></label>
       </div>
       <div class="spot-tools">
+        <h3>Who’s who</h3>
         <p id="spot-hint"></p>
         <div class="spot-summary" aria-live="polite"></div>
         <div class="spot-fields">
@@ -53,6 +77,7 @@ export function openSpots(file, alt) {
           <div class="spot-already"></div>
         </div>
         <div class="spot-list" aria-label="Spots in this photograph"></div>
+        <section class="photo-links"><h3>Names on this photo</h3></section>
       </div>
     </div>
     <div class="spot-bottom"><div role="status"></div></div>`;
@@ -61,60 +86,142 @@ export function openSpots(file, alt) {
   const fields = get('.spot-fields'), hint = get('#spot-hint'), info = get('.spot-summary');
   const bottom = get('.spot-bottom'), status = get('.spot-bottom [role=status]');
   const header = get('.spot-header'), shortcuts = get('.spot-already');
-  const name = point => point.slug ? encyclopedia[point.slug].name : point.name || labels[point.kind];
-  const kind = point => point.slug ? kindOf(encyclopedia[point.slug]) : point.kind;
+  const caption = get('.photo-caption');
+  get('.photo-text span').textContent = human ? 'Image description' : shared ? 'Shared caption' : 'Caption';
+  caption.value = originalText;
+  caption.placeholder = human ? 'Describe this photo' : 'Write a caption for this photo';
+  caption.required = !shared;
+  caption.oninput = () => { status.textContent = ''; updateSave(); };
   const current = () => points[selected];
-  const dirty = () => JSON.stringify(points) !== initial;
-  const used = () => points.filter(point => point !== current()).map(point => point.slug).filter(Boolean);
-  image.src = photoURL(file, false, angle);
+  const used = () => points.filter(p => p !== current()).map(p => p.slug).filter(Boolean);
+  const dirty = () => angle !== originalAngle || caption.value !== originalText ||
+    JSON.stringify(points) !== initial || links.size !== original.size || [...original].some(id => !links.has(id));
   image.alt = alt || 'Photograph';
   image.setAttribute('aria-describedby', 'spot-hint');
+  const degrees = node('output');
+  degrees.setAttribute('aria-label','Clockwise rotation');
+  const rotate = delta => {
+    angle = (angle + delta) % 360;
+    for (const point of points) Object.assign(point, turn(point, delta));
+    degrees.value = angle + '°';
+    image.src = photoURL(file, false, angle);
+    render();
+  };
+  get('.wiki-turns').append(button('Rotate left', () => rotate(270)), button('Rotate right', () => rotate(90)), degrees);
+  image.onerror = () => { status.textContent = 'The photo could not be loaded. Try reopening it.'; };
   const close = button('×', cancel);
   close.setAttribute('aria-label', 'Close');
   header.append(close);
+  function unsaved() { return dirty() || picker.input.value.trim() || pages.input.value.trim(); }
   function cancel() {
-    if (!dialog.inert && ((!dirty() && !picker.input.value) || confirm('Discard your changes to these spots?'))) dialog.close();
+    if (!dialog.inert && (!unsaved() || confirm('Discard your changes to this photo?'))) dialog.close();
+  }
+  function leaving(event) {
+    if (unsaved()) { event.preventDefault(); event.returnValue = true; }
   }
   dialog.oncancel = event => { event.preventDefault(); cancel(); };
-  dialog.onclose = () => { picker.close(); dialog.remove(); };
+  dialog.onclose = () => {
+    window.removeEventListener('beforeunload', leaving);
+    picker.close();
+    pages.close();
+    dialog.remove();
+    // Refresh may have replaced the entire gallery since the editor opened.
+    const back = trigger.isConnected ? trigger :
+      [...document.querySelectorAll('.spot-open')].find(button => button.dataset.spots === file);
+    (back || document.querySelector('.upload-add, button[data-article]'))?.focus({preventScroll:true});
+  };
 
-  const type = node('select');
-  type.setAttribute('aria-label', 'Subject type');
-  for (const [value, text] of [['human','Human'],['dog','Dog'],['animal','Other animal']])
-    type.add(new Option(text, value));
-  type.onchange = () => { current().kind = type.value; render(); };
-  const move = button('Move', () => { moving = !moving; render(); image.focus({preventScroll:true}); });
+  const type = subjectType('Subject type', defaultKind, kind => {
+    const point = current();
+    point.kind = kind;
+    const page = links.get(subjectId(point));
+    if (page) page.kind = kind;
+    render();
+  });
+  const move = button('Move', () => { moving = !moving; render(); image.focus(); });
   const remove = button('Remove', () => {
     points.splice(selected, 1);
     select(-1);
   });
   get('.spot-actions').append(type, move, remove);
-  const picker = nameField(fields, 'Name for this spot', change => {
+  function assign(change) {
     const point = current();
-    if (change.name && points.some(other => other !== point && other.name && key(other.name) === key(change.name))) {
+    const id = subjectId(change);
+    if (points.some(other => other !== point && subjectId(other) === id)) {
       picker.status.textContent = 'This name already has a spot.';
       return;
     }
-    points[selected] = change.slug ? {x:point.x, y:point.y, slug:change.slug} :
-      {x:point.x, y:point.y, kind:kind(point), name:change.name};
+    const page = links.get(id) || change;
+    points[selected] = page.slug ? {x:point.x, y:point.y, slug:page.slug} :
+      {x:point.x, y:point.y, kind:page.kind || subjectKind(point), name:page.name};
     select(selected);
-  }, used);
-  picker.input.placeholder = 'Find or create a page (optional)';
-  picker.input.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !picker.list.hidden) event.preventDefault();
-  }, true);
+  }
+  const picker = nameField(fields, 'Name for this spot', assign, used);
+  picker.input.placeholder = 'Name this spot (optional)';
   picker.form.after(shortcuts);
-  const save = button('Save spots', publish);
+
+  function named() {
+    const result = new Map(links);
+    for (const p of points) if (subjectId(p)) result.set(subjectId(p), p);
+    return result;
+  }
+  const pages = nameField(get('.photo-links'), 'Add a name to this photo', change => {
+    const id = subjectId(change);
+    if (named().has(id)) {
+      pages.status.textContent = 'Already linked to this photo.';
+      return;
+    }
+    links.set(id, change.slug ? change : {...change, kind:defaultKind});
+    pages.input.value = pages.status.textContent = '';
+    pages.close();
+    render();
+  }, () => [...named().keys()]);
+  pages.input.placeholder = 'Add a name without a spot';
+  for (const field of [picker,pages]) {
+    field.input.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !field.list.hidden) event.preventDefault();
+    }, true);
+  }
+
+  const save = button('Save changes', publish);
   save.className = 'spot-primary';
   const discard = button('Cancel', cancel);
-  const notice = node('small', 'Saved spots are public.');
+  const notice = node('small', 'Changes are public.');
   bottom.append(notice, discard, save);
+  function updateSave() { save.disabled = !dirty(); }
 
-  function ready() {
-    if (!picker.input.value.trim()) return true;
-    picker.input.focus();
-    picker.suggest();
-    picker.status.textContent = 'Choose a suggestion or clear this name to leave the spot unidentified.';
+  function drawLinks() {
+    const names = pages.form.querySelector('.identified');
+    names.replaceChildren();
+    for (const [id, page] of named()) {
+      const row = node('div'), name = subjectName(page);
+      row.append(page.slug ? articleLink(page.slug, name) : node('strong', name + ' (new page)'));
+      if (page.name && !points.includes(page)) {
+        row.append(subjectType('New page type for ' + name, page.kind, kind => { page.kind = kind; }));
+      }
+      if (originalSitters.get(file)?.has(id)) row.append(node('small', 'In the archive'));
+      else {
+        const unlink = button(original.has(id) ? 'Unlink' : 'Remove', () => {
+          links.delete(id);
+          // Preserve the location when removing a name from the photograph.
+          const i = points.findIndex(p => subjectId(p) === id);
+          if (i >= 0) {
+            const {x, y} = points[i];
+            points[i] = {x, y, kind:subjectKind(page)};
+          }
+          render();
+        });
+        unlink.setAttribute('aria-label', unlink.textContent + ' ' + name);
+        row.append(unlink);
+      }
+      names.append(row);
+    }
+  }
+  function ready(field = picker) {
+    if (!field.input.value.trim()) return true;
+    field.input.focus();
+    field.suggest();
+    field.status.textContent = 'Choose a suggestion or clear the name.';
     return false;
   }
 
@@ -210,30 +317,27 @@ export function openSpots(file, alt) {
   function render() {
     const point = current();
     hint.textContent = moving ? 'Tap the new position on the photo.' :
-      'Drag around someone or tap to tag. Drag a number to move it.';
+      'Tap or drag around someone to tag them. Drag a number to move it.';
     info.replaceChildren();
     if (point) {
       info.append(node('b', String(selected + 1)));
-      if (point.slug) info.append(articleLink(point.slug, name(point)));
-      else info.append(node('strong', name(point) + (point.name ? ' (new page)' : '')));
+      if (point.slug) info.append(articleLink(point.slug, subjectName(point)));
+      else info.append(node('strong', subjectName(point) + (point.name ? ' (new page)' : '')));
       if (point.slug || point.name) info.append(button('Clear name', () => {
-        points[selected] = {x:point.x, y:point.y, kind:kind(point)};
+        points[selected] = {x:point.x, y:point.y, kind:subjectKind(point)};
         select(selected);
       }));
     }
     fields.hidden = !point;
     if (point) {
       type.hidden = Boolean(point.slug);
-      type.value = kind(point);
+      type.value = subjectKind(point);
       move.textContent = moving ? 'Cancel move' : 'Move';
       remove.title = point.slug ? 'Remove this spot and keep the photo on its page' : 'Remove this spot';
       move.setAttribute('aria-pressed', String(moving));
       shortcuts.replaceChildren();
-      for (const slug of linked) if (point.slug !== slug && !used().includes(slug)) {
-        shortcuts.append(button(encyclopedia[slug].name, () => {
-          points[selected] = {x:point.x, y:point.y, slug};
-          select(selected);
-        }));
+      for (const [id, page] of links) if (!points.some(p => subjectId(p) === id)) {
+        shortcuts.append(button(subjectName(page), () => assign(page)));
       }
       if (shortcuts.childElementCount) shortcuts.prepend(node('span', 'On this photo'));
     }
@@ -243,8 +347,8 @@ export function openSpots(file, alt) {
       const choose = () => { if (ready()) select(i); };
       const pin = button(String(i + 1), choose);
       pin.className = 'spot-pin';
-      pin.setAttribute('aria-label', (i + 1) + ' · ' + name(p));
-      pin.title = name(p);
+      pin.setAttribute('aria-label', (i + 1) + ' · ' + subjectName(p));
+      pin.title = subjectName(p);
       pin.style.left = p.x * 100 + '%';
       pin.style.top = p.y * 100 + '%';
       pin.onkeydown = event => {
@@ -257,28 +361,53 @@ export function openSpots(file, alt) {
         pins.children[i].focus();
       };
       const item = button('', choose);
-      item.append(node('b', String(i + 1)), node('span', name(p)));
+      item.append(node('b', String(i + 1)), node('span', subjectName(p)));
       for (const control of [pin, item]) control.setAttribute('aria-pressed', String(i === selected));
       pins.append(pin);
       list.append(item);
     });
-    save.disabled = !dirty();
+    drawLinks();
+    updateSave();
   }
 
   async function publish() {
-    if (dialog.inert || !ready()) return;
-    const create = points.filter(p => p.name).map(p => '“' + p.name + '”');
-    if (create.length && !confirm('Create public pages for ' + create.join(', ') + ' with this photo?')) return;
+    if (dialog.inert || !ready() || !ready(pages)) return;
+    const edit = {};
+    const to = caption.value.trim();
+    const subjects = named();
+    if (to !== originalText) {
+      if (!shared && !to) {
+        status.textContent = 'Please enter a description.';
+        caption.focus();
+        return;
+      }
+      if (!shared && !subjects.has(text.slug)) {
+        status.textContent = 'Keep this page linked to edit its photo description.';
+        return;
+      }
+      edit.text = {...text, to};
+    }
+    if (angle !== originalAngle) edit.rotation = {from:originalAngle, to:angle};
+    const add = [...links].filter(([id]) => !original.has(id) && !points.some(p => subjectId(p) === id));
+    const removed = [...original].filter(id => !subjects.has(id));
+    if (add.length) edit.add = add.map(([, page]) => page);
+    if (removed.length) edit.remove = removed;
+    const create = [...subjects.values()].filter(p => p.name).map(p => '“' + p.name + '”');
+    const confirmEdits = [];
+    if (create.length) confirmEdits.push('Create public pages for ' + create.join(', ') + ' with this photo?');
+    if (removed.length) confirmEdits.push('Unlink the photo from ' +
+      removed.map(id => '“' + encyclopedia[id].name + '”').join(', ') + '? The pages will stay.');
+    if (confirmEdits.length && !confirm(confirmEdits.join('\n'))) return;
     dialog.inert = true;
     status.textContent = 'Saving…';
     try {
       const response = await fetch('/api/wiki/identify', {
         method:'POST', redirect:'error', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({file, version:saved.version, points:points.map(p => turn(p, (360 - angle) % 360))})
+        body:JSON.stringify({file, version:saved.version, edit, points:points.map(p => turn(p, (360 - angle) % 360))})
       });
       const data = await response.json();
       if (!response.ok) {
-        status.textContent = data.error || 'Couldn’t save these spots.';
+        status.textContent = data.error || 'Couldn’t save this photo.';
         return;
       }
       await window.refreshWiki();
@@ -290,6 +419,7 @@ export function openSpots(file, alt) {
     }
   }
   document.body.append(dialog);
-  render();
+  rotate(0);
   dialog.showModal();
+  window.addEventListener('beforeunload', leaving);
 }

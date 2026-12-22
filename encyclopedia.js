@@ -5,6 +5,7 @@ import family from './build/wiki-seed.json' with {type:'json'};
 const json = JSON.stringify;
 const same = (a, b) => json(a) === json(b);
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
+const onlyKeys = (value, keys) => object(value) && Object.keys(value).every(key => keys.includes(key));
 const pageSize = 20;
 const maxEntries = 100, maxSubjects = 24;
 const MiB = 1024 * 1024;
@@ -24,6 +25,7 @@ for (const [slug, article] of Object.entries(family)) {
 const coordinate = n => Number.isFinite(n) && n >= 0 && n <= 1;
 export const authEnabled = env => String(env.WIKI_AUTH_ENABLED) === 'true';
 const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store'}});
+const photoConflict = () => reply(409, {error:'Someone changed this photo. Reload to see the latest version.'});
 
 // Paragraphs have no stable IDs. Merge independent corrections in place
 // and keep appended paragraphs. Ambiguous rewrites stay with the reader.
@@ -202,6 +204,32 @@ function photoFiles(article) {
   return files;
 }
 
+// Compare just the field the reader saw. Preserve concurrent changes to
+// other parts of the article, including an updated name or unrelated tags.
+// Shared text belongs to the photo. An album's own captions remain part of
+// its article, so an editor can compare and restore them in View history.
+function prepareCaption(articles, file, caption, change) {
+  if (!onlyKeys(change, ['slug','from','to']) || typeof change.slug !== 'string' ||
+      typeof change.from !== 'string' || !Object.hasOwn(articles, change.slug))
+    return reply(400, {error:'Choose a photograph caption on this page.'});
+  const {slug, from, to} = change;
+  try {
+    if (slug === 'unidentified') {
+      if (from !== (caption || '')) return photoConflict();
+      return {caption:to === '' ? undefined : text(to, 500)};
+    }
+    const article = articles[slug];
+    const primary = article.portrait?.[0] === file.replace(/\.(webp|jpg)$/, '') && photoFiles(article).has(file);
+    if (!primary && !Object.hasOwn(article.captions || {}, file))
+      return reply(400, {error:'Choose a photograph caption on this page.'});
+    const target = primary ? article : article.captions, key = primary ? 'role' : file;
+    if (from !== target[key]) return photoConflict();
+    target[key] = text(to, 500);
+    if (tooLarge(article)) return reply(400, {error:'Keep the article under 48 KiB.'});
+    return target[key] === from ? {caption} : {caption, slug};
+  } catch (error) { return reply(400, {error:error.message}); }
+}
+
 // One SQLite database for the whole encyclopedia. Revisions are append-only,
 // including on restore. The last row for each slug is its current article.
 export class Encyclopedia {
@@ -220,7 +248,10 @@ export class Encyclopedia {
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_parts (file TEXT, part INTEGER, data BLOB NOT NULL, PRIMARY KEY(file, part))');
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spot_revisions (
       id INTEGER PRIMARY KEY, file TEXT NOT NULL, version INTEGER NOT NULL,
-      created TEXT NOT NULL, points TEXT NOT NULL, UNIQUE(file, version))`);
+      created TEXT NOT NULL, points TEXT NOT NULL, caption TEXT, UNIQUE(file, version))`);
+    // Existing spot revisions predate captions on uploads and linked photos.
+    if (![...this.sql.exec('PRAGMA table_info(spot_revisions)')].some(row => row.name === 'caption'))
+      this.sql.exec('ALTER TABLE spot_revisions ADD COLUMN caption TEXT');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_rotations (file TEXT PRIMARY KEY, angle INTEGER NOT NULL CHECK(angle IN (90,180,270)))');
     // Cache only the bounded index, never the image data. Linked photos
     // can then be resolved in memory during an encyclopedia search.
@@ -314,6 +345,31 @@ export class Encyclopedia {
     this.recordName(slug, article.name, seed && JSON.parse(seed).name);
   }
 
+  // The caller commits the JPEG headers, the index and the page revisions
+  // together. Publish the in-memory angle map only after that commit succeeds.
+  rotate(changes) {
+    const angles = new Map(this.angles);
+    for (const [file, angle] of changes) {
+      // Write the edited JPEG in the same transaction as its revision.
+      // Only the header changes. The size quota counts original bytes and
+      // the camera metadata stripped at upload can never be recovered.
+      if (this.uploads.has(file)) {
+        const from = 1 + jpegHeader(this.photoAngle(file)).length; // SQLite is one-based.
+        const updated = this.sql.exec(`UPDATE photo_parts SET data=CAST(? || substr(data, ?) AS BLOB)
+          WHERE file=? AND part=0 RETURNING file`, jpegHeader(angle).buffer, from, file);
+        if (![...updated].length) throw Error('Missing photograph header.');
+      }
+      if (angle) {
+        this.sql.exec('INSERT OR REPLACE INTO photo_rotations(file, angle) VALUES (?, ?)', file, angle);
+        angles.set(file, angle);
+      } else {
+        this.sql.exec('DELETE FROM photo_rotations WHERE file=?', file);
+        angles.delete(file);
+      }
+    }
+    return angles;
+  }
+
   save(slug, version, article, restore, changes) {
     const kind = restore ? 'restore' : 'edit';
     if (!changes.size) return this.append(slug, version + 1, kind, article, restore);
@@ -321,26 +377,9 @@ export class Encyclopedia {
     // The index, the edited page and every other page displaying one of
     // these photographs must advance together. A stale editor on any of
     // them then sees the same version conflict as for a text correction.
-    const angles = new Map(this.angles);
+    let angles;
     this.storage.transactionSync(() => {
-      for (const [file, angle] of changes) {
-        // Write the edited JPEG in the same transaction as its revision.
-        // Only the header changes. The size quota counts original bytes and
-        // the camera metadata stripped at upload can never be recovered.
-        if (this.uploads.has(file)) {
-          const from = 1 + jpegHeader(this.photoAngle(file)).length; // SQLite is one-based.
-          const updated = this.sql.exec(`UPDATE photo_parts SET data=CAST(? || substr(data, ?) AS BLOB)
-            WHERE file=? AND part=0 RETURNING file`, jpegHeader(angle).buffer, from, file);
-          if (![...updated].length) throw Error('Missing photograph header.');
-        }
-        if (angle) {
-          this.sql.exec('INSERT OR REPLACE INTO photo_rotations(file, angle) VALUES (?, ?)', file, angle);
-          angles.set(file, angle);
-        } else {
-          this.sql.exec('DELETE FROM photo_rotations WHERE file=?', file);
-          angles.delete(file);
-        }
-      }
+      angles = this.rotate(changes);
       this.append(slug, version + 1, kind, article, restore, null, angles);
       for (const other of this.slugs()) {
         if (other === slug) continue;
@@ -430,47 +469,94 @@ export class Encyclopedia {
   // Coordinates are fractions of the unrotated photo, measured from its top
   // left. A revision belongs to the file, independent of its owners' articles.
   spots() {
-    const rows = this.sql.exec(`SELECT file, version, points FROM spot_revisions
+    const rows = this.sql.exec(`SELECT file, version, points, caption FROM spot_revisions
       WHERE id IN (SELECT max(id) FROM spot_revisions GROUP BY file)`);
     const result = {};
-    for (const {file, version, points} of rows) {
+    for (const {file, version, points, caption} of rows) {
       if (photographs.has(file) || this.uploads.has(file))
-        result[file] = {version, points:JSON.parse(points)};
+        result[file] = {version, points:JSON.parse(points), caption:caption || undefined};
     }
     return result;
   }
 
   latestSpots(file) {
-    const [row] = this.sql.exec('SELECT version, points FROM spot_revisions WHERE file=? ORDER BY version DESC LIMIT 1', file);
-    return row ? {version:row.version, points:JSON.parse(row.points)} : {version:0, points:[]};
+    const [row] = this.sql.exec('SELECT version, points, caption FROM spot_revisions WHERE file=? ORDER BY version DESC LIMIT 1', file);
+    return row ? {version:row.version, points:JSON.parse(row.points), caption:row.caption || undefined} : {version:0, points:[]};
   }
 
-  appendSpots(file, version, points) {
-    this.sql.exec('INSERT INTO spot_revisions(file,version,created,points) VALUES(?,?,?,?)',
-      file, version, new Date().toISOString(), json(points));
+  appendSpots(file, version, points, caption) {
+    this.sql.exec('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,?,?,?,?)',
+      file, version, new Date().toISOString(), json(points), caption || null);
   }
 
-  appendSubjects(subjects, versions, catalog) {
+  appendSubjects(subjects, versions, catalog, angles=this.angles) {
     // Reserve every new ID before claiming public paths, just as loadNames does.
     for (const {slug, created} of subjects) if (created) this.aliases.set(slug, slug);
-    for (const {slug} of subjects)
-      this.append(slug, (versions.get(slug) ?? 0) + 1, 'identify', catalog.family[slug]);
+    for (const {slug, action='identify'} of subjects)
+      this.append(slug, (versions.get(slug) ?? 0) + 1, action, catalog.family[slug], null, null, angles);
   }
 
-  saveSpots(input) {
-    const {file, version} = input;
+  savePhoto(input) {
+    const {file, version, edit={}} = input;
     if (!Number.isSafeInteger(version) || version < 0 || !Array.isArray(input.points) ||
-        input.points.length > maxSubjects || Object.keys(input).some(k => !['file','version','points'].includes(k)))
+        input.points.length > maxSubjects || !onlyKeys(input, ['file','version','points','edit']))
       return reply(400, {error:'Send a photo version and up to ' + maxSubjects + ' spots.'});
+    if (!onlyKeys(edit, ['add','remove','rotation','text']))
+      return reply(400, {error:'Check the photograph edits.'});
+    const {add=[], remove=[], rotation, text:change} = edit;
+    if (![add, remove].every(items => Array.isArray(items) && items.length <= maxSubjects) ||
+        !remove.every(slug => typeof slug === 'string') || new Set(remove).size !== remove.length)
+      return reply(400, {error:'Check the photograph links.'});
+
     const current = this.latestSpots(file);
-    if (version !== current.version)
-      return reply(409, {error:'Someone changed the spots on this photo. Reload to see the latest version.'});
-    const points = [], subjects = [], versions = new Map();
+    if (version !== current.version) return photoConflict();
+    const points = [], revisions = new Map(), versions = new Map();
     const catalog = this.catalog(versions);
     const linked = catalog.identifications[file] ??= [];
+    const originals = photographs.get(file);
+    let caption = current.caption, turn = false;
+    if (rotation !== undefined) {
+      if (!onlyKeys(rotation, ['from','to']) || ![rotation.from, rotation.to].every(a => [0,90,180,270].includes(a)))
+        return reply(400, {error:'Rotate the photograph in quarter turns.'});
+      if (rotation.from !== this.photoAngle(file)) return photoConflict();
+      turn = rotation.to !== rotation.from;
+    }
+
+    if (change !== undefined) {
+      if (remove.includes(change?.slug)) return reply(400, {error:'Keep the photo on this page to edit its caption.'});
+      const result = prepareCaption(catalog.family, file, caption, change);
+      if (result instanceof Response) return result;
+      caption = result.caption;
+      if (result.slug) revisions.set(result.slug, {slug:result.slug, action:'edit'});
+    }
+
+    // Release links before adding replacements so a full photo can swap a
+    // subject. A printed association is never removed through this editor.
+    for (const slug of remove) {
+      if (originals?.has(slug)) return reply(400, {error:'Keep the original photograph on its archive page.'});
+      const result = this.prepareSubject(catalog, file, {slug}, true);
+      if (result instanceof Response) return result;
+      linked.splice(linked.indexOf(slug), 1);
+      revisions.set(slug, {slug, action:'unlink'});
+    }
+    const attach = item => {
+      if (remove.includes(item.slug) || originals?.has(item.slug))
+        return reply(400, {error:'Check the photograph links.'});
+      const subject = this.prepareSubject(catalog, file, item, false, item.kind);
+      if (subject instanceof Response) return subject;
+      revisions.set(subject.slug, subject);
+      linked.push(subject.slug);
+      return subject.slug;
+    };
+    for (const item of add) {
+      if (!onlyKeys(item, ['slug','name','kind']) || (Object.hasOwn(item, 'slug')
+          ? Object.hasOwn(item, 'kind') : !['animal','dog','human'].includes(item.kind)))
+        return reply(400, {error:'Choose an existing article or provide a new name and type.'});
+      const result = attach(item);
+      if (result instanceof Response) return result;
+    }
     for (const point of input.points) {
-      if (!object(point) || !coordinate(point.x) || !coordinate(point.y) ||
-          Object.keys(point).some(k => !['x','y','slug','name','kind'].includes(k)))
+      if (!onlyKeys(point, ['x','y','slug','name','kind']) || !coordinate(point.x) || !coordinate(point.y))
         return reply(400, {error:'Choose a spot inside the photo.'});
       const {x, y, kind} = point;
       const existing = Object.hasOwn(point, 'slug');
@@ -483,23 +569,31 @@ export class Encyclopedia {
         continue;
       }
       let slug = point.slug;
-      if (!linked.includes(slug) && !photographs.get(file)?.has(slug)) {
-        const subject = this.prepareSubject(catalog, file, point, false, kind);
-        if (subject instanceof Response) return subject;
-        subjects.push(subject);
-        slug = subject.slug;
-        linked.push(slug);
+      if (!linked.includes(slug) && !originals?.has(slug)) {
+        slug = attach(point);
+        if (slug instanceof Response) return slug;
       }
       if (points.some(p => p.slug === slug))
         return reply(400, {error:'Place each named subject only once per photo.'});
       points.push({x,y,slug});
     }
-    if (same(current.points, points)) return reply(200, {file, ...current});
+    if (!turn && !revisions.size && caption === current.caption && same(current.points, points))
+      return reply(200, {file, ...current});
+
+    // Record one revision per affected page even when its caption, links
+    // and orientation all change in this edit.
+    if (turn) for (const [slug, article] of Object.entries(catalog.family)) {
+      if (!revisions.has(slug) && this.files(article).has(file))
+        revisions.set(slug, {slug, action:'edit'});
+    }
+    let angles = this.angles;
     this.storage.transactionSync(() => {
-      this.appendSubjects(subjects, versions, catalog);
-      this.appendSpots(file, version + 1, points);
+      if (turn) angles = this.rotate([[file, rotation.to]]);
+      this.appendSubjects([...revisions.values()], versions, catalog, angles);
+      this.appendSpots(file, version + 1, points, caption);
     });
-    return reply(201, {file, version:version + 1, points});
+    this.angles = angles;
+    return reply(201, {file, version:version + 1, points, caption});
   }
 
   identify(input) {
@@ -512,7 +606,7 @@ export class Encyclopedia {
     const files = batch ? [...new Set(input.files)] : [input.file];
     if (files.some(file => !photographs.has(file) && !this.uploads.has(file)))
       return reply(400, {error:'Choose an unidentified photograph.'});
-    if (Object.hasOwn(input, 'points')) return this.saveSpots(input);
+    if (Object.hasOwn(input, 'points') || Object.hasOwn(input, 'edit')) return this.savePhoto(input);
     const {file, remove = false} = input;
     const versions = new Map(), catalog = this.catalog(versions);
     const subject = this.prepareSubject(catalog, batch ? files : file, input, remove, batch ? input.kind : 'animal');
@@ -524,10 +618,10 @@ export class Encyclopedia {
     if (!unchanged) this.storage.transactionSync(() => {
       this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
       if (remove) {
-        const {version, points} = this.latestSpots(file);
+        const {version, points, caption} = this.latestSpots(file);
         // Even a first-time placement in an open editor must not silently
         // restore a link that someone else has just removed.
-        this.appendSpots(file, version + 1, points.filter(point => point.slug !== slug));
+        this.appendSpots(file, version + 1, points.filter(point => point.slug !== slug), caption);
       }
     });
     if (batch) return reply(unchanged ? 200 : 201, {...subject, path:this.paths[slug], files});

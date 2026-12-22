@@ -1,6 +1,6 @@
 @import url("wiki-edit.css");
 
-html:not(.edits-open) [data-edit],html:not(.edits-open) [data-paper-history]{display:none}
+html:not(.edits-open) [data-edit],html:not(.edits-open) [data-paper-history]{display:none!important}
 html:not(.edits-open) .story-controls:has(>[data-edit]):not(:has(a,[data-copy])){display:none}
 footer{flex-wrap:wrap}
 footer button{white-space:nowrap}
@@ -31,7 +31,7 @@ footer [data-paper-history]{margin-left:0}
   .generation-heading{justify-content:center}
   .edits-open .generation-heading .eyebrow{flex:0 1 auto;min-width:0;text-wrap:balance}
   .edits-open .generation-heading .eyebrow::before,.edits-open .generation-heading .eyebrow::after{display:none}
-  .edits-open .generation-heading button[data-edit],.d-top button[data-edit]:not([hidden]){min-width:6.25rem;padding-inline:.55rem}
+  .edits-open[data-accessible] .generation-heading button[data-edit],[data-accessible] .d-top button[data-edit]:not([hidden]){min-width:6.25rem;padding-inline:.55rem}
 }
 @media print{[data-edit],[data-paper-history]{display:none}}
 

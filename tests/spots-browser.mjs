@@ -1,4 +1,4 @@
-// Run only against a disposable local wiki. This adds a JPEG and links it to Petie.
+// Run only against a disposable local wiki. This adds a JPEG and links it to Petie and Archie.
 import assert from 'node:assert/strict';
 import {withTab} from '../book/browser.mjs';
 
@@ -57,12 +57,14 @@ await withTab(async (tab, receive) => {
   const touch = (type, point) => tab('Input.dispatchTouchEvent', {type, touchPoints:point ? [point] : []});
   const mouse = (type, point) => tab('Input.dispatchMouseEvent',
     {type, button:'left', buttons:type === 'mouseReleased' ? 0 : 1, clickCount:1, ...point});
-  const openTag = () => run(async ({find, check}) => {
-    const tag = await find('#photograph .spot-open');
-    const edit = await find('button[data-article]');
-    check(tag.textContent === 'Tag' && tag.offsetWidth === edit.offsetWidth && tag.offsetHeight === edit.offsetHeight,
-      'Tag ' + tag.offsetWidth + '×' + tag.offsetHeight + ' should match Edit ' + edit.offsetWidth + '×' + edit.offsetHeight);
-    tag.click();
+  const editPhoto = () => run(async ({find, all, check}) => {
+    const edit = await find('#photograph .spot-open');
+    check(edit.textContent === 'Edit' && all('#photograph .photo-names :is(button,a)').length === 1,
+      'A single Edit action should open the photo editor');
+    edit.click();
+    await find('#spot-dialog .photo-caption');
+    await find('#spot-dialog .photo-links [role=combobox]');
+    await find('#spot-dialog .wiki-turns');
   });
   await viewport(320, 740, true);
   await visit('/wiki/unidentified');
@@ -84,7 +86,7 @@ await withTab(async (tab, receive) => {
     await find('#photograph img');
     check(!all('article figcaption:not([hidden])').length, 'New human pages should have no visible captions');
   });
-  await openTag();
+  await editPhoto();
   for (const [i, point] of points.entries()) {
     const tap = await position(point);
     if (i === 0) {
@@ -99,7 +101,7 @@ await withTab(async (tab, receive) => {
     await touch('touchEnd');
     await run(async ({all, wait, find, kind, count, check}) => {
       await wait(() => all('#spot-dialog .spot-pin').length === count, 'spot ' + count);
-      check(document.activeElement === await find('#spot-dialog [role=combobox]'), 'Name box should be ready for typing');
+      check(document.activeElement === await find('#spot-dialog [aria-label="Name for this spot"]'), 'Spot name should be ready for typing');
       const type = await find('#spot-dialog select[aria-label="Subject type"]');
       type.value = kind;
       type.dispatchEvent(new Event('change', {bubbles:true}));
@@ -111,7 +113,7 @@ await withTab(async (tab, receive) => {
   await touch('touchMove', {x:source.x+30, y:source.y+25});
   await touch('touchCancel');
   const save = () => run(async ({button, wait}) => {
-    await button('Save spots');
+    await button('Save changes');
     await wait(() => !document.querySelector('#spot-dialog[open]'), 'completed save');
   });
   await save();
@@ -128,8 +130,9 @@ await withTab(async (tab, receive) => {
   await viewport(1280, 900, false);
   const reload = () => Promise.all([receive('Page.loadEventFired'), tab('Page.reload', {ignoreCache:true})]);
   await reload();
-  await openTag();
-  await run(async ({button, find, all, check, stored}) => {
+  await editPhoto();
+  const description = 'Photograph with <em>three subjects</em>';
+  await run(async ({button, find, all, check, stored, description}) => {
     const image = await find('#spot-dialog .spot-image');
     await image.decode();
     const rect = image.getBoundingClientRect();
@@ -142,22 +145,38 @@ await withTab(async (tab, receive) => {
         'Marker drifted after resize');
     }
     all('#spot-dialog .spot-pin')[1].click();
-    const field = await find('#spot-dialog [aria-label="Name for this spot"]');
-    field.value = 'Petie Mahan Clegg';
-    field.dispatchEvent(new Event('input', {bubbles:true}));
+    function fill(field, text) {
+      field.value = text;
+      field.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    fill(await find('#spot-dialog [aria-label="Name for this spot"]'), 'Petie Mahan Clegg');
     await button('Link Petie Mahan Clegg');
-  }, {stored});
+    fill(await find('.photo-links [role=combobox]'), 'Archie Hancock Mahan');
+    await button('Link Archie Hancock Mahan');
+    fill(await find('.photo-caption'), description);
+    check(!performance.getEntriesByName(location.origin + '/api/wiki/identify').length,
+      'Changing the draft should not publish anything');
+  }, {stored, description});
   await save();
+  await run(({check}) => {
+    check(performance.getEntriesByName(location.origin + '/api/wiki/identify').length === 1,
+      'Text, names and pins should be sent in the same save');
+  });
   const linked = await read();
   assert.deepEqual(linked.spots[file].points.map(p => p.slug || p.kind), ['human','petie','animal']);
-  assert.deepEqual(new Set(linked.identifications[file]), new Set([slug,'petie']));
+  assert.deepEqual(new Set(linked.identifications[file]), new Set([slug,'petie','archie']));
+  assert.equal(linked.family[slug].role, description);
   await reload();
-  await openTag();
-  const link = await run(async ({find, all}) => {
+  await editPhoto();
+  const link = await run(async ({find, all, check, description}) => {
+    check((await find('.photo-caption')).value === description && !all('article figcaption:not([hidden])').length,
+      'A saved human description should remain editable without a visible caption');
+    check((await find('#photograph img')).alt.includes(description), 'Description lost or interpreted as HTML');
+    await find('.photo-links .identified a[href*="archie"]');
     await find('#spot-dialog .spot-pin');
     all('#spot-dialog .spot-pin')[1].click();
-    return (await find('#spot-dialog a[href*="petie"]')).href;
-  });
+    return (await find('.spot-summary a[href*="petie"]')).href;
+  }, {description});
   assert.equal(new URL(link).origin, origin);
   // Rotate the shared photo after placement, then move a marker on the
   // displayed portrait. Its stored position still refers to the original.
@@ -169,7 +188,7 @@ await withTab(async (tab, receive) => {
     check(saved.ok, 'Could not turn the photo');
   }, {file});
   await reload();
-  await openTag();
+  await editPhoto();
   await run(async ({find, all, check, stored}) => {
     const image = await find('#spot-dialog .spot-image');
     await image.decode();
@@ -204,21 +223,55 @@ await withTab(async (tab, receive) => {
     check(all(photo).length === 1, 'Photo should appear once on the identified dog’s page');
     check(document.querySelector('h1').textContent === 'Petie Mahan Clegg', 'Wrong linked page');
   }, {file});
-  // Petie's narrow portrait column must still hold a full-size button as
-  // each sidebar returns, including just above the phone layout.
+  // Petie's narrow portrait column must still hold a full-size accessible
+  // button as each sidebar returns, including just above the phone layout.
+  await run(async ({find, check}) => {
+    const edit = await find('.personal-gallery .spot-open');
+    const before = edit.offsetWidth;
+    (await find('#accessibility-toggle')).click();
+    check(edit.offsetWidth > before && edit.offsetHeight >= 44, 'Accessibility should enlarge the photo Edit control');
+  });
   for (const width of [641, 1201, 1280]) {
     await viewport(width, 900, false);
     await run(async ({find, all, check}) => {
       const edit = await find('button[data-article]');
-      const tags = all('.personal-gallery .spot-open');
-      check(tags.length >= 5, 'Missing photo controls');
-      for (const tag of tags) {
-        const rect = tag.getBoundingClientRect();
-        const card = tag.closest('figure').getBoundingClientRect();
-        check(rect.left >= card.left && rect.right <= card.right && rect.width === edit.offsetWidth &&
-          rect.height === edit.offsetHeight, 'Tag must match Edit and fit inside its photo at ' + innerWidth);
+      const photos = all('.personal-gallery figure');
+      check(photos.length >= 5, 'Missing photos');
+      for (const photo of photos) {
+        const actions = photo.querySelectorAll('.photo-names :is(button,a)');
+        check(actions.length === 1 && actions[0].textContent === 'Edit', 'Expected one Edit control per photo');
+        const rect = actions[0].getBoundingClientRect(), card = photo.getBoundingClientRect();
+        check(rect.left >= card.left && rect.right <= card.right && actions[0].offsetWidth === edit.offsetWidth &&
+          actions[0].offsetHeight === edit.offsetHeight, 'Photo Edit must match article Edit and fit at ' + innerWidth);
       }
     });
   }
+  // Keep the large controls usable in the editor, even on a narrow phone.
+  await viewport(320, 740, true);
+  const beforeCancel = await read();
+  await run(async ({find, check, button}) => {
+    (await find('.personal-gallery [data-photo] .spot-open')).click();
+    const caption = await find('.photo-caption');
+    const save = await find('.spot-primary');
+    check(caption.value && save.offsetHeight >= 44 && parseFloat(getComputedStyle(save).fontSize) >= 18,
+      'The editor should show the current caption and a large save button');
+    for (const selector of ['.spot-body', '.photo-sheet', '.spot-tools', '.spot-bottom']) {
+      const area = await find(selector);
+      check(area.scrollWidth <= area.clientWidth, 'Accessible controls overflow ' + selector);
+    }
+    caption.value = 'Unpublished change';
+    caption.dispatchEvent(new Event('input', {bubbles:true}));
+    await button('Rotate right');
+    const confirm = window.confirm;
+    try {
+      window.confirm = () => false;
+      await button('Cancel');
+      check(caption.checkVisibility() && caption.value === 'Unpublished change', 'Lost the unsaved caption');
+      window.confirm = () => true;
+      await button('Cancel');
+      check(!caption.checkVisibility(), 'Discard should close the photo editor');
+    } finally { window.confirm = confirm; }
+  });
+  assert.deepEqual(await read(), beforeCancel, 'Cancel published a caption or rotation');
 });
-console.log('Verified drag selection, touch tagging, cancellation, rotation, direct pin movement, removal and linked articles.');
+console.log('Verified a single photo editor, combined save, drag selection, touch tagging, rotation, pin movement and linked articles.');

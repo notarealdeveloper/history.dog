@@ -1,83 +1,7 @@
 import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
 
-// One name field per photograph or selection. A photograph can belong to several articles.
+// Batch selection and upload previews. Published photos share the wiki editor.
 (() => {
-  const controls = new WeakMap();
-  function picker(figure, index) {
-    const image = figure.querySelector('img');
-    const file = figure.dataset.upload || figure.dataset.photo;
-    const linked = () => photoSubjects(file);
-    const {form, input, status, list, close, suggest} = nameField(figure,
-      'Name for photo ' + (index + 1) + ' · ' + image.alt, save, linked);
-    const names = form.querySelector('.identified');
-
-    function display() {
-      names.replaceChildren();
-      for (const slug of linked()) {
-        if (!Object.hasOwn(encyclopedia, slug)) continue;
-        const name = encyclopedia[slug].name;
-        const row = node('div'), page = node('a', name);
-        page.href = wikiHref(slug);
-        row.append(page);
-        names.append(row);
-        const original = originalSitters.get(file)?.has(slug);
-        if (original && !identifications[file]?.includes(slug)) {
-          row.append(node('small', 'In the archive'));
-          continue;
-        }
-        const remove = node('button', 'Unlink');
-        remove.type = 'button';
-        remove.disabled = !wikiOnline;
-        remove.setAttribute('aria-label', 'Unlink ' + name);
-        remove.onclick = () => {
-          const message = original ? 'Remove the extra link to “' + name + '”? The original photograph will stay.' :
-            'Remove this photo from “' + name + '”? The page will stay.';
-          if (confirm(message)) save({slug, remove:true});
-        };
-        row.append(remove);
-      }
-      input.placeholder = names.childElementCount ? 'Add another name' : 'Type a name';
-      if (input.disabled && wikiOnline) status.textContent = '';
-      input.disabled = !wikiOnline;
-      if (!wikiOnline) {
-        close();
-        status.textContent = 'Reload when you’re online to add names.';
-      } else if (!list.hidden) suggest();
-    }
-
-    async function save(change) {
-      if (form.inert || !wikiOnline) return;
-      if (change.name && !confirm('Create a public page for “' + change.name + '” with this photo?')) return;
-      close();
-      form.inert = true;
-      status.textContent = 'Saving…';
-      try {
-        const response = await fetch('/api/wiki/identify', {
-          method:'POST', redirect:'error', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({file, ...change})
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          if (response.status === 409) {
-            await window.refreshWiki();
-            if (data.slug && !linked().includes(data.slug)) suggest();
-          }
-          status.textContent = data.error || 'Couldn’t save this name. Please try again.';
-          return;
-        }
-        if (!change.remove) input.value = '';
-        status.textContent = change.remove ? 'Photo unlinked.' : '';
-        await window.refreshWiki();
-      } catch {
-        status.textContent = 'Couldn’t confirm the change. Reload to check the photo.';
-      } finally {
-        form.inert = false;
-      }
-    }
-
-    return display;
-  }
-
   // The browser's image decoder applies the camera orientation. Re-encoding
   // the displayed pixels keeps the original file and its location tags local.
   async function prepare(file) {
@@ -442,7 +366,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
         link.href = new URLSearchParams(location.search).has('photo') ? editPhotoURL(data.file) : '#' + data.file;
         names.append(link);
       }
-      result.append(item.image, names, spotButton(data.file, names.textContent));
+      result.append(item.image, names, photoEditButton(data.file));
       results.append(result);
     }
 
@@ -677,29 +601,10 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     syncGallery?.(gallery);
     if (!root || !album) return;
     const intro = album.closest('article').querySelector('p');
-    if (intro && wikiOnline) intro.textContent = album.hasAttribute('data-single') ? 'Type a name to link or create a page.' :
-      album.childElementCount ? 'Tap or drag across photos to tag them together, or type a name under one photo.' :
+    if (intro && wikiOnline) intro.textContent = album.hasAttribute('data-single') ? 'Choose Edit to change the photo or its tags.' :
+      album.childElementCount ? 'Tap or drag across photos to tag them together. Choose Edit to work on one photo.' :
       'All photographs have been identified.';
-    album.querySelectorAll('figure').forEach((figure, index) => {
-      if (!controls.has(figure)) {
-        const image = figure.querySelector('img');
-        const rotate = node('button', 'Rotate');
-        rotate.className = 'gallery-rotate';
-        rotate.type = 'button';
-        rotate.onclick = async () => {
-          const {openPhotoEditor} = await import('./wiki-edit.js');
-          openPhotoEditor(figure.id, image.alt);
-        };
-        const actions = node('div'), link = figure.querySelector('.photo-full');
-        actions.className = 'photo-names';
-        if (link) actions.append(link);
-        actions.append(rotate, spotButton(figure.id, image.alt));
-        figure.append(actions);
-        controls.set(figure, picker(figure, index));
-      }
-      figure.querySelector('.gallery-rotate').disabled = !wikiOnline;
-      controls.get(figure)();
-    });
+    for (const figure of album.querySelectorAll('figure')) editPhoto(figure, figure.id);
   }
   if (window.wikiReady) refresh();
   document.addEventListener('wiki-ready', refresh);

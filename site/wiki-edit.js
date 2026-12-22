@@ -12,7 +12,7 @@ function enable() {
   history.onclick = () => openWiki(true);
   const gallery = document.querySelector('.personal-gallery');
   if (gallery) {
-    const control = button(gallery.parentNode, 'Edit photos', () => openWiki(false, true));
+    const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
     control.className = 'section-edit';
     control.setAttribute('aria-label', 'Edit photos and Personal Life');
     const heading = document.getElementById('section-personal-life');
@@ -47,8 +47,8 @@ function field(parent, name, label, value, maxLength, rows) {
 }
 
 // Preview the original in a square so a quarter turn never crops a tall or wide photo.
-function photoRow(body, article, file, label, inline = false) {
-  const row = add(body, inline ? 'figure' : 'div');
+function photoRow(body, article, file, label) {
+  const row = add(body, 'figure');
   row.className = 'wiki-photo';
   row.dataset.file = file;
   const photo = add(row, 'img');
@@ -64,7 +64,7 @@ function photoRow(body, article, file, label, inline = false) {
   let degrees = original;
   function rotate(delta) {
     degrees = (degrees + delta + 360) % 360;
-    if (inline) photo.classList.toggle('quarter-turn', degrees % 180 !== 0);
+    photo.classList.toggle('quarter-turn', degrees % 180 !== 0);
     photo.style.transform = 'rotate(' + degrees + 'deg)';
     angle.value = degrees + '°';
     if (degrees === original) delete row.dataset.rotation;
@@ -81,22 +81,6 @@ function photoRow(body, article, file, label, inline = false) {
 function rotationChanges(body) {
   return Object.fromEntries([...body.querySelectorAll('.wiki-photo[data-rotation]')]
     .map(row => [row.dataset.file, Number(row.dataset.rotation)]));
-}
-
-export function openPhotoEditor(file, label) {
-  // Keep any unsubmitted photo previews, tags and selections on this page.
-  return openRevisionDialog({endpoint:'/api/wiki/unidentified', heading:'Photograph', refresh:window.refreshWiki,
-    editor(body, article) {
-      body.classList.add('wiki-single');
-      const {info} = photoRow(body, article, file, label || 'Unidentified animal');
-      info.remove();
-      return () => {
-        const rotations = rotationChanges(body);
-        if (!Object.hasOwn(rotations, file)) throw Error('Rotate the photograph before saving.');
-        return {rotations};
-      };
-    }
-  });
 }
 
 export function textBox(parent, name, label, value, maxLength, single = false) {
@@ -227,7 +211,7 @@ function editor(root, article, personalLife) {
       gallery.before(heading);
     }
     for (const [file, {label, value}] of pictures) {
-      const {photo, info} = photoRow(gallery, article, file, label, true);
+      const {photo, info} = photoRow(gallery, article, file, label);
       if (file === primary) photo.parentElement.id = 'photograph';
       if (value === undefined) continue;
       let input;

@@ -65,6 +65,8 @@ await withTab(async (tab, receive) => {
       check(images.length === Number(visible.includes(file)), 'Wrong gallery placement for ' + file);
       if (!images.length) continue;
       const image = images[0];
+      const actions = image.closest('figure').querySelectorAll('.photo-names :is(button,a:not(.photo-full))');
+      check(actions.length === 1 && actions[0].textContent === 'Edit', 'Expected one Edit action for each photo');
       check((image.closest('a') || image.closest('figure').querySelector('.photo-full'))?.href === image.src, 'Missing full-size photo link');
       image.loading = 'eager';
       await image.decode();
@@ -77,7 +79,9 @@ await withTab(async (tab, receive) => {
       if (named) {
         await wait(() => document.querySelector('.gallery-toggle'), 'Missing Tag photos control');
         const tag = document.querySelector('.gallery-toggle'), edit = document.querySelector('[data-article]');
-        check(tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth, 'Tag and Edit should match on mobile');
+        document.querySelector('#accessibility-toggle').click();
+        check(tag.offsetHeight >= 44 && tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth,
+          'Accessible Tag and Edit should match on mobile');
         tag.click();
       }
       const clear = document.querySelector('.gallery-selection .upload-clear');
@@ -185,7 +189,8 @@ await withTab(async (tab, receive) => {
   const original = await run(async ({wait,check}) => {
     await wait(() => document.querySelector('.gallery-tag'), 'Missing album Tag button');
     const edit = document.querySelector('[data-article]'), tag = document.querySelector('.gallery-tag');
-    check(tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth, 'Tag and Edit should match');
+    check(tag.offsetHeight >= 44 && tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth,
+      'Accessible Tag and Edit should stay enlarged on a new page');
     const href = document.querySelector('#photograph a').href;
     tag.click();
     return href;

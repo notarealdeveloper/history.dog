@@ -68,6 +68,8 @@ def export(directory, key):
     for page in history(directory / 'spot-history.json', key, through):
         for item in page['items']:
             spots[item['file']] = {'version': item['version'], 'points': item['points']}
+            if item.get('caption'):
+                spots[item['file']]['caption'] = item['caption']
     (directory / 'spots.json').write_text(json.dumps(spots, indent=2) + '\n', encoding='utf-8')
     # Keep pristine JPEGs and the matching edit state from the same snapshot.
     photos(directory, uploads)
