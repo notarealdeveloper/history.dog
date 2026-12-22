@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Russell Dynasty · Print edition — History.dog</title>
+<meta name="theme-color" content="#f7f2e7">
+<link rel="icon" href="terrier.svg" type="image/svg+xml">
+<link rel="stylesheet" href="archive.css">
+<link rel="stylesheet" href="order.css">
+<script src="order.js" defer></script>
+</head>
+<body>
+<header class="mast wrap">
+  <a class="brand" href="index.html" aria-label="History.dog home"><img src="terrier.svg" alt="">history<span>.</span>dog</a>
+  <a class="pdf" href="history-dog.pdf">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4.7v14Q8 17 12 20q4-3 10-1.3v-14Q16 3 12 6Zm0 0v14"/></svg>
+    Read the PDF
+  </a>
+</header>
+<main class="wrap">
+  <div class="preview">
+    <a class="cover" href="history-dog.pdf" aria-label="Read The Russell Dynasty (PDF)">
+      <span>Waxhaw, North Carolina</span>
+      <strong>The Russell <i>Dynasty</i></strong>
+      <img src="plates/petie.webp" width="1254" height="1254" alt="Signed portrait of Petie Mahan Clegg in his campaign hat and monocle">
+      <small>From The Hancock Mahan Clegg<br>Myles Wilkes Tillotson</small>
+      <span>Family Archive</span>
+    </a>
+  </div>
+  <div class="heading">
+    <p class="eyebrow">Print edition</p>
+    <h1>The Russell <i>Dynasty</i></h1>
+    <p class="format">6 × 9 in · Full color · Paperback<span id="pages" aria-live="polite"></span></p>
+  </div>
+  <div class="steps">
+    <p id="sandbox" hidden><strong>Test edition</strong> · Use fictitious delivery details only. Lulu won’t print or ship a book.</p>
+    <section id="choose">
+      <p class="intro-copy">Every copy includes the family album, all four eras, Archie Comics and the seven biographies of the Russell Dynasty.</p>
+      <fieldset>
+        <legend>The Encyclopedia</legend>
+        <p class="note">Choose the additional articles. All the stories stay in the book.</p>
+        <label class="choice">
+          <input type="checkbox" id="dogs" checked>
+          <span>Dogs outside the dynasty<small>Piper and Captain Buddy Tillotson</small></span>
+        </label>
+        <label class="choice">
+          <input type="checkbox" id="animals" checked>
+          <span>Other important animals<small>Horses, pigs and humans are eligible. So far, only Helen Mahan has made the cut.</small></span>
+        </label>
+      </fieldset>
+      <div class="selection">
+        <div><p id="selection" aria-live="polite"></p>
+          <a id="proof" href="history-dog.pdf" hidden>Preview these pages (PDF)</a>
+        </div>
+        <button type="button" class="read" id="continue" hidden>Continue to delivery <span aria-hidden="true">→</span></button>
+      </div>
+      <p id="availability" class="note" role="status">Print requests require a connection to the archive.</p>
+      <button type="button" id="retry" class="plain" hidden>Check again</button>
+      <noscript>Enable JavaScript to configure a print copy.</noscript>
+    </section>
+    <section id="delivery" hidden>
+      <h2 tabindex="-1">Delivery</h2>
+      <p class="note">Lulu uses these details to quote printing and delivery. The archive keeps unsubmitted quotes for 30 minutes and requests for 30 days. Delivery is unavailable in Brazil, Chile and Mexico.</p>
+    </section>
+    <section id="review" hidden>
+      <h2 tabindex="-1">Review your request</h2>
+      <dl>
+        <dt>Edition</dt><dd id="edition"></dd>
+        <dt>Delivery</dt><dd id="recipient"></dd>
+        <dt>Lulu quote</dt><dd id="price"></dd>
+      </dl>
+      <p id="until" class="note"></p>
+      <p class="intro-copy" id="approval">The archive owner must approve your request before printing. You won’t be charged here.</p>
+      <div class="buttons">
+        <button type="button" class="plain" id="edit">Edit details</button>
+        <button type="button" class="read" id="request">Request approval</button>
+      </div>
+    </section>
+    <section id="done" hidden>
+      <h2 tabindex="-1">Request received</h2>
+      <p class="intro-copy" id="outcome"></p>
+      <p class="note">Keep this reference for your records.</p>
+      <p id="reference"></p>
+      <a class="plain" href="index.html">Return to the archive →</a>
+    </section>
+    <p id="error" role="alert"></p>
+  </div>
+</main>
+<footer class="wrap"><a href="index.html">From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</a></footer>
+<template id="address">
+  <form method="post" autocomplete="off">
+    <fieldset>
+      <div class="fields">
+        <label>Copies<input type="number" name="quantity" min="1" max="20" value="1" required></label>
+        <label>Shipping method<select name="shipping_option">
+          <option value="MAIL">Mail</option><option value="GROUND">Ground</option>
+          <option value="EXPEDITED">Expedited</option><option value="EXPRESS">Express</option>
+        </select></label>
+        <label class="full">Full name<input name="name" maxlength="35" required></label>
+        <label class="full">Street address<input name="street1" maxlength="30" required></label>
+        <label class="full">Apartment, suite or unit (optional)<input name="street2" maxlength="30"></label>
+        <label>City<input name="city" maxlength="30" required></label>
+        <label>State or province code<input name="state_code" maxlength="3" pattern="[A-Za-z]{2,3}" placeholder="NC" autocapitalize="characters"></label>
+        <label>Postal code<input name="postcode" maxlength="64" required></label>
+        <label>Country code<input name="country_code" value="US" maxlength="2" pattern="[A-Za-z]{2}" title="Two-letter country code, e.g. US, CA or GB" autocapitalize="characters" required></label>
+        <label>Phone<input name="phone_number" type="tel" maxlength="20" pattern="\+?[0-9\s.\-\/\(\)]{8,20}" title="Use 8 to 20 characters, including the area code." required></label>
+        <label>Email<input name="email" type="email" maxlength="254" pattern=".+@.+[.].+" required></label>
+      </div>
+      <div class="buttons">
+        <button type="button" class="plain" id="back">Back to edition</button>
+        <button type="submit" class="read">Get quote</button>
+      </div>
+    </fieldset>
+  </form>
+</template>
+</body>
+</html>

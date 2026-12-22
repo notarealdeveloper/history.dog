@@ -138,7 +138,7 @@ article. Keep Campbell’s soup in the rescue story and comic.
 The St. Christopher medal was Whiskers’s own description. Leave both
 his religion and the identity of the figure in doubt.
 
-Follow Operation Retriever with [Sunday drives](book/postwar.tex). Keep
+Follow Operation Retriever with [The Post War Years](book/postwar.tex). Keep
 Yogi’s four one-liners there. Set the review of My Dog Skip first and use
 \Quotation* for the three smaller lines that follow. The first loose print reads “Yogi & Unknown
 female, post-war era.” The garden portrait still reads “Yogi & Whiskers.”
@@ -174,3 +174,9 @@ site/plates/album.jpg, site/edit-catalog.json and site/wiki/ files. Commit those
 Use make edition to test and refresh the reading copy before publishing. Use make preview
 for local testing, make deploy for Cloudflare and make check for comparisons
 over public HTTPS. Attach history-dog.pdf to the matching GitHub release.
+
+Keep the four paperback previews in site/print/ with history-dog.pdf.
+Run make lulu after changing the reading edition or print layout.
+Keep every order private. Only the publisher can approve a validated job.
+Use sandbox credentials for testing. Keep the order key and all Lulu
+credentials outside the checkout.

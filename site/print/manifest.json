@@ -1,0 +1,68 @@
+{
+  "version": "a5a12f5f1c2e",
+  "pod_package_id": "0600X0900.FC.PRE.PB.080CW444.MXX",
+  "variants": {
+    "dynasty": {
+      "page_count": 44,
+      "cover": "cover-44-c4c3237b342b.pdf",
+      "interior": "dynasty-fb9c706da3e8.pdf",
+      "articles": [
+        "petie",
+        "charles",
+        "mickey",
+        "whiskers",
+        "yogi",
+        "jack",
+        "archie"
+      ]
+    },
+    "dogs": {
+      "page_count": 46,
+      "cover": "cover-46-0e18590f0729.pdf",
+      "interior": "dogs-240b4799d6dc.pdf",
+      "articles": [
+        "petie",
+        "charles",
+        "mickey",
+        "piper",
+        "whiskers",
+        "yogi",
+        "buddy",
+        "jack",
+        "archie"
+      ]
+    },
+    "animals": {
+      "page_count": 44,
+      "cover": "cover-44-c4c3237b342b.pdf",
+      "interior": "animals-8c884a10e7b5.pdf",
+      "articles": [
+        "petie",
+        "charles",
+        "mickey",
+        "whiskers",
+        "yogi",
+        "jack",
+        "archie",
+        "helen"
+      ]
+    },
+    "all": {
+      "page_count": 46,
+      "cover": "cover-46-0e18590f0729.pdf",
+      "interior": "all-fd052c77f242.pdf",
+      "articles": [
+        "petie",
+        "charles",
+        "mickey",
+        "piper",
+        "whiskers",
+        "yogi",
+        "buddy",
+        "jack",
+        "archie",
+        "helen"
+      ]
+    }
+  }
+}

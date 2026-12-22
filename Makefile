@@ -16,7 +16,7 @@ deploy: archive web-book
 	$(WRANGLER) deploy
 
 check: web-book
-	@set -e; cd site; for file in index.html *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
+	@set -e; cd site; for file in index.html order.html print/*.pdf print/manifest.json *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
@@ -27,6 +27,9 @@ check: web-book
 	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki/papers/story/call/history | \
 		python3 -c 'import json,sys; h=json.load(sys.stdin); assert h["version"] == h["items"][0]["version"] >= 1'
 	@echo "Verified live family papers history"
+	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki/orders | \
+		python3 -c 'import json,sys; assert json.load(sys.stdin)["edition"] == json.load(open("site/print/manifest.json"))["version"]'
+	@echo "Verified live print catalog"
 
 .PHONY: db
 db:
@@ -54,7 +57,7 @@ archive:
 	python3 -B book/edit_catalog.py
 
 .PHONY: test
-test: book-pdf
+test: book-pdf test-orders
 	python3 -B book/check.py
 	node --check site/archive.js
 	node --check site/wiki.js
@@ -74,6 +77,25 @@ web-book:
 edition: test
 	python3 -B book/reading.py build/history-dog.pdf build/reading.pdf
 	cp build/reading.pdf history-dog.pdf
+	$(MAKE) lulu
+
+.PHONY: lulu test-orders test-lulu configure-print
+lulu:
+	python3 -B book/lulu.py history-dog.pdf site/print
+	node --test tests/print-assets.mjs
+
+test-orders:
+	node --check site/order.js
+	node --test tests/orders.mjs
+	python3 -B deploy/test_orders.py
+
+test-lulu:
+	python3 -B -m unittest discover -s tests -p test_lulu.py
+	node --test tests/print-assets.mjs
+
+PRINT_MODE ?= sandbox
+configure-print:
+	CLOUDFLARE_AUTH_PROFILE=history-dog python3 -I deploy/configure_print.py $(PRINT_MODE) $(WRANGLER)
 
 print: book-pdf
 	python3 -B book/letter.py build/history-dog.pdf build/history-dog-letter.pdf

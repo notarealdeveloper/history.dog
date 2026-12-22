@@ -43,7 +43,7 @@ above it set the type, page layout, contents and links. Edit the prose in
 - `\DiaryLeaf{text}` sets a handwritten entry on lined paper.
 - `\Signed{name}{place}` leaves space for a two-line sign-off.
 - `\Snapshots{file}{description}{file}{description}` pairs two prints from
-  `include/`. Use PNG file stems, as in [Sunday drives](book/postwar.tex).
+  `include/`. Use PNG file stems, as in [The Post War Years](book/postwar.tex).
   The web edition uses the descriptions for alternate text and search.
 - `\Quotation{words}{attribution}` sets a quotation. Use `\Quotation*` for the
   smaller quotations that follow the featured one. In an encyclopedia article,
@@ -54,6 +54,62 @@ above it set the type, page layout, contents and links. Edit the prose in
   Later sitters keep their original squares.
 
 Click a running title to return to the contents.
+
+## Order a paperback
+
+[Choose a print edition](https://history.dog/order). Every copy includes the
+whole story and seven biographies. The two switches add Piper and Captain
+Buddy Tillotson, or Helen Mahan, independently. The preview link opens
+the selected interior. The signed cover wraps around a 6 × 9 inch full-color
+paperback with a matte finish and coated white paper. The page count includes
+the blank pages needed to keep photographs facing their stories.
+
+Run `make lulu` to rebuild the interiors, covers and manifest from
+`history-dog.pdf` using PyMuPDF (tested with 1.26.6). `make edition` includes
+this step. Commit the generated `site/print/` directory with the book.
+Use `make test-lulu test-orders` to check the layouts, preview hashes,
+quotes and order flow offline. Live edits never go to the printer.
+
+### Connect Lulu
+
+The public page starts in preview mode. On the signed-in publishing computer,
+get the **sandbox** client credentials from [Lulu's developer portal](https://developers.lulu.com/).
+Use a terminal in this checkout and run `make configure-print`. The prompts
+collect the job contact email and both client credentials. Wrangler sends
+them to the history-dog Worker as secrets. Keep the publisher's private
+approval key at `~/.config/history.dog/orders-key` on this computer.
+
+Use a fictitious delivery address to test the sandbox. Review the quoted
+amount and the downloadable files. For live fulfillment, run
+`make configure-print PRINT_MODE=live` with the separate **production** credentials.
+The same command with `PRINT_MODE=closed` closes requests and leaves
+previews available. The site never takes card details. The archive owner
+pays Lulu for jobs they approve. Check a physical proof before a larger run.
+
+### Approve a copy
+
+Run these commands from the publishing computer. Replace ID with the request
+reference. Repeat the validation step until Lulu reports both files ready.
+
+```sh
+python3 -I deploy/orders.py list
+python3 -I deploy/orders.py review ID
+python3 -I deploy/orders.py validate ID
+python3 -I deploy/orders.py approve ID
+```
+
+Approval asks for the exact request, environment and price. It checks
+the current Lulu quote and the selected files again before submitting.
+A live approval places a real job. If the result says `check-lulu` or stays
+at `submitting`, check the Lulu dashboard for that external ID before taking
+further action. Use `python3 -I deploy/orders.py decline ID` to decline a
+pending request and erase the delivery details.
+
+A separate private instance of the Worker stores quotes for 30 minutes
+and requests for 30 days after their last status change. Only private
+review shows the address. No order goes into an article, a GitHub issue
+or the suggestion inbox. Brazil, Chile and Mexico require recipient tax IDs,
+which the archive does not collect.
 
 ## Edit the live encyclopedia
 
