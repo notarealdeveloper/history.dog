@@ -75,14 +75,14 @@ function select(index,write=true,up=false){
 $('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
 $('#biographies').innerHTML=Object.entries(family).map(([key,dog])=>
- '<a href="wiki/'+key+'.html"><span class="likeness" aria-hidden="true">'+dog.thumbnail+
+ '<a href="wiki/'+wikiHref(key)+'"><span class="likeness" aria-hidden="true">'+dog.thumbnail+
  '</span><span><strong></strong><small></small></span></a>').join('');
 wikiNames($('#biographies'));
 const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
  Object.values(dog.references).some(sources=>sources.includes(id)));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
-const wikiLink = ([key])=>'<a href="wiki/'+key+'.html"></a>';
+const wikiLink = ([key])=>'<a href="wiki/'+wikiHref(key)+'"></a>';
 
 // The album introduces all four eras. Comics have their own shelf.
 $('#eras').innerHTML=openers.map(([id,{era}])=>{
@@ -229,7 +229,7 @@ function runSearch(){
  const named=dog=>matches([dog.name,dog.facts['Also known as']].join(' '));
  let results='';
  for(const [key,dog] of Object.entries(encyclopedia).sort(([,a],[,b])=>named(b)-named(a))){
-  if(matches(wikiText(dog)))results+='<a class="result" href="wiki/'+key+'.html"><span><strong></strong><small></small></span></a>';
+  if(matches(wikiText(dog)))results+='<a class="result" href="wiki/'+wikiHref(key)+'"><span><strong></strong><small></small></span></a>';
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);

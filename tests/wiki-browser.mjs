@@ -135,8 +135,66 @@ await withTab(async (tab, receive) => {
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
     fits();
   });
+
+  // Exercise both actions in the same field, including real browser confirmations.
+  const confirm = (accept, action) => Promise.all([
+    receive('Page.javascriptDialogOpening').then(() => tab('Page.handleJavaScriptDialog', {accept})),
+    run(action)
+  ]);
+  await visit('/wiki/unidentified');
+  await run(async ({$, wait, check, fill, fits}) => {
+    const input = await wait('#photograph [role=combobox]');
+    check(document.querySelectorAll('.identify input').length === 7, 'Missing photograph pickers');
+    fill(input, '  bUcK  ');
+    const choice = await wait('#photograph [role=option]');
+    check(choice.textContent === 'Link Bucky', 'Expected a suggestion for an existing article');
+    fits();
+    choice.click();
+    await wait('#photograph .identified a[href="bucky.html"]');
+  });
+  const create = async ({$, check, fill, wait, word}) => {
+    fill($('#photograph input'), word);
+    const choice = await wait('#photograph [role=option]');
+    check(choice.textContent.includes('Create') && choice.textContent.includes(word), 'Missing new page option');
+    choice.click();
+    await wait('#photograph .identify:not([inert])');
+  };
+  await confirm(false, create);
+  await run(({check, word}) => {
+    check(![...document.querySelectorAll('.identified a')].some(a => a.textContent === word), 'Cancel created a link');
+  });
+  await confirm(true, create);
+  await run(async ({$, check, fill, wait, word}) => {
+    check($('#photograph .identified').textContent.includes(word), 'New subject missing');
+    fill($('figure[data-photo] input'), word.toLowerCase());
+    const choice = await wait('figure[data-photo] [role=option]');
+    check(choice.textContent === 'Link ' + word, 'New subject not suggested under another photo');
+  });
+  await load(() => run(({$}) => $('#photograph .identified a[href="bucky.html"]').click()));
+  await run(async ({wait}) => { await wait('#linked-photos img[src$="pasture-horses.webp"]'); });
+  await visit('/wiki/unidentified');
+  await confirm(true, async ({wait}) => {
+    (await wait('#photograph [aria-label="Unlink Bucky"]')).click();
+    await wait('#photograph .identify:not([inert])');
+  });
+  await load(() => run(({$, check, word}) => {
+    check(!$('#photograph .identified a[href="bucky.html"]'), 'Unlink failed');
+    const page = [...document.querySelectorAll('#photograph .identified a')].find(a => a.textContent === word);
+    check(page, 'Unlink removed the other subject');
+    page.click();
+  }));
+  await run(async ({$, check, wait, word}) => {
+    await wait('#photograph img[src$="pasture-horses.webp"]');
+    check($('h1').textContent === word && $('article').textContent.includes(word), 'Wrong new article');
+    await wait('[data-article]');
+  });
+  await visit('/wiki/bucky');
+  await run(async ({$, check, wait}) => {
+    await wait('.history');
+    check(!$('#linked-photos img[src$="pasture-horses.webp"]'), 'Unlinked photo still shown');
+  });
 });
 const restored = await read();
 assert.deepEqual(restored.article, article);
 assert.ok(restored.version > version);
-console.log('Verified mobile edit, article links, listings, search, history and restoration.');
+console.log('Verified mobile edit, article links, listings, search, history, restoration and photo identification.');

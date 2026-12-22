@@ -64,7 +64,7 @@ async function wiki(request, url, env) {
       (!env.WIKI_USERNAME || !env.WIKI_PASSWORD ||
        authorization !== 'Basic ' + btoa(env.WIKI_USERNAME + ':' + env.WIKI_PASSWORD)))
     return reply(401, {error:'Check the editing username and password.'});
-  const input = await readInput(request, 65536).catch(() => null);
+  const input = await readInput(request, pathname === '/api/wiki/identify' ? 2048 : 65536).catch(() => null);
   if (!input || typeof input !== 'object') return reply(400, {error:'Check the length and format of the revision.'});
   return book.fetch(url.href, {method:'POST', body:JSON.stringify(input)});
 }

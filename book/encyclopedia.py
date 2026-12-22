@@ -9,6 +9,10 @@ from shutil import copyfile
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 
+def has_album(subject):
+    return subject.get("kind") in ("human", "animal", "unidentified")
+
+
 def read_family():
     family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
     notice = (ROOT / "book/humans.txt").read_text(encoding="utf-8").strip()
@@ -48,7 +52,7 @@ def portrait(dog, stories):
     style = f"width:{100/size:.4f}%;left:{-100*x/size:.4f}%;top:{-100*y/size:.4f}%"
     alt = escape(dog["role"])
     paper = ' data-paper="ivory"' if key == 'album' and name == 'Archie Hancock Mahan' else ''
-    if dog.get("kind") == "human":
+    if has_album(dog):
         paper = " data-snapshot"
     photo = f'<span class="crop"{paper}><img src="../plates/{filename}" alt="{alt}" style="{style}"></span>'
     return photo
@@ -60,7 +64,7 @@ def source_ids(dog, stories):
     if set(refs) != {"lead", *dog["sections"]}:
         raise ValueError(f"Missing or outdated citations for {dog['name']}")
     cited = dict.fromkeys(key for section in ("lead", *dog["sections"]) for key in refs[section])
-    if (not cited and dog.get("kind") != "human") or cited.keys() - stories.keys():
+    if (not cited and not has_album(dog)) or cited.keys() - stories.keys():
         raise ValueError(f"Check sources for {dog['name']}: {cited.keys() - stories.keys()}")
     return list(cited)
 
@@ -79,15 +83,23 @@ def page(title, body, family, *, slug=None):
     wordmark = " ".join(f"<span>{part}</span>" for part in WORDMARK)
     names = "".join(f'<a href="{key}.html">{escape(dog["name"])}</a>' for key, dog in family.items())
     notice = ""
+    identification = ""
     if slug:
+        subject = family[slug] if slug != "entry" else {"kind": "animal", "sections": {}}
         actions = (f'<button type="button" data-article="{slug}" hidden>Edit</button> '
                    '<button type="button" class="history" hidden>View history</button>')
+        if subject.get("kind") == "unidentified":
+            actions = ""
+            identification = ('\n<link rel="stylesheet" href="../identify.css">'
+                              '\n<script src="../identify.js" defer></script>')
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
-                           for label in family[slug]["sections"])
+                           for label in subject["sections"])
         tab = "Article"
-        if family[slug].get("kind") == "human":
-            notice = f'<p>{escape(family[slug]["lead"])}</p>\n    '
-            companion = '<a href="#photograph">Photograph</a>'
+        if subject.get("kind") == "human":
+            notice = f'<p>{escape(subject["lead"])}</p>\n    '
+        if has_album(subject):
+            label = "Photographs" if subject.get("gallery") else "Photograph"
+            companion = f'<a href="#photograph">{label}</a>'
         else:
             companion = '<a href="#references">References</a>'
         sections += companion
@@ -110,7 +122,7 @@ def page(title, body, family, *, slug=None):
 <script src="../stories.js" defer></script>
 <script src="../wiki-read.js" defer></script>
 <script type="module" src="../wiki-edit.js"></script>
-<script src="../wiki.js" defer></script>
+<script src="../wiki.js" defer></script>{identification}
 </head>
 <body id="top">
 <a class="skip" href="#article">Jump to content</a>
@@ -210,16 +222,26 @@ def article_links(family, current):
     return link
 
 
-def personal_gallery(dog):
+def photographs(dog, family, portrait_html=None):
     pictures = []
-    for photo in dog["gallery"]:
+    if portrait_html:
+        first = {"file": dog["portrait"][0] + ".webp", "caption": dog["role"]}
+        photos = [first, *dog.get("gallery", [])]
+    else:
+        photos = dog["gallery"]
+    for i, photo in enumerate(photos):
         filename = photo["file"]
         if not re.fullmatch(r"[a-z0-9-]+\.webp", filename) or not (ROOT / "site/plates" / filename).is_file():
             raise ValueError(f"Check photograph {filename}")
         url = "../plates/" + filename
-        pictures.append(f'<figure><a href="{url}"><img src="{url}" alt="{escape(photo["caption"])}"></a>'
-                        f'<figcaption>{escape(photo["caption"])}</figcaption></figure>')
-    return '<div class="personal-gallery">' + "\n".join(pictures) + '</div>'
+        primary = i == 0 and portrait_html
+        attrs = 'id="photograph"' if primary else f'data-photo="{filename}"'
+        image = portrait_html if primary else f'<img src="{url}" alt="{escape(photo["caption"])}">'
+        caption = article_links(family, dog["name"])(photo["caption"])
+        pictures.append(f'<figure {attrs}><a href="{url}">{image}</a>'
+                        f'<figcaption>{caption}</figcaption></figure>')
+    layout = "snapshot-album" if portrait_html else "personal-gallery"
+    return f'<div class="{layout}">' + "\n".join(pictures) + '</div>'
 
 
 def web_article(dog, image, stories, following, family):
@@ -228,13 +250,6 @@ def web_article(dog, image, stories, following, family):
     references = dog.get("references", {})
     numbers = {key: i for i, key in enumerate(dog["sources"], 1)}
     onward = f'<nav class="onward"><a href="index.html">The Russell Dynasty</a>{following}</nav>'
-    if dog.get("kind") == "human":
-        url = "../plates/" + dog["portrait"][0] + ".webp"
-        return f'''<article>
-    <figure id="photograph"><a href="{url}">{image}</a>
-      <figcaption>{link(dog["role"])}</figcaption>
-    </figure></article>
-    {onward}'''
 
     def paragraphs(label, text):
         chunks = []
@@ -255,17 +270,22 @@ def web_article(dog, image, stories, following, family):
         return (f'<li id="cite-{numbers[key]}"><a href="../index.html#{route}">'
                 f'{escape(story["title"])}</a>, <i>{escape(story["section"])}</i>.</li>')
 
-    lead = paragraphs("lead", dog["lead"])
+    lead = "" if dog.get("kind") == "human" else paragraphs("lead", dog["lead"])
     sections = []
     for title, body in dog["sections"].items():
         section = f'<h2 id="{section_id(title)}">{escape(title)}</h2>{paragraphs(title, body)}'
-        if title == "Personal Life" and dog.get("gallery"):
-            section += personal_gallery(dog)
+        if title == "Personal Life" and dog.get("gallery") and not has_album(dog):
+            section += photographs(dog, family)
         sections.append(section)
     sections = "\n".join(sections)
     if key := dog.get("quotations"):
         sections += "".join(quote_html(*quote) for quote in stories[key]["quotations"])
     facts = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in dog["facts"].items())
+    if has_album(dog):
+        details = f'<dl class="snapshot-facts">{facts}</dl>' if dog.get("kind") == "animal" else ""
+        return f'''<article>{lead}{details}{sections}
+    {photographs(dog, family, image)}</article>
+    {onward}'''
     return f'''<aside class="infobox" aria-label="{name}">
       <strong>{name}</strong>{image}<div>{escape(dog["role"])}</div>
       <dl>{facts}</dl>
@@ -311,6 +331,12 @@ def main():
         directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
                          f'<small>{escape(dog["role"])}</small></span></a>')
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
+    # Reader-created articles live in the public wiki, outside the printed manuscript.
+    shell = ('<article><p role="status">Loading article…</p><dl class="snapshot-facts"></dl>'
+             '<div class="snapshot-album"></div></article>'
+             '<nav class="onward"><a href="index.html">Family index</a>'
+             '<a href="unidentified.html">Unidentified Animals</a></nav>')
+    write(wiki / "entry.html", page("The Encyclopedia", shell, family, slug="entry"))
     write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
     # The Worker gets the same sitting dates, without presentation HTML.
     seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources", "gallery")}

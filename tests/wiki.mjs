@@ -38,11 +38,123 @@ test('The public edition starts from all the generated articles and remains sepa
   for (const [slug, article] of Object.entries(seed)) {
     const path = '/' + slug;
     assert.deepEqual(await read(path), {article, version:1, auth:false});
-    assert.equal((await request(path, {version:1, article})).status, 400);
+    assert.equal((await request(path, {version:1, article})).status, slug === 'unidentified' ? 405 : 400);
     assert.equal((await read(path + '/history')).items.length, 1);
   }
   assert.equal((await request('/unknown')).status, 404);
   assert.equal((await request('/petie/history', {})).status, 405);
+});
+
+const pasture = seed.unidentified.portrait[0] + '.webp';
+const [foal] = Object.keys(seed.unidentified.captions);
+
+test('A photograph accepts multiple subjects. One concurrent identification wins and survives a new edition', async t => {
+  const {read, request, deploy, publish} = fixture(t);
+  const add = slug => request('/identify', {file:pasture, slug});
+  const stale = await read('/petie');
+  const results = await Promise.all([add('petie'), add('petie')]);
+  assert.deepEqual(results.map(r => r.status).sort(), [201,409]);
+  assert.equal((await add('helen')).status, 201);
+  assert.equal((await add('bucky')).status, 201);
+  deploy();
+  const {family, identifications} = await read();
+  assert.deepEqual(identifications[pasture].sort(), ['bucky','helen','petie']);
+  assert.deepEqual(family.petie, {...seed.petie, identified:[pasture]});
+  assert.equal((await request('/petie', stale)).status, 409);
+  publish('helen', {...seed.helen, lead:'Updated notice.'});
+  const draft = await read('/helen');
+  assert.deepEqual(draft.article.identified, [pasture]);
+  draft.article.identified = [foal];
+  draft.article.role = 'New portrait caption.';
+  assert.equal((await request('/helen', draft)).status, 201);
+  assert.deepEqual((await read('/helen')).article.identified, [pasture]);
+  const unlink = {file:pasture, slug:'helen', remove:true};
+  assert.equal((await request('/identify', unlink)).status, 200);
+  assert.equal((await request('/identify', unlink)).status, 409);
+  assert.deepEqual((await read()).identifications[pasture].sort(), ['bucky','petie']);
+  const {article} = await read('/helen');
+  assert.equal(article.role, draft.article.role);
+  assert.equal(article.lead, 'Updated notice.');
+  assert.deepEqual(article.portrait, seed.helen.portrait);
+});
+
+test('New entries can be edited and restored without reviving unlinked portraits', async t => {
+  const {read, request, deploy} = fixture(t);
+  const response = await request('/identify', {file:pasture, name:'  Velvet  Star  '});
+  assert.equal(response.status, 201);
+  const {slug, name, created} = await response.json();
+  assert.match(slug, /^entry-[a-z-]+$/);
+  assert.equal(name, 'Velvet Star');
+  assert.equal(created, true);
+  const path = '/' + slug;
+  const draft = await read(path);
+  assert.deepEqual(draft.article, {kind:'animal', name, role:name, facts:{}, sections:{}, references:{lead:[]},
+    portrait:[seed.unidentified.portrait[0],0,0,1], identified:[pasture],
+    lead:'If anyone has any information on the history or whereabouts of Velvet Star, please use the Edit button to add the details to this page.'});
+  draft.article.lead = 'Velvet grew up on a farm.';
+  assert.equal((await request(path, draft)).status, 201);
+  assert.equal((await request('/identify', {file:foal, slug})).status, 201);
+  assert.equal((await request('/identify', {file:pasture, slug, remove:true})).status, 200);
+  deploy();
+  const live = await read(path);
+  assert.deepEqual(live.article.portrait, [foal.replace(/\.webp$/, ''),0,0,1]);
+  assert.equal(live.article.lead, draft.article.lead);
+  assert.equal((await request('/identify', {file:foal, slug, remove:true})).status, 200);
+  assert.equal((await request(path, {version:live.version + 1, restore:1})).status, 201);
+  const catalog = await read();
+  assert.deepEqual(catalog.identifications, {});
+  assert.equal(catalog.family[slug].portrait, undefined);
+  assert.equal(catalog.family[slug].identified, undefined);
+  const {items} = await read(path + '/history');
+  assert.deepEqual(items.map(x => x.kind), ['restore','unlink','unlink','identify','edit','identify']);
+  assert.equal(items[0].article.lead, items.at(-1).article.lead);
+  assert.equal((await request('/identify', {file:pasture, slug})).status, 201);
+  assert.deepEqual((await read(path)).article.portrait, items.at(-1).article.portrait);
+});
+
+test('Names resolve to existing subjects, and colliding slugs and exports remain distinct', async t => {
+  const {read, request} = fixture(t);
+  const create = name => request('/identify', {file:foal, name});
+  const original = await read(exportPath, exportHeaders);
+  for (const name of ['petie', seed.petie.name.toUpperCase()]) {
+    const response = await create(name);
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).slug, 'petie');
+  }
+  const {slug} = await (await create('Fern Two')).json();
+  const duplicate = await create(' fern   TWO ');
+  assert.equal(duplicate.status, 409);
+  assert.equal((await duplicate.json()).slug, slug);
+  const other = await (await create('Fern-Two')).json();
+  assert.match(other.slug, /^entry-[a-z-]+$/);
+  assert.notEqual(other.slug, slug);
+  const draft = await read('/' + slug);
+  draft.article.name = other.name;
+  assert.equal((await request('/' + slug, draft)).status, 409);
+  const pinned = await read(exportPath + '?through=' + original.through, exportHeaders);
+  assert.deepEqual(pinned.slugs, original.slugs);
+  const exported = await read(exportPath + '?after=' + original.through, exportHeaders);
+  assert.deepEqual(exported.slugs.slice(-2), [slug, other.slug]);
+  assert.deepEqual(exported.items.map(x => x.article.identified), [[foal],[foal]]);
+});
+
+test('Only designated photographs can be identified through the guarded write route', async t => {
+  const {env, read, request, deploy} = fixture(t);
+  const valid = {slug:'petie', file:pasture};
+  for (const data of [{file:'petie.webp'}, {file:'../' + foal}, {slug:'missing'}, {slug:'unidentified'},
+      {slug:[]}, {name:'Second subject'}, {remove:'true'}])
+    assert.equal((await request('/identify', {...valid, ...data})).status, 400);
+  for (const name of ['', '  ', 'x'.repeat(161), 'Two\nlines', 'https://example.com', null])
+    assert.equal((await request('/identify', {file:foal, name})).status, 400);
+  assert.equal((await request('/identify', null)).status, 405);
+  assert.equal((await request('/identify', valid, {Origin:'https://example.com'})).status, 403);
+  assert.equal((await request('/identify', valid, {'Content-Type':'text/plain'})).status, 415);
+  env.WIKI_AUTH_ENABLED = 'true';
+  deploy();
+  assert.equal((await request('/identify', valid)).status, 401);
+  env.WIKI_LIMIT.limit = async () => ({success:false});
+  assert.equal((await request('/identify', valid)).status, 429);
+  assert.deepEqual(await read(), {family:seed, identifications:{}});
 });
 
 test('Concurrent saves, cold start, per-article history, exact restore and a stale restore', async t => {
@@ -147,23 +259,67 @@ test('Readers edit caption text only. Revised captions follow the same files acr
   assert.equal(restored['another.webp'], 'Added.');
 });
 
-test('Human articles retain the shared notice through edits, publication and restoration', async t => {
+test('Helen and Ron can have their captions corrected independently of the shared human notice', async t => {
   const {read, request, publish} = fixture(t);
-  const {article, version} = await read('/helen');
-  assert.equal(article.kind, 'human');
-  assert.deepEqual(article.sections, {});
-  assert.deepEqual(article.facts, {});
-  const changes = {name:'Helen', role:'Helen asleep beside Petie.'};
-  const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog', facts:{Name:'Helen'},
-    sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
-  assert.equal((await request('/helen', {version, article:draft})).status, 201);
-  assert.deepEqual((await read('/helen')).article, {...article, ...changes});
-  const next = {...article, lead:'New notice.'};
-  publish('helen', next);
-  const latest = await read('/helen');
-  assert.deepEqual(latest.article, {...next, ...changes});
-  assert.equal((await request('/helen', {version:latest.version, restore:version})).status, 201);
-  assert.deepEqual((await read('/helen')).article, next);
+  for (const slug of ['helen', 'ron']) {
+    const path = '/' + slug;
+    const {article, version} = await read(path);
+    assert.equal(article.kind, 'human');
+    assert.equal(article.lead, seed.helen.lead);
+    assert.deepEqual(article.sections, {});
+    assert.deepEqual(article.facts, {});
+    const [file] = Object.keys(article.captions);
+    assert.ok(file);
+    const save = captions => request(path, {version, article:{...article, captions}});
+    for (const invalid of [{'unknown.webp':'New'}, {[file]:''}, {[file]:'x'.repeat(501)}])
+      assert.equal((await save(invalid)).status, 400);
+    const changes = {name:article.name.split(' ')[0], role:'A family portrait.',
+      captions:{...article.captions, [file]:'In the garden.'}};
+    const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog', facts:{Name:'Test'},
+      sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
+    assert.equal((await request(path, {version, article:draft})).status, 201);
+    assert.deepEqual((await read(path)).article, {...article, ...changes});
+    const next = {...article, lead:'New notice.', captions:{...article.captions, [file]:'New edition.'}};
+    publish(slug, next);
+    const latest = await read(path);
+    assert.deepEqual(latest.article, {...next, ...changes});
+    assert.equal((await request(path, {version:latest.version, restore:version})).status, 201);
+    assert.deepEqual((await read(path)).article, {...article, lead:next.lead});
+  }
+});
+
+test('Restoring Helen’s earlier portrait caption keeps the newer photographs and their corrections', async t => {
+  const {read, request, publish, deploy} = fixture(t);
+  const old = {...seed.helen, role:'An earlier caption.', lead:'Earlier notice.', alt:'Earlier description.'};
+  delete old.captions;
+  publish('helen', old);
+  const prior = await read('/helen');
+  prior.article.role = 'A correction from a reader.';
+  assert.equal((await request('/helen', prior)).status, 201);
+  deploy();
+  const draft = await read('/helen');
+  assert.deepEqual(draft.article, {...seed.helen, role:prior.article.role});
+  const [file] = Object.keys(draft.article.captions);
+  draft.article.captions[file] = 'On the porch.';
+  assert.equal((await request('/helen', draft)).status, 201);
+  const restore = {version:draft.version + 1, restore:prior.version};
+  assert.equal((await request('/helen', restore)).status, 201);
+  assert.deepEqual((await read('/helen')).article, {...draft.article, role:old.role});
+});
+
+test('Caroline accepts new history and a photograph caption in a single revision', async t => {
+  const {read, request, deploy} = fixture(t);
+  const draft = await read('/caroline');
+  assert.equal(draft.article.kind, 'animal');
+  const [file] = Object.keys(draft.article.captions);
+  assert.ok(file);
+  draft.article.captions[file] = 'Caroline at the farm.';
+  draft.article.sections.Recollections = 'A family memory.';
+  draft.article.references.Recollections = [];
+  assert.equal((await request('/caroline', draft)).status, 201);
+  deploy();
+  assert.deepEqual((await read('/caroline')).article, draft.article);
+  assert.deepEqual((await read('/helen')).article, seed.helen);
 });
 
 test('Only saves and restorations require optional credentials. Missing secrets fail closed', async t => {
@@ -220,7 +376,12 @@ test('History pages overlap for diffs. Authenticated exports hold a consistent s
   assert.equal(second.items.at(-1).version, 1);
   const {items, through} = await read(exportPath, exportHeaders);
   await edit(26);
-  const page = await read(exportPath + '?through=' + through + '&after=' + items.at(-1).id, exportHeaders);
-  assert.equal(items.length + page.items.length, Object.keys(seed).length + 25);
-  assert.equal(page.items.at(-1).article.role, 'Caption 25');
+  while (items.at(-1).id < through) {
+    const page = await read(exportPath + '?through=' + through + '&after=' + items.at(-1).id, exportHeaders);
+    assert.ok(page.items.length);
+    assert.equal(page.through, through);
+    items.push(...page.items);
+  }
+  assert.equal(items.length, Object.keys(seed).length + 25);
+  assert.equal(items.at(-1).article.role, 'Caption 25');
 });

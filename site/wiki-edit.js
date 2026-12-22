@@ -2,11 +2,15 @@ const edit = document.querySelector('button[data-article]');
 const history = document.querySelector('button.history');
 
 function enable() {
+  if (!wikiOnline || !Object.hasOwn(encyclopedia, edit.dataset.article)) {
+    edit.hidden = history.hidden = true;
+    return;
+  }
   edit.hidden = history.hidden = false;
   edit.onclick = () => openWiki(false);
   history.onclick = () => openWiki(true);
   const gallery = document.querySelector('.personal-gallery');
-  if (gallery) {
+  if (gallery && !document.querySelector('.section-edit')) {
     const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
     control.className = 'section-edit';
     control.setAttribute('aria-label', 'Edit Personal Life and photograph captions');
@@ -42,9 +46,25 @@ function field(parent, name, label, value, maxLength, rows) {
 }
 
 function editor(body, article) {
-  add(body, 'p', 'Save publishes your changes immediately. Leave a blank line between paragraphs.');
+  const album = document.querySelector('article .snapshot-album');
+  add(body, 'p', 'Save publishes your changes immediately.' +
+    (album ? ' Type a full name in a caption to link to that person or animal’s article.' :
+             ' Leave a blank line between paragraphs.'));
   const name = field(body, 'name', 'Name', article.name, 160);
-  const role = field(body, 'role', 'Photograph caption', article.role, 500, 2);
+  function photoField(file, key, label, value) {
+    const row = add(body, 'div');
+    row.className = 'wiki-photo';
+    const photo = add(row, 'img');
+    photo.src = '../plates/' + file;
+    const input = field(row, key, label, value, 500, 2);
+    photo.alt = input.value;
+    input.oninput = () => { photo.alt = input.value; };
+    return input;
+  }
+  const subject = family[edit.dataset.article];
+  const file = subject ? subject.portrait?.[0] + '.webp' : linkedPhoto(article);
+  const role = album && file ? photoField(file, 'role', 'Main photograph', article.role)
+                     : field(body, 'role', 'Photograph caption', article.role, 500, 2);
 
   function rows(title, entries, section) {
     add(body, 'h3', title);
@@ -89,19 +109,12 @@ function editor(body, article) {
   const facts = human ? null : rows('Facts', article.facts, false);
   const lead = human ? null : field(body, 'lead', 'Introduction', article.lead, 12000, 5);
   const sections = human ? null : rows('Sections', article.sections, true);
-  const photos = family[edit.dataset.article].gallery || [];
+  const photos = family[edit.dataset.article]?.gallery || [];
   const captions = new Map();
-  if (photos.length) add(body, 'h3', 'Photographs');
+  if (photos.length && !album) add(body, 'h3', 'Photographs');
   photos.forEach(({file, label, caption}, index) => {
-    const row = add(body, 'div');
-    row.className = 'wiki-photo';
-    const photo = add(row, 'img');
-    photo.src = '../plates/' + file;
-    const input = field(row, 'caption', 'Photo ' + (index + 1) + ' · ' + label,
-      article.captions?.[file] ?? caption, 500, 2);
-    photo.alt = input.value;
-    input.oninput = () => { photo.alt = input.value; };
-    captions.set(file, input);
+    const title = album ? label : 'Photo ' + (index + 1) + ' · ' + label;
+    captions.set(file, photoField(file, 'caption', title, article.captions?.[file] ?? caption));
   });
   return () => {
     const draft = {...article, name:name.value.trim(), role:role.value.trim()};
@@ -119,10 +132,10 @@ function editor(body, article) {
 
 function fields(article = {}) {
   const result = new Map();
-  const labels = {name:'Name', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait'};
+  const labels = {name:'Name', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait', identified:'Identified photographs'};
   for (const [key, value] of Object.entries(article)) {
     if (key === 'captions') {
-      for (const {file, label} of family[edit.dataset.article].gallery || [])
+      for (const {file, label} of family[edit.dataset.article]?.gallery || [])
         if (Object.hasOwn(value, file)) result.set('Photo · ' + label, value[file]);
     } else if (['facts', 'sections', 'references'].includes(key)) {
       for (const [title, text] of Object.entries(value)) {

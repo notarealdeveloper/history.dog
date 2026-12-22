@@ -75,6 +75,18 @@ rows at the end. Citations follow a renamed heading. Write plain text.
 Web addresses are blocked and HTML displays literally. Saves are public,
 including their timestamps and all earlier wording. There is no closing date.
 
+On [Unidentified Animals](https://history.dog/wiki/unidentified), type a name
+under a photograph. Choose **Link** beside an existing article or choose
+**Create** and confirm the new page. Repeat for a second subject. **Unlink**
+removes just that association. The photo stays available for corrections.
+
+A link, unlink or creation adds one revision to the subject's history. New
+pages appear in search and the family index immediately. Use the name field
+to correct an identification, since restoring article text preserves the
+current photo links. Only photographs listed under `unidentified` in
+[book/family.json](book/family.json) can be linked this way. The printed
+book continues to use the reviewed manuscript.
+
 **View history** shows each revision against the one before it. Open a
 timestamp, choose **Restore**, review the article and press **Restore revision**.
 Restoring adds another revision. If another reader saves first, the editor

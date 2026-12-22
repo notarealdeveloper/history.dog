@@ -8,7 +8,7 @@ from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
-from encyclopedia import ARCHIVE, WORDMARK, read_family, source_ids
+from encyclopedia import ARCHIVE, WORDMARK, has_album, read_family, source_ids
 from web import ROOT, bookends, mounted_portrait, read_stories
 
 
@@ -348,8 +348,10 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
         assert compact(item["caption"]) in printed
     if dog.get("kind") == "human":
         assert html.count(dog["lead"]) == 1 and html.index(dog["lead"]) < html.index("<h1>"), slug
+    if has_album(dog):
+        assert html.count("<figure ") == len(dog.get("gallery", [])) + 1
         assert compact(dog["role"]) in printed and 'id="photograph"' in html
-        assert 'id="references"' not in html and not dog["sections"]
+        assert 'id="references"' not in html and not source_ids(dog, stories)
         continue
     references = re.search(r'<ol class="references">(.*?)</ol>', html)[1]
     sources = list(dict.fromkeys(source for refs in dog["references"].values() for source in refs))

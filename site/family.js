@@ -412,6 +412,13 @@ const family = {
       0,
       1
     ],
+    "gallery": [
+      {
+        "file": "helen-hats.webp",
+        "label": "Hats",
+        "caption": "Helen Mahan and Unknown Person."
+      }
+    ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
     "facts": {},
     "sections": {},
@@ -420,5 +427,261 @@ const family = {
     },
     "sources": [],
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/petie-helen.webp\" alt=\"Asleep beside Petie\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "caroline": {
+    "kind": "animal",
+    "name": "Caroline Mahan",
+    "role": "Caroline Mahan, the black pig, in the grass.",
+    "portrait": [
+      "caroline",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Pig"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of Caroline Mahan, please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "ron-caroline.webp",
+        "label": "In the armchair",
+        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+      },
+      {
+        "file": "ron-caroline-chair.webp",
+        "label": "Blue harness",
+        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+      },
+      {
+        "file": "caroline-asleep.webp",
+        "label": "Asleep",
+        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+      }
+    ],
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/caroline.webp\" alt=\"Caroline Mahan, the black pig, in the grass.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "ron": {
+    "kind": "human",
+    "name": "Ron Mahan",
+    "role": "Ron Mahan on the couch.",
+    "portrait": [
+      "ron-couch",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "ron-caroline.webp",
+        "label": "In the armchair",
+        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+      },
+      {
+        "file": "ron-caroline-chair.webp",
+        "label": "Blue harness",
+        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+      },
+      {
+        "file": "caroline-asleep.webp",
+        "label": "Asleep",
+        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/ron-couch.webp\" alt=\"Ron Mahan on the couch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "christopher": {
+    "kind": "human",
+    "name": "Christopher Myles",
+    "role": "Christopher Myles on the porch.",
+    "portrait": [
+      "christopher-porch",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "christopher-abbey.webp",
+        "label": "Dressed in blue",
+        "caption": "Christopher Myles and Abbey Myles, both in blue."
+      },
+      {
+        "file": "christopher-yard.webp",
+        "label": "In the yard",
+        "caption": "Christopher Myles in the yard."
+      },
+      {
+        "file": "christopher-smiling.webp",
+        "label": "In the sunshine",
+        "caption": "Christopher Myles smiling in the sunshine."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/christopher-porch.webp\" alt=\"Christopher Myles on the porch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "abbey": {
+    "kind": "human",
+    "name": "Abbey Myles",
+    "role": "Abbey Myles in round glasses.",
+    "portrait": [
+      "abbey-portrait",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "abbey-print.webp",
+        "label": "Full print",
+        "caption": "The full print of Abbey Myles’s portrait."
+      },
+      {
+        "file": "abbey-overalls.webp",
+        "label": "Overalls",
+        "caption": "Abbey Myles in overalls."
+      },
+      {
+        "file": "christopher-abbey.webp",
+        "label": "Dressed in blue",
+        "caption": "Christopher Myles and Abbey Myles, both in blue."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/abbey-portrait.webp\" alt=\"Abbey Myles in round glasses.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "dan": {
+    "kind": "human",
+    "name": "Dan Myles",
+    "role": "Dan Myles riding Bucky bareback.",
+    "portrait": [
+      "dan-bucky",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "dan-rope.webp",
+        "label": "Rope",
+        "caption": "Dan Myles with a rope among the trees."
+      },
+      {
+        "file": "dan-stripes.webp",
+        "label": "Stripes",
+        "caption": "Dan Myles carrying a striped frame."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dan-bucky.webp\" alt=\"Dan Myles riding Bucky bareback.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "bucky": {
+    "kind": "animal",
+    "name": "Bucky",
+    "role": "Bucky, the white horse.",
+    "portrait": [
+      "bucky",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of Bucky, please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "dan-bucky.webp",
+        "label": "In the barn",
+        "caption": "Bucky with Dan Myles in the barn."
+      }
+    ],
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Bucky, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+  },
+  "unidentified": {
+    "kind": "unidentified",
+    "name": "Unidentified Animals",
+    "role": "A chestnut horse and a foal in the pasture.",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "facts": {},
+    "lead": "Recognize someone? Type a name below the photograph to find their page or create one. You can name more than one animal in a photograph.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "foal.webp",
+        "label": "Foal",
+        "caption": "The foal beside the chestnut horse."
+      },
+      {
+        "file": "horse-by-fence.webp",
+        "label": "By the fence",
+        "caption": "A horse with a white blaze by the fence."
+      },
+      {
+        "file": "puppy-locket.webp",
+        "label": "Locket",
+        "caption": "A dog in a red collar, pictured in a locket."
+      },
+      {
+        "file": "dog-at-door.webp",
+        "label": "Dog",
+        "caption": "A tan and white dog with upright ears."
+      },
+      {
+        "file": "field-rope.webp",
+        "label": "Rope",
+        "caption": "A child holding a rope in a field."
+      },
+      {
+        "file": "field-wagon.webp",
+        "label": "Wider view",
+        "caption": "A wider view of the ride through the field."
+      }
+    ],
+    "sources": [],
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
   }
 };

@@ -19,7 +19,7 @@ function search() {
   found.sort(([,a],[,b]) => named(b) - named(a));
   for (const [slug,dog] of found) {
     const link = document.createElement('a');
-    link.href = slug + '.html';
+    link.href = wikiHref(slug);
     link.textContent = dog.name;
     matches.append(link);
   }
@@ -92,46 +92,114 @@ function node(tag, text = '') {
 
 // Carry the manuscript's cross-references into revised paragraphs. Only the
 // generated page supplies destinations. Reader text never becomes markup.
-const crossReferences = new Map(Array.from(document.querySelectorAll('article a:not([href^="#"]):not(:has(img))'),
+const crossReferences = new Map(Array.from(document.querySelectorAll('article p a:not([href^="#"])'),
   link => [link.textContent, link.getAttribute('href')]));
 const labels = [...crossReferences.keys()].sort((a,b) => b.length - a.length)
   .map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const tokens = new RegExp('(\\bJack Russells?\\b|\\bSt\\. |\\[citation needed\\]|(?<=[.!?][”’"]?) (?=[A-Z“])' +
   (labels.length ? '|\\b(?:' + labels.join('|') + ')\\b' : '') + ')');
 
-function renderArticle(dog) {
+// Only a published article can supply the destination of a caption link.
+function renderCaptions(slug, dog) {
+  const names = new Map();
+  for (const [key, subject] of Object.entries(encyclopedia)) {
+    if (key === slug) continue;
+    names.set(subject.name.toLowerCase(), key);
+    if (Object.hasOwn(family, key)) names.set(key, key);
+  }
+  const pattern = [...names.keys()].sort((a,b) => b.length - a.length)
+    .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const matcher = new RegExp('\\b(' + pattern + ')\\b', 'gi');
+  for (const figure of document.querySelectorAll('figure[data-photo], #photograph')) {
+    const file = figure.dataset.photo;
+    const text = file ? dog.captions?.[file] ?? family[slug].gallery.find(p => p.file === file).caption : dog.role;
+    const caption = figure.querySelector('figcaption');
+    describePortrait(figure, text);
+    caption.replaceChildren();
+    for (const [i, part] of text.split(matcher).entries()) {
+      if (i % 2 === 0) caption.append(part);
+      else {
+        const link = node('a', part);
+        link.href = wikiHref(names.get(part.toLowerCase()));
+        caption.append(link);
+      }
+    }
+  }
+}
+
+function identifiedFigure(file, caption) {
+  const figure = node('figure'), image = node('img'), link = node('a');
+  link.href = image.src = '../plates/' + file;
+  image.alt = caption;
+  link.append(image);
+  figure.append(link, node('figcaption', caption));
+  return figure;
+}
+
+function showIdentifications(slug, dog) {
+  document.getElementById('linked-photos')?.remove();
+  const dynamic = !Object.hasOwn(family, slug);
+  const portrait = dynamic && linkedPhoto(dog);
+  if (dynamic) {
+    const album = document.querySelector('.snapshot-album');
+    album.replaceChildren();
+    if (portrait) {
+      const figure = identifiedFigure(portrait, dog.role);
+      figure.id = 'photograph';
+      album.append(figure);
+    }
+    for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !portrait;
+  }
+  const others = (dog.identified || []).filter(file => file !== portrait && photoIndex.has(file));
+  if (!others.length) return;
+  const section = node('section'), album = node('div');
+  section.id = 'linked-photos';
+  album.className = 'snapshot-album';
+  for (const file of others) {
+    const figure = identifiedFigure(file, photoIndex.get(file));
+    const caption = figure.querySelector('figcaption');
+    const names = (identifications[file] || []).filter(key => Object.hasOwn(encyclopedia, key));
+    if (names.length) {
+      caption.append(' ', node('br'));
+      for (const key of names) {
+        if (key !== names[0]) caption.append(', ');
+        const name = node(key === slug ? 'span' : 'a', encyclopedia[key].name);
+        if (key !== slug) name.href = wikiHref(key);
+        caption.append(name);
+      }
+      describePortrait(figure, caption.textContent);
+    }
+    album.append(figure);
+  }
+  section.append(node('h2', 'Photographs'), album);
+  document.querySelector('.onward').before(section);
+}
+
+function renderArticle(slug, dog) {
   document.title = dog.name + ' — ' + document.querySelector('.wordmark').textContent.trim();
   document.querySelector('#article h1').textContent = dog.name;
-  const photograph = document.getElementById('photograph');
-  if (photograph) {
-    describePortrait(photograph, dog.role);
-    const caption = photograph.querySelector('figcaption');
-    if (caption.textContent !== dog.role) caption.textContent = dog.role;
-    return;
-  }
+  showIdentifications(slug, dog);
+  renderCaptions(slug, dog);
+  if (dog.kind === 'human') return;
   const box = document.querySelector('.infobox');
-  box.setAttribute('aria-label', dog.name);
-  box.querySelector('strong').textContent = dog.name;
-  box.querySelector('div').textContent = dog.role;
-  describePortrait(box, dog.role);
-  box.querySelector('dl').replaceChildren(...Object.entries(dog.facts)
+  if (box) {
+    box.setAttribute('aria-label', dog.name);
+    box.querySelector('strong').textContent = dog.name;
+    box.querySelector('div').textContent = dog.role;
+    describePortrait(box, dog.role);
+  }
+  const facts = document.querySelector('.snapshot-facts');
+  (facts || box.querySelector('dl')).replaceChildren(...Object.entries(dog.facts)
     .flatMap(([key,value]) => [node('dt',key), node('dd',value)]));
 
   const article = document.querySelector('article');
   const quotations = article.querySelectorAll('blockquote');
   const gallery = article.querySelector('.personal-gallery');
-  if (gallery) {
-    const photos = family[document.querySelector('[data-article]').dataset.article].gallery;
-    gallery.querySelectorAll('figcaption').forEach((caption, index) => {
-      const photo = photos[index];
-      caption.textContent = dog.captions?.[photo.file] ?? photo.caption;
-      caption.parentElement.querySelector('img').alt = caption.textContent;
-    });
-  }
+  const album = article.querySelector('.snapshot-album');
   const references = document.querySelector('ol.references');
   const contents = document.querySelector('.contents');
   contents.querySelectorAll('a[href^="#section-"]').forEach(link => link.remove());
-  references.replaceChildren();
+  references?.replaceChildren();
   article.replaceChildren();
   const links = new Map(crossReferences), sources = new Map();
   function paragraphs(label, text) {
@@ -175,6 +243,7 @@ function renderArticle(dog) {
     }
   }
   paragraphs('lead', dog.lead);
+  if (facts) article.append(facts);
   for (const [label,text] of Object.entries(dog.sections)) {
     const heading = node('h2',label), link = node('a',label);
     const id = 'section-' + label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -188,12 +257,22 @@ function renderArticle(dog) {
   }
   // The photographs stay with the article even if a reader renames or removes the section.
   if (gallery && !gallery.isConnected) article.append(gallery);
+  if (album) article.append(album);
   article.append(...quotations);
 }
 
+const editButton = document.querySelector('button[data-article]');
+const isEntry = editButton?.dataset.article === 'entry';
 readWiki(() => {
-  const slug = document.querySelector('[data-article]')?.dataset.article;
-  if (slug && encyclopedia[slug]) renderArticle(encyclopedia[slug]);
+  const slug = isEntry ? new URLSearchParams(location.search).get('id') : editButton?.dataset.article;
+  if (isEntry && (!/^entry-[a-z-]+$/.test(slug) || !Object.hasOwn(encyclopedia, slug))) {
+    document.querySelector('article p').textContent = wikiOnline
+      ? 'This page could not be found. Try the family index.' : 'Reconnect to load this article.';
+    for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = true;
+  } else if (slug && Object.hasOwn(encyclopedia, slug)) {
+    editButton.dataset.article = slug;
+    renderArticle(slug, encyclopedia[slug]);
+  }
   if (!matches.hidden) search();
   // A linked section may only exist in the public edition.
   if (!window.wikiReady && !scrollY && location.hash.startsWith('#section-'))

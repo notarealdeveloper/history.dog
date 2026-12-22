@@ -161,14 +161,28 @@ article blockquote p,article blockquote cite{font:inherit}
 .section-edit::before{content:"[";color:var(--text)}
 .section-edit::after{content:"]";color:var(--text)}
 .personal-gallery{display:grid;grid-template-columns:repeat(2,1fr) .64fr repeat(2,1fr);gap:.55em;clear:both;margin:1em 0}
-.personal-gallery figure,#photograph{margin:0;padding:4px;border:1px solid var(--soft);background:var(--pale);min-width:0}
-.personal-gallery a,#photograph a:has(img){display:block;cursor:zoom-in}
-.personal-gallery img{width:100%;height:auto}
-.personal-gallery figcaption,#photograph figcaption{font-size:.825em;line-height:1.35;text-align:center;padding:.35em .1em .1em;overflow-wrap:anywhere}
-#photograph{width:min(100%,34rem);margin:1.4em auto}
-#photograph .crop{aspect-ratio:auto}
-#photograph .crop img{position:static}
+.snapshot-album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;clear:both;margin:1.1em 0 1.5em}
+.snapshot-album:has(>figure:only-child){display:block;max-width:34rem;margin-inline:auto}
+.snapshot-album:empty,.snapshot-facts:empty{display:none}
+.snapshot-facts{display:grid;grid-template-columns:max-content 1fr;gap:.25em 1em}
+.snapshot-facts dt{font-weight:700;max-width:10em}
+.snapshot-facts dd{margin:0}
+.personal-gallery figure,.snapshot-album figure{margin:0;padding:4px;border:1px solid var(--soft);background:var(--pale);min-width:0}
+.personal-gallery a:has(img),.snapshot-album figure>a{display:block;cursor:zoom-in}
+.personal-gallery img,.snapshot-album img{display:block;width:100%;height:auto}
+.personal-gallery figcaption,.snapshot-album figcaption{font-size:.825em;line-height:1.35;text-align:center;padding:.4em .25em;overflow-wrap:anywhere}
+.snapshot-album .crop{aspect-ratio:auto}
+.snapshot-album .crop img{position:static}
+.snapshot-album figure{display:flex;flex-direction:column}
+.snapshot-album figure>a{display:grid;align-items:center;flex:1}
+.snapshot-album figure:has(.identify){align-self:start}
+@media(min-width:641px){
+ .snapshot-album:has(>figure:nth-child(3):last-child),
+ .snapshot-album:has(>figure:nth-child(7)):not(:has(.identify)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .snapshot-album:has(>figure:nth-child(7)):not(:has(.identify)) figure:last-child{grid-column:2}
+}
 @media(max-width:640px){
+ .snapshot-album{grid-template-columns:minmax(0,1fr)}
  .personal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  .personal-gallery figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
 }
