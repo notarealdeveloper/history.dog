@@ -19,7 +19,8 @@ async function inspect() {
   for (const section of [dogs,people,livestock]) {
     const cards=Array.from(section.querySelectorAll('nav a'));
     const expected=Object.entries(encyclopedia).filter(([,subject])=>{
-      const dog=[undefined,'russell','dog'].includes(subject.kind);
+      if (subject.kind==='unidentified') return false;
+      const dog=[undefined,'russell','dog'].includes(subject.kind) || subject.facts.Species==='Dog';
       if (section===dogs) return dog;
       return !dog && (subject.kind==='human')===(section===people);
     });

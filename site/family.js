@@ -640,6 +640,182 @@ const family = {
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Unidentified Horse #1, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
+  "pasture-handler": {
+    "kind": "human",
+    "name": "Unidentified Human #6",
+    "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "foal.webp",
+        "label": "In the pasture",
+        "caption": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #6",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"Unidentified Human #6 holding the lead of Unidentified Horse #2, with Unidentified Horse #3 alongside.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "chestnut": {
+    "kind": "animal",
+    "name": "Unidentified Horse #2",
+    "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "foal.webp",
+        "label": "In the pasture",
+        "caption": "[[Horse #3]] standing beside [[Name]]."
+      }
+    ],
+    "reference": "Horse #2",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"Unidentified Horse #2, the chestnut on the lead, with Unidentified Horse #3 and Unidentified Human #6.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "foal": {
+    "kind": "animal",
+    "name": "Unidentified Horse #3",
+    "role": "[[Name]], the foal beside [[Horse #2]].",
+    "portrait": [
+      "foal",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "pasture-horses.webp",
+        "label": "In the pasture",
+        "caption": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+      }
+    ],
+    "reference": "Horse #3",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/foal.webp\" alt=\"Unidentified Horse #3, the foal beside Unidentified Horse #2.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "horse-by-fence": {
+    "kind": "animal",
+    "name": "Unidentified Horse #4",
+    "role": "[[Name]], a horse with a white blaze, by the fence.",
+    "portrait": [
+      "horse-by-fence",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Horse #4",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/horse-by-fence.webp\" alt=\"Unidentified Horse #4, a horse with a white blaze, by the fence.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "dog-at-door": {
+    "kind": "animal",
+    "name": "Unidentified Dog #1",
+    "role": "[[Name]], the tan and white dog with upright ears.",
+    "portrait": [
+      "dog-at-door",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Dog"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Dog #1",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dog-at-door.webp\" alt=\"Unidentified Dog #1, the tan and white dog with upright ears.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "rope-holder": {
+    "kind": "human",
+    "name": "Unidentified Human #7",
+    "role": "[[Name]] holding the rope in the wagon.",
+    "portrait": [
+      "field-rope",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "field-wagon.webp",
+        "label": "In the wagon",
+        "caption": "[[Name]] on the left, with [[Human #8]] in red shorts."
+      }
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #7",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-rope.webp\" alt=\"Unidentified Human #7 holding the rope in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
+  "wagon-rider": {
+    "kind": "human",
+    "name": "Unidentified Human #8",
+    "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+    "portrait": [
+      "field-wagon",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #8",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-wagon.webp\" alt=\"Unidentified Human #8, in red shorts, across from Unidentified Human #7 in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
+  },
   "unidentified": {
     "kind": "unidentified",
     "name": "Unidentified Animals",
@@ -651,7 +827,7 @@ const family = {
       1
     ],
     "facts": {},
-    "lead": "Recognize someone? Type a name below the photograph to find their page or create one. You can name more than one animal in a photograph.",
+    "lead": "Add a photograph below. Type a name to find an existing page or create a new one. Leave the name blank to let the family identify the photograph later.",
     "sections": {},
     "references": {
       "lead": []

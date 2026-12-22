@@ -44,9 +44,9 @@ function describePortrait(root, caption) {
   root.querySelector('.portrait-card')?.setAttribute('aria-label', caption);
 }
 
-function biographyList({kind = 'russell'}) {
+function biographyList({kind = 'russell', facts = {}}) {
   if (kind === 'human') return document.getElementById('human-biographies');
-  if (kind === 'russell' || kind === 'dog') return document.getElementById('biographies');
+  if (kind === 'russell' || kind === 'dog' || facts.Species === 'Dog') return document.getElementById('biographies');
   return document.getElementById('animal-biographies');
 }
 

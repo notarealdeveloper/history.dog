@@ -155,40 +155,75 @@ function identifiedFigure(file, caption) {
   return figure;
 }
 
+// The printed album and the live identifications can refer to the same
+// sitter. Only an association made through the picker can be unlinked.
+const originalSitters = new Map();
+for (const [slug, subject] of Object.entries(family)) {
+  if (slug === 'unidentified') continue;
+  const files = (subject.gallery || []).map(photo => photo.file);
+  if (subject.portrait) files.push(subject.portrait[0] + '.webp');
+  for (const file of files) {
+    if (!photoIndex.has(file)) continue;
+    if (!originalSitters.has(file)) originalSitters.set(file, new Set());
+    originalSitters.get(file).add(slug);
+  }
+}
+
+function photoSubjects(file) {
+  return [...new Set([...(originalSitters.get(file) || []), ...(identifications[file] || [])])]
+    .filter(key => Object.hasOwn(encyclopedia, key));
+}
+
+function editPhotoURL(file) {
+  return 'unidentified.html?photo=' + encodeURIComponent(file) + '#' + encodeURIComponent(file);
+}
+
 function editNames(figure, file) {
-  if (!uploads.has(file)) return;
+  if (figure.querySelector('.photo-names')) return;
   const actions = node('div'), link = node('a', 'Edit names');
   actions.className = 'photo-names';
-  link.href = 'unidentified.html?photo=' + file + '#' + file;
+  link.href = editPhotoURL(file);
   actions.append(link);
   figure.append(actions);
 }
 
-// Keep the current card in place while a reader adds more names. On the
-// next visit only unclaimed photos and the requested card are shown.
+// Keep the current card in place while a reader adds more names. A fresh
+// visit shows either one requested card or the remaining unassigned photos.
 function displayUploads() {
   const album = document.querySelector('article .snapshot-album');
   const selected = new URLSearchParams(location.search).get('photo');
+  const single = photoIndex.has(selected) || uploads.has(selected);
+  const files = single ? [selected] : [...uploads, ...photoIndex.keys()];
+  // Keep the active picker through a save. A refresh can also bring in
+  // changes from another reader or a previously unavailable upload.
+  for (const figure of album.querySelectorAll('figure')) {
+    if (!files.includes(figure.id) || (!single && photoSubjects(figure.id).length &&
+        !figure.querySelector('.identify[inert]') && !figure.matches(':focus-within'))) figure.remove();
+  }
+  album.id = 'photograph';
   const added = document.createDocumentFragment();
-  for (const file of uploads) {
-    const named = identifications[file]?.length;
+  for (const file of files) {
+    const names = photoSubjects(file).map(key => encyclopedia[key].name);
     let figure = document.getElementById(file);
     if (!figure) {
-      if (named && file !== selected) continue;
-      figure = identifiedFigure(file, 'Unidentified animal');
-      figure.id = figure.dataset.upload = file;
-      figure.querySelector('figcaption').remove();
+      if (!single && names.length) continue;
+      const original = photoIndex.has(file);
+      const caption = original ? wikiCaption(encyclopedia.unidentified, photoIndex.get(file)) : '';
+      figure = identifiedFigure(file, caption);
+      figure.id = file;
+      if (original) figure.dataset.photo = file;
+      else {
+        figure.dataset.upload = file;
+        figure.querySelector('figcaption').remove();
+      }
       added.append(figure);
     }
-    const names = (identifications[file] || []).map(key => encyclopedia[key]?.name);
-    figure.querySelector('img').alt = names.join(', ') || 'Unidentified animal';
+    figure.querySelector('img').alt = names.join(', ') || figure.querySelector('figcaption')?.textContent || 'Unidentified animal';
   }
   album.prepend(added);
-  if (uploads.has(selected) && !window.wikiReady) {
-    const target = document.getElementById(selected);
-    album.prepend(target);
-    requestAnimationFrame(() => target.scrollIntoView({block:'center'}));
-  }
+  for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !album.childElementCount;
+  if (single && !window.wikiReady)
+    requestAnimationFrame(() => document.getElementById(selected)?.scrollIntoView({block:'center'}));
 }
 
 // Only the live additions are disposable. The manuscript's own photographs,
@@ -207,7 +242,7 @@ function personalGallery(article, slug, dog) {
   }
   const photos = new Set(portrait ? [portrait] : []);
   for (const file of dog.identified || []) {
-    if (photoIndex.has(file) || uploads.has(file)) photos.add(file);
+    if ((photoIndex.has(file) || uploads.has(file)) && !originalSitters.get(file)?.has(slug)) photos.add(file);
   }
   if (!photos.size) return original;
   const gallery = original || node('div');
@@ -220,18 +255,21 @@ function personalGallery(article, slug, dog) {
     const figure = identifiedFigure(file, text);
     figure.dataset.linkedPhoto = file;
     if (main) figure.id = 'photograph';
-    editNames(figure, file);
     gallery.append(figure);
   }
   return gallery;
 }
 
 function captionIdentifications(slug) {
-  for (const figure of document.querySelectorAll('[data-linked-photo]')) {
-    const file = figure.dataset.linkedPhoto;
+  for (const figure of document.querySelectorAll('[data-linked-photo], figure[data-photo], figure#photograph')) {
+    const file = figure.dataset.linkedPhoto || figure.dataset.photo || linkedPhoto(family[slug]);
+    if (!photoIndex.has(file) && !uploads.has(file)) continue;
+    editNames(figure, file);
     const caption = figure.querySelector('figcaption');
-    const names = (identifications[file] || []).filter(key => Object.hasOwn(encyclopedia, key) &&
-      !(figure.id === 'photograph' && key === slug && caption.textContent));
+    const mentioned = new Set([...caption.querySelectorAll('a')].map(link => link.getAttribute('href')));
+    const names = photoSubjects(file).filter(key =>
+      !(key === slug && (figure.id === 'photograph' || figure.dataset.photo) && caption.textContent) &&
+      !mentioned.has(wikiHref(key)));
     if (!names.length) continue;
     if (caption.textContent) caption.append(' ', node('br'));
     for (const key of names) {

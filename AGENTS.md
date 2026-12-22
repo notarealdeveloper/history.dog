@@ -96,7 +96,7 @@ Cite the manuscript IDs under each section in references. Number citations
 in order of first mention. Title the section “The Encyclopedia”.
 On the homepage, follow The Encyclopedia with The Humancyclopedia (Non-dogs).
 Route people there by `kind: human`. Keep dogs in The Encyclopedia. Put the
-other animals and the unidentified gallery in Live Stock Photos, immediately
+other animals in Live Stock Photos, immediately
 before Archie Comics. Show names alone for photo albums until someone writes a
 summary. Preserve the dogs' short biographies and keep captions with their photos.
 
@@ -108,6 +108,9 @@ even after identification. Leave tokens editable. Keep the original database
 IDs for history, print review and book configurations. Use the current public
 name for human and animal URLs and keep old links working after each rename.
 Put linked photographs in the subject's Personal Life section exactly once.
+Keep the Unidentified Animals upload page web-only. Preserve its original
+photo IDs for the identification controls. Show only unassigned photos there
+unless a reader follows an Edit names link for one specific photograph.
 Keep wiki edits separate from print approval. Test against a disposable local
 wiki with node tests/wiki-browser.mjs PORT before pushing reader changes.
 

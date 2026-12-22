@@ -3,7 +3,9 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {withTab} from './browser.mjs';
 
-const family = JSON.parse(readFileSync('build/wiki-seed.json', 'utf8'));
+const seed = JSON.parse(readFileSync('build/wiki-seed.json', 'utf8'));
+// The upload tool has a wiki record but no page or destination in the book.
+const family = Object.fromEntries(Object.entries(seed).filter(([,entry]) => entry.kind !== 'unidentified'));
 const width = 760;
 const scale = 2;
 const output = 'build/wiki';

@@ -14,7 +14,7 @@ import unicodedata
 import pymupdf as pdf
 
 import lulu
-from encyclopedia import read_family
+from encyclopedia import print_subjects, read_family
 from reading import compact_images
 from print_layout import add_covers, render, wraparound
 from web import read_stories
@@ -35,13 +35,13 @@ PER_INDEX = 12
 
 def load(path):
     if path == FAMILY:
-        return read_family()
+        return print_subjects(read_family())
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def eligible(family):
     withheld = set(load(POLICY)["exclude"])
-    return {slug: article for slug, article in family.items()
+    return {slug: article for slug, article in print_subjects(family).items()
             if slug not in withheld and article.get("print", True)}
 
 

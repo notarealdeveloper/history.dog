@@ -11,7 +11,10 @@
     const pages = [];
     for (const [slug, article] of Object.entries(encyclopedia)) {
       const aliases = [key(article.name)];
-      if (Object.hasOwn(family, slug)) aliases.push(key(family[slug].name), slug);
+      if (Object.hasOwn(family, slug)) {
+        aliases.push(key(family[slug].name));
+        if (!family[slug].reference) aliases.push(slug);
+      }
       const match = aliases.includes(query);
       if (words.every(word => aliases.some(alias => alias.includes(word)))) {
         const rank = match ? 0 : aliases.some(alias => alias.startsWith(query)) ? 1 : 2;
@@ -123,8 +126,8 @@
 
   function picker(figure, index) {
     const image = figure.querySelector('img');
-    const file = figure.dataset.upload || new URL(image.src).pathname.split('/').pop();
-    const linked = () => identifications[file] || [];
+    const file = figure.dataset.upload || figure.dataset.photo;
+    const linked = () => photoSubjects(file);
     const {form, input, status, list, close, suggest} = nameField(figure,
       'Name for photo ' + (index + 1) + ' · ' + image.alt, save, linked);
     const names = form.querySelector('.identified');
@@ -134,17 +137,25 @@
       for (const slug of linked()) {
         if (!Object.hasOwn(encyclopedia, slug)) continue;
         const name = encyclopedia[slug].name;
-        const row = node('div'), page = node('a', name), remove = node('button', 'Unlink');
+        const row = node('div'), page = node('a', name);
         page.href = wikiHref(slug);
+        row.append(page);
+        names.append(row);
+        const original = originalSitters.get(file)?.has(slug);
+        if (original && !identifications[file]?.includes(slug)) {
+          row.append(node('small', 'In the archive'));
+          continue;
+        }
+        const remove = node('button', 'Unlink');
         remove.type = 'button';
         remove.disabled = !wikiOnline;
         remove.setAttribute('aria-label', 'Unlink ' + name);
         remove.onclick = () => {
-          if (confirm('Remove this photo from “' + name + '”? The page will stay.'))
-            save({slug, remove:true});
+          const message = original ? 'Remove the extra link to “' + name + '”? The original photograph will stay.' :
+            'Remove this photo from “' + name + '”? The page will stay.';
+          if (confirm(message)) save({slug, remove:true});
         };
-        row.append(page, remove);
-        names.append(row);
+        row.append(remove);
       }
       input.placeholder = names.childElementCount ? 'Add another name' : 'Type a name';
       if (input.disabled && wikiOnline) status.textContent = '';
@@ -352,7 +363,8 @@
             item.row.remove();
             saved++;
             const result = node('a', data.name || 'Unidentified Animals');
-            result.href = data.slug ? wikiHref(data.slug) : '#' + data.file;
+            result.href = data.slug ? wikiHref(data.slug) :
+              new URLSearchParams(location.search).has('photo') ? editPhotoURL(data.file) : '#' + data.file;
             result.className = 'upload-result';
             item.image.alt = '';
             result.prepend(item.image);

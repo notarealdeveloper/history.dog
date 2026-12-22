@@ -522,6 +522,143 @@
       }
     ]
   },
+  "pasture-handler": {
+    "kind": "human",
+    "name": "",
+    "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "foal.webp",
+        "label": "In the pasture",
+        "caption": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
+      }
+    ]
+  },
+  "chestnut": {
+    "kind": "animal",
+    "name": "",
+    "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "foal.webp",
+        "label": "In the pasture",
+        "caption": "[[Horse #3]] standing beside [[Name]]."
+      }
+    ]
+  },
+  "foal": {
+    "kind": "animal",
+    "name": "",
+    "role": "[[Name]], the foal beside [[Horse #2]].",
+    "portrait": [
+      "foal",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "pasture-horses.webp",
+        "label": "In the pasture",
+        "caption": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+      }
+    ]
+  },
+  "horse-by-fence": {
+    "kind": "animal",
+    "name": "",
+    "role": "[[Name]], a horse with a white blaze, by the fence.",
+    "portrait": [
+      "horse-by-fence",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    }
+  },
+  "dog-at-door": {
+    "kind": "animal",
+    "name": "",
+    "role": "[[Name]], the tan and white dog with upright ears.",
+    "portrait": [
+      "dog-at-door",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Dog"
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "sections": {},
+    "references": {
+      "lead": []
+    }
+  },
+  "rope-holder": {
+    "kind": "human",
+    "name": "",
+    "role": "[[Name]] holding the rope in the wagon.",
+    "portrait": [
+      "field-rope",
+      0,
+      0,
+      1
+    ],
+    "gallery": [
+      {
+        "file": "field-wagon.webp",
+        "label": "In the wagon",
+        "caption": "[[Name]] on the left, with [[Human #8]] in red shorts."
+      }
+    ]
+  },
+  "wagon-rider": {
+    "kind": "human",
+    "name": "",
+    "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+    "portrait": [
+      "field-wagon",
+      0,
+      0,
+      1
+    ]
+  },
   "unidentified": {
     "kind": "unidentified",
     "name": "Unidentified Animals",
@@ -533,7 +670,7 @@
       1
     ],
     "facts": {},
-    "lead": "Recognize someone? Type a name below the photograph to find their page or create one. You can name more than one animal in a photograph.",
+    "lead": "Add a photograph below. Type a name to find an existing page or create a new one. Leave the name blank to let the family identify the photograph later.",
     "sections": {},
     "references": {
       "lead": []

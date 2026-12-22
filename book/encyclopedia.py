@@ -15,6 +15,11 @@ def has_album(subject):
     return subject.get("kind") in ("human", "animal", "unidentified")
 
 
+def print_subjects(family):
+    """The photo upload desk has wiki metadata but no printed biography."""
+    return {slug: subject for slug, subject in family.items() if subject.get("kind") != "unidentified"}
+
+
 def identify(family):
     """Count within each species in manuscript order, including named sitters."""
     counts = Counter()
@@ -36,21 +41,22 @@ def identify(family):
 
 def resolve_family(templates):
     """Use the same approved names in prose, photo captions and descriptions."""
-    names = {s["reference"]: s["name"] for s in templates.values() if "reference" in s}
+    names = {s["reference"].casefold(): s["name"] for s in templates.values() if "reference" in s}
     family = deepcopy(templates)
     for slug, subject in family.items():
         def resolve(text):
             def replace(match):
-                key = match[1]
-                if key == "Name":
+                key = match[1].strip().casefold()
+                if key == "name":
                     return subject["name"]
                 if key not in names:
                     raise ValueError(f"Unknown family reference {key!r} in {slug}")
                 return names[key]
             return re.sub(r"\[\[([^\[\]]+)\]\]", replace, text)
 
-        for field in ("role", "lead"):
-            subject[field] = resolve(subject[field])
+        for field in ("role", "lead", "summary"):
+            if field in subject:
+                subject[field] = resolve(subject[field])
         for field in ("facts", "sections"):
             subject[field] = {key: resolve(value) for key, value in subject[field].items()}
         for photo in subject.get("gallery", []):
@@ -146,7 +152,9 @@ def page(title, body, family, *, slug=None):
         tab = "Article"
         if subject.get("kind") == "human":
             notice = f'<p>{escape(subject["lead"])}</p>\n    '
-        if has_album(subject):
+        if subject.get("kind") == "unidentified":
+            companion = '<a href="#upload-photos">Add photos</a>'
+        elif has_album(subject):
             label = "Photographs" if subject.get("gallery") else "Photograph"
             companion = f'<a href="#photograph">{label}</a>'
         else:
@@ -322,6 +330,10 @@ def web_article(dog, image, stories, following, family):
                 f'{escape(story["title"])}</a>, <i>{escape(story["section"])}</i>.</li>')
 
     lead = "" if dog.get("kind") == "human" else paragraphs("lead", dog["lead"])
+    if dog.get("kind") == "unidentified":
+        # identify.js can recover a particular archive card via ?photo=.
+        # The ordinary landing shows only the upload form and live arrivals.
+        return f'<article>{lead}<div class="snapshot-album"></div></article>\n    {onward}'
     sections = []
     for title, body in dog["sections"].items():
         section = f'<h2 id="{section_id(title)}">{escape(title)}</h2>{paragraphs(title, body)}'
@@ -350,7 +362,9 @@ def web_article(dog, image, stories, following, family):
 
 def web_directory(directory):
     introduction = space_sentences(bookends()["surnames"])
-    return (f'<p>{introduction}</p><h2>Biographical articles</h2>'
+    return (f'<p>{introduction}</p>'
+            '<p><a href="unidentified.html">Unidentified Animals</a> · Add photos</p>'
+            '<h2>Biographical articles</h2>'
             '<div class="directory">' + "\n".join(directory) + '</div>')
 
 
@@ -367,8 +381,9 @@ def main():
     terrier = b64encode((ROOT / "site/terrier.svg").read_bytes()).decode("ascii")
     write(ROOT / "site/globe.svg", globe.replace("../site/terrier.svg", "data:image/svg+xml;base64," + terrier))
     articles, directory = [], []
-    ids = list(family)
-    for index, (slug, dog) in enumerate(family.items()):
+    ids = list(print_subjects(family))
+    following_ids = dict(zip(ids, ids[1:] + ids[:1]))
+    for slug, dog in family.items():
         if not re.fullmatch("[a-z-]+", slug):
             raise ValueError(f"Check article ID and sources for {slug}")
         dog["sources"] = source_ids(dog, stories)
@@ -381,13 +396,15 @@ def main():
         raw.update(thumbnail=dog["thumbnail"], sources=dog["sources"])
         if "Sitting" in dog["facts"] and "Sitting" not in raw["facts"]:
             raw["facts"] = {"Sitting": dog["facts"]["Sitting"], **raw["facts"]}
-        articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
-        next_id = ids[(index+1) % len(ids)]
-        following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
+        following = ""
+        if slug in following_ids:
+            articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
+            next_id = following_ids[slug]
+            following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
+            directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
+                             f'<small>{escape(dog.get("summary", ""))}</small></span></a>')
         body = web_article(dog, photo, stories, following, family)
         write(wiki / (slug + ".html"), page(dog["name"], body, family, slug=slug))
-        directory.append(f'<a class="result" href="{slug}.html">{photo}<span><strong>{escape(dog["name"])}</strong>'
-                         f'<small>{escape(dog.get("summary", ""))}</small></span></a>')
     write(wiki / "index.html", page("The Encyclopedia", web_directory(directory), family))
     # Reader-created articles live in the public wiki, outside the printed manuscript.
     shell = ('<article><p role="status">Loading article…</p><dl class="snapshot-facts"></dl>'

@@ -8,7 +8,7 @@ from html import escape, unescape
 from subprocess import check_output
 from unicodedata import normalize
 
-from encyclopedia import ARCHIVE, WORDMARK, has_album, read_family, source_ids
+from encyclopedia import ARCHIVE, WORDMARK, has_album, print_subjects, read_family, source_ids
 from web import ROOT, bookends, mounted_portrait, read_stories
 
 
@@ -238,10 +238,16 @@ for index, comic in enumerate(comics, start=1):
     else:
         assert image.is_file()
 
-family = read_family()
+archive = read_family()
+family = print_subjects(archive)
 directory = json.loads((site / "family.js").read_text().split("const family = ", 1)[1].strip().removesuffix(";"))
-assert list(directory) == list(family), "Use the book's article order on the homepage"
-for slug, record in directory.items():
+assert list(directory) == list(archive), "Use the archive order on the homepage"
+assert list(print_subjects(directory)) == list(family)
+landing = (site / "wiki/unidentified.html").read_text()
+assert 'id="upload-photos"' in landing and '<div class="snapshot-album"></div>' in landing
+assert '<figure' not in landing and 'href="unidentified.html"' in (site / "wiki/index.html").read_text()
+assert "wiki.unidentified.2" not in destinations and "{dog:unidentified}" not in aux
+for slug, record in print_subjects(directory).items():
     article = (site / f"wiki/{slug}.html").read_text()
     assert record["thumbnail"].replace('src="plates/', 'src="../plates/') in article, slug
 assert "Big Stick diplomacy" in family["petie"]["lead"]

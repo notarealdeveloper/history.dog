@@ -203,7 +203,8 @@ class Editions(unittest.TestCase):
     @unittest.skipUnless(RENDER, "pass --render to exercise the full PDF compositor")
     def test_print_files(self):
         entries = list(self.family)
-        dogs = [s for s in entries if self.family[s].get("kind", "russell") in ("russell","dog")]
+        dogs = [s for s in entries if self.family[s].get("kind", "russell") in ("russell","dog")
+                or self.family[s].get("facts",{}).get("Species") == "Dog"]
         people = [s for s in entries if self.family[s].get("kind") == "human"]
         cases = {p.stem:custom.load(p) for p in (ROOT/"examples").glob("*.json")}
         cases["dogs"] = {**ONLY_ARTICLES, "encyclopedia":dogs}

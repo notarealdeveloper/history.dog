@@ -17,7 +17,7 @@ def dump(path, obj):
 
 def approved(family, policy):
     return {key: subject for key,subject in family.items()
-            if key not in policy['exclude'] and subject.get('print', True)}
+            if subject.get('kind') != 'unidentified' and key not in policy['exclude'] and subject.get('print', True)}
 
 def catalog():
     family, policy = read(family_path), read(publication)
@@ -25,6 +25,8 @@ def catalog():
     subjects = []
     for slug, article in approved(family, policy).items():
         kind = article.get('kind','russell')
+        if kind == 'animal':
+            kind = article['facts'].get('Species','').lower()
         category = {'human':'Humans','horse':'Horses','pig':'Pigs','dog':'Other Dogs',
                     'russell':'The Russell Dynasty'}.get(kind, 'Other Animals')
         subjects.append(dict(id=slug, name=generated[slug]['name'], thumbnail=generated[slug]['thumbnail'],

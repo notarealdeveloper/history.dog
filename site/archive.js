@@ -75,6 +75,7 @@ function select(index,write=true,up=false){
 $('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
 for(const [key,subject] of Object.entries(family)){
+ if(subject.kind==='unidentified')continue;
  biographyList(subject).insertAdjacentHTML('beforeend',
   '<a href="wiki/'+wikiHref(key)+'"><span class="likeness" aria-hidden="true">'+subject.thumbnail+
   '</span><span><strong></strong><small></small></span></a>');

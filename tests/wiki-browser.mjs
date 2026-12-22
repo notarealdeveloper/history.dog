@@ -177,7 +177,27 @@ await withTab(async (tab, receive) => {
     receive('Page.javascriptDialogOpening').then(() => tab('Page.handleJavaScriptDialog', {accept})),
     run(action)
   ]);
+  const pasture = '/wiki/unidentified?photo=pasture-horses.webp';
   await visit('/wiki/unidentified');
+  await run(async ({$, wait, check, fill}) => {
+    const field = await wait('figure[data-photo="puppy-locket.webp"] [role=combobox]');
+    check(!$('.snapshot-album img[src$="pasture-horses.webp"]'), 'Assigned original still in the inbox');
+    fill(field, 'petie');
+    (await wait('.identify [role=option]')).click();
+    await wait('figure[data-photo="puppy-locket.webp"] .identified a[href="petie.html"]');
+  });
+  await visit('/wiki/petie');
+  await run(async ({$, wait, check})=>{
+    const photo = await wait('article .personal-gallery [data-linked-photo="puppy-locket.webp"]');
+    check(photo.querySelector('.photo-names a') && $('#section-personal-life'), 'No way to correct the linked photo');
+    check(document.querySelectorAll('article img[src$="puppy-locket.webp"]').length===1, 'Duplicate linked photo');
+  });
+  await visit('/wiki/unidentified');
+  await run(async ({$,wait,check})=>{
+    await wait('#upload-photos .upload-add');
+    check(!$('.snapshot-album figure'), 'Assigned photo still in the upload queue');
+  });
+  await visit(pasture);
   await run(async ({$, wait, check, fill, fits}) => {
     const input = await wait('#photograph [role=combobox]');
     check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelector('.identify input')),
@@ -203,16 +223,20 @@ await withTab(async (tab, receive) => {
   await confirm(true, create);
   await run(async ({$, check, fill, wait, word}) => {
     check($('#photograph .identified').textContent.includes(word), 'New subject missing');
-    fill($('figure[data-photo] input'), word.toLowerCase());
+  });
+  await visit('/wiki/unidentified?photo=foal.webp');
+  await run(async ({check, fill, wait, word}) => {
+    fill(await wait('figure[data-photo] input'), word.toLowerCase());
     const choice = await wait('figure[data-photo] [role=option]');
     check(choice.textContent === 'Link ' + word, 'New subject not suggested under another photo');
   });
-  await load(() => run(({$}) => $('#photograph .identified a[href="unidentified-horse-1"]').click()));
+  await visit(pasture);
+  await load(() => run(async ({wait}) => (await wait('#photograph .identified a[href="unidentified-horse-1"]')).click()));
   await run(async ({$,wait,check}) => {
     await wait('#linked-photos img[src$="pasture-horses.webp"]');
     check($('#section-personal-life').textContent==='Personal Life','Missing Personal Life for the linked horse');
   });
-  await visit('/wiki/unidentified');
+  await visit(pasture);
   await confirm(true, async ({wait}) => {
     (await wait('#photograph [aria-label="Unlink Unidentified Horse #1"]')).click();
     await wait('#photograph .identify:not([inert])');
@@ -240,7 +264,7 @@ await withTab(async (tab, receive) => {
   sample.newName = 'Copper ' + word;
   await visit('/wiki/unidentified');
   await run(async ({$, check, wait, fill, newName, fits}) => {
-    await wait('#photograph [role=combobox]');
+    await wait('#upload-photos .upload-add');
     const input = $('#upload-photos input[type=file]');
     check(input.multiple && input.accept.includes('image/'), 'Missing multi-photo chooser');
     const files = new DataTransfer();
@@ -307,6 +331,6 @@ await withTab(async (tab, receive) => {
   });
 });
 const restored = await read();
-assert.deepEqual(restored.article, article);
+assert.deepEqual(restored.article, {...article, identified:['puppy-locket.webp']});
 assert.ok(restored.version > version);
 console.log('Verified mobile editing, summaries, search, history, restoration, identification and photo uploads.');
