@@ -231,8 +231,18 @@ class Editions(unittest.TestCase):
                 issues = lulu.page_issues(len(pages), raw.get("binding", "hardcover"))
                 self.assertEqual(manifest["printable"], not issues)
                 with pdf.open(out/"reading.pdf") as doc:
-                    self.assertEqual(len(doc), len(pages))
-                    for p, part in zip(doc, pages):
+                    self.assertEqual(len(doc), len(pages)+2)
+                    self.assertEqual(manifest["readingPages"], len(doc))
+                    self.assertEqual(doc[0].get_label(), "Front cover")
+                    self.assertEqual(doc[-1].get_label(), "Back cover")
+                    self.assertIn("The Russell Dynasty", doc[0].get_text())
+                    self.assertEqual(len(doc[0].get_image_info()), 1)
+                    self.assertIn("It ain’t over ’til it’s over.", doc[-1].get_text())
+                    self.assertIn("-Yogi", doc[-1].get_text())
+                    self.assertEqual(doc[-1].get_links()[0]["uri"], "https://history.dog/")
+                    for n, part in enumerate(pages, 1):
+                        p = doc[n]
+                        self.assertEqual(p.get_label(), str(n))
                         if part.get("slug") == "album":
                             portraits = p.get_image_info()
                             self.assertEqual(len(portraits), 3)
@@ -243,7 +253,7 @@ class Editions(unittest.TestCase):
                         self.assertGreater(max(pixels.samples) - min(pixels.samples), 15)
                     if raw.get("dedication"):
                         note = " ".join(raw["dedication"].split())
-                        self.assertIn(note, " ".join(doc[2].get_text().split()))
+                        self.assertIn(note, " ".join(doc[3].get_text().split()))
                 with pdf.open(out/"interior.pdf") as doc:
                     self.assertEqual(len(doc), len(pages))
                     self.assertTrue(all(not p.get_fonts() and not p.get_links() for p in doc))

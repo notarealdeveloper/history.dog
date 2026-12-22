@@ -15,6 +15,9 @@ PINE, RUST, BRASS, PAPER, INK, BLUE, STATIONERY = [
     tuple(v / 255 for v in bytes.fromhex(rgb)) for rgb in
     ("143B32", "90411E", "DCBA79", "FCF7EB", "30261E", "243E60", "F4EAD1")
 ]
+# TeX writes five decimal places for the cloth. Match the embedded PDF
+# exactly so the imported panels have no visible colour seam.
+CLOTH = tuple(round(c, 5) for c in PINE)
 REGULAR, ITALIC, BOLD, LABEL = ("EBGaramond-Regular", "EBGaramond-Italic",
                                "EBGaramond-SemiBold", "texgyreheros-bold")
 ARCHIVE = "From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
@@ -97,33 +100,28 @@ def credit(page, x, y, color):
     text(page, x, y+38, "F A M I L Y   A R C H I V E", 8, LABEL, color)
 
 
-def wraparound(cfg, geo, art):
-    doc = pdf.open()
-    w, h, wrap = geo["width"], geo["height"], geo["wrap"]
-    page = doc.new_page(width=w, height=h)
-    page.draw_rect(page.rect, color=None, fill=PINE)
-    mid, spine = w/2, geo["spine"]
-    trim_y = (h-HEIGHT)/2
-    # Restrict all typography to the boards, clear of casewrap turn-ins and hinges.
-    inset = 37
-    edge = wrap + inset
-    joint = spine/2 + geo["hinge"] + inset
-    x = (edge + mid - joint)/2
-    frame = mid - joint - edge
-    for center in (x, w-x):
-        panel = pdf.Rect(center-frame/2, trim_y+inset, center+frame/2, h-trim_y-inset)
-        for n in (0, 3):
-            page.draw_rect(panel+(n,n,-n,-n), color=BRASS, width=.6)
-    quote, name = bookends()["quote"]
-    paragraph(page, pdf.Rect(x-frame/2+20,h/2-90,x+frame/2-20,h/2+14), quote, ITALIC, 24, PAPER)
-    text(page, x, h/2+16, name, 15, REGULAR, PAPER)
-    text(page, x, trim_y+HEIGHT-63, "H I S T O R Y . D O G", 8, LABEL, BRASS)
-    # Thin spines carry no lettering. Keep the two ornaments away from folds.
-    for y in (trim_y+60, h-trim_y-60):
-        radius = min(3, spine*.16)
-        page.draw_polyline([(mid-radius,y),(mid,y-radius*1.8),(mid+radius,y),(mid,y+radius*1.8)],
-                           closePath=True, color=None, fill=BRASS)
-    x = w-x
+def cloth(page, source, cfg, art, front, x, trim_y, frame, inset):
+    """Use the illustrated edition's typesetting at its original aspect ratio."""
+    panel = pdf.Rect(x-frame/2, trim_y+inset, x+frame/2, trim_y+HEIGHT-inset)
+    for n in (0, 3):
+        page.draw_rect(panel+(n,n,-n,-n), color=BRASS, width=.5)
+    if not front or (cfg["cover"] == "original" and not cfg["subtitle"]):
+        # Import one complete panel inside its rules, including the signed
+        # Petie print or Yogi's quotation and the archive imprint. The extra
+        # inch of cloth surrounds the art, without stretching the portrait.
+        index = 0 if front else len(source)-1
+        sheet = source[index]
+        cx = sheet.rect.width/2 + (3.6 if front else -3.6)
+        clip = pdf.Rect(cx-165, 32, cx+165, sheet.rect.height-32)
+        shift = pdf.Matrix(1, 0, 0, 1, x-cx, trim_y+(HEIGHT-sheet.rect.height)/2)
+        page.show_pdf_page(clip * shift, source, index, clip=clip)
+        if not front:
+            for mark in sheet.get_links():
+                if mark.get("uri") == "https://history.dog/":
+                    link(page, mark["from"] * shift, mark["uri"])
+        return
+
+    # Leave room for an optional subtitle and the reader's chosen portrait.
     text(page, x, trim_y+71, "W A X H A W ,   N O R T H   C A R O L I N A", 8, LABEL, BRASS)
     title(page, x, trim_y+137, frame-25, PAPER)
     paragraph(page, pdf.Rect(x-frame/2+18,trim_y+146,x+frame/2-18,trim_y+204),
@@ -133,6 +131,35 @@ def wraparound(cfg, geo, art):
     y = trim_y + HEIGHT/2 + (34 if cfg["subtitle"] else 6)
     page.insert_image(pdf.Rect(x-picture/2,y-picture/2,x+picture/2,y+picture/2), pixmap=image)
     credit(page, x, trim_y+HEIGHT-108, BRASS)
+
+
+def add_covers(doc, source, cfg, art, toc):
+    """Add two unnumbered leaves only to the digital reading copy."""
+    for front in (True, False):
+        page = doc.new_page(pno=0 if front else -1, width=WIDTH, height=HEIGHT)
+        page.draw_rect(page.rect, color=None, fill=CLOTH)
+        # Reproduce the illustrated edition's wider inner margin.
+        center = WIDTH/2 + (8.5 if front else -8.5)
+        cloth(page, source, cfg, art, front, center, 0, WIDTH-51, 17)
+    doc.set_toc([[1, "Front cover", 1], *[[level, title, n+1] for level, title, n in toc],
+                 [1, "Back cover", len(doc)]])
+    doc.set_page_labels([dict(startpage=0, prefix="Front cover"),
+                         dict(startpage=1, style="D", firstpagenum=1),
+                         dict(startpage=len(doc)-1, prefix="Back cover")])
+
+
+def wraparound(source, cfg, geo, art):
+    doc = pdf.open()
+    w, h, wrap = geo["width"], geo["height"], geo["wrap"]
+    page = doc.new_page(width=w, height=h)
+    page.draw_rect(page.rect, color=None, fill=CLOTH)
+    # Keep the double rules and artwork clear of turn-ins and hinges.
+    inset = 37
+    edge = wrap + inset
+    joint = (w-geo["spine"])/2 - geo["hinge"] - inset
+    x = (edge + joint)/2
+    for front, center in ((False, x), (True, w-x)):
+        cloth(page, source, cfg, art, front, center, (h-HEIGHT)/2, joint-edge, inset)
     return doc
 
 
@@ -327,6 +354,4 @@ def render(source, pages, family, cfg, date, build):
             article_page(page, box, build, item, family, targets)
         else:
             front(page, box, cfg, kind, date)
-    doc.set_toc([[2 if item.get("child") else 1, item["title"], i]
-                 for i,item in enumerate(pages,1) if "title" in item])
     return doc

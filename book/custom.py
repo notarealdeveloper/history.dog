@@ -15,7 +15,7 @@ import pymupdf as pdf
 
 import lulu
 from reading import compact_images
-from print_layout import render, wraparound
+from print_layout import add_covers, render, wraparound
 from web import read_stories
 
 
@@ -169,29 +169,33 @@ def compile_book(config, out, date, dimensions):
         count = len(pages)
         geometry = lulu.geometry(count, config["binding"], dimensions)
         issues = lulu.page_issues(count, config["binding"])
-        toc = [{"title":page["title"], "page":i} for i,page in enumerate(pages,1) if "title" in page]
+        bookmarks = [[2 if page.get("child") else 1, page["title"], i]
+                     for i, page in enumerate(pages, 1) if "title" in page]
+        toc = [{"title": title, "page": n} for _, title, n in bookmarks]
         with render(source, pages, family, config, date, BUILD) as reading:
             lulu.flatten(reading, out/"interior.pdf", lulu.BLEED)
+            # Covers belong to the digital book, never the billable page count.
+            add_covers(reading, source, config, art, bookmarks)
             # Six sittings uses the same panorama for four square crops.
             # Recompressing it per placement destroys the later portraits.
             compact_images(reading)
             reading.save(out/"reading.pdf", garbage=3, deflate=True)
-        with wraparound(config, geometry, art) as cover:
+        with wraparound(source, config, geometry, art) as cover:
             lulu.flatten(cover, out/"cover.pdf")
     lulu.preflight(out/"interior.pdf", count, lulu.WIDTH+2*lulu.BLEED, lulu.HEIGHT+2*lulu.BLEED)
     lulu.preflight(out/"cover.pdf", 1, geometry["width"], geometry["height"])
     with pdf.open(out/"reading.pdf") as reading:
-        if len(reading) != count or [(title, n) for _, title, n in reading.get_toc()] != [
-                (x["title"], x["page"]) for x in toc]:
+        if len(reading) != count + 2 or [(title, n) for _, title, n in reading.get_toc()] != [
+                ("Front cover", 1), *((x["title"], x["page"]+1) for x in toc), ("Back cover", count+2)]:
             raise ValueError("Reading copy navigation is incomplete")
         for i, page in enumerate(reading, 1):
             for link in page.get_links():
-                if link["kind"] != pdf.LINK_URI and not 0 <= link.get("page", -1) < count:
+                if link["kind"] != pdf.LINK_URI and not 1 <= link.get("page", -1) <= count:
                     raise ValueError(f"Unresolved link on reading page {i}")
     digest = {name:hashlib.sha256((out/name).read_bytes()).hexdigest()
               for name in ("reading.pdf", "interior.pdf", "cover.pdf")}
-    manifest = dict(pages=count, toc=toc, printable=not issues, issues=issues, date=date, revision=revision,
-                    cover=geometry, spineInches=geometry["spine"]/lulu.INCH,
+    manifest = dict(pages=count, readingPages=count+2, toc=toc, printable=not issues, issues=issues,
+                    date=date, revision=revision, cover=geometry, spineInches=geometry["spine"]/lulu.INCH,
                     trimInches=[lulu.WIDTH/lulu.INCH, lulu.HEIGHT/lulu.INCH], dpi=lulu.DPI, sha256=digest)
     (out/"manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+"\n",
                                     encoding="utf-8")

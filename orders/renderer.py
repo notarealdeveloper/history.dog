@@ -29,7 +29,9 @@ def render(job, output):
     with (output/'pages.bin').open('wb') as file:
         for pdfname, is_cover in [('reading.pdf',False), ('cover.pdf',True)]:
             with pdf.open(output/pdfname) as doc:
-                for n, page in enumerate(doc, 1):
+                # The preview indexes printed folios, with a separate wrap view.
+                pages = doc if is_cover else doc.pages(1, len(doc)-1)
+                for n, page in enumerate(pages, 1):
                     scale = (2200 if is_cover else 1400)/page.rect.width
                     image = page.get_pixmap(matrix=pdf.Matrix(scale,scale),alpha=False)
                     data = image.tobytes('jpeg',jpg_quality=88)

@@ -72,7 +72,7 @@ each proof you want to keep. Keep this directory outside `site/` and Git.
 
 | File | Purpose |
 | --- | --- |
-| `reading.pdf` | 6 × 9 inch reading copy with bookmarks, contents, selectable manuscript text and links |
+| `reading.pdf` | 6 × 9 inch reading copy with cloth covers, bookmarks, contents, selectable manuscript text and links |
 | `interior.pdf` | Single pages for the printer with bleed and no interactive objects |
 | `cover.pdf` | One wraparound sheet with back, spine and front |
 | `manifest.json` | Snapshot, date, page count, one-based contents, geometry in points, SHA-256 digests and local preflight results |
@@ -82,6 +82,11 @@ Both `make book CONFIG=...` and `make preview-book` allow a short proof.
 limits. All four check paper sizes, image resolution and navigation. Local
 preflight covers file geometry. Lulu's own validation and a physical proof
 are still needed before production.
+
+The reading PDF opens with the front cover and closes with the back cover.
+Its page labels, bookmarks and links keep the printed folios intact.
+The manifest records the PDF length in `readingPages`. Its `pages` and
+contents use interior page numbers, as do the web preview and print quote.
 
 The original pages keep their proportions within US Trade (6 × 9 inches).
 The default is a matte hardcover in premium color.
