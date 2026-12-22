@@ -94,9 +94,9 @@
   font:normal .94rem/1.45 Arial,sans-serif
 }
 .gallery-selection{margin:0;clear:both}
-.gallery-selection select{grid-column:1/-1;min-height:44px;font:inherit;color:var(--link);background:var(--surface);border:1px solid var(--soft)}
+.gallery-selection select{grid-column:1/-1;min-width:0;max-width:100%;min-height:44px;font:inherit;color:var(--link);background:var(--surface);border:1px solid var(--soft)}
 .gallery-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;clear:both;margin:.75rem 0}
-.gallery-tools span{color:var(--muted);flex:1;min-width:8rem}
+.gallery-tools span{color:var(--muted);flex:1;min-width:min(8rem,100%)}
 .gallery-result:not(:empty){padding:.65rem .75rem;background:var(--highlight)}
 .photo-names:has(.photo-full){display:flex;justify-content:space-evenly;gap:0 .45rem;flex-wrap:wrap}
 .photo-names .photo-full{cursor:zoom-in}
@@ -214,7 +214,7 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
 [data-accessible] #spot-dialog{font-size:1.15rem}
 [data-accessible] #spot-dialog :is(.identify,.identify input,.spot-tools button:not(.spot-pin),#spot-hint,.spot-already span,.spot-bottom small,.spot-bottom [role=status]){font-size:1.08rem}
 [data-accessible] #spot-dialog button:not(.spot-pin){min-height:50px;font-weight:bold}
-[data-accessible] #spot-dialog .spot-primary{background:#174887}
+[data-accessible] #spot-dialog .spot-primary{background:#19483d}
 [data-accessible] #spot-dialog .spot-pin{width:38px;height:38px;font-size:1.08rem}
 [data-accessible] #spot-dialog .spot-stage{padding:20px}
 [data-accessible] #spot-dialog .spot-actions select{min-width:min(8.8rem,100%)}
@@ -223,6 +223,7 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
   [data-accessible] #spot-dialog .spot-bottom small{flex-basis:100%}
   [data-accessible] #spot-dialog .spot-bottom{column-gap:.65rem}
   [data-accessible] #spot-dialog .spot-actions{column-gap:.6rem}
+  [data-accessible] #spot-dialog .wiki-turns{column-gap:.6em;padding-inline:.25em}
 }
 /* With very large text or a short screen, let the controls scroll with the
    photograph so the header and footer can't squeeze it out of view. */

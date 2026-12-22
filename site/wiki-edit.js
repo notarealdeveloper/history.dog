@@ -1,3 +1,5 @@
+import './accessibility.js';
+
 const edit = document.querySelector('button[data-article]');
 const history = document.querySelector('button.history');
 

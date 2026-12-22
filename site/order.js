@@ -1,3 +1,4 @@
+import './accessibility.js';
 import {sections, printChoices, personal, money, plan, sharedURL, startingChoices} from './order-plan.js';
 import {showEdition, clearEdition} from './order-proof.js';
 

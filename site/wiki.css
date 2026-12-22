@@ -9,7 +9,7 @@
  color-scheme:dark;--text:#eaecf0;--surface:#101418;--pale:#202122;--link:#88a3e8;
  --muted:#c8ccd1;--border:#72777d;--soft:#54595d;--highlight:#233566;
 }
-body{background:var(--surface);color:var(--text);font:16px/1.6 Arial,Helvetica,sans-serif}
+body{background:var(--surface);color:var(--text);font:1rem/1.6 Arial,Helvetica,sans-serif}
 body::before{display:none}
 a,a:hover,button:hover{color:var(--link)}
 a:hover,button:hover{text-decoration:underline}
@@ -17,36 +17,19 @@ a:hover,button:hover{text-decoration:underline}
 .skip{position:absolute;top:-20em}
 .skip:focus{top:0;background:var(--surface);padding:.5rem;z-index:4}
 .wiki-head,.wiki-layout,.wiki-footer{margin:auto;width:min(94%,1540px)}
-.wiki-head{display:flex;align-items:center;gap:min(1.25rem,20px);min-height:88px;font-size:14px}
+.wiki-head{display:flex;align-items:center;gap:min(1.25rem,20px);min-height:88px;font-size:.875rem}
 .wordmark{display:flex;align-items:center;gap:.6rem;text-align:center;white-space:nowrap}
 .wordmark,.wordmark:hover{color:var(--text);text-decoration:none}
 .wordmark img{width:65px;flex:none}
-.wordmark span span{display:block;font:small-caps 19px/1.06 var(--book-serif);letter-spacing:.15px}
-.wordmark span span:nth-child(2){font-size:21px}
-.wordmark span span:last-child{margin-top:.35em;font:14px/1.2 var(--book-serif);letter-spacing:0}
+.wordmark span span{display:block;font:small-caps 1.1875rem/1.06 var(--book-serif);letter-spacing:.15px}
+.wordmark span span:nth-child(2){font-size:1.3125rem}
+.wordmark span span:last-child{margin-top:.35em;font:.875rem/1.2 var(--book-serif);letter-spacing:0}
 .wiki-links{display:flex;gap:1rem;margin-left:auto;white-space:nowrap}
-#accessibility-toggle{
-  display:flex;flex:none;align-items:center;gap:.42em;min-height:44px;
-  color:var(--text);font-weight:bold;border-radius:3px
-}
-#accessibility-toggle svg{color:var(--link)}
-#accessibility-toggle .switch{
-  display:flex;align-items:center;width:2.45em;height:1.45em;
-  border:2px solid var(--muted);border-radius:1rem;padding:2px
-}
-#accessibility-toggle .switch::before{
-  content:"";background:var(--muted);border-radius:50%;width:.875em;height:.875em
-}
-#accessibility-toggle[aria-pressed=true] .switch{
-  justify-content:flex-end;border-color:var(--link);background:var(--link)
-}
-#accessibility-toggle[aria-pressed=true] .switch::before{background:var(--surface)}
-@media(forced-colors:active){#accessibility-toggle .switch::before{background:ButtonText!important;forced-color-adjust:none}}
 .article-search{margin-left:min(2rem,32px);min-width:0;display:flex;flex:1;max-width:495px;position:relative}
 .article-search input,.article-search button{height:34px;padding:0 13px;border:1px solid var(--border);color:var(--text);border-radius:2px 0 0 2px}
 .article-search input{background:var(--surface);width:100%;min-width:0;padding-left:36px}
-.article-search::before{content:'';position:absolute;top:9px;left:11px;width:10px;height:10px;border:2px solid var(--muted);border-radius:50%}
-.article-search::after{content:'';position:absolute;top:22px;left:21px;width:7px;height:2px;background:var(--muted);transform:rotate(45deg)}
+.article-search::before{content:'';position:absolute;top:calc(50% - 8px);left:11px;width:10px;height:10px;border:2px solid var(--muted);border-radius:50%}
+.article-search::after{content:'';position:absolute;top:calc(50% + 5px);left:21px;width:7px;height:2px;background:var(--muted);transform:rotate(45deg)}
 .article-search button{background:var(--pale);border-left:0;border-radius:0 2px 2px 0;font-weight:700}
 .article-search button:hover{background:var(--highlight);text-decoration:none}
 .wiki-head details,.tools{position:relative}
@@ -56,7 +39,7 @@ summary::-webkit-details-marker{display:none}
 .wiki-menu summary span{display:block;border-block:2px solid;height:16px;position:relative}
 .wiki-menu summary span::before{content:'';position:absolute;inset:5px 0 auto;border-top:2px solid}
 .tools summary::after{content:'';display:inline-block;vertical-align:3px;margin-left:8px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-details nav,.matches{position:absolute;top:100%;padding:.6rem 0;width:max-content;max-height:65vh;overflow:auto;background:var(--surface);z-index:4;border:1px solid var(--soft);box-shadow:0 2px 6px #0002;font-size:14px}
+details nav,.matches{position:absolute;top:100%;padding:.6rem 0;width:max-content;max-width:94vw;max-height:65vh;overflow:auto;background:var(--surface);z-index:4;border:1px solid var(--soft);box-shadow:0 2px 6px #0002;font-size:.875rem}
 .tools nav{right:0}
 .matches{right:0;width:100%;min-width:min(18rem,92vw)}
 .wiki-menu nav{left:0;max-width:min(32rem,94vw)}
@@ -66,22 +49,22 @@ details nav a:hover,.matches a:hover{background:var(--highlight)}
 details hr{border:0;border-bottom:1px solid var(--soft);padding:0}
 .wiki-layout{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,970px) minmax(155px,195px);gap:clamp(30px,3vw,60px);justify-content:center;align-items:start;padding:1.6rem 0 2rem}
 [data-width=wide] .wiki-layout{width:96%;grid-template-columns:200px 1fr 175px}
-.contents,.appearance{position:sticky;top:18px;margin-top:86px;font-size:14px;line-height:1.45;max-height:calc(100vh - 36px);overflow:auto}
+.contents,.appearance{position:sticky;top:18px;margin-top:86px;font-size:.875rem;line-height:1.45;max-height:calc(100vh - 36px);overflow:auto}
 .contents strong,.appearance strong{display:block;border-bottom:1px solid var(--soft);padding:.4rem 0;margin-bottom:.4rem}
 .contents a{display:block;padding:.32rem 0}
 .contents a:first-of-type{font-weight:700;color:var(--text)}
 .appearance fieldset{border:0;margin:0 0 .55rem;padding:.3rem 0}
-.appearance legend{font-size:12px;color:var(--muted);border-bottom:1px solid var(--soft);width:100%;padding:.4rem 0}
+.appearance legend{font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--soft);width:100%;padding:.4rem 0}
 .appearance label{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.2rem 0}
 .appearance input{width:17px;height:17px;margin:0;accent-color:var(--link)}
 #article{min-width:0}
 .contents,.wiki-menu nav,.matches,#article{overflow-wrap:anywhere}
-[data-size=large] #article{font-size:18px}
-[data-size=small] #article{font-size:14px}
+[data-size=large] #article{font-size:1.125rem}
+[data-size=small] #article{font-size:.875rem}
 h1,h2{font:normal 1.8em/1.32 var(--book-serif);letter-spacing:0;text-align:left;border-bottom:1px solid var(--border);margin:0}
 h2{font-size:1.5em;margin:1em 0 .28em;overflow:hidden;scroll-margin-top:1em}
 .article-tabs,.article-tabs>nav,.onward{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.article-tabs{border-bottom:1px solid var(--soft);font-size:14px}
+.article-tabs{border-bottom:1px solid var(--soft);font-size:.875rem}
 .article-tabs>nav>*{padding:9px 0 6px;white-space:nowrap}
 .article-tabs>nav>span{border-bottom:2px solid}
 .byline{font-size:.875em;line-height:1.5;margin:.6em 0 1em}
@@ -106,7 +89,7 @@ article blockquote{border-left:3px solid var(--soft);margin:1em 1.5em;text-align
 article blockquote p,article blockquote cite{font:inherit}
 .onward{clear:both;background:var(--pale);border:1px solid var(--soft);padding:.5em .9em;font-size:.875em}
 .onward a:last-child{text-align:right}
-.wiki-footer{display:block;border-top:1px solid var(--border);font:12px/1.65 Arial,Helvetica,sans-serif;color:var(--muted);padding:1rem 0 1.6rem}
+.wiki-footer{display:block;border-top:1px solid var(--border);font:.75rem/1.65 Arial,Helvetica,sans-serif;color:var(--muted);padding:1rem 0 1.6rem}
 .directory{display:grid;gap:0 2rem;grid-template-columns:repeat(2,1fr)}
 .directory .result{border-color:var(--soft)}
 .result .crop,.result .signature,.result .portrait-card{width:80px;flex:none;font-size:.95rem}
@@ -128,10 +111,10 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-head{min-height:74px}
  .wiki-layout{padding:6px 0 14px}
  .wordmark img{width:53px}
- .wordmark span span{font-size:16px}
- .wordmark span span:nth-child(2){font-size:18px}
- .wordmark span span:last-child{font-size:12px}
- #article{font-size:16px;line-height:1.5}
+ .wordmark span span{font-size:1rem}
+ .wordmark span span:nth-child(2){font-size:1.125rem}
+ .wordmark span span:last-child{font-size:.75rem}
+ #article{font-size:1rem;line-height:1.5}
  #article p:not(.byline){margin:.62em 0}
  .article-search input,.article-search button{height:31px;padding-right:8px}
  .article-tabs>nav>*{padding:6px 0 4px}
@@ -151,12 +134,12 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-head{display:grid;grid-template-columns:30px 1fr;gap:.5rem;padding:.65rem 0}
  .wordmark{justify-content:center;padding-right:30px}
  .wordmark img{width:48px}
- .wordmark span span,.wordmark span span:nth-child(2){font-size:clamp(13px,3.8vw,17px)}
- .wordmark span span:last-child{font-size:clamp(10px,2.85vw,12px)}
+ .wordmark span span,.wordmark span span:nth-child(2){font-size:clamp(.8125rem,3.8vw,1.0625rem)}
+ .wordmark span span:last-child{font-size:clamp(.625rem,2.85vw,.75rem)}
  .article-search{margin:0;grid-column:1 / -1;max-width:none}
- #article{font-size:16px}
+ #article{font-size:1rem}
  h1{font-size:1.7em}
- .article-tabs,.article-tabs>nav{gap:.7em;font-size:13px}
+ .article-tabs,.article-tabs>nav{gap:.7em;font-size:.8125rem}
  .byline{font-size:.8em}
  .wiki-layout{padding-top:.25em}
  .infobox{float:none;margin:.75em auto 1em;width:100%;display:grid;grid-template-columns:40% 1fr;gap:.4em .75em;align-items:center;font-size:.82em}
@@ -168,10 +151,10 @@ article blockquote p,article blockquote cite{font:inherit}
 }
 @media(max-width:380px){
  .wordmark{padding:0 5px 0 0}
- .article-tabs,.article-tabs>nav{gap:.6em;font-size:12px}
+ .article-tabs,.article-tabs>nav{gap:.6em;font-size:.75rem}
  .infobox .signature{font-size:1.2em}
 }
-/* Keep the full masthead and a labelled switch alongside search on phones. */
+/* Keep the full masthead and place accessibility beside search on phones. */
 @media(max-width:1150px){
  .wiki-head:has(#accessibility-toggle){gap:.7rem}
  .wiki-head:has(#accessibility-toggle) .article-search{margin-left:0}
@@ -190,7 +173,6 @@ article blockquote p,article blockquote cite{font:inherit}
  .wiki-head:has(#accessibility-toggle) .wordmark{justify-content:center;padding-right:30px}
 }
 @media(max-width:470px){
- #accessibility-toggle{gap:.28em}
  .wiki-head:has(#accessibility-toggle) .article-search input{padding-inline:.45em}
  .wiki-head:has(#accessibility-toggle) .article-search button{min-width:38px;font-size:0}
  .wiki-head:has(#accessibility-toggle) .article-search::before{left:auto;right:13px;pointer-events:none}
@@ -198,7 +180,35 @@ article blockquote p,article blockquote cite{font:inherit}
 }
 @media(max-width:345px){
  .article-search input:placeholder-shown::-webkit-search-cancel-button{display:none}
- .article-search input::placeholder{font-size:12px}
+ .article-search input::placeholder{font-size:.75rem}
+}
+/* Follow both the site text scale and the encyclopedia's own Appearance choices. */
+@media screen{
+ [data-accessible] .wordmark{white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+ [data-accessible] .wiki-links{white-space:normal;overflow-wrap:anywhere}
+ [data-accessible] .article-search{min-width:min(39vw,15rem)}
+ [data-accessible] .article-search :is(input,button){height:44px}
+ [data-accessible] .article-search input{font-size:1rem}
+ [data-accessible] .article-search input::placeholder{font-size:inherit}
+ [data-accessible] .appearance input{width:1.1rem;height:1.1rem}
+ [data-accessible] .wiki-footer,[data-accessible] .appearance legend{font-size:.875rem}
+ [data-accessible] .article-tabs,[data-accessible] .article-tabs>nav{font-size:.875rem}
+ [data-accessible] .article-tabs .tools nav{white-space:normal}
+ [data-accessible] .byline,[data-accessible] .infobox{font-size:.9em}
+}
+@media screen and (max-width:785px){
+ [data-accessible] .wordmark{padding-right:0}
+ [data-accessible] .references,[data-accessible] .directory{display:block;columns:1}
+}
+@media screen and (min-width:641px) and (max-width:850px){
+ [data-accessible] .infobox{width:37%}
+}
+@media screen and (max-width:420px){
+ [data-accessible] .wordmark{gap:.35rem}
+ [data-accessible] .wordmark img{width:36px}
+ [data-accessible] .infobox{display:block;padding:1em}
+ [data-accessible] .infobox :is(.crop,.signature,.portrait-card){margin:.6em auto}
+ [data-accessible] article blockquote{margin-inline:.25em}
 }
 @media print{
  #accessibility-toggle,.wiki-head details,.article-search,.wiki-links,.appearance,.contents,.article-tabs,.onward,.wiki-footer{display:none}
@@ -263,6 +273,12 @@ article blockquote p,article blockquote cite{font:inherit}
 @media print{.section-edit{display:none}}
 
 .byline .add-photos,.photo-names a{display:inline-flex;align-items:center;min-height:2.65rem;white-space:nowrap}
+@media screen and (min-width:786px){
+ .byline .add-photos{margin-inline-start:.4em}
+}
+@media screen and (max-width:785px){
+ [data-accessible] .byline .add-photos{display:flex;width:fit-content}
+}
 .photo-names{text-align:center;font-size:.875rem}
 .wiki-summary{overflow-wrap:anywhere}
 @media print{.add-photos,.photo-names,#upload-photos{display:none}}

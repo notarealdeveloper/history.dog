@@ -465,7 +465,7 @@ if (!uploadPanel && location.protocol !== 'file:') {
   const add = node('a', 'Add photos');
   add.className = 'add-photos';
   add.href = 'unidentified.html#upload-photos';
-  document.querySelector('.byline').append(' · ', add);
+  document.querySelector('.byline').append(' ', add);
 }
 readWiki(() => {
   if (uploadPanel) displayUploads();

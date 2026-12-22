@@ -13,15 +13,27 @@
   html:not([data-accessible]) button:is(.section-edit,.spot-open,.gallery-tag)::after{
     content:"]" / "";color:var(--text,var(--ink))
   }
+  /* A familiar pencil with a full tap target. The original button text
+     remains its accessible name and becomes visible in large type. */
+  html:not([data-accessible]) button[data-edit]:where(:not([hidden])){
+    display:inline-flex;align-items:center;justify-content:center;flex:none;gap:0;padding:0;
+    width:44px;height:44px;font-size:0;letter-spacing:0;
+    background:transparent;color:var(--ink);opacity:.22;border-radius:50%
+  }
+  html:not([data-accessible]) button[data-edit]::before{width:14px;height:14px}
+  html:not([data-accessible]) button[data-edit]:is(:hover,:focus-visible,:active){
+    color:var(--accent);opacity:1;background:rgb(148 61 38 / 7%)
+  }
   /* The large, high-contrast variant follows the reader across the archive. */
   [data-accessible] button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):not([hidden]){
     display:inline-flex;align-items:center;justify-content:center;gap:.42em;
-    min-height:3.5rem;min-width:7.25rem;padding:.55rem 1rem;
-    color:white;background:#174887;border:2px solid transparent;border-radius:.42rem;
-    font:bold 1.32rem/1.2 Arial,sans-serif;text-transform:none;letter-spacing:normal;
+    min-height:52px;min-width:5.65rem;padding:.55rem .9rem;
+    color:#fffdf7;background:#19483d;border:1px solid transparent;border-radius:.3rem;
+    font:700 1.08rem/1.2 "DM Sans",Arial,sans-serif;text-transform:none;letter-spacing:normal;
     white-space:nowrap;cursor:pointer
   }
-  [data-accessible] button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag)::before{
+  button[data-edit]::before,
+  [data-accessible] button:is([data-article],.section-edit,.spot-open,.gallery-tag)::before{
     content:"";display:block;width:1em;height:1em;background:currentColor;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 16-1 6 6-1L20 9l-5-5zM16.5 2.5 18 1a1.5 1.5 0 0 1 2 0l3 3a1.5 1.5 0 0 1 0 2l-1.5 1.5z'/%3E%3C/svg%3E") center/contain no-repeat
   }
@@ -29,12 +41,12 @@
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 3h9l10 10-9 9L3 12z'/%3E%3Ccircle cx='8' cy='8' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat
   }
   [data-accessible] button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):not([hidden]):hover{
-    background:#0c3263;color:white;text-decoration:none
+    background:#0d3129;color:white;text-decoration:none
   }
   [data-accessible] button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):focus-visible{
     outline:3px solid var(--text,var(--ink));outline-offset:3px
   }
-  :root[data-theme=dark][data-accessible] button:is([data-article],.section-edit,.spot-open,.gallery-tag){border-color:#b7d3ff}
+  :root[data-theme=dark][data-accessible] button:is([data-article],.section-edit,.spot-open,.gallery-tag){border-color:#99c7b5}
   [data-accessible] .article-tabs:has([data-article]:not([hidden])){
     flex-wrap:wrap;gap:.25rem .75rem;padding-block:.4rem;background:var(--surface)
   }
@@ -43,6 +55,7 @@
   }
   [data-accessible] .article-tabs .history{min-height:44px;font-size:1rem}
   [data-accessible] .inline-actions button{min-height:50px;font-size:1.15rem}
+  [data-accessible] .inline-actions [type=submit]{background:#19483d;border-color:#19483d}
   [data-accessible] .inline-editor .inline-field{font-size:max(1em,1.125rem)}
   [data-accessible] .byline .add-photos{font-size:1.1rem;font-weight:bold}
 }
@@ -56,12 +69,17 @@
   [data-accessible] .article-tabs:has([data-article]:not([hidden]))>nav>span{display:none}
   [data-accessible] .article-tabs>nav:has([data-article]:not([hidden])){gap:.25rem .6rem}
   [data-accessible] .article-tabs .history{font-size:.94rem}
-  [data-accessible] button:is([data-article],[data-edit],.spot-open,.gallery-tag):not([hidden]){min-width:6.5rem;padding-inline:.65rem}
+  [data-accessible] button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):not([hidden]){min-width:5.15rem;padding-inline:.65rem}
 }
 @media screen and (max-width:360px){
   [data-accessible] .article-tabs:has([data-article]:not([hidden])),[data-accessible] .article-tabs>nav:has([data-article]:not([hidden])){column-gap:.35rem}
-  [data-accessible] button:is([data-article],[data-edit],.spot-open,.gallery-tag):not([hidden]){min-width:6rem}
   [data-accessible] .article-tabs:has([data-article]:not([hidden]))>nav:first-child a{padding-block:0}
+}
+@media(forced-colors:active){
+  html:not([data-accessible]) button[data-edit]{color:ButtonText;opacity:1}
+  button[data-edit]::before,[data-accessible] button:is([data-article],.section-edit,.spot-open,.gallery-tag)::before{
+    forced-color-adjust:none;background:ButtonText
+  }
 }
 #wiki-dialog{
   width:min(48rem,96vw);max-width:96vw;max-height:94dvh;

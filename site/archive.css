@@ -408,3 +408,22 @@ summary{color:var(--accent);cursor:pointer}
  #encyclopedia .bar .divider{display:none}
  #encyclopedia .bar .book-link{min-height:44px}
 }
+
+/* The same reading preference follows the reader through all three mastheads. */
+@media screen{
+ :root[data-accessible]{font-size:125%}
+ #accessibility-toggle{
+   display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
+   color:color-mix(in srgb,var(--text,var(--ink)) 43%,transparent);
+   background:transparent;border:0;border-radius:50%;padding:0
+ }
+ #accessibility-toggle:is(:hover,:focus-visible,:active){color:var(--text,var(--ink))}
+ #accessibility-toggle[aria-pressed=true]{background:#143b32;color:white}
+ #accessibility-toggle[aria-pressed=true] svg{width:29px;height:29px}
+ [data-theme=dark] #accessibility-toggle[aria-pressed=true]{background:#c9e7da;color:#143b32}
+}
+@media(forced-colors:active){
+ #accessibility-toggle{color:ButtonText}
+ #accessibility-toggle[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
+}
+@media print{#accessibility-toggle{display:none}}
