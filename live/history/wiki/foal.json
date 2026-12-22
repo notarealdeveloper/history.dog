@@ -1,0 +1,60 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T01:03:50.988Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #3",
+      "role": "[[Name]], the foal beside [[Horse #2]].",
+      "portrait": [
+        "foal",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #3",
+      "captions": {
+        "pasture-horses.webp": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #3",
+      "role": "[[Name]], the foal beside [[Horse #2]].",
+      "portrait": [
+        "foal",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #3",
+      "captions": {
+        "pasture-horses.webp": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+      }
+    }
+  }
+]

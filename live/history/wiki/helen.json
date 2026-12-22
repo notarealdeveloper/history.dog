@@ -1,0 +1,186 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:00:24.411Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Asleep beside Petie",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:03:01.541Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "alt": "Petie resting on the arm of a chair beside a sleeping Helen Mahan.",
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T00:05:51.313Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T00:32:19.817Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "helen-hats.webp": "Helen Mahan and Unknown Person."
+      }
+    }
+  },
+  {
+    "version": 5,
+    "created": "2026-12-22T00:57:41.160Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #1",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #1",
+      "captions": {
+        "helen-hats.webp": "[[Name]] and Unknown Person."
+      }
+    }
+  },
+  {
+    "version": 6,
+    "created": "2026-12-22T05:46:30.786Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #1",
+      "captions": {
+        "helen-hats.webp": "[[Name]] and Unknown Person."
+      }
+    }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-22T06:00:38.001Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #1",
+      "captions": {
+        "helen-hats.webp": "[[Name]] and Unknown Person."
+      },
+      "identified": [
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:10:00.367Z",
+    "kind": "original",
+    "restored": null,
+    "article": [
+      {
+        "label": "Introduction",
+        "text": "Petie was a celebrated outdoorsman. This came as a surprise to the people who had grown up with him in New York City."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s (exact date unknown) – Circa 2010 (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:55:44.782Z",
+    "kind": "repository",
+    "restored": null,
+    "article": [
+      {
+        "label": "Introduction",
+        "text": "Petie was a celebrated outdoorsman. This came as a surprise to the people who had grown up with him in New York City."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s to late 200s (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T04:00:14.487Z",
+    "kind": "repository",
+    "restored": null,
+    "article": [
+      {
+        "label": "Introduction",
+        "text": "Petie was a celebrated outdoorsman. This came as a surprise to the people who had grown up with him in New York City."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s to late 2000s (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T05:06:16.339Z",
+    "kind": "edit",
+    "restored": null,
+    "article": [
+      {
+        "label": "Introduction",
+        "text": "Petie was a celebrated outdoorsman, and the founding patriarch of The Russell Dynasty."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s to late 2000s (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  },
+  {
+    "version": 5,
+    "created": "2026-12-22T05:07:14.374Z",
+    "kind": "edit",
+    "restored": null,
+    "article": [
+      {
+        "label": "Introduction",
+        "text": "Petie Mahan Clegg was a celebrated outdoorsman and the founding patriarch of The Russell Dynasty."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s to late 2000s (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  }
+]

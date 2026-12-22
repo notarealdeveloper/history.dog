@@ -1,0 +1,642 @@
+{
+  "about": {
+    "heading": "About the archive",
+    "url": "https://history.dog/#about",
+    "source": "book/front.tex",
+    "fields": [
+      {
+        "label": "Portrait caption",
+        "text": "Michael “Micky” Clegg Wilkes, 1923.\nDuring the stock market bubble\nof the late 1990s before the crash,\nhe was known simply as Mickey."
+      },
+      {
+        "label": "Family names",
+        "text": "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.” This accounts for the six surnames adopted by the various members of the family."
+      },
+      {
+        "label": "Yogi’s last word",
+        "source": "master.tex",
+        "text": "“It ain’t over ’til it’s over.”\n-Yogi"
+      }
+    ]
+  },
+  "story/album": {
+    "heading": "Six sittings",
+    "url": "https://history.dog/#album",
+    "source": "book/album.tex",
+    "fields": [
+      {
+        "label": "Petie Mahan Clegg",
+        "text": "Founding Patriarch of the Russell Dynasty, and advocate of Big Stick Diplomacy."
+      },
+      {
+        "label": "Michael “Micky” Clegg Wilkes",
+        "text": "Dot Com Bubble, circa pets.com era before the crash."
+      },
+      {
+        "label": "Charles “Charlie” Hancock Mahan",
+        "text": "Before the war. Date unknown."
+      },
+      {
+        "label": "Yogi Clegg Wilkes & Whiskers Hancock Mahan",
+        "text": "Yogi & Whiskers in the Post-war suburban US."
+      },
+      {
+        "label": "Jack Hancock Mahan",
+        "text": "Unlike earlier members of the dynasty, Jack was an absent-minded creative type. He and his mind would often wander on long walks, frequently getting lost and needed some help to get back home."
+      },
+      {
+        "label": "Archie Hancock Mahan",
+        "text": "Active as a creator the post-war years, never serving in the military. He made his name drawing the family’s personal stories in his famous series, Archie Comics."
+      }
+    ]
+  },
+  "story/petie": {
+    "heading": "A question of appetite",
+    "url": "https://history.dog/#story/petie",
+    "source": "book/petie.tex",
+    "fields": [
+      {
+        "label": "Caption",
+        "text": "The first known portrait of Petie Mahan Clegg. Taken some time between the early 1990s and late 2000s. Smooth-haired and impeccably dressed, Petie was known for “chasing tail” and big stick diplomacy. The photographer asked him to leave the stick outside."
+      },
+      {
+        "label": "1. On an expedition to the family farm near Waxhaw,…",
+        "text": "On an expedition to the family farm near Waxhaw, Petie Mahan Clegg is said to have eaten a stray cat raw."
+      },
+      {
+        "label": "2. The ladies of Union County included the incident…",
+        "text": "The ladies of Union County included the incident in a volume of local reminiscences."
+      },
+      {
+        "label": "3. Several of the contributors were surprised it was…",
+        "text": "Several of the contributors were surprised it was published uncensored, as they insisted that they knew firsthand that the terms “eating” and “cat” were simply euphemisms, and that this story in Petie’s history would perhaps not be unsuited for a more adult variety of magazine."
+      },
+      {
+        "label": "4. The editor received the following letter.",
+        "text": "Soon after publication, the editor received the following letter."
+      },
+      {
+        "label": "5. To whom it may concern,",
+        "text": "To whom it may concern,"
+      },
+      {
+        "label": "6. I can assure you and your readers that the story…",
+        "text": "I can assure you and your readers that the story of Petie “tearing me apart” was entirely metaphorical, and for the record, I thoroughly enjoyed it."
+      },
+      {
+        "label": "7. -Catherine (“Cat”), Surname Unknown.",
+        "text": "-Catherine (“Cat”), Surname Unknown, resident of Union County Cat House."
+      },
+      {
+        "label": "8. P.S. Please refrain from referring to me as…",
+        "text": "P.S. Please refrain from referring to me as “pussy” in your article, as the term is considered derogatory, however accurate it might be in this particular instance.\n\nP.P.S. Same goes for “stray.” I have a house. Good day."
+      },
+      {
+        "label": "9. In the second printing the word “stray” was deleted.",
+        "text": "Editor's Note: In the second printing the offending words were deleted. Since the correspondent did not leave an address, the Editorial Staff has done its best to remedy the latter error by making reference to the existence of said house as best we can with the information available to us.\n\nProfessionally yours,\n-The Editors."
+      }
+    ]
+  },
+  "hero/petie": {
+    "heading": "The Founding Patriarch",
+    "url": "https://history.dog/#petie",
+    "source": "site/index.html",
+    "fields": [
+      {
+        "label": "Introduction",
+        "text": "Petie Mahan Clegg was a celebrated outdoorsman and the founding patriarch of The Russell Dynasty."
+      },
+      {
+        "label": "Date",
+        "text": "Early 1990s to late 2000s (date unknown)"
+      },
+      {
+        "label": "Place",
+        "text": "Waxhaw, North Carolina"
+      }
+    ]
+  },
+  "story/silent": {
+    "heading": "The war diaries",
+    "url": "https://history.dog/#story/silent",
+    "source": "book/diary.tex",
+    "fields": [
+      {
+        "label": "Caption",
+        "text": "The two portraits were mounted side by side after the war. The likeness of Charles is a reconstruction."
+      },
+      {
+        "label": "1. Famous for their war diaries, this generation…",
+        "text": "Famous for their war diaries, this generation endured hardships unknown to future generations."
+      },
+      {
+        "label": "2. Charles Hancock Mahan was hunting in the trenches…",
+        "text": "Charles Hancock Mahan was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met."
+      },
+      {
+        "label": "3. When the family came to put the papers in order,…",
+        "text": "When the family came to put the papers in order, they found that each man had written about the hardships they faced in the trenches in the great war against the German breeds."
+      },
+      {
+        "label": "4. Charles wrote to a man whose name he never…",
+        "text": "Charles wrote to a man whose name he never learned. Mickey wrote to a girl he had known back home in Wilmington."
+      },
+      {
+        "label": "5. Neither entry is dated. There is no way of…",
+        "text": "Neither entry is dated. There is no way of knowing how many nights lay between them."
+      }
+    ]
+  },
+  "hero/silent": {
+    "heading": "The Silent Generation",
+    "url": "https://history.dog/#silent",
+    "source": "site/archive.js",
+    "fields": [
+      {
+        "label": "Introduction",
+        "text": "Famous for their war diaries, this generation endured hardships unknown to future generations.\n\nCharles Hancock Mahan was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met."
+      }
+    ]
+  },
+  "story/charles": {
+    "heading": "From Charles’s diary",
+    "url": "https://history.dog/#charles",
+    "source": "book/charles.tex",
+    "fields": [
+      {
+        "label": "1. Charles Hancock Mahan in the trenches. A…",
+        "text": "Charles Hancock Mahan in the trenches. A reconstruction."
+      },
+      {
+        "label": "2. Charles Hancock Mahan is said to have mortally…",
+        "text": "Charles Hancock Mahan is said to have mortally wounded a Dachshund in the trenches. Like many men of the Silent Generation, he never told his family about this matter."
+      },
+      {
+        "label": "3. To the German breed in memoriam:",
+        "text": "To the German breed in memoriam:"
+      },
+      {
+        "label": "4. “Comrade, I did not want to kill you. If you…",
+        "text": "“Comrade, I did not want to kill you. If you jumped in here again, I would not do it, if you would be sensible too."
+      },
+      {
+        "label": "5. But you were only an idea to me before, an…",
+        "text": "But you were only an idea to me before, an abstraction that lived in my mind and called forth its appropriate response. It was that abstraction I wrestled to the ground so violently, for until I crossed your path, all I’d known of your people was your physical resemblance to a Frankfurter."
+      },
+      {
+        "label": "6. Frankfurters, like Hamburgers and other peoples…",
+        "text": "Frankfurters, like Hamburgers and other peoples of the German breed, are often thought by my people as simply different sorts of food. I therefore fear I saw you more as food than a man."
+      },
+      {
+        "label": "7. But now, for the first time, I see you are a man…",
+        "text": "But now, for the first time, I see you are a man like me. I thought of your hand-grenades, of your bayonet, of your rifle; now I see your wife and your face and our fellowship."
+      },
+      {
+        "label": "8. Forgive me, comrade. We always see it too late.…",
+        "text": "Forgive me, comrade. We always see it too late. Why do they never tell us that you are just poor devils like us, that your mothers are just as anxious as ours, and that we have the same fear of death, and the same dying and the same agony — Forgive me, comrade; how could you be my enemy?"
+      },
+      {
+        "label": "9. If we threw away these rifles and this uniform,…",
+        "text": "If we threw away these rifles and this uniform, you could be my brother.”"
+      },
+      {
+        "label": "10. Charles Hancock Mahan Western Front",
+        "text": "Charles Hancock Mahan\nWestern Front"
+      }
+    ]
+  },
+  "story/mickey": {
+    "heading": "From Mickey’s diary",
+    "url": "https://history.dog/#mickey",
+    "source": "book/mickey.tex",
+    "fields": [
+      {
+        "label": "1. When Mickey wrote home from the trenches on the…",
+        "text": "When Mickey wrote home from the trenches on the Eastern Front, he began his letter “Dearest Pipes.”"
+      },
+      {
+        "label": "2. Pipes was Piper, a fellow Jack Russell who lived…",
+        "text": "Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina. She was believed to be his fiancée."
+      },
+      {
+        "label": "3. Throughout the war, Mickey kept in his pocket the…",
+        "text": "Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met. It began, “Oh, Mickey, you’re so fine.”"
+      },
+      {
+        "label": "4. That sound. Oh that sound. I fear its memory will…",
+        "text": "That sound. Oh that sound. I fear its memory will never leave me."
+      },
+      {
+        "label": "5. Excerpt from Micky’s diary, in a letter to Piper.",
+        "text": "Excerpt from Micky’s diary, in a letter to Piper."
+      }
+    ]
+  },
+  "story/mick": {
+    "heading": "Mick to Pipes",
+    "url": "https://history.dog/#mick",
+    "source": "book/mick.tex",
+    "fields": [
+      {
+        "label": "1. Dearest Pipes,",
+        "text": "Dearest Pipes,"
+      },
+      {
+        "label": "2. By the time this note finds you, I’m afraid I may…",
+        "text": "By the time this note finds you, I’m afraid I may have succumbed to the boundless cruelty of the German winter. We’ve been confined to the trenches for a fortnight. The Krauts are relentless. One feels that there is not a moment to rest… yet there are long stretches of time in which nothing seems to happen."
+      },
+      {
+        "label": "3. Each day its the same. We’ll kill a couple of…",
+        "text": "Each day its the same. We’ll kill a couple of theirs; they’ll kill a couple of ours. But one gets the sense that neither side wants the madness to continue."
+      },
+      {
+        "label": "4. Just last night I killed one of them. He came at…",
+        "text": "Just last night I killed one of them. He came at me with his bayonet, and without a thought, I felt my spade swing at him, unbidden, as if it were controlled by a dark force somewhere deep within me."
+      },
+      {
+        "label": "5. God, it sliced right through him.",
+        "text": "God, it sliced right through him."
+      },
+      {
+        "label": "6. That sound. Oh that sound. I fear its memory will…",
+        "text": "That sound. Oh that sound. I fear its memory will never leave me."
+      },
+      {
+        "label": "7. He fell into my lap when it was over. I saw his…",
+        "text": "He fell into my lap when it was over. I saw his wallet in the pocket of his uniform, and for some reason… damn the reason… I thought to open it. He had a family. Twin girls, and a wife with a broach hauntingly similar the one your mother left you."
+      },
+      {
+        "label": "8. I fear I shall not make it home to you, my love.…",
+        "text": "I fear I shall not make it home to you, my love. I pray we may we find one another in the afterlife."
+      },
+      {
+        "label": "9. Always, Mick",
+        "text": "Always,\nMick"
+      },
+      {
+        "label": "10. Michael “Micky” Clegg Wilkes wrote this letter to…",
+        "text": "Michael “Micky” Clegg Wilkes wrote this letter to Piper (surname unknown), a fellow Jack Russell who lived near his childhood home in Wilmington, North Carolina. Piper was believed to be his fiancée."
+      }
+    ]
+  },
+  "story/piper": {
+    "heading": "Pipes to Mick",
+    "url": "https://history.dog/#piper",
+    "source": "book/piper.tex",
+    "fields": [
+      {
+        "label": "1. Oh, Mickey, you're so fine. You're so fine, you…",
+        "text": "Oh, Mickey, you're so fine.\nYou're so fine, you blow my mind."
+      },
+      {
+        "label": "2. You've been around all night And that's a little long.",
+        "text": "You've been around all night\nAnd that's a little long."
+      },
+      {
+        "label": "3. You think you've got the right But I think you've…",
+        "text": "You think you've got the right\nBut I think you've got it wrong."
+      },
+      {
+        "label": "4. Why can't you say goodnight? So you can take me…",
+        "text": "Why can't you say goodnight?\nSo you can take me home, Mickey."
+      },
+      {
+        "label": "5. Now when you take me by the— Who's ever gonna know?",
+        "text": "Now when you take me by the—\nWho's ever gonna know?"
+      },
+      {
+        "label": "6. Every time you move, I let a little more show.…",
+        "text": "Every time you move, I let a little more show.\nThere's something we can use\nSo don't say no, Mickey."
+      },
+      {
+        "label": "7. So come on and give it to me anyway you can…",
+        "text": "So come on and give it to me anyway you can\nAnyway you want to do it, I'll take it like a man.\nBut please, baby, please\nDon't leave me in the damp, Mickey."
+      },
+      {
+        "label": "8. Oh, Mickey, what a pity You don't understand?",
+        "text": "Oh, Mickey, what a pity\nYou don't understand?"
+      },
+      {
+        "label": "9. You take me by the heart when you take me by the…",
+        "text": "You take me by the heart when you take me by the hand.\nOh, Mickey, you're so pretty\nCan't you understand?"
+      },
+      {
+        "label": "10. It's guys like you, Mickey Oh, what you do…",
+        "text": "It's guys like you, Mickey\nOh, what you do Mickey, do Mickey\nDon't break my heart, Mickey."
+      },
+      {
+        "label": "11. Always, -Piper",
+        "text": "Always,\n-Piper"
+      }
+    ]
+  },
+  "story/greatest": {
+    "heading": "Air and sea",
+    "url": "https://history.dog/#story/greatest",
+    "source": "book/air-and-sea.tex",
+    "fields": [
+      {
+        "label": "Caption",
+        "text": "Despite their owners’ claims that every generation is the greatest, it has become conventional among scholars in the field to refer to this as the Greatest Generation."
+      },
+      {
+        "label": "1. In those days Yogi had a brother who lived in the…",
+        "text": "In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea."
+      },
+      {
+        "label": "2. The following pages chronicle some of the…",
+        "text": "The following pages chronicle some of the brothers’ journeys together and with a particularly close buddy of theirs, Captain Buddy Tillotson."
+      },
+      {
+        "label": "3. Whiskers always wore what he called a St.…",
+        "text": "Whiskers always wore what he called a St. Christopher medal, though he is not believed to have been Catholic, nor did the medal appear to depict St. Christopher as traditionally understood."
+      }
+    ]
+  },
+  "hero/greatest": {
+    "heading": "The Greatest Generation",
+    "url": "https://history.dog/#greatest",
+    "source": "site/archive.js",
+    "fields": [
+      {
+        "label": "Introduction",
+        "text": "In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea."
+      }
+    ]
+  },
+  "story/call": {
+    "heading": "Operation Retriever",
+    "url": "https://history.dog/#story/call",
+    "source": "book/retriever.tex",
+    "fields": [
+      {
+        "label": "Part 1 · Caption",
+        "text": "The Greatest Generation planning Operation Retriever."
+      },
+      {
+        "label": "Part 1 · 1. Captain Buddy Tillotson wrote the position down…",
+        "text": "Captain Buddy Tillotson wrote the position down twice, once in the station log and once on the cuff of his shirt."
+      },
+      {
+        "label": "Part 1 · 2. The pencil was tied to the telephone by a piece…",
+        "text": "The pencil was tied to the telephone by a piece of string just long enough to reach his left wrist."
+      },
+      {
+        "label": "Part 1 · 3. A fishing vessel had picked up a distress signal…",
+        "text": "A fishing vessel had picked up a distress signal and was trying to put the caller through. The captain heard a great deal of weather."
+      },
+      {
+        "label": "Part 1 · 4. Then he heard two short barks.",
+        "text": "Then he heard two short barks."
+      },
+      {
+        "label": "Part 1 · 5. He held out the receiver. Yogi put it to his ear…",
+        "text": "He held out the receiver. Yogi put it to his ear in time for the long, indignant third."
+      },
+      {
+        "label": "Part 1 · 6. “Where is he?”",
+        "text": "“Where is he?”"
+      },
+      {
+        "label": "Part 1 · 7. Yogi laid a ruler across the chart. The captain…",
+        "text": "Yogi laid a ruler across the chart. The captain waited with his pencil poised over a clean stretch of cuff."
+      },
+      {
+        "label": "Part 1 · 8. “He’s outside,” said Yogi.",
+        "text": "“He’s outside,” said Yogi."
+      },
+      {
+        "label": "Part 1 · 9. For years, in all weathers, Whiskers had made…",
+        "text": "For years, in all weathers, Whiskers had made precisely this request from the far side of the screen door."
+      },
+      {
+        "label": "Part 2 · Caption",
+        "text": "Yogi C. Wilkes and Captain Buddy Tillotson en route to the retrieval of Whiskers Hancock Mahan."
+      },
+      {
+        "label": "Part 2 · 1. At the position on the captain’s cuff, Buddy…",
+        "text": "At the position on the captain’s cuff, Buddy fired a red flare. For a few seconds they could see a mile of empty sea."
+      },
+      {
+        "label": "Part 2 · 2. The dinghy had drifted east. The port engine quit.",
+        "text": "The dinghy had drifted east. The port engine quit."
+      },
+      {
+        "label": "Part 2 · 3. By four o’clock both dogs were hungry. Captain…",
+        "text": "By four o’clock both dogs were hungry. Captain Buddy Tillotson brought up two tins of Campbell’s soup he had stolen from Campbell’s headquarters."
+      },
+      {
+        "label": "Part 2 · 4. They ate the first tin cold, passing it from paw…",
+        "text": "They ate the first tin cold, passing it from paw to paw. Yogi kept looking at the tin opener."
+      },
+      {
+        "label": "Part 2 · 5. “Mother could get him in from the far pasture…",
+        "text": "“Mother could get him in from the far pasture with that.”"
+      },
+      {
+        "label": "Part 2 · 6. Buddy cut the starboard engine. Yogi leaned out…",
+        "text": "Buddy cut the starboard engine. Yogi leaned out over the rail and set the opener to the second tin."
+      },
+      {
+        "label": "Part 2 · 7. At the first turn of the handle they heard two…",
+        "text": "At the first turn of the handle they heard two short barks."
+      },
+      {
+        "label": "Part 2 · 8. “Which way?” asked Buddy.",
+        "text": "“Which way?” asked Buddy."
+      },
+      {
+        "label": "Part 2 · 9. “Give him a minute,” said Yogi.",
+        "text": "“Give him a minute,” said Yogi."
+      },
+      {
+        "label": "Part 2 · 10. On the long third bark Yogi took a bearing.…",
+        "text": "On the long third bark Yogi took a bearing. Through his glasses Buddy saw Whiskers beside an upturned dinghy."
+      },
+      {
+        "label": "Part 2 · 11. The authors of this collected volume have…",
+        "text": "The authors of this collected volume have requested permission to publish the story from the Campbell’s Corporation, but they didn’t seem to be aware of the matter, suggesting the possibility of a typo or misinterpretation in the source material."
+      },
+      {
+        "label": "Part 3 · Caption",
+        "text": "Mission accomplished. Captain Buddy Tillotson was promoted for leading this mission, granting him the prestigious title of “Golden Retriever.”"
+      },
+      {
+        "label": "Part 3 · 1. Whiskers Hancock Mahan is the one in the blanket.…",
+        "text": "Whiskers Hancock Mahan is the one in the blanket. He had just finished the second tin of soup when Captain Buddy Tillotson got a good look at him."
+      },
+      {
+        "label": "Part 3 · 2. “Good God, man, you’re soaked through.”",
+        "text": "“Good God, man, you’re soaked through.”"
+      },
+      {
+        "label": "Part 3 · 3. Buddy put a towel over the airman’s head and…",
+        "text": "Buddy put a towel over the airman’s head and rubbed him briskly. A muffled voice thanked him. He lifted a corner of the towel to see how he was getting on."
+      },
+      {
+        "label": "Part 3 · 4. Every hair stood straight up.",
+        "text": "Every hair stood straight up."
+      },
+      {
+        "label": "Part 3 · 5. There was a little stove in the cabin. Buddy hung…",
+        "text": "There was a little stove in the cabin. Buddy hung a row of towels above it and spent the voyage home taking down a warm one at one end of the row and hanging up a cold one at the other."
+      },
+      {
+        "label": "Part 3 · 6. Twice Yogi thought he saw Whiskers make an effort…",
+        "text": "Twice Yogi thought he saw Whiskers make an effort to get up. On each occasion he was merely turning over to have the other side done."
+      },
+      {
+        "label": "Part 3 · 7. They had been tied up at the pier for half an…",
+        "text": "They had been tied up at the pier for half an hour when Buddy came down the gangplank with a fresh armful from the station."
+      },
+      {
+        "label": "Part 3 · 8. Yogi caught him by the sleeve.",
+        "text": "Yogi caught him by the sleeve."
+      },
+      {
+        "label": "Part 3 · 9. “Dammit man, he’s been dry for hours! His hair is…",
+        "text": "“Dammit man, he’s been dry for hours! His hair is always like that.”"
+      },
+      {
+        "label": "Part 3 · 10. The promotion was made retroactive. This explains…",
+        "text": "The promotion was made retroactive. This explains why the captain is listed as a Golden Retriever on his birth certificate."
+      }
+    ]
+  },
+  "story/postwar": {
+    "heading": "The Post War Years",
+    "url": "https://history.dog/#postwar",
+    "source": "book/postwar.tex",
+    "fields": [
+      {
+        "label": "1. Two photographs by Captain Buddy Tillotson, 1973.",
+        "text": "Two photographs by Captain Buddy Tillotson, 1973."
+      },
+      {
+        "label": "2. After the war, Yogi Clegg Wilkes and Whiskers…",
+        "text": "After the war, Yogi Clegg Wilkes and Whiskers Hancock Mahan spent Sundays riding out into the country with Captain Buddy Tillotson in his Volkswagen camper."
+      },
+      {
+        "label": "3. Buddy tried to get all three of them into the…",
+        "text": "Buddy tried to get all three of them into the picture. He set the timer on the camera and ran round to join them. Each time, both brothers got up to greet him."
+      },
+      {
+        "label": "4. The fighting was over and sticks were plentiful…",
+        "text": "The fighting was over and sticks were plentiful (cf. “Wood Stock Full,” The Woodstock Fetch, 1969)."
+      },
+      {
+        "label": "5. Buddy’s friends often told stories of him eating…",
+        "text": "Buddy’s friends often told stories of him eating mushrooms and hallucinating. Once, they said, he threw himself into a pond and waited for the stick to fetch him."
+      },
+      {
+        "label": "6. Yogi was known for his witty one-liners.",
+        "text": "Yogi was known for his witty one-liners."
+      },
+      {
+        "label": "7. “My dog? Skip!”",
+        "text": "“My dog? Skip!”"
+      },
+      {
+        "label": "8. “Half the lies they tell about me aren’t true.”",
+        "text": "“Half the lies they tell about me aren’t true.”"
+      },
+      {
+        "label": "9. “I never said most of the things I said.”",
+        "text": "“I never said most of the things I said.”"
+      },
+      {
+        "label": "10. “When you come to a fork in the road take it”",
+        "text": "“When you come to a fork in the road take it”"
+      }
+    ]
+  },
+  "story/millenials": {
+    "heading": "The way home",
+    "url": "https://history.dog/#millenials",
+    "source": "book/millenials.tex",
+    "fields": [
+      {
+        "label": "1. Jack Hancock Mahan and Archie Hancock Mahan. The…",
+        "text": "Jack Hancock Mahan and Archie Hancock Mahan. The fifth and sixth sittings."
+      },
+      {
+        "label": "2. Jack Hancock Mahan was the first of the Russells…",
+        "text": "Jack Hancock Mahan was the first of the Russells to describe himself as a creative type. He liked to take long walks and frequently had to be brought home."
+      },
+      {
+        "label": "3. Archie Hancock Mahan, who drew the family for a…",
+        "text": "Archie Hancock Mahan, who drew the family for a living, made him a map of their street."
+      },
+      {
+        "label": "4. He drew each house in its proper place, down to…",
+        "text": "He drew each house in its proper place, down to the number on the door. In the front window of the last house he drew a little picture of Jack."
+      },
+      {
+        "label": "5. That evening Jack was later than usual.",
+        "text": "That evening Jack was later than usual."
+      },
+      {
+        "label": "6. “Didn’t you have the map?”",
+        "text": "“Didn’t you have the map?”"
+      },
+      {
+        "label": "7. “I did,” said Jack.",
+        "text": "“I did,” said Jack."
+      },
+      {
+        "label": "8. “Then where were you?”",
+        "text": "“Then where were you?”"
+      },
+      {
+        "label": "9. “Across the street. I was waiting for me to come…",
+        "text": "“Across the street. I was waiting for me to come home.”"
+      }
+    ]
+  },
+  "hero/millenials": {
+    "heading": "The Millennials",
+    "url": "https://history.dog/#generation/millenials",
+    "source": "site/archive.js",
+    "fields": [
+      {
+        "label": "Introduction",
+        "text": "Jack had a habit of losing his way on walks. Archie drew him a map of their street. It was the only drawing he ever made for an audience of one."
+      }
+    ]
+  },
+  "story/comics": {
+    "heading": "Archie Comics",
+    "url": "https://history.dog/#comics",
+    "source": "book/comics.tex",
+    "fields": [
+      {
+        "label": "Introduction",
+        "text": "What did you expect him to do for a living?"
+      },
+      {
+        "label": "Safe Deposit",
+        "text": "Charles holds out a steak. “I’d like to make a deposit.”\n “Very wise, Charles!”\n “Is your vault safe?”\n “Perfectly!”\n Petie tiptoes away with the steak. Behind the vault door, he takes a big bite."
+      },
+      {
+        "label": "Small Change",
+        "text": "Buddy sets a tennis ball on the counter.\n Petie examines it through his monocle. “Just a ten?”\n Buddy scratches his head. “How do you mean?”\n Petie points to the ball. “Ten is balls.”"
+      },
+      {
+        "label": "The Long Way Home",
+        "text": "“Walk me home, Mickey?”\n “Sure, Pipes!”\n Piper takes his arm. “Let’s take the long way.”\n “I'm so dirty, I was thinking you could... clean my pipes.”\n [REDACTED]¹\n ¹ This comic is from the archive of a short lived publication known as Dirty Bitch Magazine."
+      },
+      {
+        "label": "Supper Time!",
+        "text": "Buddy looks out the screen door. “Whiskers is late for supper again!”\n “Shall I go find him?”\n Yogi holds up the tin opener. “Save your legs, Buddy. I’ve got Campbell’s soup!”\n KRRR-CHUNK!\n A girl with a brown bowl cut and a black T-shirt opens the screen door. “Guys stop it this joke isn't funny.”"
+      },
+      {
+        "label": "Fluff Dry!",
+        "text": "The sun dips into the sea. Buddy wraps a dripping Whiskers in a pink towel. “Hold still Whiskers”\n In the last light, Buddy lifts the towel. “Not done yet”\n The stars come out. Whiskers rolls over. Buddy tells him, “Be patient”\n Yogi rolls his eyes. “Buddy! He’s been dry for hours! His hair is always like that!”"
+      },
+      {
+        "label": "In a Fix!",
+        "text": "In a battered campaign hat and a red bandanna, Petie struts down the beach beside Cindy, his human. A little Yorkie catches up with them.\n The Yorkie bats her eyelashes. Petie glances back at her. “Sorry baby, I’m fixed.”\n She turns away, stretches her front paws out on the sand, raises her tail and winks over her shoulder. “Can you fix me?”\n Petie raises one eyebrow. “Fine.”\n [REDACTED]¹\n Three beachgoers stare in horror. A scoop of strawberry ice cream falls from a man’s cone.\n ¹ This comic is from the archive of a short lived publication known as Dirty Bitch Magazine."
+      }
+    ]
+  }
+}

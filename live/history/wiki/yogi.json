@@ -1,0 +1,140 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-21T23:53:33.878Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "name": "Yogi Clegg Wilkes",
+      "role": "Royal Navy helmsman",
+      "portrait": [
+        "greatest",
+        0.53,
+        0.03,
+        0.44
+      ],
+      "facts": {
+        "Coat": "Smooth",
+        "Service": "Royal Navy",
+        "Brother": "Whiskers Hancock Mahan"
+      },
+      "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell Terrier and Royal Navy helmsman. He took part in the rescue of his brother, Whiskers Hancock Mahan, during the Second World War. In later life Wilkes became known for his one-liners.",
+      "sections": {
+        "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
+        "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
+        "Quotations": "Wilkes reviewed the film My Dog Skip (2000) in three words. “My dog? Skip!” Asked about the numerous sayings attributed to him, he replied, “I never said most of the things I said.”",
+        "Cryonics rumor": "Wilkes is said to have been cryogenically preserved at the request of a human to whom he was particularly close. No receipt from a licensed veterinarian has been found."
+      },
+      "references": {
+        "lead": [
+          "greatest",
+          "call"
+        ],
+        "Operation Retriever": [
+          "call"
+        ],
+        "Post-war years": [
+          "album",
+          "postwar",
+          "comics"
+        ],
+        "Quotations": [
+          "postwar"
+        ],
+        "Cryonics rumor": []
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:17:04.886Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "name": "Yogi Clegg Wilkes",
+      "role": "Royal Navy helmsman",
+      "portrait": [
+        "greatest",
+        0.53,
+        0.03,
+        0.44
+      ],
+      "facts": {
+        "Coat": "Smooth",
+        "Service": "Royal Navy",
+        "Brother": "Whiskers Hancock Mahan"
+      },
+      "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell Terrier and Royal Navy helmsman. He took part in the rescue of his brother, Whiskers Hancock Mahan, during the Second World War. In later life Wilkes became known for his one-liners.",
+      "sections": {
+        "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
+        "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
+        "Quotations": "Wilkes reviewed the film My Dog Skip (2000) in three words. “My dog? Skip!” Asked about the numerous sayings attributed to him, he replied, “I never said most of the things I said.”",
+        "Cryonics rumor": "There are rumors that Yogi’s family had him cryogenically frozen following his death at the request of a human he was particularly close to. These allegations have not been substantiated, and no receipt from a licensed veterinarian has been found."
+      },
+      "references": {
+        "lead": [
+          "greatest",
+          "call"
+        ],
+        "Operation Retriever": [
+          "call"
+        ],
+        "Post-war years": [
+          "album",
+          "postwar",
+          "comics"
+        ],
+        "Quotations": [
+          "postwar"
+        ],
+        "Cryonics rumor": []
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "name": "Yogi Clegg Wilkes",
+      "role": "Royal Navy helmsman",
+      "portrait": [
+        "greatest",
+        0.53,
+        0.03,
+        0.44
+      ],
+      "facts": {
+        "Coat": "Smooth",
+        "Service": "Royal Navy",
+        "Brother": "Whiskers Hancock Mahan"
+      },
+      "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell Terrier and Royal Navy helmsman. He took part in the rescue of his brother, Whiskers Hancock Mahan, during the Second World War. In later life Wilkes became known for his one-liners.",
+      "sections": {
+        "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
+        "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
+        "Quotations": "Wilkes reviewed the film My Dog Skip (2000) in three words. “My dog? Skip!” Asked about the numerous sayings attributed to him, he replied, “I never said most of the things I said.”",
+        "Cryonics rumor": "There are rumors that Yogi’s family had him cryogenically frozen following his death at the request of a human he was particularly close to. These allegations have not been substantiated, and no receipt from a licensed veterinarian has been found."
+      },
+      "references": {
+        "lead": [
+          "greatest",
+          "call"
+        ],
+        "Operation Retriever": [
+          "call"
+        ],
+        "Post-war years": [
+          "album",
+          "postwar",
+          "comics/supper-time"
+        ],
+        "Quotations": [
+          "postwar"
+        ],
+        "Cryonics rumor": []
+      }
+    }
+  }
+]

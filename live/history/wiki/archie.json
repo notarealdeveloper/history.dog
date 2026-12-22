@@ -1,0 +1,126 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-21T23:53:33.878Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "name": "Archie Hancock Mahan",
+      "role": "Cartoonist and creator of Archie Comics",
+      "portrait": [
+        "album"
+      ],
+      "facts": {
+        "Sitting": "2023",
+        "Occupation": "Cartoonist",
+        "Known for": "Archie Comics"
+      },
+      "lead": "Archie Hancock Mahan was a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
+      "sections": {
+        "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
+        "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
+        "Other drawings": "For Jack Hancock Mahan he drew a map of the street where they lived. It is his only known work of cartography."
+      },
+      "references": {
+        "lead": [
+          "album",
+          "millenials"
+        ],
+        "Archie Comics": [
+          "comics"
+        ],
+        "Adaptations of Operation Retriever": [
+          "call",
+          "comics"
+        ],
+        "Other drawings": [
+          "millenials"
+        ]
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T01:57:01.579Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "name": "Archie Hancock Mahan",
+      "role": "Cartoonist and creator of Archie Comics",
+      "portrait": [
+        "album"
+      ],
+      "facts": {
+        "Sitting": "2023",
+        "Occupation": "Cartoonist",
+        "Known for": "Archie Comics"
+      },
+      "lead": "Archie Hancock Mahan is a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
+      "sections": {
+        "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
+        "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
+        "Other drawings": "For Jack Hancock Mahan he drew a map of the street where they lived. It is his only known work of cartography."
+      },
+      "references": {
+        "lead": [
+          "album",
+          "millenials"
+        ],
+        "Archie Comics": [
+          "comics"
+        ],
+        "Adaptations of Operation Retriever": [
+          "call",
+          "comics"
+        ],
+        "Other drawings": [
+          "millenials"
+        ]
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "name": "Archie Hancock Mahan",
+      "role": "Cartoonist and creator of Archie Comics",
+      "portrait": [
+        "album"
+      ],
+      "facts": {
+        "Sitting": "2023",
+        "Occupation": "Cartoonist",
+        "Known for": "Archie Comics"
+      },
+      "lead": "Archie Hancock Mahan is a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
+      "sections": {
+        "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
+        "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
+        "Other drawings": "For Jack Hancock Mahan he drew a map of the street where they lived. It is his only known work of cartography."
+      },
+      "references": {
+        "lead": [
+          "album",
+          "millenials",
+          "comics"
+        ],
+        "Archie Comics": [
+          "comics/safe-deposit",
+          "comics/small-change",
+          "comics/the-long-way"
+        ],
+        "Adaptations of Operation Retriever": [
+          "call",
+          "comics/supper-time",
+          "comics/fluff-dry"
+        ],
+        "Other drawings": [
+          "millenials"
+        ]
+      }
+    }
+  }
+]

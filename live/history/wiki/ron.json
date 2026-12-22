@@ -1,0 +1,119 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:32:19.817Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Ron Mahan",
+      "role": "Ron Mahan on the couch.",
+      "portrait": [
+        "ron-couch",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "ron-caroline.webp": "Ron Mahan and Caroline Mahan in the armchair.",
+        "ron-caroline-chair.webp": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm.",
+        "caroline-asleep.webp": "Caroline Mahan asleep on Ron Mahan’s chest."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:57:41.160Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #2",
+      "role": "[[Name]] on the couch.",
+      "portrait": [
+        "ron-couch",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #2",
+      "captions": {
+        "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
+        "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T02:01:01.230Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #2Ron Mahan",
+      "role": "[[Name]] on the couch.",
+      "portrait": [
+        "ron-couch",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #2",
+      "captions": {
+        "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
+        "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
+      },
+      "summary": "Ron with baby Caroline"
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T02:10:52.201Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Ron Mahan",
+      "role": "[[Name]] on the couch.",
+      "portrait": [
+        "ron-couch",
+        0,
+        0,
+        1
+      ],
+      "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #2",
+      "captions": {
+        "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
+        "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
+      },
+      "summary": "Ron with baby Caroline"
+    }
+  }
+]

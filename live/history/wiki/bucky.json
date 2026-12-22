@@ -1,0 +1,88 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:32:19.817Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Bucky",
+      "role": "Bucky, the white horse.",
+      "portrait": [
+        "bucky",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of Bucky, please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "dan-bucky.webp": "Bucky with Dan Myles in the barn."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:57:41.160Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #1",
+      "role": "[[Name]], the white horse.",
+      "portrait": [
+        "bucky",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #1",
+      "captions": {
+        "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #1",
+      "role": "[[Name]], the white horse.",
+      "portrait": [
+        "bucky",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #1",
+      "captions": {
+        "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
+      }
+    }
+  }
+]

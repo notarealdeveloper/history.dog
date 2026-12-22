@@ -1,0 +1,125 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T00:32:19.817Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Caroline Mahan",
+      "role": "Caroline Mahan, the black pig, in the grass.",
+      "portrait": [
+        "caroline",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Pig"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of Caroline Mahan, please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "ron-caroline.webp": "Ron Mahan and Caroline Mahan in the armchair.",
+        "ron-caroline-chair.webp": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm.",
+        "caroline-asleep.webp": "Caroline Mahan asleep on Ron Mahan’s chest."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T00:57:41.160Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Pig #1",
+      "role": "[[Name]], the black pig, in the grass.",
+      "portrait": [
+        "caroline",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Pig"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Pig #1",
+      "captions": {
+        "ron-caroline.webp": "[[Human #2]] and [[Name]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm.",
+        "caroline-asleep.webp": "[[Name]] asleep on [[Human #2]]’s chest."
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T02:12:48.073Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Caroline",
+      "role": "[[Name]], the black pig, in the grass.",
+      "portrait": [
+        "caroline",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Pig"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Pig #1",
+      "captions": {
+        "ron-caroline.webp": "[[Human #2]] and [[Name]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm.",
+        "caroline-asleep.webp": "[[Name]] asleep on [[Human #2]]’s chest."
+      }
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Caroline",
+      "role": "[[Name]], the black pig, in the grass.",
+      "portrait": [
+        "caroline",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Pig"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Pig #1",
+      "captions": {
+        "ron-caroline.webp": "[[Human #2]] and [[Name]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm.",
+        "caroline-asleep.webp": "[[Name]] asleep on [[Human #2]]’s chest."
+      }
+    }
+  }
+]

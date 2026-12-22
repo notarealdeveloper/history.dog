@@ -1,0 +1,60 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T01:03:50.988Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #2",
+      "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
+      "portrait": [
+        "pasture-horses",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #2",
+      "captions": {
+        "foal.webp": "[[Horse #3]] standing beside [[Name]]."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T05:14:03.280Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Horse #2",
+      "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
+      "portrait": [
+        "pasture-horses",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #2",
+      "captions": {
+        "foal.webp": "[[Horse #3]] standing beside [[Name]]."
+      }
+    }
+  }
+]

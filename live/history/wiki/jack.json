@@ -1,0 +1,36 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-21T23:53:33.878Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "name": "Jack Hancock Mahan",
+      "role": "The first of the creative types",
+      "portrait": [
+        "album"
+      ],
+      "facts": {
+        "Sitting": "1998",
+        "Pastime": "Long walks",
+        "Residence": "See map"
+      },
+      "lead": "Jack Hancock Mahan was the first member of The Russell Dynasty to describe himself as a creative type. He was also the first for whom a map of his own street was thought necessary.",
+      "sections": {
+        "Walks": "Mahan was in the habit of setting out each afternoon without a particular destination in mind. On the return journey he was at much the same disadvantage.\n\nArchie Hancock Mahan drew him a map, with a likeness of Jack in the window of the last house. On its first outing the map brought him to within the width of the street.",
+        "Portrait": "Mahan sat for the fifth portrait in the family album. He is looking to his right. The front door was on his left."
+      },
+      "references": {
+        "lead": [
+          "album"
+        ],
+        "Walks": [
+          "millenials"
+        ],
+        "Portrait": [
+          "album"
+        ]
+      }
+    }
+  }
+]

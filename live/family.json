@@ -1,0 +1,674 @@
+{
+  "petie": {
+    "name": "Petie Mahan Clegg",
+    "role": "Founding patriarch of The Russell Dynasty",
+    "portrait": [
+      "petie",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Dates": "Early 1990s (exact date unknown) – Circa 2010 (date unknown)",
+      "Raised in": "New York City",
+      "Coat": "Smooth"
+    },
+    "lead": "Petie Mahan Clegg was an American explorer, the founding patriarch of The Russell Dynasty and an early advocate of Big Stick diplomacy. He advised young terriers to “speak softly and carry a big stick.”",
+    "sections": {
+      "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
+      "Family traditions": "A volume of Union County reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Some have speculated that the terms ‘eating’ and ‘cat’ are likely to be a euphemism for, let us say “carnal activities,” though scholars disagree on the matter.\n\nCatherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
+      "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle.",
+      "Personal Life": "The woman asleep beside Petie in the last photograph is [[Human #1]]."
+    },
+    "references": {
+      "lead": [
+        "petie"
+      ],
+      "Early life": [],
+      "Family traditions": [
+        "petie"
+      ],
+      "Portraits": [
+        "album",
+        "comics/safe-deposit",
+        "comics/small-change"
+      ],
+      "Personal Life": []
+    },
+    "captions": {
+      "petie-standing.webp": "Petie. Location unknown.",
+      "petie-looking-up.webp": "Petie. Location unknown.",
+      "petie-held.webp": "Petie. Location unknown.",
+      "petie-drinking.webp": "Petie. Location unknown.",
+      "petie-helen.webp": "Petie. Location unknown."
+    },
+    "identified": [
+      "puppy-locket.webp"
+    ]
+  },
+  "charles": {
+    "name": "Charles Hancock Mahan",
+    "role": "Fallen hero",
+    "portrait": [
+      "silent",
+      "left"
+    ],
+    "facts": {
+      "Nickname": "Charlie",
+      "Service": "Western Front",
+      "Generation": "The Silent Generation"
+    },
+    "lead": "Charles Hancock Mahan, known as Charlie, was a member of The Russell Dynasty who died tragically young in the Great War. His diary has inspired a generation. He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met.",
+    "sections": {
+      "War diary": "Mahan addressed the only surviving entry to a Dachshund he is said to have mortally wounded on the Western Front. He did not know the man’s name. The entry begins “To the German breed in memoriam.”\n\nMahan never spoke to his family about the encounter.",
+      "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they’re pretty sure they have some pictures of him somewhere. The pre-war portrait in the album is also a reconstruction.\n\nIn “Safe Deposit,” Charles entrusts a steak to the banker Petie Mahan Clegg."
+    },
+    "references": {
+      "lead": [
+        "silent"
+      ],
+      "War diary": [
+        "charles"
+      ],
+      "Portraits and depictions": [
+        "album",
+        "silent",
+        "comics/safe-deposit"
+      ]
+    }
+  },
+  "mickey": {
+    "name": "Michael “Micky” Clegg Wilkes",
+    "role": "Fallen hero",
+    "portrait": [
+      "silent",
+      "right"
+    ],
+    "facts": {
+      "Also known as": "Mick, Mickey",
+      "Childhood home": "Wilmington, North Carolina",
+      "Service": "Eastern Front"
+    },
+    "lead": "Michael “Micky” Clegg Wilkes was a member of The Russell Dynasty from Wilmington, North Carolina. He died tragically young in the Great War. His diary has inspired a generation.",
+    "sections": {
+      "Wartime correspondence": "Wilkes carried a note from Piper in his pocket throughout the war. They had just met when she wrote it. By the time he wrote the letter that survives, she was believed to be his fiancée.\n\nA passage about the sound of a spade occurs twice, once in his diary and once in the letter. Only in the letter does he say what made the sound. He signed it “Mick.”",
+      "Portrayals": "Often said to be the inspiration for the pets.com mascot, though his family insist that this is merely a coincidence based on Mickey’s presence during the market bubble before the crash, and that that goddamn puppet was not in any way based on him.\n\nArchie Hancock Mahan drew Wilkes and Piper arm in arm in “The Long Way Home.”"
+    },
+    "references": {
+      "lead": [
+        "silent"
+      ],
+      "Wartime correspondence": [
+        "mickey",
+        "mick",
+        "piper"
+      ],
+      "Portrayals": [
+        "album",
+        "comics/the-long-way"
+      ]
+    }
+  },
+  "piper": {
+    "name": "Piper",
+    "role": "Correspondent of Michael “Micky” Clegg Wilkes",
+    "portrait": [
+      "piper-charcoal",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Surname": "Unknown",
+      "Nickname": "Pipes",
+      "Residence": "Wilmington, North Carolina"
+    },
+    "lead": "Piper, known as Pipes, was a Jack Russell Terrier who lived near the childhood home of Michael “Micky” Clegg Wilkes in Wilmington, North Carolina. She is believed to have been his fiancée. Neither of their surviving letters gives her surname.",
+    "sections": {
+      "Correspondence": "Piper wrote Wilkes a note the evening they met. He carried it in his pocket throughout the war. She signed it “Always, Piper.”",
+      "Letter from the Eastern Front": "Wilkes opened his letter with “Dearest Pipes.” In it he described a brooch worn by the wife of a soldier he had killed. It resembled one Piper’s mother had left her.\n\nHe, too, signed off “Always.”",
+      "In popular culture": "In “The Long Way Home,” Archie Hancock Mahan drew Piper taking Mickey’s arm outside an ice cream parlor. The strip ran in Dirty Bitch Magazine. The fourth panel has never appeared in a family edition."
+    },
+    "references": {
+      "lead": [
+        "mickey"
+      ],
+      "Correspondence": [
+        "mickey",
+        "piper"
+      ],
+      "Letter from the Eastern Front": [
+        "mick"
+      ],
+      "In popular culture": [
+        "comics/the-long-way"
+      ]
+    }
+  },
+  "whiskers": {
+    "name": "Whiskers Hancock Mahan",
+    "role": "American airman",
+    "portrait": [
+      "greatest",
+      0.03,
+      0.03,
+      0.44
+    ],
+    "facts": {
+      "Coat": "Wire-haired",
+      "Service": "U.S. Army Air Forces",
+      "Brother": "Yogi Clegg Wilkes"
+    },
+    "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell Terrier and American airman. In 1944 his brother, Yogi Clegg Wilkes, and Captain Buddy Tillotson rescued him off the Scottish coast in Operation Retriever.",
+    "sections": {
+      "Operation Retriever": "A fishing boat relayed two short barks and a long, indignant third. Wilkes recognized his brother’s request to be let in. Mahan repeated the signal when he heard a tin opener aboard the launch. Tillotson sighted him beside an overturned dinghy.",
+      "Later depictions": "Mahan appears between his rescuers in a photograph taken shortly after he was brought aboard. Archie’s “Fluff Dry!” covers the next several hours, during which the captain attempted to dry him.",
+      "Family photographs": "In the garden portrait of 1973 the brothers have changed places. Mahan is on the right.",
+      "St. Christopher medal": "Whiskers always wore what he called a St. Christopher medal, though he is not believed to have been Catholic, nor did the medal appear to depict St. Christopher as traditionally understood."
+    },
+    "references": {
+      "lead": [
+        "greatest"
+      ],
+      "Operation Retriever": [
+        "call"
+      ],
+      "Later depictions": [
+        "call",
+        "comics/fluff-dry"
+      ],
+      "Family photographs": [
+        "album",
+        "postwar"
+      ],
+      "St. Christopher medal": [
+        "greatest"
+      ]
+    }
+  },
+  "yogi": {
+    "name": "Yogi Clegg Wilkes",
+    "role": "Royal Navy helmsman",
+    "portrait": [
+      "greatest",
+      0.53,
+      0.03,
+      0.44
+    ],
+    "facts": {
+      "Coat": "Smooth",
+      "Service": "Royal Navy",
+      "Brother": "Whiskers Hancock Mahan"
+    },
+    "lead": "Yogi Clegg Wilkes was a smooth-haired Jack Russell Terrier and Royal Navy helmsman. He took part in the rescue of his brother, Whiskers Hancock Mahan, during the Second World War. In later life Wilkes became known for his one-liners.",
+    "sections": {
+      "Operation Retriever": "In 1944 Wilkes recognized his brother’s bark in a distress call relayed to the Scottish coast. He steered Captain Buddy Tillotson’s launch to the reported position. Recalling how his mother called Mahan in from the pasture, Wilkes opened a tin of Campbell’s soup. He took a bearing on the third bark.",
+      "Post-war years": "The brothers spent Sundays touring the countryside in Tillotson’s Volkswagen camper. Tillotson photographed them together in a garden in 1973. Archie’s “Supper Time!” depicts Wilkes using the tin opener again at home.",
+      "Quotations": "Wilkes reviewed the film My Dog Skip (2000) in three words. “My dog? Skip!” Asked about the numerous sayings attributed to him, he replied, “I never said most of the things I said.”",
+      "Cryonics rumor": "There are rumors that Yogi’s family had him cryogenically frozen following his death at the request of a human he was particularly close to. These allegations have not been substantiated, and no receipt from a licensed veterinarian has been found."
+    },
+    "references": {
+      "lead": [
+        "greatest",
+        "call"
+      ],
+      "Operation Retriever": [
+        "call"
+      ],
+      "Post-war years": [
+        "album",
+        "postwar",
+        "comics/supper-time"
+      ],
+      "Quotations": [
+        "postwar"
+      ],
+      "Cryonics rumor": []
+    }
+  },
+  "buddy": {
+    "name": "Captain Buddy Tillotson",
+    "role": "Commander of Operation Retriever",
+    "portrait": [
+      "sea",
+      0.14,
+      0.01,
+      0.36
+    ],
+    "facts": {
+      "Rank": "Captain",
+      "Command": "Rescue launch",
+      "Title": "Golden Retriever"
+    },
+    "lead": "Captain Buddy Tillotson of Camp Bell commanded Operation Retriever, the 1944 rescue of Whiskers Hancock Mahan off the Scottish coast. His promotion to Golden Retriever was made retroactive to birth.",
+    "sections": {
+      "Operation Retriever": "Tillotson took down the airman’s position on his shirt cuff. He and Yogi Clegg Wilkes located Mahan with the aid of two tins of Campbell’s soup, one red flare and a tin opener.\n\nAfter bringing Mahan aboard, Tillotson spent the voyage home drying him with warm towels. He continued for half an hour after docking.",
+      "Post-war years": "Tillotson drove the brothers into the country on Sundays. Two of his photographs survive. In neither does he appear, despite the purchase of a camera with a self-timer.\n\nFriends recalled that on one occasion, after eating mushrooms, the captain jumped into a pond and waited for a stick to fetch him."
+    },
+    "references": {
+      "lead": [
+        "greatest",
+        "call"
+      ],
+      "Operation Retriever": [
+        "call",
+        "comics/fluff-dry"
+      ],
+      "Post-war years": [
+        "postwar"
+      ]
+    }
+  },
+  "jack": {
+    "name": "Jack Hancock Mahan",
+    "role": "The first of the creative types",
+    "portrait": [
+      "album"
+    ],
+    "facts": {
+      "Sitting": "1998",
+      "Pastime": "Long walks",
+      "Residence": "See map"
+    },
+    "lead": "Jack Hancock Mahan was the first member of The Russell Dynasty to describe himself as a creative type. He was also the first for whom a map of his own street was thought necessary.",
+    "sections": {
+      "Walks": "Mahan was in the habit of setting out each afternoon without a particular destination in mind. On the return journey he was at much the same disadvantage.\n\nArchie Hancock Mahan drew him a map, with a likeness of Jack in the window of the last house. On its first outing the map brought him to within the width of the street.",
+      "Portrait": "Mahan sat for the fifth portrait in the family album. He is looking to his right. The front door was on his left."
+    },
+    "references": {
+      "lead": [
+        "album"
+      ],
+      "Walks": [
+        "millenials"
+      ],
+      "Portrait": [
+        "album"
+      ]
+    }
+  },
+  "archie": {
+    "name": "Archie Hancock Mahan",
+    "role": "Cartoonist and creator of Archie Comics",
+    "portrait": [
+      "album"
+    ],
+    "facts": {
+      "Sitting": "2023",
+      "Occupation": "Cartoonist",
+      "Known for": "Archie Comics"
+    },
+    "lead": "Archie Hancock Mahan is a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
+    "sections": {
+      "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
+      "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
+      "Other drawings": "For Jack Hancock Mahan he drew a map of the street where they lived. It is his only known work of cartography."
+    },
+    "references": {
+      "lead": [
+        "album",
+        "millenials",
+        "comics"
+      ],
+      "Archie Comics": [
+        "comics/safe-deposit",
+        "comics/small-change",
+        "comics/the-long-way"
+      ],
+      "Adaptations of Operation Retriever": [
+        "call",
+        "comics/supper-time",
+        "comics/fluff-dry"
+      ],
+      "Other drawings": [
+        "millenials"
+      ]
+    }
+  },
+  "helen": {
+    "kind": "human",
+    "name": "Helen Mahan",
+    "role": "Hi! Try editing this caption as a test.",
+    "portrait": [
+      "petie-helen",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #1",
+    "captions": {
+      "helen-hats.webp": "[[Name]] and Unknown Person."
+    },
+    "identified": [
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+    }
+  },
+  "caroline": {
+    "kind": "animal",
+    "name": "Caroline",
+    "role": "[[Name]], the black pig, in the grass.",
+    "portrait": [
+      "caroline",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Pig"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Pig #1",
+    "captions": {
+      "ron-caroline.webp": "[[Human #2]] and [[Name]] in the armchair.",
+      "ron-caroline-chair.webp": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm.",
+      "caroline-asleep.webp": "[[Name]] asleep on [[Human #2]]’s chest."
+    }
+  },
+  "ron": {
+    "kind": "human",
+    "name": "Ron Mahan",
+    "role": "[[Name]] on the couch.",
+    "portrait": [
+      "ron-couch",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #2",
+    "captions": {
+      "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
+      "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
+      "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
+    },
+    "summary": "Ron with baby Caroline"
+  },
+  "christopher": {
+    "kind": "human",
+    "name": "Christopher Myles",
+    "role": "[[Name]] on the porch.",
+    "portrait": [
+      "christopher-porch",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #3",
+    "captions": {
+      "christopher-abbey.webp": "[[Name]] and [[Human #4]], both in blue.",
+      "christopher-yard.webp": "[[Name]] in the yard.",
+      "christopher-smiling.webp": "[[Name]] smiling in the sunshine."
+    }
+  },
+  "abbey": {
+    "kind": "human",
+    "name": "Abbey Myles",
+    "role": "[[Name]] in round glasses.",
+    "portrait": [
+      "abbey-portrait",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #4",
+    "captions": {
+      "abbey-print.webp": "The full print of [[Name]]’s portrait.",
+      "abbey-overalls.webp": "[[Name]] in overalls.",
+      "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
+    }
+  },
+  "dan": {
+    "kind": "human",
+    "name": "Daniel Myles",
+    "role": "[[Name]] riding [[Horse #1]] bareback.",
+    "portrait": [
+      "dan-bucky",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #5",
+    "captions": {
+      "dan-rope.webp": "[[Name]] with a rope among the trees.",
+      "dan-stripes.webp": "[[Name]] carrying a striped frame."
+    },
+    "summary": "Danial on Buckey"
+  },
+  "bucky": {
+    "kind": "animal",
+    "name": "Unidentified Horse #1",
+    "role": "[[Name]], the white horse.",
+    "portrait": [
+      "bucky",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Horse #1",
+    "captions": {
+      "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
+    }
+  },
+  "pasture-handler": {
+    "kind": "human",
+    "name": "Unidentified Human #6",
+    "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #6",
+    "captions": {
+      "foal.webp": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
+    }
+  },
+  "chestnut": {
+    "kind": "animal",
+    "name": "Unidentified Horse #2",
+    "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Horse #2",
+    "captions": {
+      "foal.webp": "[[Horse #3]] standing beside [[Name]]."
+    }
+  },
+  "foal": {
+    "kind": "animal",
+    "name": "Unidentified Horse #3",
+    "role": "[[Name]], the foal beside [[Horse #2]].",
+    "portrait": [
+      "foal",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Horse #3",
+    "captions": {
+      "pasture-horses.webp": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+    }
+  },
+  "horse-by-fence": {
+    "kind": "animal",
+    "name": "Unidentified Horse #4",
+    "role": "[[Name]], a horse with a white blaze, by the fence.",
+    "portrait": [
+      "horse-by-fence",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Horse"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Horse #4"
+  },
+  "dog-at-door": {
+    "kind": "animal",
+    "name": "Unidentified Dog #1",
+    "role": "[[Name]], the tan and white dog with upright ears.",
+    "portrait": [
+      "dog-at-door",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Dog"
+    },
+    "lead": "",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Dog #1"
+  },
+  "wagon-rider": {
+    "kind": "human",
+    "name": "Jason Wilkes",
+    "role": "[[Name]] in the wagon.",
+    "portrait": [
+      "field-wagon",
+      0,
+      0,
+      1
+    ],
+    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "reference": "Human #8"
+  },
+  "unidentified": {
+    "kind": "unidentified",
+    "name": "Unidentified Animals",
+    "role": "A chestnut horse and a foal in the pasture.",
+    "portrait": [
+      "pasture-horses",
+      0,
+      0,
+      1
+    ],
+    "facts": {},
+    "lead": "Add a photograph below. Type a name to find an existing page or create a new one. Leave the name blank to let the family identify the photograph later.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "captions": {
+      "foal.webp": "The foal beside the chestnut horse.",
+      "horse-by-fence.webp": "A horse with a white blaze by the fence.",
+      "puppy-locket.webp": "A dog in a red collar, pictured in a locket.",
+      "dog-at-door.webp": "A tan and white dog with upright ears.",
+      "field-rope.webp": "A child holding a rope in a field.",
+      "field-wagon.webp": "A wider view of the ride through the field."
+    },
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90,
+      "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg": 90
+    }
+  },
+  "entry-unidentified-dog": {
+    "kind": "dog",
+    "name": "Oscar Clegg Wilkes",
+    "role": "[[Name]], showing off.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
+    "identified": [
+      "upload-fdb4a141-ec5c-4a50-b06a-d19994d6e268.jpg",
+      "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg"
+    ],
+    "portrait": [
+      "upload-fdb4a141-ec5c-4a50-b06a-d19994d6e268",
+      0,
+      0,
+      1
+    ],
+    "rotations": {
+      "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg": 90
+    }
+  }
+}
