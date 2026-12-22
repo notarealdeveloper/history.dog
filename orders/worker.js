@@ -178,7 +178,7 @@ export class Orders {
       return json(this.settings());
     }
     const o=this.byId(key);requireThat(o,404,'No such order.');
-    if(action==='detail') return json({...receipt(o),job:o.jobId,support:o.support,customer:o.email,refund:o.refund});
+    if(action==='detail') return json({...receipt(o),job:o.jobId,support:o.support,customer:o.email,refund:o.refund,sha256:o.sha256,providerError:o.providerError});
     const {confirm}=await input(request);
     requireThat(confirm===o.number && ['reconcile','refund','validate'].includes(action),400,'Confirm the order number.');
     if(action==='validate') {
@@ -243,8 +243,11 @@ export class Orders {
     if(!orders.length)return;
     // Install a watchdog before any remote call. Never repeat an uncertain POST.
     await this.wake(10*minute);
-    for(const o of orders) {
-      if(this.fulfill.busy.has(o.id))continue;
+    for(const queued of orders) {
+      // Re-read after the previous order’s network calls before acting on
+      // payment, refund, lifetime or job status.
+      const o=this.byId(queued.id);
+      if(!o || this.fulfill.busy.has(o.id))continue;
       if(!active(o)) {
         await this.files.remove(o);
         this.sql.exec('DELETE FROM orders WHERE id=?',o.id);
@@ -253,7 +256,12 @@ export class Orders {
         o.status='failed';o.message='This snapshot is unavailable. Please generate a fresh proof.';this.save(o);
       } else if(o.paymentIntent && (o.status==='paid' || o.status==='printing' && (!o.pollAt || o.pollAt<Date.now()))) {
         try {await this.fulfill.exclusive(o,()=>this.fulfill.process(o));}
-        catch {o.pollAt=Date.now()+15*minute;o.message='Awaiting confirmation from the printer.';this.save(o);}
+        catch (error) {
+          o.providerError=error.status ? error.message : 'Printer response unavailable.';
+          o.pollAt=Date.now()+15*minute;
+          o.message='Awaiting confirmation from the printer.';
+          this.save(o);
+        }
       }
     }
     if(this.env.PRESS) {

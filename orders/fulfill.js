@@ -6,6 +6,7 @@ export const providerLinks = order => Object.fromEntries(['interior','cover'].ma
   [name, origin+'/api/order/print/'+order.printKey+'/'+name+'.pdf']));
 
 function updateJob(o,result) {
+  delete o.providerError;
   o.jobId=result.jobId;
   o.production=result.status;
   if(result.delivery)o.delivery=result.delivery;
@@ -16,6 +17,7 @@ function updateJob(o,result) {
     result.status==='UNPAID'?'Payment received. Awaiting payment to the printer by the editor.':
     'Lulu · '+result.status.toLowerCase().replaceAll('_',' ');
   o.pollAt=Date.now()+30*60000;
+  if(o.status==='printing') o.printUntil=Date.now()+7*day;
   if(o.status==='shipped') {
     delete o.address;
     o.expires=Date.now()+60*day;

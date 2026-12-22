@@ -1,5 +1,7 @@
 """Read and manage private history.dog orders. No credentials in arguments or redirects."""
 import argparse
+from hashlib import sha256
+import tempfile
 from http.client import HTTPSConnection
 import json
 import os
@@ -39,7 +41,6 @@ def request(path, body=None, *, role='admin', lease=None, destination=None):
                 raise SystemExit('Expected a PDF')
             with destination.open('xb') as out:
                 shutil.copyfileobj(response,out)
-            print(destination)
         else:
             return json.load(response)
     finally:
@@ -76,8 +77,19 @@ def main():
         if not data.get('files'): raise SystemExit('Files are not ready yet')
         directory = root/'build'/'orders'/args.number
         directory.mkdir(parents=True,exist_ok=True)
-        for name in ('reading','cover','interior'):
-            request(data['token']+'/'+name+'.pdf',role=None,destination=directory/(name+'.pdf'))
+        with tempfile.TemporaryDirectory(dir=directory) as pending:
+            for name in ('reading.pdf','cover.pdf','interior.pdf'):
+                path=Path(pending)/name
+                request(data['token']+'/'+name,role=None,destination=path)
+                digest = sha256()
+                with path.open('rb') as source:
+                    for chunk in iter(lambda:source.read(1024*1024),b''):
+                        digest.update(chunk)
+                if digest.hexdigest()!=data['sha256'][name]:
+                    raise SystemExit(f'Unable to verify {name}. Retry the download.')
+            for path in Path(pending).iterdir():
+                path.replace(directory/path.name)
+        print(f'Verified three PDFs in {directory}')
         return
     return {k:v for k,v in data.items() if k not in ('token','files')}
 

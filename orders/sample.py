@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 from admin import request, root
 
@@ -36,9 +37,18 @@ with tempfile.TemporaryDirectory() as tmp:
                        input=json.dumps(job).encode(),timeout=300,check=True)
         for name in ['reading','cover','interior','pages']:
             with (directory/(name+('.bin' if name=='pages' else '.pdf'))).open('rb') as file:
-                send('upload',file,'/'+name)
+                print(f'Uploading {name}', flush=True)
+                for attempt in range(3):
+                    try:
+                        file.seek(0)
+                        send('upload',file,'/'+name)
+                        break
+                    except (ConnectionError,TimeoutError):
+                        if attempt==2:
+                            raise
+                        time.sleep(2**attempt)
         send('complete',json.loads((directory/'manifest.json').read_text()))
-    except Exception:
+    except (Exception,SystemExit):
         send('fail',{})
         raise
     destination=root/'build'/('proof-'+info['number']+'.txt')
