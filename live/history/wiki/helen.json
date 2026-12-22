@@ -182,5 +182,38 @@
         "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
       }
     }
+  },
+  {
+    "version": 8,
+    "created": "2026-12-22T07:04:49.435Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Helen Mahan",
+      "role": "Hi! Try editing this caption as a test.",
+      "portrait": [
+        "petie-helen",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #1",
+      "captions": {
+        "helen-hats.webp": "[[Name]] and Unknown Person."
+      },
+      "identified": [
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
   }
 ]

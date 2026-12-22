@@ -84,5 +84,34 @@
         "christopher-smiling.webp": "[[Name]] smiling in the sunshine."
       }
     }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T07:04:49.435Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Christopher Myles",
+      "role": "[[Name]] on the porch.",
+      "portrait": [
+        "christopher-porch",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #3",
+      "captions": {
+        "christopher-abbey.webp": "[[Name]] and [[Human #4]], both in blue.",
+        "christopher-yard.webp": "[[Name]] in the yard.",
+        "christopher-smiling.webp": "[[Name]] smiling in the sunshine."
+      }
+    }
   }
 ]

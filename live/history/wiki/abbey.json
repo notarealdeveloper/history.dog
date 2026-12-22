@@ -84,5 +84,33 @@
         "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
       }
     }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T07:04:49.435Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Abbey Myles",
+      "role": "[[Name]] in round glasses.",
+      "portrait": [
+        "abbey-portrait",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #4",
+      "captions": {
+        "abbey-overalls.webp": "[[Name]] in overalls.",
+        "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
+      }
+    }
   }
 ]

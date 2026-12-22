@@ -335,7 +335,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -387,7 +387,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -411,7 +411,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -434,7 +434,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -442,7 +442,6 @@
     },
     "reference": "Human #4",
     "captions": {
-      "abbey-print.webp": "The full print of [[Name]]’s portrait.",
       "abbey-overalls.webp": "[[Name]] in overalls.",
       "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
     }
@@ -457,7 +456,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -503,7 +502,7 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
@@ -610,13 +609,16 @@
       0,
       1
     ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
+    "lead": "",
     "facts": {},
     "sections": {},
     "references": {
       "lead": []
     },
-    "reference": "Human #8"
+    "reference": "Human #8",
+    "identified": [
+      "field-rope.webp"
+    ]
   },
   "unidentified": {
     "kind": "unidentified",

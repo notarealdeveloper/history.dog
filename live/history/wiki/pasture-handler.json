@@ -25,5 +25,32 @@
         "foal.webp": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
       }
     }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T07:04:49.435Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Unidentified Human #6",
+      "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
+      "portrait": [
+        "pasture-horses",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #6",
+      "captions": {
+        "foal.webp": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
+      }
+    }
   }
 ]

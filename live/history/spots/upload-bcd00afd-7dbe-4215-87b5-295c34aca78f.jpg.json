@@ -1,0 +1,95 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-22T02:05:49.651Z",
+    "points": [
+      {
+        "x": 0.2002,
+        "y": 0.5175,
+        "kind": "human"
+      },
+      {
+        "x": 0.3808,
+        "y": 0.366,
+        "kind": "human"
+      },
+      {
+        "x": 0.6298,
+        "y": 0.535,
+        "kind": "human"
+      }
+    ],
+    "caption": null
+  },
+  {
+    "version": 2,
+    "created": "2026-12-22T06:09:06.610Z",
+    "points": [
+      {
+        "x": 0.2002,
+        "y": 0.5175,
+        "kind": "human"
+      },
+      {
+        "x": 0.3808,
+        "y": 0.366,
+        "kind": "human"
+      },
+      {
+        "x": 0.6298,
+        "y": 0.535,
+        "kind": "human"
+      },
+      {
+        "x": 0.0643,
+        "y": 0.8534,
+        "kind": "animal"
+      }
+    ],
+    "caption": "Believed to be an early depiction of the American pop-rock and power-pop band Hanson from Tulsa, Oklahoma, formed in 1992 by brothers Isaac, Taylor, and Zac Hanson. Best known for their 1997 breakout hit \"MMMBop\" and Grammy-nominated debut album Middle of Nowhere, the trio built a long-running independent career after leaving major labels."
+  },
+  {
+    "version": 3,
+    "created": "2026-12-22T06:12:14.973Z",
+    "points": [
+      {
+        "x": 0.2002,
+        "y": 0.5175,
+        "kind": "human"
+      },
+      {
+        "x": 0.3808,
+        "y": 0.366,
+        "kind": "human"
+      },
+      {
+        "x": 0.6298,
+        "y": 0.535,
+        "kind": "human"
+      }
+    ],
+    "caption": "Believed to be an early depiction of the American pop-rock and power-pop band Hanson from Tulsa, Oklahoma, formed in 1992 by brothers Isaac, Taylor, and Zac Hanson. Best known for their 1997 breakout hit \"MMMBop\" and Grammy-nominated debut album Middle of Nowhere, the trio built a long-running independent career after leaving major labels."
+  },
+  {
+    "version": 4,
+    "created": "2026-12-22T07:04:49.435Z",
+    "points": [
+      {
+        "x": 0.2002,
+        "y": 0.5175,
+        "kind": "human"
+      },
+      {
+        "x": 0.3808,
+        "y": 0.366,
+        "kind": "human"
+      },
+      {
+        "x": 0.6298,
+        "y": 0.535,
+        "kind": "human"
+      }
+    ],
+    "caption": "Believed to be an early depiction of the American pop-rock and power-pop band Hanson from Tulsa, Oklahoma, formed in 1992 by brothers Isaac, Taylor, and Zac Hanson. Best known for their 1997 breakout hit \"MMMBop\" and Grammy-nominated debut album Middle of Nowhere, the trio built a long-running independent career after leaving major labels. A collection of evidence for this identification is available [here](https://youtu.be/NHozn0YXAeE?is=dpNnOmvri67jgJEx)."
+  }
+]
