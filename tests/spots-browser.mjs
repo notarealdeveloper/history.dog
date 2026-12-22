@@ -47,6 +47,23 @@ await withTab(async (tab, receive) => {
     await tab('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:mobile ? 2 : 1, mobile});
     await tab('Emulation.setTouchEmulationEnabled', {enabled:mobile});
   };
+  const position = point => run(async ({find, point}) => {
+    const image = await find('#spot-dialog .spot-image');
+    await image.decode();
+    image.scrollIntoView({block:'center'});
+    const rect = image.getBoundingClientRect();
+    return {x:rect.left + rect.width * point.x, y:rect.top + rect.height * point.y};
+  }, {point});
+  const touch = (type, point) => tab('Input.dispatchTouchEvent', {type, touchPoints:point ? [point] : []});
+  const mouse = (type, point) => tab('Input.dispatchMouseEvent',
+    {type, button:'left', buttons:type === 'mouseReleased' ? 0 : 1, clickCount:1, ...point});
+  const openTag = () => run(async ({find, check}) => {
+    const tag = await find('#photograph .spot-open');
+    const edit = await find('button[data-article]');
+    check(tag.textContent === 'Tag' && tag.offsetWidth === edit.offsetWidth && tag.offsetHeight === edit.offsetHeight,
+      'Tag ' + tag.offsetWidth + '×' + tag.offsetHeight + ' should match Edit ' + edit.offsetWidth + '×' + edit.offsetHeight);
+    tag.click();
+  });
   await viewport(320, 740, true);
   await visit('/wiki/unidentified');
   // A rectangular fixture reveals errors caused by measuring an outer container or a square thumbnail.
@@ -67,24 +84,32 @@ await withTab(async (tab, receive) => {
     await find('#photograph img');
     check(!all('article figcaption:not([hidden])').length, 'New human pages should have no visible captions');
   });
-  await run(({button}) => button('Tag spots'));
+  await openTag();
   for (const [i, point] of points.entries()) {
-    const tap = await run(async ({find, point}) => {
-      const image = await find('#spot-dialog .spot-image');
-      await image.decode();
-      image.scrollIntoView({block:'center'});
-      const rect = image.getBoundingClientRect();
-      return {x:rect.left + rect.width * point.x, y:rect.top + rect.height * point.y};
-    }, {point});
-    await tab('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[tap]});
-    await tab('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
-    await run(async ({all, wait, find, kind, count}) => {
+    const tap = await position(point);
+    if (i === 0) {
+      // Drag backwards around the subject. The stored spot should be the center.
+      await touch('touchStart', {x:tap.x+30,y:tap.y+25});
+      await touch('touchMove', {x:tap.x-30,y:tap.y-25});
+      await run(async ({find, check}) => {
+        const box = (await find('.spot-box')).getBoundingClientRect();
+        check(Math.abs(box.width-60)<2 && Math.abs(box.height-50)<2, 'Missing selection feedback');
+      });
+    } else await touch('touchStart', tap);
+    await touch('touchEnd');
+    await run(async ({all, wait, find, kind, count, check}) => {
       await wait(() => all('#spot-dialog .spot-pin').length === count, 'spot ' + count);
+      check(document.activeElement === await find('#spot-dialog [role=combobox]'), 'Name box should be ready for typing');
       const type = await find('#spot-dialog select[aria-label="Subject type"]');
       type.value = kind;
       type.dispatchEvent(new Event('change', {bubbles:true}));
     }, {kind:point.kind,count:i+1});
   }
+  // A cancelled phone gesture must return the pin to its original position.
+  const source = await position(points[0]);
+  await touch('touchStart', source);
+  await touch('touchMove', {x:source.x+30, y:source.y+25});
+  await touch('touchCancel');
   const save = () => run(async ({button, wait}) => {
     await button('Save spots');
     await wait(() => !document.querySelector('#spot-dialog[open]'), 'completed save');
@@ -103,8 +128,8 @@ await withTab(async (tab, receive) => {
   await viewport(1280, 900, false);
   const reload = () => Promise.all([receive('Page.loadEventFired'), tab('Page.reload', {ignoreCache:true})]);
   await reload();
+  await openTag();
   await run(async ({button, find, all, check, stored}) => {
-    await button('Who’s who (3)');
     const image = await find('#spot-dialog .spot-image');
     await image.decode();
     const rect = image.getBoundingClientRect();
@@ -116,7 +141,6 @@ await withTab(async (tab, receive) => {
         Math.abs(box.top + box.height/2 - rect.top - stored[i].y * rect.height) < 2,
         'Marker drifted after resize');
     }
-    await button('Edit spots');
     all('#spot-dialog .spot-pin')[1].click();
     const field = await find('#spot-dialog [aria-label="Name for this spot"]');
     field.value = 'Petie Mahan Clegg';
@@ -128,8 +152,8 @@ await withTab(async (tab, receive) => {
   assert.deepEqual(linked.spots[file].points.map(p => p.slug || p.kind), ['human','petie','animal']);
   assert.deepEqual(new Set(linked.identifications[file]), new Set([slug,'petie']));
   await reload();
-  const link = await run(async ({button, find, all}) => {
-    await button('Who’s who (3)');
+  await openTag();
+  const link = await run(async ({find, all}) => {
     await find('#spot-dialog .spot-pin');
     all('#spot-dialog .spot-pin')[1].click();
     return (await find('#spot-dialog a[href*="petie"]')).href;
@@ -145,8 +169,8 @@ await withTab(async (tab, receive) => {
     check(saved.ok, 'Could not turn the photo');
   }, {file});
   await reload();
-  await run(async ({button, find, all, check, stored}) => {
-    await button('Who’s who (3)');
+  await openTag();
+  await run(async ({find, all, check, stored}) => {
     const image = await find('#spot-dialog .spot-image');
     await image.decode();
     const rect = image.getBoundingClientRect();
@@ -157,15 +181,17 @@ await withTab(async (tab, receive) => {
         Math.abs(box.top + box.height/2 - rect.top - stored[i].x * rect.height) < 2,
         'Marker drifted after rotation');
     }
-    await button('Edit spots');
-    all('.spot-pin')[0].click();
-    await button('Move');
-    const bounds = image.getBoundingClientRect();
-    image.dispatchEvent(new MouseEvent('click', {clientX:bounds.left + .45 * bounds.width,
-      clientY:bounds.top + .35 * bounds.height, bubbles:true}));
+  }, {stored});
+  // Drag the marker itself without first selecting it or tapping Move.
+  const from = await position({x:1-stored[0].y, y:stored[0].x});
+  const to = await position({x:.45,y:.35});
+  await mouse('mousePressed', from);
+  await mouse('mouseMoved', to);
+  await mouse('mouseReleased', to);
+  await run(async ({all, button}) => {
     all('.spot-pin')[2].click();
     await button('Remove');
-  }, {stored});
+  });
   await save();
   const [moved, petie] = (await read()).spots[file].points;
   assert.ok(Math.abs(moved.x - .35) < .01 && Math.abs(moved.y - .55) < .01);
@@ -178,5 +204,21 @@ await withTab(async (tab, receive) => {
     check(all(photo).length === 1, 'Photo should appear once on the identified dog’s page');
     check(document.querySelector('h1').textContent === 'Petie Mahan Clegg', 'Wrong linked page');
   }, {file});
+  // Petie's narrow portrait column must still hold a full-size button as
+  // each sidebar returns, including just above the phone layout.
+  for (const width of [641, 1201, 1280]) {
+    await viewport(width, 900, false);
+    await run(async ({find, all, check}) => {
+      const edit = await find('button[data-article]');
+      const tags = all('.personal-gallery .spot-open');
+      check(tags.length >= 5, 'Missing photo controls');
+      for (const tag of tags) {
+        const rect = tag.getBoundingClientRect();
+        const card = tag.closest('figure').getBoundingClientRect();
+        check(rect.left >= card.left && rect.right <= card.right && rect.width === edit.offsetWidth &&
+          rect.height === edit.offsetHeight, 'Tag must match Edit and fit inside its photo at ' + innerWidth);
+      }
+    });
+  }
 });
-console.log('Verified touch tagging, shared anonymous spots, responsive pin positions, rotation, moving, removal and linked articles.');
+console.log('Verified drag selection, touch tagging, cancellation, rotation, direct pin movement, removal and linked articles.');

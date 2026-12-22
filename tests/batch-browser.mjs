@@ -35,6 +35,7 @@ await withTab(async (tab, receive) => {
   await tab('Network.enable');
   await tab('Network.setBlockedURLs', {urls:['https://*', 'http://history.dog/*', 'http://*.history.dog/*']});
   await tab('Emulation.setDeviceMetricsOverride', {width:320, height:760, deviceScaleFactor:2, mobile:true});
+  await tab('Emulation.setTouchEmulationEnabled', {enabled:true});
   const visit = path => Promise.all([receive('Page.loadEventFired'), tab('Page.navigate', {url:origin + path})]);
   const run = async (action, data = {}) => {
     const {exceptionDetails} = await tab('Runtime.evaluate', {
@@ -61,6 +62,33 @@ await withTab(async (tab, receive) => {
     input.files = files.files;
     input.dispatchEvent(new Event('change', {bubbles:true}));
     await wait('.upload-publish:not(:disabled)');
+  });
+  // Even a fast swipe with a single delivered move should hit every preview
+  // between the endpoints. A plain tap still toggles just one.
+  const centers = async () => {
+    const {result} = await tab('Runtime.evaluate', {expression:`(() => {
+      const buttons = [...document.querySelectorAll('.upload-preview .upload-select')];
+      window.scrollBy(0, buttons[0].getBoundingClientRect().top - 140);
+      return buttons.slice(0,4).map(button => {
+        const {left, top, width, height} = button.getBoundingClientRect();
+        return {x:left+width/2, y:top+height/2};
+      });
+    })()`, returnByValue:true});
+    return result.value;
+  };
+  const touch = (type, point) => tab('Input.dispatchTouchEvent', {type, touchPoints:point ? [point] : []});
+  const [first,,,fourth] = await centers();
+  await touch('touchStart', first);
+  await touch('touchMove', fourth);
+  await touch('touchEnd');
+  await run(({check,all}) => {
+    check(all('.upload-preview [aria-pressed=true]').length === 4, 'Swipe skipped some upload previews');
+  });
+  await touch('touchStart', (await centers())[1]);
+  await touch('touchEnd');
+  await run(async ({check,wait,all,name,withHelen}) => {
+    check(all('.upload-preview [aria-pressed=true]').length === 3, 'Tap did not toggle one preview');
+    document.querySelector('.upload-clear').click();
     const rows = all('.upload-preview');
     check(rows.length === 10, 'Expected ten previews');
     const first = rows[0], field = first.querySelector('[role=combobox]');

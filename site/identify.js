@@ -131,13 +131,80 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     return kind;
   }
 
-  function photoButton(image, number) {
+  // The first thumbnail determines whether this stroke selects or clears.
+  // Commit on release so opening the name bar cannot move the photos under
+  // the pointer, and an interrupted gesture leaves the selection intact.
+  function photoButton(image, number, toggle) {
     const select = node('button');
     select.type = 'button';
     select.className = 'upload-select';
     select.setAttribute('aria-label', 'Select photo ' + number);
     select.setAttribute('aria-pressed', 'false');
     select.append(image);
+    let handled = false;
+    select.onclick = event => {
+      // Ignore a browser's follow-up click. Keyboard clicks have no detail.
+      if (!handled || !event.detail) toggle();
+    };
+    select.ontouchend = event => {
+      // Opening the name bar may have moved a different button under the tap.
+      if (handled && event.cancelable) event.preventDefault();
+    };
+    select.onpointerdown = start => {
+      if (!start.isPrimary || start.button !== 0) return;
+      handled = false;
+      const album = select.closest('.upload-list, .snapshot-album, .personal-gallery');
+      const original = select.getAttribute('aria-pressed');
+      const changed = new Set();
+      let x = start.clientX, y = start.clientY, frame, dragged = false;
+      select.setPointerCapture(start.pointerId);
+
+      function paint(x, y) {
+        const photo = document.elementFromPoint(x, y)?.closest('.upload-select:enabled');
+        if (!photo || !album.contains(photo) || photo.getAttribute('aria-pressed') !== original) return;
+        changed.add(photo);
+        photo.setAttribute('aria-pressed', String(original !== 'true'));
+      }
+      function scroll() {
+        // Continue selecting beyond the screen when held near its edge.
+        const edge = 48;
+        const speed = y < edge ? y - edge : Math.max(0, y + edge - innerHeight);
+        const bounds = album.getBoundingClientRect();
+        if (speed > 0 ? bounds.bottom <= innerHeight : bounds.top >= 0) return;
+        const before = scrollY;
+        if (speed) window.scrollBy(0, Math.max(-16, Math.min(16, speed / 2)));
+        if (before === scrollY) return;
+        paint(x, y);
+        frame = requestAnimationFrame(scroll);
+      }
+      select.onpointermove = move => {
+        if (move.pointerId !== start.pointerId) return;
+        const dx = move.clientX - x, dy = move.clientY - y, distance = Math.hypot(dx, dy);
+        if (!dragged && distance < 6) return;
+        if (!dragged) paint(x, y);
+        dragged = true;
+        // Fast swipes can skip entire thumbnails between pointer events.
+        const steps = Math.ceil(distance / 16);
+        for (let i = 1; i <= steps; i++) paint(x + dx*i/steps, y + dy*i/steps);
+        x = move.clientX;
+        y = move.clientY;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(scroll);
+      };
+      select.onpointerup = select.onpointercancel = select.onlostpointercapture = end => {
+        if (end.pointerId !== start.pointerId) return;
+        select.onpointermove = select.onpointerup = select.onpointercancel = select.onlostpointercapture = null;
+        cancelAnimationFrame(frame);
+        handled = dragged || start.pointerType === 'touch';
+        // A browser can suppress clicks just after a swipe. Handle the tap
+        // on release so it works even while another selection is settling.
+        if (!dragged && handled && end.type === 'pointerup') toggle();
+        for (const photo of changed) {
+          photo.setAttribute('aria-pressed', original);
+          if (end.type === 'pointerup' && photo.isConnected) photo.click();
+        }
+      };
+    };
     return select;
   }
 
@@ -183,7 +250,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     root.innerHTML = `
       <input type="file" accept="image/*" multiple hidden>
       <button type="button" class="upload-add">Add photos</button>
-      <p>Tap photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
+      <p>Tap or drag across photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
       <div class="upload-list"></div>
       <button type="button" class="upload-publish" hidden></button>
       <div class="upload-progress" role="status"></div>
@@ -308,14 +375,13 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
       const row = node('div'), image = node('img'), remove = node('button', 'Remove photo');
       row.className = 'upload-preview';
       image.alt = 'Photo ' + ++number;
-      const select = photoButton(image, number);
+      const select = photoButton(image, number, () => toggleSelection(item));
       remove.type = 'button';
       remove.className = 'upload-remove';
       remove.setAttribute('aria-label', 'Remove photo ' + number);
       row.append(select, remove);
       previews.append(row);
       const item = {row, image, select, number, tags:new Set(), loading:true};
-      select.onclick = () => toggleSelection(item);
       const {form, input, status, close} = nameField(row, 'Name for upload ' + number + ' (optional)', change => {
         accept(item, change);
         updateActions();
@@ -451,7 +517,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
   }
 
   // Keep the upload queue and the published album independent. In a named
-  // album leave normal image links alone until the reader chooses Tag photos.
+  // album leave normal image links alone until the reader chooses Tag.
   function galleryTools(album, inbox) {
     const {panel, group, selected, toggleSelection, clearSelection} =
       selectionBar(album, 'gallery-selection', save);
@@ -466,10 +532,12 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     group.input.addEventListener('input', () => {
       kind.hidden = !destination(group.input.value).name;
     });
-    const receipt = node('div'), toggle = node('button', 'Tag photos');
+    const receipt = node('div'), toggle = node('button'), tools = node('div'), hint = node('span');
     receipt.className = 'gallery-result';
     receipt.setAttribute('role', 'status');
-    toggle.className = 'gallery-toggle';
+    tools.className = 'gallery-tools';
+    tools.append(toggle, hint);
+    toggle.className = 'gallery-toggle gallery-tag';
     toggle.type = 'button';
     let active = inbox, busy = false;
     const items = new Map();
@@ -479,6 +547,14 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
       resetKind();
       sync(album);
     };
+    if (!inbox) document.addEventListener('wiki-edit-start', event => {
+      if (!active || event.defaultPrevented) return;
+      if (busy || (tidy(group.input.value) && !confirm('Discard the unsaved tag and edit the article?'))) {
+        event.preventDefault();
+        return;
+      }
+      toggle.click();
+    });
 
     async function save(change) {
       if (busy || !wikiOnline || !selected.size || (!change.slug && !change.name)) return;
@@ -517,19 +593,29 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
 
     function sync(current) {
       album = current;
-      const figures = album?.querySelectorAll(inbox ? 'figure' : 'figure[data-linked-photo]') || [];
-      if (!inbox && figures.length) {
-        album.before(toggle);
-        toggle.textContent = active ? 'Done tagging' : 'Tag photos';
+      const figures = album?.querySelectorAll('figure') || [];
+      if (!inbox && figures.length < 2 && active) {
+        active = false;
+        clearSelection();
+        resetKind();
+      }
+      if (!inbox && figures.length > 1) {
+        album.before(tools);
+        toggle.textContent = active ? 'Done' : 'Tag';
+        toggle.setAttribute('aria-label', active ? 'Done tagging photos' : 'Tag multiple photos');
+        toggle.setAttribute('aria-pressed', String(active));
+        hint.textContent = active ? 'Tap or drag across photos' : 'Select multiple photos';
         toggle.disabled = busy || !wikiOnline;
-      } else toggle.remove();
-      if (album) album.before(receipt, panel);
-      else { panel.remove(); receipt.remove(); }
+      } else tools.remove();
+      if (album) album.before(receipt);
+      else receipt.remove();
+      if (active && album) album.before(panel);
+      else panel.remove();
       const present = new Set();
       figures.forEach((figure, i) => {
         const {upload, photo, linkedPhoto} = figure.dataset;
-        const file = upload || photo || linkedPhoto;
         const image = figure.querySelector('img');
+        const file = upload || photo || linkedPhoto || new URL(image.src).pathname.split('/').pop();
         let item = items.get(file);
         if (!item) {
           item = {file};
@@ -542,9 +628,8 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
           item.select = null;
         }
         if (active && !item.select && !album.hasAttribute('data-single')) {
-          const select = item.select = photoButton(image, i + 1);
-          select.setAttribute('aria-pressed', String(selected.has(item)));
-          select.onclick = () => {
+          // Keep the manuscript's original portrait mount for the return to reading.
+          const select = item.select = photoButton(item.link.firstElementChild, i + 1, () => {
             receipt.replaceChildren();
             if (!selected.has(item) && selected.size >= 500) {
               group.status.textContent = 'Select up to 500 photos at a time.';
@@ -553,7 +638,8 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
             group.status.textContent = '';
             toggleSelection(item);
             if (!selected.size) resetKind();
-          };
+          });
+          select.setAttribute('aria-pressed', String(selected.has(item)));
           item.link.before(select);
           item.link.className = 'photo-full';
           item.link.textContent = 'Full size';
@@ -561,7 +647,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
         } else if (!active && item.select) {
           item.select.replaceWith(item.link);
           item.link.className = '';
-          item.link.replaceChildren(image);
+          item.link.replaceChildren(item.select.firstElementChild);
           item.select = null;
         }
         if (item.select) item.select.disabled = !wikiOnline;
@@ -576,20 +662,23 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     return sync;
   }
 
-  let syncUploads, syncGallery;
+  let syncUploads, syncSnapshots, syncGallery;
   function refresh() {
     const root = document.getElementById('upload-photos');
     if (root) {
       syncUploads ??= uploader(root);
       syncUploads();
     }
-    const album = document.querySelector(root ? '.snapshot-album' : '.personal-gallery');
-    if (album) syncGallery ??= galleryTools(album, Boolean(root));
-    syncGallery?.(album);
+    const album = document.querySelector('.snapshot-album');
+    if (album) syncSnapshots ??= galleryTools(album, Boolean(root));
+    syncSnapshots?.(album);
+    const gallery = document.querySelector('.personal-gallery');
+    if (gallery) syncGallery ??= galleryTools(gallery, false);
+    syncGallery?.(gallery);
     if (!root || !album) return;
     const intro = album.closest('article').querySelector('p');
     if (intro && wikiOnline) intro.textContent = album.hasAttribute('data-single') ? 'Type a name to link or create a page.' :
-      album.childElementCount ? 'Tap photos to tag them together, or type a name under one photo.' :
+      album.childElementCount ? 'Tap or drag across photos to tag them together, or type a name under one photo.' :
       'All photographs have been identified.';
     album.querySelectorAll('figure').forEach((figure, index) => {
       if (!controls.has(figure)) {

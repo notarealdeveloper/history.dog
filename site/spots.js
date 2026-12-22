@@ -32,7 +32,7 @@ export function openSpots(file, alt) {
   const article = document.querySelector('button[data-article]')?.dataset.article;
   const subject = linked.includes(article) ? article : linked[0];
   const defaultKind = subject ? kindOf(encyclopedia[subject]) : 'animal';
-  let editing = !points.length, selected = points.length ? 0 : -1, moving = false;
+  let selected = points.length ? 0 : -1, moving = false;
   const dialog = node('dialog');
   dialog.id = 'spot-dialog';
   dialog.setAttribute('aria-labelledby', 'spot-title');
@@ -40,7 +40,10 @@ export function openSpots(file, alt) {
     <div class="spot-header"><h2 id="spot-title">Who’s who</h2></div>
     <div class="spot-body">
       <div class="spot-stage">
-        <div class="spot-frame"><img class="spot-image" draggable="false"><div class="spot-pins"></div></div>
+        <div class="spot-frame">
+          <img class="spot-image" draggable="false" tabindex="0" role="button" autofocus>
+          <div class="spot-pins"></div><div class="spot-box" hidden></div>
+        </div>
       </div>
       <div class="spot-tools">
         <p id="spot-hint"></p>
@@ -101,12 +104,11 @@ export function openSpots(file, alt) {
     if (event.key === 'Escape' && !picker.list.hidden) event.preventDefault();
   }, true);
   picker.form.after(shortcuts);
-  const edit = button('Edit spots', () => { editing = true; select(selected); });
   const save = button('Save spots', publish);
-  save.className = edit.className = 'spot-primary';
+  save.className = 'spot-primary';
   const discard = button('Cancel', cancel);
   const notice = node('small', 'Saved spots are public.');
-  bottom.append(notice, discard, edit, save);
+  bottom.append(notice, discard, save);
 
   function ready() {
     if (!picker.input.value.trim()) return true;
@@ -124,48 +126,103 @@ export function openSpots(file, alt) {
     render();
   }
 
-  function place(x, y) {
-    if (!editing || !ready()) return;
+  function place(x, y, index = moving ? selected : -1) {
+    if (!ready()) return;
     const fraction = n => Math.round(Math.max(0, Math.min(1, n)) * 10000) / 10000;
     const at = {x:fraction(x), y:fraction(y)};
-    if (moving) {
-      Object.assign(current(), at);
-      select(selected);
+    if (index >= 0) {
+      Object.assign(points[index], at);
+      select(index);
     } else if (points.length < 24) {
       points.push({...at, kind:defaultKind});
       select(points.length - 1);
+      picker.input.focus();
     } else status.textContent = 'This photo already has 24 spots.';
   }
-  image.onclick = event => {
-    const rect = image.getBoundingClientRect();
-    if (rect.width && rect.height)
-      place((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
-  };
   image.onkeydown = event => {
-    if (!editing || !['Enter',' '].includes(event.key)) return;
+    if (!['Enter',' '].includes(event.key)) return;
     event.preventDefault();
     place(.5, .5);
     pins.children[selected]?.focus();
   };
+  // Assistive technology can activate the image without a pointer.
+  image.onclick = event => {
+    if (event.detail === 0) place(.5, .5);
+  };
+
+  // A drag around a subject places one pin at the selection's center. Drag
+  // an existing pin directly to its new position. Commit only on release.
+  const frame = get('.spot-frame'), box = get('.spot-box');
+  let gesture;
+  function position(event) {
+    const {left, top, width, height} = image.getBoundingClientRect();
+    const clamp = value => Math.max(0, Math.min(1, value));
+    return {x:clamp((event.clientX - left) / width), y:clamp((event.clientY - top) / height)};
+  }
+  frame.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || gesture || !image.naturalWidth || !ready()) return;
+    const pin = event.target.closest('.spot-pin');
+    if (!pin && event.target !== image) return;
+    // Suppress the compatibility mousedown that would blur the name field
+    // immediately after a tap has selected its spot.
+    event.preventDefault();
+    frame.setPointerCapture(event.pointerId);
+    gesture = {id:event.pointerId, pin, index:[...pins.children].indexOf(pin),
+      start:position(event), x:event.clientX, y:event.clientY};
+  };
+  const dragged = event => Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 5;
+  frame.onpointermove = event => {
+    if (gesture?.id !== event.pointerId) return;
+    const {pin, start} = gesture;
+    if (!gesture.dragging && !dragged(event)) return;
+    gesture.dragging = true;
+    const end = position(event);
+    if (pin) {
+      pin.style.left = end.x * 100 + '%';
+      pin.style.top = end.y * 100 + '%';
+    } else {
+      box.hidden = false;
+      box.style.left = Math.min(start.x, end.x) * 100 + '%';
+      box.style.top = Math.min(start.y, end.y) * 100 + '%';
+      box.style.width = Math.abs(start.x - end.x) * 100 + '%';
+      box.style.height = Math.abs(start.y - end.y) * 100 + '%';
+    }
+  };
+  frame.onpointerup = event => {
+    if (gesture?.id !== event.pointerId) return;
+    const {pin, start, index} = gesture;
+    const dragging = gesture.dragging || dragged(event);
+    const end = position(event);
+    box.hidden = true;
+    gesture = null;
+    if (pin && !dragging) select(index);
+    else if (pin) place(end.x, end.y, index);
+    else if (dragging) place((start.x + end.x) / 2, (start.y + end.y) / 2);
+    else place(start.x, start.y);
+  };
+  frame.onlostpointercapture = frame.onpointercancel = event => {
+    if (gesture?.id !== event.pointerId) return;
+    box.hidden = true;
+    gesture = null;
+    render();
+  };
 
   function render() {
     const point = current();
-    dialog.classList.toggle('placing', editing);
-    image.tabIndex = editing ? 0 : -1;
-    hint.textContent = !editing ? 'Tap a number to see who’s there.' : moving ?
-      'Tap the new position on the photo.' : 'Tap the photo to add a spot. Tap a number to edit it.';
+    hint.textContent = moving ? 'Tap the new position on the photo.' :
+      'Drag around someone or tap to tag. Drag a number to move it.';
     info.replaceChildren();
     if (point) {
       info.append(node('b', String(selected + 1)));
-      if (point.slug && !editing) info.append(articleLink(point.slug, name(point)));
+      if (point.slug) info.append(articleLink(point.slug, name(point)));
       else info.append(node('strong', name(point) + (point.name ? ' (new page)' : '')));
-      if (editing && (point.slug || point.name)) info.append(button('Clear name', () => {
+      if (point.slug || point.name) info.append(button('Clear name', () => {
         points[selected] = {x:point.x, y:point.y, kind:kind(point)};
         select(selected);
       }));
     }
-    fields.hidden = !editing || !point;
-    if (editing && point) {
+    fields.hidden = !point;
+    if (point) {
       type.hidden = Boolean(point.slug);
       type.value = kind(point);
       move.textContent = moving ? 'Cancel move' : 'Move';
@@ -191,14 +248,12 @@ export function openSpots(file, alt) {
       pin.style.left = p.x * 100 + '%';
       pin.style.top = p.y * 100 + '%';
       pin.onkeydown = event => {
-        if (!editing || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+        if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
         event.preventDefault();
         if (!ready()) return;
         const d = event.shiftKey ? .05 : .005;
-        selected = i;
-        moving = true;
         place(p.x + (event.key === 'ArrowLeft' ? -d : event.key === 'ArrowRight' ? d : 0),
-              p.y + (event.key === 'ArrowUp' ? -d : event.key === 'ArrowDown' ? d : 0));
+              p.y + (event.key === 'ArrowUp' ? -d : event.key === 'ArrowDown' ? d : 0), i);
         pins.children[i].focus();
       };
       const item = button('', choose);
@@ -207,9 +262,7 @@ export function openSpots(file, alt) {
       pins.append(pin);
       list.append(item);
     });
-    notice.hidden = save.hidden = discard.hidden = !editing;
     save.disabled = !dirty();
-    edit.hidden = editing;
   }
 
   async function publish() {

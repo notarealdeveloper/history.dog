@@ -70,6 +70,15 @@ Use make wiki-preview and node tests/wiki-browser.mjs to edit
 a disposable local copy. Use make wiki-export for production backups.
 Keep WIKI_AUTH_ENABLED false by default and credentials in Worker secrets.
 
+Edit the article, generation or family paper in its reading layout. Keep
+the title, pictures, facts and passages in place. Use the shared inline
+editor for Save, Cancel, version checks and unsaved changes. Keep revision
+history separate. Tag and Edit have the same touch target. The photo's Tag
+button takes a tap or a drag around a subject and stores a pin at its center.
+The gallery's Tag button enables dragging across several photos. Uploads
+and the identification queue allow selection immediately. Keep the normal
+full-size photo links when the gallery selection is closed.
+
 The family papers, generation introductions and About page use the same
 direct editing and history controls. Store their public revisions separately
 from the legacy inbox. Keep the old suggestion endpoint until its closesAt

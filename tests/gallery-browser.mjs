@@ -18,7 +18,8 @@ async function exercise(action, data) {
   };
   await wait(() => window.wikiReady, 'Wiki did not load');
   const result = await action({check, wait, ...data});
-  check(document.documentElement.scrollWidth <= screen.width, 'Page overflows phone');
+  check(document.documentElement.scrollWidth <= (navigator.maxTouchPoints ? screen.width : innerWidth),
+    'Page overflows viewport');
   return result;
 }
 
@@ -26,6 +27,7 @@ await withTab(async (tab, receive) => {
   await tab('Network.enable');
   await tab('Network.setBlockedURLs', {urls:['https://*', 'http://history.dog/*', 'http://*.history.dog/*']});
   await tab('Emulation.setDeviceMetricsOverride', {width:320, height:760, deviceScaleFactor:2, mobile:true});
+  await tab('Emulation.setTouchEmulationEnabled', {enabled:true});
   const visit = path => Promise.all([receive('Page.loadEventFired'), tab('Page.navigate', {url:origin + '/wiki/' + path})]);
   const reload = () => Promise.all([receive('Page.loadEventFired'), tab('Page.reload', {ignoreCache:true})]);
   const run = async (action, data = {}) => {
@@ -74,7 +76,9 @@ await withTab(async (tab, receive) => {
     const optionId = await run(async ({check, wait, selected, query, label, named}) => {
       if (named) {
         await wait(() => document.querySelector('.gallery-toggle'), 'Missing Tag photos control');
-        document.querySelector('.gallery-toggle').click();
+        const tag = document.querySelector('.gallery-toggle'), edit = document.querySelector('[data-article]');
+        check(tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth, 'Tag and Edit should match on mobile');
+        tag.click();
       }
       const clear = document.querySelector('.gallery-selection .upload-clear');
       if (clear?.checkVisibility()) clear.click();
@@ -108,6 +112,35 @@ await withTab(async (tab, receive) => {
 
   await reload();
   await verify(files);
+  const centers = () => run(async ({check}) => {
+    const buttons = [...document.querySelectorAll('figure .upload-select')].slice(0,2);
+    check(buttons.length === 2, 'Expected two selectable photos');
+    await Promise.all(buttons.map(button => button.querySelector('img').decode()));
+    buttons[0].scrollIntoView({block:'center'});
+    return buttons.map(button => {
+      const {left,top,width,height} = button.getBoundingClientRect();
+      const x = left + width/2, y = top + height/2;
+      check(button.contains(document.elementFromPoint(x,y)), 'Photo hidden by another control');
+      return {x,y};
+    });
+  });
+  const pressed = () => run(() => [...document.querySelectorAll('.upload-select[aria-pressed=true]')].map(b => b.ariaLabel));
+  const touch = (type, point) => tab('Input.dispatchTouchEvent', {type, touchPoints:point ? [point] : []});
+  const [a,b] = await centers();
+  await touch('touchStart',a);
+  await touch('touchMove',b);
+  await touch('touchMove',a);
+  await touch('touchEnd');
+  assert.deepEqual(await pressed(), ['Select photo 1','Select photo 2'], 'Dragging back must not toggle photos twice');
+  const [c,d] = await centers();
+  await touch('touchStart',c);
+  await touch('touchMove',d);
+  await touch('touchCancel');
+  assert.equal((await pressed()).length, 2, 'Interrupted gesture changed the selection');
+  await touch('touchStart',c);
+  await touch('touchMove',d);
+  await touch('touchEnd');
+  assert.deepEqual(await pressed(), [], 'Dragging from a checked photo should clear the stroke');
   await identify(petie, 'Petie', 'Link Petie Mahan Clegg', false);
   assert.deepEqual(await read(), before, 'Cancel changed the wiki');
   await identify(petie, 'Petie', 'Link Petie Mahan Clegg', true);
@@ -143,5 +176,30 @@ await withTab(async (tab, receive) => {
   assert.deepEqual(tagged.family.helen.identified, [petie[0], petie[2]]);
   await visit('helen');
   await verify(tagged.family.helen.identified, '#linked-photos');
+
+  // In an original album Tag activates selection in a single click. A drag
+  // must never navigate to the full-size photograph or change the original.
+  await tab('Emulation.setTouchEmulationEnabled', {enabled:false});
+  await tab('Emulation.setDeviceMetricsOverride', {width:1366, height:920, deviceScaleFactor:1, mobile:false});
+  await visit('ron');
+  const original = await run(async ({wait,check}) => {
+    await wait(() => document.querySelector('.gallery-tag'), 'Missing album Tag button');
+    const edit = document.querySelector('[data-article]'), tag = document.querySelector('.gallery-tag');
+    check(tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth, 'Tag and Edit should match');
+    const href = document.querySelector('#photograph a').href;
+    tag.click();
+    return href;
+  });
+  const [left,right] = await centers();
+  await tab('Input.dispatchMouseEvent', {type:'mousePressed', ...left, button:'left', buttons:1, clickCount:1});
+  await tab('Input.dispatchMouseEvent', {type:'mouseMoved', ...right, button:'left', buttons:1});
+  await tab('Input.dispatchMouseEvent', {type:'mouseReleased', ...right, button:'left', buttons:0, clickCount:1});
+  assert.equal((await pressed()).length, 2);
+  await run(({check, original}) => {
+    document.dispatchEvent(new Event('wiki-edit-start', {cancelable:true}));
+    check(document.querySelector('#photograph a')?.href === original &&
+      document.querySelector('#photograph a > .crop img') && !document.querySelector('figure .upload-select'),
+      'Editing did not restore the original portrait and full-size links');
+  }, {original});
 });
 console.log('Verified selection, cancellation, batch identification, article creation and full-size gallery links.');

@@ -201,7 +201,9 @@ function spotButton(file, alt) {
 
 function labelSpots(button) {
   const count = photoSpots[button.dataset.spots]?.points.length || 0;
-  button.textContent = count ? 'Who’s who (' + count + ')' : 'Tag spots';
+  button.textContent = 'Tag';
+  button.title = count ? 'Tag this photo · ' + count + (count === 1 ? ' spot' : ' spots') : 'Tag this photo';
+  button.setAttribute('aria-label', button.title);
   button.disabled = !wikiOnline;
 }
 
@@ -330,7 +332,7 @@ function finishGallery(article, gallery, slug, dog) {
   }
   renderCaptions(slug, dog);
   captionIdentifications(slug);
-  if (gallery?.querySelector('[data-linked-photo]')) import('./identify.js');
+  if (article.querySelector('.photo-names')) import('./identify.js');
 }
 
 // The book uses the local manuscript. On the website keep descriptions for
