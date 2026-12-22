@@ -7,7 +7,8 @@ Keep each dog’s name as it appears on the print.
 
 Read alongside the [working prompt](PROMPT.md) and [original requests](ORIGINAL-PROMPTS.md).
 The family album and the war stories tell time differently. Charlie and
-Mickey were hunting in the trenches at about the same time. Historians
+Mickey were hunting in the trenches at about the same time, Charlie on
+the Western Front and Mickey on the Eastern Front. Historians
 don’t believe they ever met. No photograph of Charles has turned up, though the
 family thinks they have some somewhere. His two likenesses are reconstructions.
 Keep the family’s own titles, including “The Silent Generation” for WWI.

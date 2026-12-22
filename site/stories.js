@@ -50,7 +50,7 @@ const stories = {
   "mickey": {
     "title": "From Mickey’s diary",
     "card": "<span class=\"portrait-card\" aria-hidden=\"true\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
-    "intro": "<p>When Mickey wrote home from the trenches, he began his letter “Dearest Pipes.”</p><p>Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina.<span class=\"sentence-gap\"> </span>She was believed to be his fiancée.</p><p>Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met.<span class=\"sentence-gap\"> </span>It began, “Oh, Mickey, you’re so fine.”</p>",
+    "intro": "<p>When Mickey wrote home from the trenches on the Eastern Front, he began his letter “Dearest Pipes.”</p><p>Pipes was Piper, a fellow Jack Russell who lived near Mickey’s childhood home in Wilmington, North Carolina.<span class=\"sentence-gap\"> </span>She was believed to be his fiancée.</p><p>Throughout the war, Mickey kept in his pocket the note Piper had written him when they first met.<span class=\"sentence-gap\"> </span>It began, “Oh, Mickey, you’re so fine.”</p>",
     "html": "<div class=\"diary-leaf\"><p>That sound.<span class=\"sentence-gap\"> </span>Oh that sound.<span class=\"sentence-gap\"> </span>I fear its memory will never leave me.</p></div><p class=\"source\">Excerpt from Micky’s diary, in a letter to Piper.</p>",
     "section": "The Silent Generation",
     "source": "book/mickey.tex",

@@ -141,6 +141,8 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
     if key == "rescue":
         assert "Dammit man, he’s been dry for hours! His hair is always like that." in text
     if key == "mickey":
+        assert "Eastern Front" in text
+        assert "EASTERNFRONT" in compact(pages[start+1]).upper()
         excerpt = re.search(r'<div class="diary-leaf"><p>(.*?)</p>', paper["html"])[1]
         assert excerpt in stories["mick"]["html"] and "Piper" in text
         assert "card" in paper and "in his pocket" in text and "when they first met" in text
@@ -270,6 +272,9 @@ assert "leave the stick outside" in stories["petie"]["caption"]
 assert family["charles"]["name"] == "Charles Hancock Mahan"
 correspondent = family["mickey"]["name"]
 assert correspondent == "Michael “Micky” Clegg Wilkes"
+assert family["mickey"]["facts"]["Service"] == "Eastern Front"
+assert family["charles"]["facts"]["Service"] == "Western Front"
+assert family["piper"]["references"]["Letter from the Eastern Front"] == ["mick"]
 assert correspondent in album["sitters"] and correspondent in stories["mick"]["html"]
 assert bookends()["caption"][0] == f"{correspondent}, 1923."
 assert "Mahan Wilkes" not in " ".join(pages)

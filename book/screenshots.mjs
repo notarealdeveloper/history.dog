@@ -30,10 +30,15 @@ async function checkMobileNavigation() {
   await document.fonts.ready;
   const link = document.querySelector('header a[href="wiki/index.html"]');
   const {left,right,top,bottom} = link.getBoundingClientRect();
+  // The archive masthead wraps on phones. Check the actual rectangles,
+  // including controls that move to the row above or below the link.
+  const overlaps = [...document.querySelectorAll('header .brand, header .find')].some(button => {
+    const box = button.getBoundingClientRect();
+    return left < box.right && right > box.left && top < box.bottom && bottom > box.top;
+  });
   if (link.textContent !== 'The Encyclopedia' || !link.checkVisibility() ||
-      left < document.querySelector('.brand').getBoundingClientRect().right ||
-      right > document.querySelector('.find').getBoundingClientRect().left ||
-      top < 0 || bottom > innerHeight) throw Error('Check mobile encyclopedia link at '+innerWidth);
+      overlaps || left < 0 || right > innerWidth || top < 0 || bottom > innerHeight)
+    throw Error('Check mobile encyclopedia link at '+innerWidth);
   if (!document.querySelector('footer [data-panel="about"]').checkVisibility())
     throw Error('Missing About in mobile footer');
 }
