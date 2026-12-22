@@ -246,7 +246,7 @@
     root.innerHTML = `
       <input type="file" accept="image/*" multiple hidden>
       <button type="button" class="upload-add">Add photos</button>
-      <p>Type a name to find or create a page. Leave it blank for Unidentified Animals. Published photos are visible to everyone.</p>
+      <p>Choose a name, then add another or apply it to all photos. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
       <div class="upload-list"></div>
       <button type="button" class="upload-publish" hidden></button>
       <div class="upload-progress" role="status"></div>
@@ -254,9 +254,38 @@
     const files = root.querySelector('[type=file]'), add = root.querySelector('.upload-add');
     const publish = root.querySelector('.upload-publish'), progress = root.querySelector('.upload-progress');
     const previews = root.querySelector('.upload-list'), results = root.querySelector('.upload-results');
-    const queue = new Set();
+    const queue = new Set(), subjects = new Map();
     const count = n => n === 1 ? '1 photo' : n + ' photos';
     let decoding = Promise.resolve(), busy = false, number = 0;
+
+    // Each preview owns its set of tags. Sharing the subjects means choosing
+    // a page type or creating a page once works across the whole batch.
+    function subject({name, slug}) {
+      if (!slug && !name) return;
+      const title = slug ? encyclopedia[slug].name : name;
+      const id = key(title);
+      if (!subjects.has(id)) subjects.set(id, {name:title, kind:'animal'});
+      const tag = subjects.get(id);
+      if (slug) tag.slug = slug;
+      return tag;
+    }
+
+    function updateActions() {
+      const items = [...queue].filter(item => !item.input.hidden);
+      const totals = new Map();
+      for (const item of items)
+        for (const tag of item.tags) totals.set(tag, (totals.get(tag) || 0) + 1);
+      for (const item of items) {
+        const tags = [...item.tags];
+        const typing = Boolean(tidy(item.input.value));
+        const missing = tags.some(tag => totals.get(tag) < items.length);
+        if (item.status.textContent.startsWith('Applied to all') &&
+            (missing || item.status.textContent !== 'Applied to all ' + count(items.length) + '.'))
+          item.status.textContent = '';
+        item.apply.hidden = items.length < 2 || (!typing && !missing);
+        item.apply.textContent = 'Apply ' + (tags.length + Number(typing) > 1 ? 'names ' : '') + 'to all ' + items.length;
+      }
+    }
 
     function sync() {
       const ready = [...queue].filter(item => item.blob);
@@ -265,12 +294,73 @@
       publish.disabled = busy || !wikiOnline || !ready.length || [...queue].some(item => item.loading);
       publish.textContent = (ready.some(item => item.retry) ? 'Retry ' : 'Publish ') + count(ready.length);
       previews.inert = busy;
+      if (!queue.size) subjects.clear();
+      updateActions();
       if (!wikiOnline) progress.textContent = 'Reconnect to publish photos.';
       else if (progress.textContent === 'Reconnect to publish photos.') progress.textContent = '';
     }
 
+    function showTags(item) {
+      item.labels.replaceChildren();
+      for (const tag of item.tags) {
+        const chip = node('span'), title = node('span', tag.name), remove = node('button', '×');
+        chip.className = 'upload-tag';
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + tag.name + ' from photo ' + item.number);
+        remove.onclick = () => {
+          item.tags.delete(tag);
+          item.close();
+          item.status.textContent = '';
+          showTags(item);
+          updateActions();
+        };
+        chip.append(title);
+        if (!tag.slug) {
+          const kind = node('select');
+          kind.setAttribute('aria-label', 'New page type for ' + tag.name);
+          for (const [value, label] of [['animal','New animal'],['dog','New dog'],['human','New person']])
+            kind.add(new Option(label, value));
+          kind.value = tag.kind;
+          kind.onchange = () => {
+            tag.kind = kind.value;
+            for (const other of queue) if (other !== item && other.tags.has(tag)) showTags(other);
+          };
+          chip.append(kind);
+        }
+        chip.append(remove);
+        item.labels.append(chip);
+      }
+      item.input.placeholder = item.tags.size ? 'Add another name' : 'Name (optional)';
+    }
+
+    function accept(item, change = destination(item.input.value)) {
+      const tag = subject(change);
+      item.close();
+      if (tag) item.tags.add(tag);
+      item.input.value = '';
+      item.status.textContent = '';
+      showTags(item);
+    }
+
+    function applyToAll(source) {
+      accept(source);
+      let total = 0;
+      for (const item of queue) {
+        if (item.input.hidden) continue;
+        total++;
+        // Preserve unrelated tags and anything still being typed on another photo.
+        for (const tag of source.tags) item.tags.add(tag);
+        const {name, slug} = destination(item.input.value);
+        const title = slug ? encyclopedia[slug].name : name;
+        if (title && source.tags.has(subjects.get(key(title)))) accept(item);
+        else showTags(item);
+      }
+      source.status.textContent = 'Applied to all ' + count(total) + '.';
+      updateActions();
+    }
+
     function preview(file) {
-      const row = node('div'), image = node('img'), remove = node('button', 'Remove');
+      const row = node('div'), image = node('img'), remove = node('button', 'Remove photo');
       row.className = 'upload-preview';
       image.alt = 'Photo ' + ++number;
       remove.type = 'button';
@@ -278,14 +368,21 @@
       remove.setAttribute('aria-label', 'Remove photo ' + number);
       row.append(image, remove);
       previews.append(row);
-      const {input, status, close} = nameField(row, 'Name for upload ' + number + ' (optional)', change => {
-        input.value = change.name || encyclopedia[change.slug].name;
-        status.textContent = change.name ? 'New page' : 'Existing page';
-        close();
-      });
+      const item = {row, image, number, tags:new Set(), loading:true};
+      const {form, input, status, close} = nameField(row, 'Name for upload ' + number + ' (optional)', change => {
+        accept(item, change);
+        updateActions();
+      }, () => [...item.tags].map(tag => tag.slug));
+      const labels = form.querySelector('.identified'), apply = node('button');
+      labels.className = 'upload-tags';
+      apply.type = 'button';
+      apply.className = 'upload-apply';
+      apply.onclick = () => applyToAll(item);
+      form.append(apply);
+      Object.assign(item, {input, status, close, labels, apply});
+      input.addEventListener('input', updateActions);
       input.placeholder = 'Name (optional)';
       status.textContent = 'Preparing…';
-      const item = {row, image, input, status, loading:true};
       queue.add(item);
       remove.onclick = () => {
         close();
@@ -305,11 +402,32 @@
           image.alt = file.name;
           close();
           input.hidden = true;
+          labels.replaceChildren();
+          apply.hidden = true;
           status.textContent = 'Couldn’t read this photo. Try a JPEG or PNG.';
         }
         item.loading = false;
         sync();
       });
+    }
+
+    function receipt(item, data) {
+      const result = node('div'), names = node('span');
+      result.className = 'upload-result';
+      item.image.alt = '';
+      for (const {slug, name, path} of data.subjects) {
+        const link = node('a', name);
+        link.href = path || wikiHref(slug);
+        if (names.childElementCount) names.append(', ');
+        names.append(link);
+      }
+      if (!data.subjects.length) {
+        const link = node('a', 'Unidentified Animals');
+        link.href = new URLSearchParams(location.search).has('photo') ? editPhotoURL(data.file) : '#' + data.file;
+        names.append(link);
+      }
+      result.append(item.image, names);
+      results.append(result);
     }
 
     add.onclick = () => files.click();
@@ -323,33 +441,32 @@
     publish.onclick = async () => {
       if (busy || publish.disabled) return;
       const batch = [...queue].filter(item => item.blob);
-      const newNames = new Map();
+      const newNames = new Set();
       for (const item of batch) {
-        item.target = destination(item.input.value);
-        const {name} = item.target;
-        if (name && !newNames.has(key(name))) newNames.set(key(name), name);
+        // A final name can still be in the box when the reader taps Publish.
+        if (item.input.value) accept(item);
+        for (const tag of item.tags) if (!tag.slug) newNames.add(tag.name);
       }
-      const pages = [...newNames.values()].map(name => '“' + name + '”').join(', ');
+      updateActions();
+      const pages = [...newNames].map(name => '“' + name + '”').join(', ');
       const question = 'Publish ' + count(batch.length) + ' publicly on history.dog?' +
         (pages ? '\n\nCreate ' + (newNames.size === 1 ? 'a new page' : 'new pages') + ' for ' + pages + '?' : '');
       if (!confirm(question)) return;
       opened?.close();
       busy = true;
       sync();
-      const created = new Map();
       let saved = 0, limited = false;
       try {
         for (const [index, item] of batch.entries()) {
           progress.textContent = 'Publishing ' + (index + 1) + ' of ' + batch.length + '…';
-          const {name} = item.target;
-          const slug = name && created.get(key(name));
-          const target = slug ? {slug} : item.target;
+          const tags = [...item.tags];
+          const targets = tags.map(({slug, name, kind}) => slug ? {slug} : {name, kind});
           item.retry = true;
           item.status.textContent = 'Publishing…';
           try {
             const response = await fetch('/api/wiki/photos', {
               method:'POST', redirect:'error', body:item.blob,
-              headers:{'Content-Type':'image/jpeg', 'X-Photo-Target':encodeURIComponent(JSON.stringify(target))}
+              headers:{'Content-Type':'image/jpeg', 'X-Photo-Target':encodeURIComponent(JSON.stringify({targets}))}
             });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
@@ -357,18 +474,13 @@
               if (response.status === 429) { limited = true; break; }
               continue;
             }
-            if (!data.file) throw Error('Missing photo');
-            if (name && data.slug) created.set(key(name), data.slug);
+            if (!data.file || data.subjects?.length !== tags.length) throw Error('Incomplete receipt');
+            // Later photos and retries refer to the page already created.
+            data.subjects.forEach(({slug}, i) => { tags[i].slug = slug; });
             queue.delete(item);
             item.row.remove();
             saved++;
-            const result = node('a', data.name || 'Unidentified Animals');
-            result.href = data.slug ? wikiHref(data.slug) :
-              new URLSearchParams(location.search).has('photo') ? editPhotoURL(data.file) : '#' + data.file;
-            result.className = 'upload-result';
-            item.image.alt = '';
-            result.prepend(item.image);
-            results.append(result);
+            receipt(item, data);
           } catch {
             item.status.textContent = 'Lost connection. Check the gallery before retrying.';
           }
@@ -377,6 +489,7 @@
           (limited ? ' Wait a minute, then retry the remaining photos.' :
             saved < batch.length ? ' Check the remaining photos and retry.' : '');
         await window.refreshWiki();
+        for (const item of queue) if (item.blob) showTags(item);
       } finally {
         busy = false;
         sync();

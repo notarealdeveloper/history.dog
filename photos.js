@@ -62,7 +62,9 @@ export function cleanJPEG(bytes) {
 
 export async function uploadPhoto(request, book) {
   const target = request.headers.get('X-Photo-Target') || '%7B%7D';
-  if (target.length > 2048) return problem(400, 'Please shorten the name.');
+  // Up to 24 names of 160 UTF-16 units. A three-byte UTF-8 character
+  // takes nine ASCII characters in the percent-encoded JSON header.
+  if (target.length > 40 * 1024) return problem(400, 'Please shorten the list of names.');
   const tooLarge = () => problem(413, 'Choose a smaller photo.');
   if (!request.body) return problem(400, 'Choose a photo.');
   if (Number(request.headers.get('Content-Length')) > limit) return tooLarge();

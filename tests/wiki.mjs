@@ -246,6 +246,122 @@ test('Upload a photograph anonymously, link a second one, and create a new artic
   assert.equal((await request('/photos/' + added.file)).status, 200);
 });
 
+test('Group uploads save one photograph and an ordered mix of existing and new subjects at one rate unit', async t => {
+  const {upload, read, request, deploy, db, env} = fixture(t);
+  let units = 0;
+  env.WIKI_LIMIT.limit = async () => ({success:++units === 1});
+  const targets = [{slug:'helen'}, {name:'Little Bay'}, {slug:'bucky'}, {name:'Aunt Bea',kind:'human'},
+    {name:'Little-Bay',kind:'dog'}, {name:'Pinto',kind:'animal'}];
+  const response = await upload({targets});
+  assert.equal(response.status, 201);
+  assert.equal(units, 1);
+  const {file, subjects} = await response.json();
+  assert.deepEqual(subjects.map(item => item.name), targets.map(item => item.name ?? seed[item.slug].name));
+  assert.deepEqual(subjects.map(item => item.created), [false,true,false,true,true,true]);
+  const slugs = subjects.map(item => item.slug);
+  assert.equal(slugs[0], 'helen');
+  assert.equal(slugs[2], 'bucky');
+  assert.equal(new Set(slugs).size, targets.length);
+  assert.equal((await upload({targets:[{slug:'petie'},{name:'Mabel'}]})).status, 429);
+  assert.equal(units, 2);
+  deploy();
+  const {family, identifications, uploads} = await read();
+  assert.deepEqual(uploads, [file]);
+  assert.deepEqual(identifications[file].sort(), [...slugs].sort());
+  const {paths} = await read();
+  assert.deepEqual(subjects.map(item => item.path), slugs.map(slug => paths[slug]));
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM photo_parts').get().count, 1);
+  assert.deepEqual(new Uint8Array(await (await request('/photos/' + file)).arrayBuffer()), jpeg);
+  for (const [i, slug] of slugs.entries()) {
+    const {items} = await read('/' + slug + '/history');
+    assert.equal(items.length, subjects[i].created ? 1 : 2);
+    assert.equal(items[0].kind, 'identify');
+    assert.deepEqual(items[0].article, family[slug]);
+    if (!subjects[i].created) {
+      assert.deepEqual(family[slug], {...seed[slug], identified:[file]});
+      continue;
+    }
+    assert.equal(family[slug].kind, targets[i].kind ?? 'animal');
+    assert.deepEqual(family[slug].portrait, [file.slice(0, -4),0,0,1]);
+    if (targets[i].kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
+    else assert.ok(family[slug].lead.includes('whereabouts of [[Name]]'));
+  }
+});
+
+test('Tags survive a rename even when another subject could claim the same URL', async t => {
+  const {read, request, upload, deploy, page} = fixture(t);
+  const targets = [{name:'Entry Birch', kind:'human'}, {name:'Birch', kind:'dog'}];
+  const {file, subjects:[person, dog]} = await (await upload({targets})).json();
+  assert.notEqual(person.path, dog.slug);
+  const draft = await read('/' + person.slug);
+  draft.article.name = 'June Birch';
+  assert.equal((await request('/' + person.slug, draft)).status, 201);
+  deploy();
+  const {family, paths, identifications} = await read();
+  assert.equal(paths[person.slug], 'june-birch');
+  await redirected(page, person.path, 'june-birch');
+  assert.equal(paths[dog.slug], dog.path);
+  assert.deepEqual(identifications[file], [person.slug, dog.slug]);
+  for (const {slug} of [person, dog]) {
+    assert.deepEqual(family[slug].identified, [file]);
+    assert.equal(family[slug].summary, undefined);
+  }
+});
+
+test('An empty group leaves the upload unidentified. All 24 full-length names fit in one header', async t => {
+  const {upload, request, read, deploy} = fixture(t);
+  const blank = await (await upload({targets:[]})).json();
+  assert.deepEqual(blank, {file:blank.file, subjects:[]});
+  const targets = Array.from({length:24}, (_, i) => ({name:'馬'.repeat(159) + String.fromCharCode(0x4e01 + i), kind:'animal'}));
+  const response = await upload({targets});
+  assert.equal(response.status, 201);
+  const {subjects, file} = await response.json();
+  assert.deepEqual(subjects.map(item => item.name), targets.map(item => item.name));
+  assert.equal(new Set(subjects.map(item => item.slug)).size, 24);
+  assert.equal((await request('/identify', {file, slug:'petie'})).status, 409);
+  deploy();
+  const catalog = await read();
+  assert.deepEqual(catalog.uploads, [file, blank.file]);
+  assert.equal(catalog.identifications[blank.file], undefined);
+  assert.equal(catalog.identifications[file].length, 24);
+});
+
+test('One invalid or repeated target rejects the whole upload before any history is written', async t => {
+  const {upload, db, deploy, read} = fixture(t);
+  const before = await read(), snapshot = await read(exportPath, exportHeaders);
+  const prefix = [{name:'Flower'}, {slug:'helen'}];
+  for (const invalid of [null, [], {}, {slug:'missing'}, {slug:'unidentified'}, {name:'Pip',slug:'ron'},
+                        {slug:'ron',kind:'dog'}, {name:'Sam',kind:'alien'}, {kind:'human'},
+                        {name:'x'.repeat(161)}, {slug:'petie', remove:true}])
+    assert.equal((await upload({targets:[...prefix, invalid]})).status, 400);
+  for (const duplicate of [{name:'  FlOwEr '}, {slug:'helen'}, {name:seed.helen.name}])
+    assert.equal((await upload({targets:[...prefix, duplicate]})).status, 409);
+  for (const invalid of [{targets:null}, {targets:{}}, {targets:prefix, name:'Pip'},
+                        {name:'Pip', kind:'dog'}, {targets:Array(25).fill({slug:'ron'})}])
+    assert.equal((await upload(invalid)).status, 400);
+  assert.equal((await upload({}, jpeg, {'X-Photo-Target':'x'.repeat(40961)})).status, 400);
+  deploy();
+  assert.deepEqual(await read(), before);
+  assert.deepEqual(await read(exportPath, exportHeaders), snapshot);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM photo_parts').get().count, 0);
+});
+
+test('Group uploads roll back every revision if a later subject or the picture cannot be stored', async t => {
+  const {upload, db, deploy, read} = fixture(t);
+  const before = await read(), snapshot = await read(exportPath, exportHeaders);
+  const targets = [{slug:'helen'}, {name:'Flower'}, {slug:'ron'}];
+  for (const condition of ["revisions WHEN NEW.slug='ron'", 'photo_parts']) {
+    db.exec("CREATE TRIGGER abort_upload BEFORE INSERT ON " + condition + " BEGIN SELECT RAISE(ABORT,'storage unavailable'); END");
+    assert.equal((await upload({targets})).status, 503);
+    db.exec('DROP TRIGGER abort_upload');
+    deploy();
+    assert.deepEqual(await read(), before);
+    assert.deepEqual(await read(exportPath, exportHeaders), snapshot);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM photo_parts').get().count, 0);
+  }
+  assert.equal((await upload({targets})).status, 201);
+});
+
 test('Large images reassemble in order after a restart', async t => {
   const {upload, request, db, deploy} = fixture(t);
   // Repeat the same JPEG quantization table before the frame. This gives

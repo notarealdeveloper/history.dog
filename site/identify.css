@@ -38,10 +38,26 @@
   width:100%;min-height:44px;font-size:.8rem;color:var(--muted)
 }
 .upload-preview .identify{grid-area:1/2;margin:0;min-width:0}
-.upload-remove{grid-area:2/2;justify-self:start;min-height:44px;color:var(--link);font-size:.87rem}
+.upload-remove{grid-area:2/2;justify-self:start;min-height:44px;color:var(--muted);font-size:.87rem}
 .upload-progress:not(:empty){margin-top:.6rem}
 .upload-results{display:flex;gap:.65rem 1rem;flex-wrap:wrap}
 .upload-results:not(:empty){margin-top:.75rem}
 .upload-result{display:flex;align-items:center;gap:.5rem;min-width:0;overflow-wrap:anywhere}
 .upload-result img{width:3rem;height:3rem;object-fit:contain;flex:none}
 @media print{#upload-photos{display:none}}
+
+.upload-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.upload-tags:not(:empty){margin-bottom:.45rem}
+.upload-tag{
+  display:grid;grid-template-columns:minmax(0,1fr) 40px;max-width:100%;align-items:center;
+  background:var(--highlight);border:1px solid var(--soft);border-radius:.5rem;
+  padding-left:.65rem;gap:0 .45rem;color:var(--text)
+}
+.upload-tag span{overflow-wrap:anywhere;font-weight:bold}
+.upload-tag button{grid-area:1/2;font-size:1.3rem;min-height:42px;color:var(--link)}
+.upload-tag select{
+  grid-column:1/-1;justify-self:start;
+  border:0;background:transparent;color:var(--link);font-size:1rem;max-width:100%;min-height:42px
+}
+.upload-apply{color:var(--link);font-weight:bold;min-height:44px;text-align:left}
+.upload-result a{display:inline-block;max-width:100%;padding:.5rem 0;vertical-align:middle}

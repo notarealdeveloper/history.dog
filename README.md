@@ -87,10 +87,16 @@ both names as relatives identify the riders and horses. The original
 numbers stay with their subjects. The human introduction is shared.
 
 Use [Add photos](https://history.dog/wiki/unidentified#upload-photos) to
-choose one or more photos from your phone. Each preview has a name field.
-Pick an existing page, enter a new name, or leave it blank for **Unidentified
-Animals**. Confirm **Publish** to make the photos public. Use **Edit names**
-under a published upload to correct a name or add another subject.
+choose one or more photos from your phone. Type a name beside any preview.
+Choose **Link** for an existing page or **Create** for a new animal, dog
+or person. Use the same box to add another name. Leave the names blank
+to put a photo in **Unidentified Animals**.
+
+For ten photos of the same dog, choose his name once and tap **Apply to
+all 10**. This copies all names on that preview and keeps any other tags
+you've added. Tap **×** to remove a name from just one photo. Confirm
+**Publish** to make the photos public. Use **Edit names** under a published
+upload to correct a name or add another subject.
 
 On [Unidentified Animals](https://history.dog/wiki/unidentified), type a name
 under a photograph. Choose **Link** beside an existing article or choose
@@ -110,7 +116,8 @@ The browser prepares a JPEG up to 2,048 pixels on the long edge and
 embedded metadata. Only the public copy is saved. The wiki stores up to
 4,096 uploads or 512 MiB of photos and stops accepting uploads when the
 database reaches 720 MiB. Uploads share the edit limit of ten requests
-per minute per IP address. A batch keeps any unsent photos available
+per minute per IP address. Each photo uses one request, even with the
+maximum of 24 names. A batch keeps any unsent photos available
 to retry while the tab stays open.
 
 **View history** shows each revision against the one before it. Open a
@@ -137,6 +144,8 @@ edits overlap, public wording wins. An unchanged edition adds no revisions.
 Run `make wiki-preview` to try it at http://127.0.0.1:8080/wiki/petie using
 local Wrangler storage. With that running, `node tests/wiki-browser.mjs`
 tests editing, history and photo uploads in a phone-sized Chrome tab.
+Run `node tests/batch-browser.mjs` on a fresh local preview to test a
+ten-photo batch with several subjects. This uses the full minute's limit.
 `make archive && node --test tests/wiki.mjs tests/edits.mjs` exercises both
 databases offline with Node.js 24.
 

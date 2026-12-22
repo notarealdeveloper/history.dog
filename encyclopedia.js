@@ -155,13 +155,13 @@ function duplicate(articles, name, except) {
   }
 }
 
-function entrySlug(aliases, name) {
+function entrySlug(aliases, articles, name) {
   const stem = name.normalize('NFD').toLowerCase().replace(/\p{M}/gu, '')
     .replace(/[^a-z]+/g, '-').slice(0, 48).replace(/^-|-$/g, '') || 'subject';
   const base = 'entry-' + stem;
   let slug = base;
   // Different names can reduce to the same ASCII letters.
-  for (let n = 0; aliases.has(slug); n++)
+  for (let n = 0; aliases.has(slug) || Object.hasOwn(articles, slug); n++)
     slug = base + '-' + String.fromCharCode(97 + Math.floor(n / 26), 97 + n % 26);
   return slug;
 }
@@ -275,27 +275,24 @@ export class Encyclopedia {
     return {version:row.version, article};
   }
 
-  catalog() {
+  catalog(versions) {
     const articles = {}, identifications = {};
     for (const slug of this.slugs()) {
-      const {article} = this.read(slug);
+      const {article, version} = this.read(slug);
+      versions?.set(slug, version);
       articles[slug] = article;
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
     return {family:articles, identifications, paths:this.paths, uploads:[...this.uploads.keys()].reverse()};
   }
 
-  // One append saves both sides of the association, including the first
-  // revision of a new subject. The ordinary history export backs it up.
-  identify(input, uploading = false) {
-    if (!object(input) || (!uploading && !photographs.has(input.file) && !this.uploads.has(input.file)))
-      return reply(400, {error:'Choose an unidentified photograph.'});
-    const {file, remove = false} = input;
+  // Resolve each subject against a request-local catalog. A later target
+  // sees earlier names and links before any revisions are written.
+  prepareSubject({family:articles, identifications}, file, input, remove = false, kind = 'animal') {
     const created = Object.hasOwn(input, 'name');
     if (created === Object.hasOwn(input, 'slug') || typeof remove !== 'boolean' || (created && remove))
       return reply(400, {error:'Choose a single article or enter a new name.'});
-    const {family:articles, identifications} = this.catalog();
-    let slug = input.slug, version = 0, article;
+    let slug = input.slug, article;
     if (created) {
       let name;
       try { name = text(normalize(text(input.name, 160, true)), 160, true); }
@@ -305,14 +302,14 @@ export class Encyclopedia {
       if (conflict) return conflict;
       if (Object.keys(articles).length - Object.keys(family).length >= maxEntries)
         return reply(409, {error:'The limit for new articles has been reached.'});
-      slug = entrySlug(this.aliases, name);
-      article = {kind:'animal', name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
-        lead:'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'};
+      slug = entrySlug(this.aliases, articles, name);
+      article = {kind, name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
+        lead:kind === 'human' ? family.helen.lead :
+          'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'};
     } else {
       if (typeof slug !== 'string' || !Object.hasOwn(articles, slug) || slug === 'unidentified')
         return reply(400, {error:'Select an article from the encyclopedia.'});
       article = articles[slug];
-      version = this.latest(slug).version;
     }
     const files = article.identified || [];
     if (files.includes(file) !== remove)
@@ -322,19 +319,38 @@ export class Encyclopedia {
     linkPhotos(article, remove ? files.filter(item => item !== file) : [...files, file], !Object.hasOwn(family, slug));
     if (new TextEncoder().encode(json(article)).length > 49152)
       return reply(400, {error:'Keep the article under 48 KiB.'});
-    this.append(slug, version + 1, remove ? 'unlink' : 'identify', article);
-    const result = {slug, path:this.paths[slug], name:article.name, file, created};
-    if (!uploading) result.removed = remove;
-    return reply(remove ? 200 : 201, result);
+    articles[slug] = article;
+    return {slug, name:article.name, created};
+  }
+
+  identify(input) {
+    if (!object(input) || (!photographs.has(input.file) && !this.uploads.has(input.file)))
+      return reply(400, {error:'Choose an unidentified photograph.'});
+    const {file, remove = false} = input;
+    const versions = new Map(), catalog = this.catalog(versions);
+    const subject = this.prepareSubject(catalog, file, input, remove);
+    if (subject instanceof Response) return subject;
+    const {slug} = subject;
+    this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
+    return reply(remove ? 200 : 201, {...subject, path:this.paths[slug], file, removed:remove});
   }
 
   async upload(request) {
     let target;
     try { target = JSON.parse(decodeURIComponent(request.headers.get('X-Photo-Target'))); }
     catch { return reply(400, {error:'Invalid photograph target.'}); }
-    if (!object(target) || Object.keys(target).length > 1 ||
-        Object.keys(target).some(key => key !== 'slug' && key !== 'name'))
-      return reply(400, {error:'Choose one article, a new name, or no subject.'});
+    if (!object(target) || Object.keys(target).length > 1)
+      return reply(400, {error:'Invalid photograph target.'});
+    const multiple = Object.hasOwn(target, 'targets');
+    const targets = multiple ? target.targets : Object.keys(target).length ? [target] : [];
+    if (!Array.isArray(targets) || targets.length > maxSubjects)
+      return reply(400, {error:'Choose up to ' + maxSubjects + ' subjects for one photograph.'});
+    for (const item of targets) {
+      if (!object(item) || Object.keys(item).some(key => !['name','slug','kind'].includes(key)) ||
+          (Object.hasOwn(item, 'kind') && (!multiple || !Object.hasOwn(item, 'name') ||
+            !['animal','dog','human'].includes(item.kind))))
+        return reply(400, {error:'Choose an existing article or provide a new name and type.'});
+    }
     // The Worker checks dimensions and strips metadata before forwarding
     // the image. Read the whole body before checking quotas and writing.
     const data = await request.arrayBuffer();
@@ -347,24 +363,30 @@ export class Encyclopedia {
       return reply(507, {error:'The photograph collection is full.'});
 
     const file = 'upload-' + crypto.randomUUID() + '.jpg';
-    // A failed target check writes nothing. A storage error rolls back
-    // the article revision, photograph index and every chunk together.
-    const result = this.storage.transactionSync(() => {
-      const response = Object.keys(target).length
-        ? this.identify({...target, file}, true)
-        : reply(201, {file, slug:null, name:null, created:false});
-      if (!response.ok) return response;
+    const subjects = [], versions = new Map();
+    const catalog = targets.length ? this.catalog(versions) : null;
+    for (const item of targets) {
+      const subject = this.prepareSubject(catalog, file, item, false, item.kind);
+      if (subject instanceof Response) return subject;
+      subjects.push(subject);
+    }
+    // No awaits after reading the catalog. Any storage failure rolls back
+    // every article revision along with the photograph and all its chunks.
+    this.storage.transactionSync(() => {
+      // Reserve every new ID before claiming public paths, just as loadNames does.
+      for (const {slug, created} of subjects) if (created) this.aliases.set(slug, slug);
+      for (const {slug} of subjects)
+        this.append(slug, (versions.get(slug) ?? 0) + 1, 'identify', catalog.family[slug]);
       this.sql.exec('INSERT INTO photos(file, size) VALUES (?, ?)', file, size);
       for (let offset = 0; offset < size; offset += MiB)
         this.sql.exec('INSERT INTO photo_parts(file, part, data) VALUES (?, ?, ?)', file, offset / MiB,
           data.slice(offset, offset + MiB));
-      return response;
     });
-    if (result.ok) {
-      this.uploads.set(file, size);
-      this.photoBytes += size;
-    }
-    return result;
+    this.uploads.set(file, size);
+    this.photoBytes += size;
+    for (const subject of subjects) subject.path = this.paths[subject.slug];
+    if (multiple) return reply(201, {file, subjects});
+    return reply(201, {file, ...(subjects[0] ?? {slug:null, name:null, created:false})});
   }
 
   photo(file) {
