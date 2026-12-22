@@ -175,8 +175,21 @@ Use make edition to test and refresh the reading copy before publishing. Use mak
 for local testing, make deploy for Cloudflare and make check for comparisons
 over public HTTPS. Attach history-dog.pdf to the matching GitHub release.
 
-Keep the four paperback previews in site/print/ with history-dog.pdf.
-Run make lulu after changing the reading edition or print layout.
-Keep every order private. Only the publisher can approve a validated job.
-Use sandbox credentials for testing. Keep the order key and all Lulu
-credentials outside the checkout.
+## Custom editions
+
+Keep the archive manuscript and approved book/family.json as the shared
+sources. Derive inclusion and order from manuscript labels, web stories and
+approved subjects. Keep the browser estimate aligned with book/custom.py.
+Never commit customer configuration, private links or generated print files.
+Personalization is plain text. Compile only trusted material with LuaLaTeX.
+
+Use make print-review to review public wiki edits and approve selected
+revisions before rebuilding. Run make test-orders and make test-lulu.
+Use make cloud-preview for a Docker and R2 simulation. Preserve the snapshot
+and exact print files used by each preview through fulfillment.
+
+Keep checkout in the sandbox until the owner approves pricing, proof and
+live sales. Never place a paid job without verified payment. Deploy the
+Cloudflare press only after the owner enables Workers Paid and R2. Follow
+docs/cloud.md when switching deployment modes. Keep all credentials out of
+the checkout and the container. Only site/ contains public web assets.
