@@ -11,6 +11,25 @@
     "abbey": "Abbey Myles",
     "bucky": "Bucky"
   },
+  "printOnly": {
+    "oscar-clegg-wilkes": {
+      "kind": "animal",
+      "name": "Oscar Clegg Wilkes",
+      "role": "Oscar in the woods.",
+      "portrait": ["oscar-in-the-woods", 0, 0, 1],
+      "facts": {"Species": "Dog"},
+      "lead": "",
+      "sections": {},
+      "references": {"lead": []},
+      "gallery": [
+        {
+          "file": "oscar-at-christmas.webp",
+          "label": "At Christmas",
+          "caption": "Oscar in a green bow beside the Christmas tree."
+        }
+      ]
+    }
+  },
   "exclude": [],
   "approvals": {}
 }

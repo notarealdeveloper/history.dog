@@ -40,7 +40,7 @@ def prepare(source, output):
         original = structure(doc)
         # Keep the public download compact without resampling article text.
         compact_images(doc, quality=76)
-        doc.save(output, garbage=3, deflate=True)
+        doc.save(output, garbage=3, deflate=True, use_objstms=1)
     with pdf.open(output) as doc:
         if structure(doc) != original:
             raise ValueError('Reading copy changed the text, bookmarks or links.')

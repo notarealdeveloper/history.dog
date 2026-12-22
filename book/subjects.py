@@ -44,6 +44,16 @@ def eligible(family, policy=None):
     return reviewed
 
 
+def print_subjects(family, policy=None):
+    """Include approved albums from the live wiki without creating duplicate web profiles."""
+    if policy is None:
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    albums = policy.get("printOnly", {})
+    if albums.keys() & family.keys():
+        raise ValueError("A print album now has a manuscript article. Merge the two before publication.")
+    return eligible({**family, **albums}, policy)
+
+
 def selected_ids(family, config):
     omitted = {key for key in GROUPS if config.get(key) is False}
     return [slug for slug, article in eligible(family).items() if group(slug, article) not in omitted]

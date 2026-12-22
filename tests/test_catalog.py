@@ -18,13 +18,20 @@ class PrintedSubjects(unittest.TestCase):
         family = {str(i): dict(name=name) for i, name in enumerate(placeholders)}
         family.update(hidden=dict(name='Hidden', print=False), withheld=dict(name='Withheld'),
                       desk=dict(name='Uploads', kind='unidentified'), named=dict(name='Della'))
-        self.assertEqual(list(catalog.eligible(family, {'exclude':['withheld']})), ['named'])
+        self.assertEqual(list(catalog.print_subjects(family, {'exclude':['withheld']})), ['named'])
 
     def test_approved_names_do_not_change_the_public_article(self):
         family = dict(person=dict(name='Unidentified Human #3', kind='human'))
         policy = dict(printNames={'person':'Marty'})
-        self.assertEqual(catalog.eligible(family, policy)['person']['name'], 'Marty')
+        self.assertEqual(catalog.print_subjects(family, policy)['person']['name'], 'Marty')
         self.assertEqual(family['person']['name'], 'Unidentified Human #3')
+
+    def test_print_album_does_not_duplicate_or_overwrite_a_live_entry(self):
+        album = dict(name='Oscar', kind='animal', facts={'Species':'Dog'})
+        policy = dict(printOnly=dict(oscar=album, unknown=dict(name='Unidentified Dog #1')))
+        self.assertEqual(catalog.print_subjects({}, policy), {'oscar':album})
+        with self.assertRaises(ValueError):
+            catalog.print_subjects(dict(oscar=album), policy)
 
     def test_named_entries_use_species_and_breed(self):
         for kind, facts, group in (

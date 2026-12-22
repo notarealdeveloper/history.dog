@@ -37,7 +37,11 @@ The complete PDF and the custom press share the selection rules in
 on the web. In `book/publication.json`, `printNames` records confirmed
 identifications for the press independently of the editable web copy.
 `captionNames` preserves names on photographs without adding profiles.
-Use `exclude` or `"print": false` to withhold an article. Run `make edition`
+The `printOnly` map holds approved copies of reader albums, such as
+[Oscar’s two photographs](https://history.dog/wiki/oscar-clegg-wilkes).
+Use the public article path for each key and store the photographs in
+`site/plates` in their approved orientation. The wiki keeps its original
+upload IDs and edit history. Use `exclude` or `"print": false` to withhold an article. Run `make edition`
 to refresh the downloadable book whenever printed content changes.
 
 For an additional cover, put the print in `include/`, put its thumbnail in

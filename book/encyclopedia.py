@@ -8,7 +8,7 @@ from copy import deepcopy
 from html import escape
 from shutil import copyfile
 
-from subjects import POLICY, eligible as print_subjects, group
+from subjects import POLICY, print_subjects, group
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 

@@ -138,6 +138,15 @@ class Editions(unittest.TestCase):
             self.assertTrue(name.strip())
             self.assertNotRegex(name, r"(?i)^\s*(unknown|unnamed|unidentified)\b")
 
+    def test_oscar_and_both_photos_follow_other_dogs(self):
+        slug = "oscar-clegg-wilkes"
+        for cfg in combinations():
+            ids = [p["slug"] for p in self.pages(cfg) if p["kind"] == "article"]
+            self.assertEqual(ids.count(slug), int(cfg["otherDogs"]))
+        html = (custom.BUILD/"wiki"/(slug+".html")).read_text()
+        for photo in ("oscar-in-the-woods.webp", "oscar-at-christmas.webp"):
+            self.assertEqual(html.count('src="../plates/'+photo+'"'), 1)
+
     def test_web_estimates(self):
         # The mobile contents group consecutive spreads within one story.
         # Every displayed starting page must land on a printed heading.

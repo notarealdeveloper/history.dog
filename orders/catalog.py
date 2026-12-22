@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 book = ROOT / 'book'
 sys.path.insert(0, str(book))
-from subjects import eligible, group
+from subjects import group, print_subjects
 
 publication = book / 'publication.json'
 family_path = book / 'family.json'
@@ -21,7 +21,7 @@ def dump(path, obj):
 def catalog():
     family, policy = read(family_path), read(publication)
     subjects = [dict(id=slug, name=article['name'], group=group(slug, article))
-                for slug, article in eligible(family, policy).items()]
+                for slug, article in print_subjects(family, policy).items()]
     covers = []
     for key, cover in read(book/'covers.json').items():
         source = (ROOT/cover['file']).resolve()
