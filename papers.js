@@ -1,3 +1,4 @@
+import {checkpoint, recover, selected} from './recovery.js';
 import catalog from './site/edit-catalog.json' with {type:'json'};
 import {authEnabled} from './encyclopedia.js';
 import {maxText} from './site/edit-request.js';
@@ -38,6 +39,7 @@ function reconcile(original, publicCopy, edition, restoring) {
 // table. Nothing in the private suggestion inbox is a public revision.
 export class Papers {
   constructor(ctx, env = {}) {
+    this.ctx = ctx;
     this.sql = ctx.storage.sql;
     this.auth = authEnabled(env);
   }
@@ -48,6 +50,16 @@ export class Papers {
       kind TEXT NOT NULL, restored INTEGER, article TEXT NOT NULL, seed TEXT,
       PRIMARY KEY(page,version))`);
     for (const [key, entry] of Object.entries(catalog)) this.publish(key, entry.fields);
+    this.recovery = recover(this.ctx, checkpoint(this.sql), ({papers}) => {
+      const rows = selected(this.sql, papers, catalog, true);
+      if (!rows) return;
+      for (const [key, version, article] of rows) {
+        const current = this.head(key);
+        if (json(current.article) !== json(article))
+          this.append(key, current.version + 1, 'restore', article, version);
+      }
+      return [];
+    });
     this.ready = true;
   }
 
@@ -85,7 +97,7 @@ export class Papers {
       });
       if (edits.length) pages[key] = edits;
     }
-    return reply(200, {pages, versions});
+    return reply(200, {pages, versions, recovery:includeVersions ? this.recovery : undefined});
   }
 
   async fetch(request) {

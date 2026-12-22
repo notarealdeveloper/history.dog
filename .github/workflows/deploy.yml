@@ -47,6 +47,7 @@ jobs:
           make test-publisher test-inbox test-worker
           python3 -B deploy/test_press_key.py
           python3 -B deploy/test_release.py
+          node --test tests/recovery.mjs
       - name: Reuse publishing tools
         if: steps.plan.outputs.unchanged != 'true'
         id: tools

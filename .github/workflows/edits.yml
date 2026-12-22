@@ -1,0 +1,74 @@
+name: Pull public edits
+on:
+  schedule:
+    - cron: '2,17,32,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/edits.yml
+      - deploy/pull_edits.py
+      - tests/test_pull_edits.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history-dog-public-edits
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/master' && github.repository == 'notarealdeveloper/history.dog'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: master
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /deploy/pull_edits.py
+            /tests/test_pull_edits.py
+      - name: Test the reader offline
+        run: python3 -I tests/test_pull_edits.py
+      - name: Record public revisions and uploads on live-edits
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Use a separate index and directory. Only the trusted master checkout runs code.
+          data="$RUNNER_TEMP/public-edits"
+          mkdir "$data"
+          ref=refs/heads/live-edits
+          remote=$(git ls-remote --heads origin "$ref")
+          previous_tree=''
+          parent=()
+          export GIT_INDEX_FILE="$RUNNER_TEMP/public-edits.index"
+          if [[ -n "$remote" ]]; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            previous=$(git rev-parse FETCH_HEAD)
+            previous_tree=$(git rev-parse "$previous^{tree}")
+            test "$(git ls-tree --name-only "$previous")" = live
+            test "$(git cat-file -t "$previous:live")" = tree
+            git -c core.sparseCheckout=false read-tree "$previous"
+            git -c core.sparseCheckout=false checkout-index --all --prefix="$data/"
+            parent=(-p "$previous")
+          else
+            git read-tree --empty
+          fi
+
+          python3 -I deploy/pull_edits.py --output "$data/live" --photos
+          git -c core.sparseCheckout=false --work-tree="$data" add -A -- live
+          tree=$(git write-tree)
+          test "$(git ls-tree --name-only "$tree")" = live
+          if [[ "$tree" == "$previous_tree" ]]; then
+            echo 'Public edits are already up to date.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          source=$(curl -fsS --max-time 8 https://history.dog/release.json 2>/dev/null | jq -r '.commit // empty') || source=''
+          message='Pull public history.dog edits'
+          if [[ "$source" =~ ^[0-9a-f]{40}$ ]]; then message+=" from $source"; fi
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "$message")
+          git push origin "$commit:$ref"

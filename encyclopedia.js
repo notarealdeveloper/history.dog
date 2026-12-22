@@ -1,3 +1,4 @@
+import {checkpoint, recover, selected} from './recovery.js';
 import {jpegHeader, orientImage} from './orientation.js';
 import {cleanJPEG} from './photos.js';
 import {captionParts} from './site/caption-links.js';
@@ -320,10 +321,14 @@ export class Encyclopedia {
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_rotations (file TEXT PRIMARY KEY, angle INTEGER NOT NULL CHECK(angle IN (90,180,270)))');
     // Cache only the bounded index, never the image data. Linked photos
     // can then be resolved in memory during an encyclopedia search.
+    const previous = checkpoint(this.sql);
+    this.hidden = new Set(previous ? JSON.parse(previous.hidden) : []);
     this.uploads = new Map();
+    this.photoCount = 0;
     this.photoBytes = 0;
     for (const {file, size} of this.sql.exec('SELECT file, size FROM photos ORDER BY id')) {
-      this.uploads.set(file, size);
+      if (!this.hidden.has(file)) this.uploads.set(file, size);
+      this.photoCount++;
       this.photoBytes += size;
     }
     // One sparse entry per known photograph, independent of its current tags.
@@ -332,6 +337,47 @@ export class Encyclopedia {
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
     this.retireDuplicateHelen();
     this.reviewGroups();
+    this.recovery = recover(ctx, previous, plan => this.recover(plan));
+  }
+
+  recover({wiki, uploads, rotations, spots}) {
+    const rows = selected(this.sql, wiki, family);
+    const all = new Map(Array.from(this.sql.exec('SELECT file, size FROM photos ORDER BY id'), row => [row.file, row.size]));
+    if (!rows || uploads.some(file => !all.has(file)) || rows.some(([slug]) => this.retired.has(slug))) return;
+    const tags = new Map();
+    for (const [file, version] of Object.entries(spots)) {
+      const [row] = this.sql.exec('SELECT points, caption FROM spot_revisions WHERE file=? AND version=?', file, version);
+      if (!row) return;
+      tags.set(file, {points:JSON.parse(row.points), caption:row.caption || undefined});
+    }
+
+    // Keep every original, including hidden photos. Rotate their stored
+    // headers before switching the visible index. Quotas count all bytes.
+    this.uploads = all;
+    const changes = new Map();
+    for (const file of new Set([...this.angles.keys(), ...Object.keys(rotations)])) {
+      const angle = rotations[file] ?? 0;
+      if (this.photoAngle(file) !== angle) changes.set(file, angle);
+    }
+    this.angles = this.rotate(changes);
+    const visible = new Set(uploads);
+    this.hidden = new Set(this.slugs(undefined, true).filter(slug => !Object.hasOwn(wiki, slug)));
+    for (const file of all.keys()) if (!visible.has(file)) {
+      this.hidden.add(file);
+      this.uploads.delete(file);
+    }
+    for (const [file, current] of Object.entries(this.spots())) {
+      const {points, caption} = tags.get(file) ?? {points:[]};
+      if (!same(current.points, points) || current.caption !== caption)
+        this.appendSpots(file, current.version + 1, points, caption);
+    }
+    for (const [slug, version, article] of rows) {
+      const current = this.latest(slug);
+      if (current.article !== json(this.oriented(article, this.angles)))
+        this.append(slug, current.version + 1, 'restore', article, version);
+    }
+    this.loadNames();
+    return [...this.hidden];
   }
 
   reviewGroups() {
@@ -405,7 +451,7 @@ export class Encyclopedia {
     // Reserve the original static and reader IDs before allocating public URLs.
     this.retired = new Map();
     this.photoRedirects = new Map();
-    this.aliases = new Map(this.slugs().map(slug => [slug, slug]));
+    this.aliases = new Map(this.slugs(undefined, true).map(slug => [slug, slug]));
     // Both bookmarks for the retired wagon entry follow the surviving
     // article's current name. Its old revisions stay in the archive.
     this.aliases.set('rope-holder', 'wagon-rider');
@@ -426,6 +472,8 @@ export class Encyclopedia {
         delete this.paths[slug];
       } else if (this.aliases.get(slug) === slug) this.recordName(slug, name, published);
     }
+    // Reserve hidden names so a later upload cannot reuse their history.
+    for (const slug of this.hidden) if (!Object.hasOwn(family, slug)) delete this.paths[slug];
   }
 
   recordName(slug, name, published) {
@@ -544,10 +592,10 @@ export class Encyclopedia {
 
   // Reader-created entries start without a manuscript seed. Their first
   // revision establishes both the permanent API ID and the creation order.
-  slugs(through = Number.MAX_SAFE_INTEGER) {
+  slugs(through = Number.MAX_SAFE_INTEGER, includeHidden = false) {
     const entries = this.sql.exec('SELECT slug FROM revisions WHERE version=1 AND seed IS NULL AND id<=? ORDER BY id', through);
     const active = Array.from(entries, row => row.slug).filter(slug =>
-      !this.retired.has(slug) || this.retired.get(slug) > through);
+      (includeHidden || !this.hidden.has(slug)) && (!this.retired.has(slug) || this.retired.get(slug) > through));
     return [...new Set([...Object.keys(family), ...active])];
   }
 
@@ -840,7 +888,7 @@ export class Encyclopedia {
     if (size > 1310720) return reply(413, {error:'The photograph is too large.'});
     if (size < 4 || image[0] !== 255 || image[1] !== 216 || image.at(-2) !== 255 || image.at(-1) !== 217)
       return reply(400, {error:'Choose a JPEG photograph.'});
-    if (this.uploads.size >= maxPhotos || this.photoBytes + size > maxPhotoBytes ||
+    if (this.photoCount >= maxPhotos || this.photoBytes + size > maxPhotoBytes ||
         this.sql.databaseSize + size > maxDatabaseBytes)
       return reply(507, {error:'The photograph collection is full.'});
 
@@ -862,6 +910,7 @@ export class Encyclopedia {
           data.slice(offset, offset + MiB));
     });
     this.uploads.set(file, size);
+    this.photoCount++;
     this.photoBytes += size;
     for (const subject of subjects) subject.path = this.paths[subject.slug];
     if (multiple) return reply(201, {file, subjects});
@@ -931,14 +980,17 @@ export class Encyclopedia {
     // Internal Worker lookup. Public article APIs continue to use stable IDs.
     if (pathname.startsWith('/resolve/')) {
       const path = pathname.slice('/resolve/'.length), slug = this.aliases.get(path);
-      if (!slug) return reply(404, {});
+      if (!slug || !this.paths[slug]) return reply(404, {});
       return reply(200, {path:this.paths[slug], file:this.photoRedirects.get(path), asset:Object.hasOwn(family, slug) ? slug : 'entry'});
     }
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
     if (pathname === '/api/wiki') {
       const versions = searchParams.get('versions') === '1' ? new Map() : null;
       const catalog = this.catalog(versions);
-      if (versions) catalog.versions = Object.fromEntries(versions);
+      if (versions) {
+        catalog.versions = Object.fromEntries(versions);
+        catalog.recovery = this.recovery;
+      }
       return reply(200, catalog);
     }
     if (pathname === '/api/wiki/photos') {
