@@ -145,5 +145,29 @@
         "field-rope.webp"
       ]
     }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-22T18:22:59.885Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason Wilkes",
+      "role": "[[Name]] in the wagon.",
+      "portrait": [
+        "field-rope",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8"
+    }
   }
 ]

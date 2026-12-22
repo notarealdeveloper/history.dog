@@ -129,5 +129,38 @@
         "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg": 90
       }
     }
+  },
+  {
+    "version": 5,
+    "created": "2026-12-22T18:22:59.885Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "unidentified",
+      "name": "Unidentified Animals",
+      "role": "A chestnut horse and a foal in the pasture.",
+      "portrait": [
+        "pasture-horses",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "Add a photograph below. Type a name to find an existing page or create a new one. Leave the name blank to let the family identify the photograph later.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "captions": {
+        "foal.webp": "The foal beside the chestnut horse.",
+        "horse-by-fence.webp": "A horse with a white blaze by the fence.",
+        "puppy-locket.webp": "A dog in a red collar, pictured in a locket.",
+        "dog-at-door.webp": "A tan and white dog with upright ears."
+      },
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90,
+        "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg": 90
+      }
+    }
   }
 ]
