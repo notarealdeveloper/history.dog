@@ -172,7 +172,7 @@ function listNewPages() {
 function editAppearance() {
   const key = 'history.dog.wiki.accessible';
   const root = document.documentElement;
-  const header = document.querySelector('.wiki-head');
+  const header = document.querySelector('.wiki-head, .mast .utilities');
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.id = 'accessibility-toggle';

@@ -223,6 +223,8 @@ function openPanel(kind,id){
  const edit=inside.querySelector('[data-edit]');
  info.querySelector('.d-top [data-edit]')?.remove();
  if(edit){
+  edit.title=kind==='about'?'Edit the archive introduction':'Edit this story';
+  edit.setAttribute('aria-label',edit.title);
   info.querySelector('.dismiss').before(edit.cloneNode(true));
   edit.insertAdjacentHTML('afterend','<button data-paper-history>View history</button>');
  }

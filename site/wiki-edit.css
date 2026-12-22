@@ -3,14 +3,14 @@
 .article-tabs,.article-tabs>nav{flex-wrap:wrap;row-gap:0}
 .article-tabs .tools summary{cursor:pointer}
 @media screen{
-  button:is(.section-edit,.spot-open,.gallery-tag,[data-edit]){
+  button:is(.section-edit,.spot-open,.gallery-tag){
     font:normal .875rem/1.4 Arial,sans-serif;color:var(--link,var(--accent));
     min-height:32px;min-width:44px;letter-spacing:normal;text-transform:none
   }
-  html:not([data-accessible]) button:is(.section-edit,.spot-open,.gallery-tag,[data-edit])::before{
+  html:not([data-accessible]) button:is(.section-edit,.spot-open,.gallery-tag)::before{
     content:"[" / "";color:var(--text,var(--ink))
   }
-  html:not([data-accessible]) button:is(.section-edit,.spot-open,.gallery-tag,[data-edit])::after{
+  html:not([data-accessible]) button:is(.section-edit,.spot-open,.gallery-tag)::after{
     content:"]" / "";color:var(--text,var(--ink))
   }
   /* The large, high-contrast variant follows the reader across the archive. */

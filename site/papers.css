@@ -5,6 +5,54 @@ html:not(.edits-open) .story-controls:has(>[data-edit]):not(:has(a,[data-copy]))
 footer{flex-wrap:wrap}
 footer button{white-space:nowrap}
 footer [data-paper-history]{margin-left:0}
+
+/* A small pencil in the margin, with room to tap it. */
+@media screen{
+  html:not([data-accessible]) button[data-edit]{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:40px;height:40px;flex:none;padding:0;margin-block:-4px;
+    background:transparent;color:var(--ink);opacity:.23;font-size:0
+  }
+  html:not([data-accessible]) button[data-edit]::before{
+    content:"";display:block;width:16px;height:16px;background:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 21l1-5L17 3a2.83 2.83 0 0 1 4 4L8 20zM14 6l4 4M4 16l4 4'/%3E%3C/svg%3E") center/contain no-repeat
+  }
+  html:not([data-accessible]) button[data-edit]:is(:hover,:focus-visible,:active){
+    opacity:1;color:var(--accent)
+  }
+  html:not([data-accessible]) .generation-heading{gap:0}
+  .mast #accessibility-toggle{
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    color:var(--quiet);opacity:.6;border-radius:50%
+  }
+  .mast #accessibility-toggle span{display:none}
+  .mast #accessibility-toggle:is(:hover,:focus-visible,:active,[aria-pressed=true]){
+    opacity:1;color:#143b32
+  }
+  .mast #accessibility-toggle[aria-pressed=true]{background:#143b32;color:var(--paper)}
+  html[data-accessible] button[data-edit]:not([hidden]){
+    font-family:"DM Sans",Arial,sans-serif;background:var(--paper);color:#143b32;
+    border-color:#143b32;border-radius:.3rem
+  }
+  html[data-accessible] button[data-edit]:not([hidden]):hover{color:var(--paper);background:#143b32}
+}
+/* Make room for the accessibility icon alongside Search and Add photos. */
+@media(min-width:1021px) and (max-width:1099px){
+  .mast,.mast .nav,.mast .utilities{gap:1.1rem}
+}
+@media(max-width:740px){
+  .edits-open:not([data-accessible]) .generation-heading{padding-left:40px}
+}
+@media(max-width:520px){
+  .mast{gap:5px}
+  .mast .brand{font-size:clamp(.9rem,6.7vw - 7px,1.7rem)}
+  .mast .encyclopedia{font-size:clamp(.77rem,3.65vw,.98rem);text-align:center;justify-content:center}
+  .mast .utilities :is(.find,#accessibility-toggle){width:clamp(36px,10vw,44px)}
+}
+@media(forced-colors:active){
+  html:not([data-accessible]) button[data-edit],.mast #accessibility-toggle{opacity:1}
+  html:not([data-accessible]) button[data-edit]::before{forced-color-adjust:none;background:ButtonText}
+}
 #summary,#inside,#comic-shelf .comic-introduction,.facts{overflow-wrap:anywhere}
 .facts.lifespan #place{min-width:0;max-width:calc(100% - 2em)}
 #wiki-dialog{
@@ -33,7 +81,7 @@ footer [data-paper-history]{margin-left:0}
   .edits-open .generation-heading .eyebrow::before,.edits-open .generation-heading .eyebrow::after{display:none}
   .edits-open[data-accessible] .generation-heading button[data-edit],[data-accessible] .d-top button[data-edit]:not([hidden]){min-width:6.25rem;padding-inline:.55rem}
 }
-@media print{[data-edit],[data-paper-history]{display:none}}
+@media print{[data-edit],[data-paper-history],#accessibility-toggle{display:none}}
 
 /* Keep the manuscript on its own paper during editing. */
 .inline-editor{
