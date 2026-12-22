@@ -1,0 +1,31 @@
+name: Check the print container
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/press-check.yml
+      - .dockerignore
+      - Dockerfile
+      - orders/renderer.py
+      - tests/press.py
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build the same approved catalog and container as the hosted press
+        run: |
+          make archive web-book
+          docker build -t history-dog:check .
+      - name: Render a personalized book offline as the container user
+        run: |
+          revision=$(python3 -c 'import json; print(json.load(open("build/approved.json"))["revision"])')
+          docker run --rm -i --network none history-dog:check python3 -B - "$revision" < tests/press.py
