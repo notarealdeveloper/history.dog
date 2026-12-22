@@ -107,6 +107,9 @@ def plan(config, family, labels, toc):
             page = {"kind":"paper", "src":n, "running":group, "slug":slug, "letter":letter}
             if n == first:
                 page.update(key=key, title=chapters[first])
+                # The photograph already bears the section title.
+                if slug == "postwar":
+                    page["running"] = story["era"]
                 if slug in continuations:
                     page["child"] = True
                 elif story.get("era") and story["section"] != story["era"]:

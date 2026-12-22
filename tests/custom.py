@@ -119,6 +119,8 @@ class Editions(unittest.TestCase):
         self.assertEqual(chapters.count("Operation Retriever"), 1)
         self.assertIn("The Post War Years", chapters)
         self.assertNotIn("Sunday drives", chapters)
+        spread = [p for p in pages if p.get("slug") == "postwar"]
+        self.assertEqual([p["running"] for p in spread], ["The Greatest Generation", "The Post War Years"])
         self.assertTrue({"paper:call","paper:sea","paper:rescue"} <= {part.get("key") for part in pages})
 
     def test_default_matches_approved_named_articles(self):

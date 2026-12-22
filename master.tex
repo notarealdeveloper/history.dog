@@ -91,6 +91,10 @@
 \makeatother
 
 % A photograph on the left, its story on the right.
+\newcommand{\PhotographTitle}[1]{{\centering\Size{22}{24}\color{pine}#1\par}}
+% When the title names the whole section, put its era in the running head.
+\fancypagestyle{bookopening}{%
+    \fancyhead[RE,LO]{\hyperlink{contents}{\color{pine}\Label{Era \Roman{era}}}}}
 \newcommand{\Prose}{\setlength{\parskip}{4pt plus 1pt minus 1pt}}
 \newsavebox{\PhotographCaption}
 \newlength{\PhotoHeight}
@@ -99,7 +103,7 @@
     \begingroup\centering
     \sbox{\PhotographCaption}{\parbox{\linewidth}{\Caption{#4}}}%
     \ifEraOpening\EraHeading\fi
-    {\Size{22}{24}\color{pine}#3\par}
+    \PhotographTitle{#3}%
     \setlength{\PhotoHeight}{\dimexpr\textheight-\ht\PhotographCaption-\dp\PhotographCaption-\pagetotal-2\baselineskip\relax}%
     \ifdim\PhotoHeight>.74\textheight\setlength{\PhotoHeight}{.74\textheight}\fi
     \vfill

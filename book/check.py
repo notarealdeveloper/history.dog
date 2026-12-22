@@ -80,6 +80,8 @@ for key in ("charles", *personal, "greatest"):
 
 postwar = stories["postwar"]
 assert labels["rescue"] + 2 == labels["postwar"] == labels["millenials"] - 2 == labels["comics"] - 4
+assert "The Post War Years" in pages[labels["postwar"] - 1].splitlines()
+assert "Sunday drives" in pages[labels["postwar"]].splitlines()
 assert "quotations" not in stories["greatest"]
 greatest = re.sub("<[^>]+>", "", stories["greatest"]["html"])
 assert greatest.startswith("In those days Yogi had a brother who lived in the country. When the war came, Whiskers Hancock Mahan took to the air. Yogi Clegg Wilkes went to sea.")
