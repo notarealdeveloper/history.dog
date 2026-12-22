@@ -145,8 +145,7 @@ def page(title, body, family, *, slug=None):
         if subject.get("kind") == "unidentified":
             actions = ""
             body = '<div id="upload-photos"></div>\n    ' + body
-            identification = ('\n<link rel="stylesheet" href="../identify.css">'
-                              '\n<script src="../identify.js" defer></script>')
+            identification = '\n<script type="module" src="../identify.js"></script>'
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in subject["sections"])
         tab = "Article"

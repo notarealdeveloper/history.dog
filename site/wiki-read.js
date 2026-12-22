@@ -76,6 +76,7 @@ function wikiNames(root) {
 }
 
 let identifications = {};
+let photoSpots = {};
 let uploads = new Set();
 let photoRotations = {};
 let wikiOnline = false;
@@ -83,6 +84,15 @@ const photoIndex = new Map(family.unidentified ? [
   [family.unidentified.portrait[0] + '.webp', family.unidentified.role],
   ...family.unidentified.gallery.map(photo => [photo.file, photo.caption])
 ] : []);
+
+// The same original can appear in several albums. Outside its home album
+// use the credited names, since [[Name]] in a caption depends on the page.
+for (const subject of Object.values(family)) {
+  const files = (subject.gallery || []).map(photo => photo.file);
+  if (['human','animal'].includes(subject.kind) && subject.portrait)
+    files.push(subject.portrait[0] + '.webp');
+  for (const file of files) if (!photoIndex.has(file)) photoIndex.set(file, '');
+}
 
 function wikiHref(slug) {
   if (Object.hasOwn(wikiPaths, slug) && wikiPaths[slug] !== slug) return wikiPaths[slug];
@@ -174,6 +184,7 @@ function readWiki(render) {
       pathKeys = new Map(Object.entries(wikiPaths).map(([slug, path]) => [path, slug]));
       photoRotations = data.rotations || {};
       identifications = data.identifications || {};
+      photoSpots = data.spots || {};
       uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();
       document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, .biographies, #inside').forEach(wikiNames);

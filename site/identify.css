@@ -109,3 +109,72 @@ figure .upload-select img{object-fit:contain;max-height:18rem}
   .snapshot-album:has(.upload-select) .identify input{padding:.5rem}
 }
 @media print{.gallery-toggle,.photo-selection,.gallery-result,.gallery-rotate,.upload-select::after{display:none}}
+
+/* Photo-relative tags are only shown in the viewer. Leave the prints and
+   the full-size image links untouched. */
+.photo-names,.upload-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1rem}
+.spot-open{color:var(--link);font-size:.875rem;min-height:44px;overflow-wrap:anywhere}
+#spot-dialog{
+  width:min(66rem,96vw);max-width:100%;max-height:96dvh;
+  color:var(--text);background:var(--surface);font:1rem/1.4 Arial,sans-serif;
+  border:1px solid var(--border);border-radius:4px;overflow-wrap:anywhere
+}
+#spot-dialog[open]{display:flex;flex-direction:column}
+#spot-dialog button{color:var(--link);min-height:44px}
+#spot-dialog button:disabled{opacity:.55;cursor:default}
+.spot-header,.spot-bottom,.spot-summary,.spot-actions{
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap
+}
+.spot-header,.spot-bottom{flex:none;padding:.45rem 1rem}
+.spot-header{border-bottom:1px solid var(--soft)}
+#spot-title{flex:auto;border:none;margin:0}
+.spot-header button{font-size:1.65rem;min-width:44px}
+.spot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,32%);overflow:auto;overscroll-behavior:contain}
+.spot-stage{background:#181818;display:grid;place-items:center;padding:15px;min-width:0;align-self:stretch}
+.spot-frame{position:relative;max-width:100%;width:fit-content}
+.spot-image{display:block;max-height:68dvh;max-width:100%;width:auto;height:auto;user-select:none}
+.placing .spot-image{cursor:crosshair;touch-action:manipulation}
+#spot-dialog .spot-pin{
+  position:absolute;transform:translate(-50%,-50%);border-radius:50%;
+  height:30px;width:30px;min-height:30px;background:#141619dd;color:#fff;border:2px solid #fff;
+  box-shadow:0 1px 5px #0009;font:bold .88rem/1 Arial,sans-serif
+}
+.spot-pin::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+#spot-dialog .spot-pin[aria-pressed=true]{background:#36c;box-shadow:0 0 0 3px #36c8,0 1px 5px #0009;z-index:1}
+.spot-tools{min-width:0;padding:1rem;max-height:calc(68dvh + 30px);overflow:auto}
+#spot-hint,.spot-bottom [role=status],.spot-already span{font-size:.9rem;color:var(--muted);margin:0}
+.spot-summary:not(:empty){margin:.75rem 0}
+.spot-summary strong,.spot-summary a{min-width:0;flex:1;font-weight:700}
+.spot-summary b,.spot-list b{
+  display:grid;place-items:center;flex:none;width:1.65rem;height:1.65rem;
+  font-size:.85rem;border-radius:50%;background:#36c;color:white
+}
+.spot-actions select{
+  font:inherit;max-width:100%;min-width:0;min-height:44px;color:var(--text);
+  background:var(--surface);border:1px solid var(--border);padding:0 .3rem;flex:1
+}
+.spot-actions button,.spot-summary button,.spot-already button{font-size:.9rem}
+#spot-dialog .spot-actions button:last-child{color:var(--muted)}
+.spot-tools .identify{margin:.5rem 0}
+.spot-already:not(:empty){display:flex;align-items:center;flex-wrap:wrap;column-gap:.8rem}
+.spot-already button{text-align:left;font-weight:bold}
+.spot-list:not(:empty){margin-top:.75rem;border-top:1px solid var(--soft)}
+.spot-list button{display:flex;gap:.6rem;width:100%;text-align:left;align-items:center;padding:.35rem}
+.spot-list [aria-pressed=true]{background:var(--highlight)}
+.spot-list [aria-pressed=false] b{color:var(--muted);background:var(--pale);border:1px solid var(--soft)}
+.spot-bottom{justify-content:flex-end;border-top:1px solid var(--soft);row-gap:.25rem}
+.spot-bottom [role=status]{flex:1 1 10rem}
+.spot-bottom [role=status]:empty{display:none}
+.spot-bottom small{color:var(--muted);margin-right:auto;font-size:.82rem}
+.spot-bottom [role=status]:not(:empty) + small{display:none}
+#spot-dialog .spot-primary{background:#36c;color:white;font-weight:bold;border-radius:2px;padding:0 1rem}
+@media(max-width:740px){
+  #spot-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+  .spot-header,.spot-bottom{padding:.25rem .75rem}
+  .spot-body{display:block;flex:auto}
+  .spot-tools{padding:.75rem;max-height:none;overflow:visible}
+  .spot-image{max-height:46dvh}
+  .spot-bottom [role=status]{flex-basis:100%}
+  .spot-bottom small{flex:1 1 6rem}
+}
+@media print{.spot-open,#spot-dialog[open]{display:none}}

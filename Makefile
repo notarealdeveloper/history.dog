@@ -72,6 +72,8 @@ test: book-pdf $(PDF_PYTHON)
 	node --check site/wiki-edit.js
 	node --check site/wiki-read.js
 	node --check site/identify.js
+	node --check site/name-field.js
+	node --check site/spots.js
 	node --check site/family.js
 	node --check site/stories.js
 	node tests/biographies.mjs

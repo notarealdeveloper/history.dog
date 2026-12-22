@@ -9,8 +9,19 @@ const pageSize = 20;
 const maxEntries = 100, maxSubjects = 24;
 const MiB = 1024 * 1024;
 const maxPhotoBytes = 512 * MiB, maxDatabaseBytes = 720 * MiB, maxPhotos = 4096;
-const photographs = new Set(Object.keys(family.unidentified?.captions ?? {}));
-if (family.unidentified?.portrait) photographs.add(family.unidentified.portrait[0] + '.webp');
+// Use the full snapshots and Personal Life galleries, never cropped artwork.
+// Record the original sitters so placing a marker can reuse a printed link.
+const photographs = new Map();
+for (const [slug, article] of Object.entries(family)) {
+  const files = Object.keys(article.captions || {});
+  if (article.portrait && ['human','animal','unidentified'].includes(article.kind))
+    files.push(article.portrait[0] + '.webp');
+  for (const file of files) {
+    if (!photographs.has(file)) photographs.set(file, new Set());
+    if (slug !== 'unidentified') photographs.get(file).add(slug);
+  }
+}
+const coordinate = n => Number.isFinite(n) && n >= 0 && n <= 1;
 export const authEnabled = env => String(env.WIKI_AUTH_ENABLED) === 'true';
 const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store'}});
 
@@ -207,6 +218,9 @@ export class Encyclopedia {
     this.sql.exec('CREATE INDEX IF NOT EXISTS entries ON revisions(id) WHERE version=1 AND seed IS NULL');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY, file TEXT UNIQUE NOT NULL, size INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_parts (file TEXT, part INTEGER, data BLOB NOT NULL, PRIMARY KEY(file, part))');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS spot_revisions (
+      id INTEGER PRIMARY KEY, file TEXT NOT NULL, version INTEGER NOT NULL,
+      created TEXT NOT NULL, points TEXT NOT NULL, UNIQUE(file, version))`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_rotations (file TEXT PRIMARY KEY, angle INTEGER NOT NULL CHECK(angle IN (90,180,270)))');
     // Cache only the bounded index, never the image data. Linked photos
     // can then be resolved in memory during an encyclopedia search.
@@ -413,6 +427,81 @@ export class Encyclopedia {
     return {slug, name:article.name, created};
   }
 
+  // Coordinates are fractions of the unrotated photo, measured from its top
+  // left. A revision belongs to the file, independent of its owners' articles.
+  spots() {
+    const rows = this.sql.exec(`SELECT file, version, points FROM spot_revisions
+      WHERE id IN (SELECT max(id) FROM spot_revisions GROUP BY file)`);
+    const result = {};
+    for (const {file, version, points} of rows) {
+      if (photographs.has(file) || this.uploads.has(file))
+        result[file] = {version, points:JSON.parse(points)};
+    }
+    return result;
+  }
+
+  latestSpots(file) {
+    const [row] = this.sql.exec('SELECT version, points FROM spot_revisions WHERE file=? ORDER BY version DESC LIMIT 1', file);
+    return row ? {version:row.version, points:JSON.parse(row.points)} : {version:0, points:[]};
+  }
+
+  appendSpots(file, version, points) {
+    this.sql.exec('INSERT INTO spot_revisions(file,version,created,points) VALUES(?,?,?,?)',
+      file, version, new Date().toISOString(), json(points));
+  }
+
+  appendSubjects(subjects, versions, catalog) {
+    // Reserve every new ID before claiming public paths, just as loadNames does.
+    for (const {slug, created} of subjects) if (created) this.aliases.set(slug, slug);
+    for (const {slug} of subjects)
+      this.append(slug, (versions.get(slug) ?? 0) + 1, 'identify', catalog.family[slug]);
+  }
+
+  saveSpots(input) {
+    const {file, version} = input;
+    if (!Number.isSafeInteger(version) || version < 0 || !Array.isArray(input.points) ||
+        input.points.length > maxSubjects || Object.keys(input).some(k => !['file','version','points'].includes(k)))
+      return reply(400, {error:'Send a photo version and up to ' + maxSubjects + ' spots.'});
+    const current = this.latestSpots(file);
+    if (version !== current.version)
+      return reply(409, {error:'Someone changed the spots on this photo. Reload to see the latest version.'});
+    const points = [], subjects = [], versions = new Map();
+    const catalog = this.catalog(versions);
+    const linked = catalog.identifications[file] ??= [];
+    for (const point of input.points) {
+      if (!object(point) || !coordinate(point.x) || !coordinate(point.y) ||
+          Object.keys(point).some(k => !['x','y','slug','name','kind'].includes(k)))
+        return reply(400, {error:'Choose a spot inside the photo.'});
+      const {x, y, kind} = point;
+      const existing = Object.hasOwn(point, 'slug');
+      if (existing && (typeof point.slug !== 'string' || Object.hasOwn(point,'kind') || Object.hasOwn(point,'name')))
+        return reply(400, {error:'Choose one article for this spot.'});
+      if (!existing && !['animal','dog','human'].includes(kind))
+        return reply(400, {error:'Choose an article, a person, a dog or another animal.'});
+      if (!existing && !Object.hasOwn(point, 'name')) {
+        points.push({x,y,kind});
+        continue;
+      }
+      let slug = point.slug;
+      if (!linked.includes(slug) && !photographs.get(file)?.has(slug)) {
+        const subject = this.prepareSubject(catalog, file, point, false, kind);
+        if (subject instanceof Response) return subject;
+        subjects.push(subject);
+        slug = subject.slug;
+        linked.push(slug);
+      }
+      if (points.some(p => p.slug === slug))
+        return reply(400, {error:'Place each named subject only once per photo.'});
+      points.push({x,y,slug});
+    }
+    if (same(current.points, points)) return reply(200, {file, ...current});
+    this.storage.transactionSync(() => {
+      this.appendSubjects(subjects, versions, catalog);
+      this.appendSpots(file, version + 1, points);
+    });
+    return reply(201, {file, version:version + 1, points});
+  }
+
   identify(input) {
     if (!object(input)) return reply(400, {error:'Choose a photograph.'});
     const batch = Object.hasOwn(input, 'files');
@@ -423,6 +512,7 @@ export class Encyclopedia {
     const files = batch ? [...new Set(input.files)] : [input.file];
     if (files.some(file => !photographs.has(file) && !this.uploads.has(file)))
       return reply(400, {error:'Choose an unidentified photograph.'});
+    if (Object.hasOwn(input, 'points')) return this.saveSpots(input);
     const {file, remove = false} = input;
     const versions = new Map(), catalog = this.catalog(versions);
     const subject = this.prepareSubject(catalog, batch ? files : file, input, remove, batch ? input.kind : 'animal');
@@ -431,7 +521,15 @@ export class Encyclopedia {
     // Validate the entire selection before one append. Retrying a completed
     // batch leaves both the original file order and revision count intact.
     const unchanged = batch && files.every(item => catalog.identifications[item]?.includes(slug));
-    if (!unchanged) this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
+    if (!unchanged) this.storage.transactionSync(() => {
+      this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
+      if (remove) {
+        const {version, points} = this.latestSpots(file);
+        // Even a first-time placement in an open editor must not silently
+        // restore a link that someone else has just removed.
+        this.appendSpots(file, version + 1, points.filter(point => point.slug !== slug));
+      }
+    });
     if (batch) return reply(unchanged ? 200 : 201, {...subject, path:this.paths[slug], files});
     return reply(remove ? 200 : 201, {...subject, path:this.paths[slug], file, removed:remove});
   }
@@ -474,10 +572,7 @@ export class Encyclopedia {
     // No awaits after reading the catalog. Any storage failure rolls back
     // every article revision along with the photograph and all its chunks.
     this.storage.transactionSync(() => {
-      // Reserve every new ID before claiming public paths, just as loadNames does.
-      for (const {slug, created} of subjects) if (created) this.aliases.set(slug, slug);
-      for (const {slug} of subjects)
-        this.append(slug, (versions.get(slug) ?? 0) + 1, 'identify', catalog.family[slug]);
+      this.appendSubjects(subjects, versions, catalog);
       this.sql.exec('INSERT INTO photos(file, size) VALUES (?, ?)', file, size);
       for (let offset = 0; offset < size; offset += MiB)
         this.sql.exec('INSERT INTO photo_parts(file, part, data) VALUES (?, ?, ?)', file, offset / MiB,
@@ -526,15 +621,23 @@ export class Encyclopedia {
   // Pin a high-water mark so a busy wiki can be exported in bounded pages.
   export(params) {
     const after = Number(params.get('after'));
-    const [{last}] = this.sql.exec('SELECT max(id) AS last FROM revisions');
+    const [{spotsThrough, articlesThrough}] = this.sql.exec(`SELECT
+      (SELECT coalesce(max(id),0) FROM spot_revisions) AS spotsThrough,
+      (SELECT max(id) FROM revisions) AS articlesThrough`);
+    const last = params.has('spots') ? spotsThrough : articlesThrough;
     const through = Number(params.get('through') ?? last);
     if (![after, through].every(Number.isSafeInteger) || after < 0 || through > last || after > through)
       return reply(400, {error:'Invalid export range.'});
+    if (params.has('spots')) {
+      const rows = this.sql.exec('SELECT * FROM spot_revisions WHERE id>? AND id<=? ORDER BY id LIMIT ?', after, through, pageSize);
+      return reply(200, {through, items:Array.from(rows, row => ({...row, points:JSON.parse(row.points)}))});
+    }
     const rows = this.sql.exec('SELECT * FROM revisions WHERE id>? AND id<=? ORDER BY id LIMIT ?', after, through, pageSize);
     const items = Array.from(rows, ({seed, ...row}) => ({...revision(row), seed:JSON.parse(seed)}));
     const snapshot = {slugs:this.slugs(through), through, items};
     if (after === 0) {
       snapshot.uploads = [...this.uploads.keys()].reverse();
+      snapshot.spotsThrough = spotsThrough;
       snapshot.rotations = Object.fromEntries(this.angles);
     }
     return reply(200, snapshot);
@@ -549,7 +652,7 @@ export class Encyclopedia {
       return reply(200, {path:this.paths[slug], asset:Object.hasOwn(family, slug) ? slug : 'entry'});
     }
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
-    if (pathname === '/api/wiki') return reply(200, this.catalog());
+    if (pathname === '/api/wiki') return reply(200, {...this.catalog(), spots:this.spots()});
     if (pathname === '/api/wiki/photos') {
       if (request.method !== 'POST') return reply(405, {error:'Use POST to add a photograph.'});
       return this.upload(request).catch(() => {
@@ -560,8 +663,16 @@ export class Encyclopedia {
     }
     if (pathname.startsWith('/api/wiki/photos/'))
       return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length), searchParams.get('angle')) : reply(405, {});
-    if (pathname === '/api/wiki/identify')
-      return request.method === 'POST' ? this.identify(await request.json()) : reply(405, {error:'Use POST to identify a photograph.'});
+    if (pathname === '/api/wiki/identify') {
+      if (request.method !== 'POST') return reply(405, {error:'Use POST to identify a photograph.'});
+      const input = await request.json();
+      try { return this.identify(input); }
+      catch {
+        // Rebuild in-memory aliases if a write rolled back after creating a page.
+        this.loadNames();
+        return reply(503, {error:'The photo tags could not be saved. Please try again.'});
+      }
+    }
     const [, slug, history] = pathname.match(/^\/api\/wiki\/([a-z0-9-]+)(\/history)?$/) || [];
     if (!this.slugs().includes(slug)) return reply(404, {error:'Unknown article.'});
     // Finish all awaits before reading the head. The comparison and insert

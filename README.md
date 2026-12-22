@@ -117,6 +117,20 @@ then confirm the count. Each group of up to 500 photos takes one save.
 On a subject's page, choose **Tag photos** in **Personal Life** to add a
 second name to any selection of uploaded pictures. Existing names stay in place.
 
+Choose **Tag spots** under a photo and tap each person, dog or other
+animal. Choose the type and leave the name blank for an unidentified
+subject. Each numbered spot belongs to that photo. Three unknown people
+can share one **Unidentified Humans** page without creating three articles.
+To add a name, choose a page already on the photo, search for one or
+create one. **Save spots** publishes the marked positions and links the
+photo to any pages you chose.
+
+Open **Who’s who** and tap a number to see its name. Choose **Edit spots**
+to identify, move or remove a spot. Removing a spot keeps the photo on
+its pages. Use **Edit names** to unlink a page. With a keyboard, focus the
+photo and press Enter to add a spot at the center. Use the arrow keys on
+a selected marker to move it. Hold Shift for larger steps.
+
 To turn a photograph, choose **Edit** on its article or **Rotate** under
 the photograph on **Unidentified Animals**. Turn left or right and choose
 **Save**. Each quarter turn is previewed before saving. A shared photograph
@@ -174,7 +188,8 @@ Run `node tests/batch-browser.mjs` on a fresh local preview to test a
 ten-photo batch with several subjects. This uses the full minute's limit.
 Use fresh local previews for `node tests/gallery-browser.mjs` to test tags
 on existing photographs and `node tests/rotation-browser.mjs` to test
-desktop and phone image edits.
+desktop and phone image edits. Run `node tests/spots-browser.mjs` for
+touch placement, rotation, resizing and links between albums.
 `make archive && node --test tests/wiki.mjs tests/edits.mjs` exercises both
 databases offline with Node.js 24.
 
@@ -205,7 +220,10 @@ and `history.json` with every revision, oldest first, including the original
 articles, repository updates and restored versions. `uploads.json` lists all
 reader photographs in `photos/`, including those with no name. These JPEGs
 use the original orientation. Apply the clockwise angles in `rotations.json`
-to reproduce the public edition. The export fixes its
+to reproduce the public edition. `spots.json` contains the current tags
+and `spot-history.json` their revisions. Spot coordinates are fractions of
+the original width and height measured from the upper left, before rotation.
+The export fixes its
 last revision at the start of the download. Treat the contents as reader
 text. Keep backups outside the build directory.
 

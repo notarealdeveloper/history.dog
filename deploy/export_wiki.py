@@ -22,35 +22,53 @@ def photos(directory, files):
     (directory / 'uploads.json').write_text(json.dumps(files, indent=2) + '\n', encoding='utf-8')
 
 
-def export(directory, key):
+def history(path, key, through=None):
+    """Stream one revision log, using the original article snapshot for both limits."""
     url = 'https://history.dog/api/wiki/export.json'
+    spots = through is not None
     after = 0
-    through = None
-    family = {}
-    with (directory / 'history.json').open('w', encoding='utf-8') as out:
+    with path.open('w', encoding='utf-8') as out:
         out.write('[\n')
         while through is None or after < through:
             query = '' if through is None else f'?after={after}&through={through}'
+            if spots:
+                query += '&spots=1'
             request = Request(url + query, headers={'User-Agent': 'history.dog wiki export', 'Authorization': 'Bearer ' + key})
             with urlopen(request, timeout=60) as response:
                 page = json.load(response)
             if through is None:
                 through = page['through']
-                family = dict.fromkeys(page['slugs'])
-                uploads = page.get('uploads', [])
-                rotations = page.get('rotations', {})
             if not page['items'] or page['through'] != through:
                 raise ValueError('Incomplete wiki export')
             for item in page['items']:
+                if not after < item['id'] <= through:
+                    raise ValueError('Invalid wiki revision order')
                 if after:
                     out.write(',\n')
                 json.dump(item, out, ensure_ascii=False, indent=2)
                 after = item['id']
-                if item['slug'] in family:
-                    family[item['slug']] = item['article']
+            yield page
         out.write('\n]\n')
+
+
+def export(directory, key):
+    family = {}
+    for page in history(directory / 'history.json', key):
+        if not family:
+            family = dict.fromkeys(page['slugs'])
+            uploads = page.get('uploads', [])
+            rotations = page.get('rotations', {})
+            through = page.get('spotsThrough', 0)
+        for item in page['items']:
+            if item['slug'] in family:
+                family[item['slug']] = item['article']
     if None in family.values():
         raise ValueError('Missing article')
+    spots = {}
+    for page in history(directory / 'spot-history.json', key, through):
+        for item in page['items']:
+            spots[item['file']] = {'version': item['version'], 'points': item['points']}
+    (directory / 'spots.json').write_text(json.dumps(spots, indent=2) + '\n', encoding='utf-8')
     # Keep pristine JPEGs and the matching edit state from the same snapshot.
     photos(directory, uploads)
     (directory / 'rotations.json').write_text(json.dumps(rotations, indent=2) + '\n', encoding='utf-8')
@@ -65,4 +83,4 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         export(Path(tmp), key)
         Path(tmp).rename(destination)
-    print(f'Saved articles, history and uploads in {destination}')
+    print(f'Saved articles, spots, history and uploads in {destination}')

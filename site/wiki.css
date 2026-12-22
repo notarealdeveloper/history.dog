@@ -1,3 +1,4 @@
+@import url('./identify.css');
 /* The encyclopedia shares the photograph mounts and local fonts with the archive. */
 :root{
  --text:#202122;--surface:#fff;--pale:#f8f9fa;--link:#3366cc;--muted:#54595d;

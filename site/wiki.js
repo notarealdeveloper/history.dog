@@ -178,12 +178,42 @@ function editPhotoURL(file) {
   return 'unidentified.html?photo=' + encodeURIComponent(file) + '#' + encodeURIComponent(file);
 }
 
+function spotButton(file, alt) {
+  const button = node('button');
+  button.type = 'button';
+  button.className = 'spot-open';
+  button.dataset.spots = file;
+  labelSpots(button);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const {openSpots} = await import('./spots.js');
+      openSpots(file, alt);
+    } catch {
+      button.textContent = 'Retry loading spots';
+    } finally {
+      button.disabled = false;
+    }
+  };
+  return button;
+}
+
+function labelSpots(button) {
+  const count = photoSpots[button.dataset.spots]?.points.length || 0;
+  button.textContent = count ? 'Who’s who (' + count + ')' : 'Tag spots';
+  button.disabled = !wikiOnline;
+}
+
+document.addEventListener('wiki-ready', () => document.querySelectorAll('.spot-open').forEach(labelSpots));
+
 function editNames(figure, file) {
   if (figure.querySelector('.photo-names')) return;
-  const actions = node('div'), link = node('a', 'Edit names');
+  const actions = node('div');
   actions.className = 'photo-names';
+  const link = node('a', 'Edit names');
   link.href = editPhotoURL(file);
-  actions.append(link);
+  actions.append(link, spotButton(file, figure.querySelector('img').alt));
   figure.append(actions);
 }
 
@@ -300,13 +330,7 @@ function finishGallery(article, gallery, slug, dog) {
   }
   renderCaptions(slug, dog);
   captionIdentifications(slug);
-  if (gallery?.querySelector('[data-linked-photo]') && !document.querySelector('script[src$="identify.js"]')) {
-    const style = node('link'), script = node('script');
-    style.rel = 'stylesheet';
-    style.href = '../identify.css';
-    script.src = '../identify.js';
-    document.head.append(style, script);
-  }
+  if (gallery?.querySelector('[data-linked-photo]')) import('./identify.js');
 }
 
 function renderArticle(slug, dog) {
