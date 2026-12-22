@@ -67,6 +67,14 @@ class Editions(unittest.TestCase):
                 self.assertEqual([p["slug"] for p in articles], list(self.family))
                 self.assertEqual([p["next"] for p in articles], list(self.family)[1:] + [None])
 
+    def test_contents_follow_the_reader(self):
+        pages = self.pages({})
+        chapters = [part.get("title") for part in pages if not part.get("child")]
+        self.assertEqual(chapters.count("Operation Retriever"), 1)
+        self.assertIn("The Post War Years", chapters)
+        self.assertNotIn("Sunday drives", chapters)
+        self.assertTrue({"paper:call","paper:sea","paper:rescue"} <= {part.get("key") for part in pages})
+
     def test_approval_and_new_species(self):
         family = {**self.family, "pony":{"kind":"horse","name":"Test Horse"},
                   "pig":{"kind":"pig","name":"Test Pig"}, "hidden":{"print":False},
@@ -137,11 +145,13 @@ class Editions(unittest.TestCase):
             n = len(self.pages(chosen))
             geo = lulu.geometry(n, binding)
             self.assertAlmostEqual(geo["width"], 2*(geo["wrap"]+geo["panelWidth"])+geo["spine"])
-            self.assertAlmostEqual(geo["height"]/72, 10.02 if binding == "hardcover" else 8.52)
+            self.assertAlmostEqual(geo["height"]/72, 10.75 if binding == "hardcover" else 9.25)
             override = lulu.geometry(n, binding, (geo["width"]+.1, geo["height"]))
             self.assertAlmostEqual(override["spine"], geo["spine"]+.1)
             with self.assertRaises(ValueError):
                 lulu.geometry(n, binding, (850, 1000))
+        self.assertEqual((lulu.WIDTH, lulu.HEIGHT), (432, 648))
+        self.assertEqual(lulu.geometry(46, "hardcover")["width"], 14*72)
         self.assertEqual(lulu.spine(444, "paperback"), 1.06)
         for n, width in [(24,.25),(84,.25),(85,.5),(141,.625),(444,1.25),(800,2.125)]:
             self.assertEqual(lulu.spine(n, "hardcover"), width)
@@ -218,11 +228,16 @@ class Editions(unittest.TestCase):
                 pages = self.pages(raw)
                 print(name, manifest["pages"], "pages", flush=True)
                 self.assertEqual(manifest["pages"], len(pages))
+                self.assertEqual(manifest["trimInches"], [6, 9])
                 issues = lulu.page_issues(len(pages), raw.get("binding", "hardcover"))
                 self.assertEqual(manifest["printable"], not issues)
                 with pdf.open(out/"reading.pdf") as doc:
                     self.assertEqual(len(doc), len(pages))
                     for p, part in zip(doc, pages):
+                        if part.get("slug") == "album":
+                            portraits = p.get_image_info()
+                            self.assertEqual(len(portraits), 3)
+                            self.assertTrue(all(im["height"] >= 400 for im in portraits))
                         if part["kind"] == "article":
                             self.assertIn("history.dog/wiki/"+part["slug"], p.get_text())
                         pixels = p.get_pixmap(matrix=pdf.Matrix(.18,.18),colorspace=pdf.csGRAY)

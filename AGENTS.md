@@ -188,6 +188,8 @@ revisions before rebuilding. Run make test-orders and make test-lulu.
 Use make cloud-preview for a Docker and R2 simulation. Preserve the snapshot
 and exact print files used by each preview through fulfillment.
 
+Default to the 6 × 9 inch US Trade hardcover in premium color with a
+matte finish. Keep the reading edition at 6 × 8 inches.
 Keep checkout in the sandbox until the owner approves pricing, proof and
 live sales. Never place a paid job without verified payment. Deploy the
 Cloudflare press only after the owner enables Workers Paid and R2. Follow

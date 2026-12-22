@@ -87,7 +87,7 @@ details .group-actions{padding:.45rem 0 .35rem;border-bottom:var(--rule)}
 .binding:before,.binding:after{position:absolute;content:"";pointer-events:none}
 .binding:before{inset:1.4% -2.5% -.6% 0;border-right:2px solid #14352c;border-bottom:3px solid #14352c;transform:skewY(.6deg);background:repeating-linear-gradient(to right,#a59579 0,#eee5ce 1px,#f8f2e1 2px);border-radius:2px}
 .binding:after{inset:0;background:linear-gradient(to right,#0618139c,#fff2de20 2%,#0003 4%,#09221909 7%,transparent 92%,#0002);border-radius:inherit}
-.cloth{position:relative;aspect-ratio:5.83/8.27;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background-color:var(--pine);background-image:url(grain.svg);background-blend-mode:soft-light;color:var(--brass);font:bold 2.1cqw/1.2 "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:10% 7% 6%;border-radius:inherit}
+.cloth{position:relative;aspect-ratio:6/9;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background-color:var(--pine);background-image:url(grain.svg);background-blend-mode:soft-light;color:var(--brass);font:bold 2.1cqw/1.2 "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:10% 7% 6%;border-radius:inherit}
 .cloth:before{content:"";position:absolute;inset:4.5% 6%;border:1px solid #e7c686;box-shadow:0 0 0 2px #143b32,0 0 0 2.5px #cbad78}
 .cloth img{width:65%;aspect-ratio:1;object-fit:contain}
 .jacket-title{font:400 7.7cqw/1.1 var(--title);letter-spacing:-.043em;color:var(--cream);text-transform:none}

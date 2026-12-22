@@ -6,7 +6,7 @@ footer{flex-wrap:wrap}
 footer button{white-space:nowrap}
 footer [data-paper-history]{margin-left:0}
 #summary,#inside,#comic-shelf .comic-introduction,.facts{overflow-wrap:anywhere}
-.facts.lifespan #place{min-width:0;flex:1 1 70%}
+.facts.lifespan #place{min-width:0;max-width:calc(100% - 2em)}
 #wiki-dialog{
   --text:var(--ink);--link:var(--accent);--surface:#fffdf7;--border:var(--line);
   --soft:var(--line);--pale:var(--paper);--muted:var(--quiet);font-family:"DM Sans",Arial,sans-serif;

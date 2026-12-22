@@ -40,8 +40,8 @@ provider is missing or the administrator has paused orders.
 ## Paper and costs
 
 The [Lulu catalog](https://assets.lulu.com/media/specs/lulu-print-api-spec-sheet.xlsx)
-lists no 6 × 8 trim. The closest is A5 at 5.83 × 8.27 inches. The archive
-uses full color on 80 lb coated white stock. Each row supports standard or
+supports the default 6 × 9 inch US Trade hardcover in premium color with
+a matte finish. The archive uses full color on 80 lb coated white stock. Each row supports standard or
 premium color and matte or glossy lamination.
 
 | Binding | Interior pages | Estimated USD base per copy |

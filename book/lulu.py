@@ -1,4 +1,4 @@
-"""Lulu A5, 80 lb coated white, 444 pages/inch. All PDF dimensions in points.
+"""Lulu US Trade, 80 lb coated white, 444 pages/inch. All PDF dimensions in points.
 
 https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf
 https://help.lulu.com/en/support/solutions/articles/64000308572
@@ -10,7 +10,7 @@ import pymupdf as pdf
 
 
 INCH = 72
-WIDTH, HEIGHT = 5.83 * INCH, 8.27 * INCH
+WIDTH, HEIGHT = 6 * INCH, 9 * INCH
 BLEED = .125 * INCH
 DPI = 360
 MIN_PAGES = {"paperback": 32, "hardcover": 24}
@@ -52,7 +52,7 @@ def geometry(count, binding, dimensions=None):
         # Only a matching Lulu cover-dimensions response may override rounding.
         dw, dh = dimensions
         if not all(isfinite(x) for x in dimensions) or abs(w - dw) > 2 or abs(h - dh) > 2:
-            raise ValueError("The supplied cover dimensions do not match this A5 edition")
+            raise ValueError("The supplied cover dimensions do not match this 6 × 9 edition")
         spine_pt += dw - w
         w, h = dw, dh
     return dict(width=w, height=h, spine=spine_pt, wrap=wrap, hinge=.25*INCH if case else 0,

@@ -51,7 +51,7 @@ function providers(t, route) {
   });
 }
 
-test('The catalog composes eight A5 coated-stock SKUs with binding-specific limits', () => {
+test('The catalog composes eight US Trade coated-stock SKUs with binding-specific limits', () => {
   assert.equal(new Set(products.map(p=>p.sku)).size,8);
   for (const p of products) {
     const hardcover = p.binding === 'hardcover';
@@ -59,7 +59,7 @@ test('The catalog composes eight A5 coated-stock SKUs with binding-specific limi
     assert.equal(p.maxPages,800);
     assert.equal(p.baseCents,hardcover ? 1068 : 199);
     assert.equal(p.pageCents,p.color === 'standard' ? 5.05 : 13.89);
-    assert.deepEqual(p.sku.split('.'), ['0583X0827','FC',
+    assert.deepEqual(p.sku.split('.'), ['0600X0900','FC',
       p.color === 'standard' ? 'STD' : 'PRE',hardcover ? 'CW' : 'PB',
       '080CW444',p.finish === 'matte' ? 'MXX' : 'GXX']);
     for (const n of [p.minPages,p.maxPages]) assert.equal(product(p,n),p);
@@ -115,7 +115,7 @@ test('File validation checks asynchronous normalization, page counts and cover g
     if (path === '/cover-dimensions/') {
       assert.equal(body.interior_page_count,pages);
       assert.equal(body.unit,'pt');
-      return {width:'869.30',height:'613.44',unit:'pt'};
+      return {width:'893.78',height:'666.00',unit:'pt'};
     }
     if (path === '/validate-cover/') {
       assert.equal(body.interior_page_count,pages);
@@ -129,7 +129,7 @@ test('File validation checks asynchronous normalization, page counts and cover g
     assert.equal(path,'/validate-interior/1/');
     return {id:1,status:'NORMALIZED',page_count:pages};
   });
-  assert.deepEqual(await coverDimensions(env,config,pages),{width:869.3,height:613.44,unit:'pt'});
+  assert.deepEqual(await coverDimensions(env,config,pages),{width:893.78,height:666.00,unit:'pt'});
   assert.deepEqual(await validateFiles(env,config,pages,files),{cover:2,interior:1});
   mismatch=true;
   await assert.rejects(validateFiles(env,config,pages,files),/different number/);
@@ -137,7 +137,7 @@ test('File validation checks asynchronous normalization, page counts and cover g
 });
 
 test('Reject a PDF valid for a different product and accept both Lulu ID formats', async t => {
-  let valid = ['0583X0827.BW.STD.PB.060UW444.MXX'];
+  let valid = ['0600X0900.BW.STD.PB.060UW444.MXX'];
   providers(t,path=>path==='/validate-cover/' ? {id:2,status:'NORMALIZED'} :
     {id:1,status:'VALIDATED',page_count:String(pages),valid_pod_package_ids:valid});
   await assert.rejects(validateFiles(env,config,pages,files),/print format/);

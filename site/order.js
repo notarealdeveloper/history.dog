@@ -244,7 +244,7 @@ function refresh() {
   $('#price').textContent=costText;
   $('#length').textContent=pages;
   $('#count').textContent=selected.size;
-  $('#format').textContent=names[state.binding]+' · '+names[state.color]+' color · '+names[state.finish];
+  $('#format').textContent='6 × 9 in · '+names[state.binding]+' · '+names[state.color]+' color · '+names[state.finish];
   $('#price-note').textContent='For '+state.quantity+(state.quantity===1?' copy':' copies')+', before fees, shipping and tax.';
   $('#condensed').replaceChildren(element('b',pages+' pages'),costText==='—'?'':costText+' est.');
   $('#bottom-summary').textContent=pages ? 'About '+pages+' pages · '+costText+' estimated printing for '+state.quantity+(state.quantity===1?' copy':' copies')+'. Fees, tax and shipping are extra.' : '';

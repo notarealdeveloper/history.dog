@@ -14,6 +14,7 @@ import unicodedata
 import pymupdf as pdf
 
 import lulu
+from reading import compact_images
 from print_layout import render, wraparound
 from web import read_stories
 
@@ -98,6 +99,10 @@ def plan(config, family, labels, toc):
               {"kind":"contents", "title":"Contents", "key":"contents"}]
     papers = [(key, page) for key, page in labels.items() if key.startswith("paper:")]
     stories = read_stories(split_spreads=True)
+    # The contents use the same combined books as the website. Keep the
+    # individual spread keys so every photograph remains a citation target.
+    books = read_stories()
+    continuations = {slug for item in books.values() for slug in item.get("continuations", {})}
     chapters = {page:title for depth,title,page in toc if depth >= 2}
     running = {page:title.split(" · ")[-1] for depth,title,page in toc if depth == 1}
     group = "The Russell Dynasty"
@@ -124,6 +129,10 @@ def plan(config, family, labels, toc):
             page = {"kind":"paper", "src":n, "running":group, "slug":slug, "letter":letter}
             if not i:
                 page.update(key=key, title=chapters[first])
+                if slug in continuations:
+                    page["child"] = True
+                elif story.get("era") and story["section"] != story["era"]:
+                    page["title"] = books[slug]["title"]
             elif "pages" in story:
                 page.update(title=chapters[n], child=True)
             pages.append(page)
@@ -163,8 +172,9 @@ def compile_book(config, out, date, dimensions):
         toc = [{"title":page["title"], "page":i} for i,page in enumerate(pages,1) if "title" in page]
         with render(source, pages, family, config, date, BUILD) as reading:
             lulu.flatten(reading, out/"interior.pdf", lulu.BLEED)
-            # Leave the press raster alone. Downsample photographs for phones.
-            reading.rewrite_images(dpi_threshold=195, dpi_target=178, quality=90)
+            # Six sittings uses the same panorama for four square crops.
+            # Recompressing it per placement destroys the later portraits.
+            compact_images(reading)
             reading.save(out/"reading.pdf", garbage=3, deflate=True)
         with wraparound(config, geometry, art) as cover:
             lulu.flatten(cover, out/"cover.pdf")
@@ -182,7 +192,7 @@ def compile_book(config, out, date, dimensions):
               for name in ("reading.pdf", "interior.pdf", "cover.pdf")}
     manifest = dict(pages=count, toc=toc, printable=not issues, issues=issues, date=date, revision=revision,
                     cover=geometry, spineInches=geometry["spine"]/lulu.INCH,
-                    trimInches=[5.83,8.27], dpi=lulu.DPI, sha256=digest)
+                    trimInches=[lulu.WIDTH/lulu.INCH, lulu.HEIGHT/lulu.INCH], dpi=lulu.DPI, sha256=digest)
     (out/"manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+"\n",
                                     encoding="utf-8")
     return manifest

@@ -13,6 +13,7 @@ const estimate=overrides=>plan({...defaults,...overrides},catalog,stories);
 
 test('web and server defaults agree, including every approved entry',()=>{
   assert.deepEqual(defaults,configuration({}));
+  assert.equal(estimate().product.sku, '0600X0900.FC.PRE.CW.080CW444.MXX');
   assert.deepEqual(estimate().toc.slice(-catalog.subjects.length).map(t=>t.title),catalog.subjects.map(s=>s.name));
   const short=new URL('/order?include=petie,yogi,helen',origin);
   assert.deepEqual(startingChoices(catalog,short.searchParams).encyclopedia,['petie','yogi','helen']);

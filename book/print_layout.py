@@ -1,4 +1,4 @@
-"""Compositor for A5 editions. All variable text goes through PDF glyph drawing."""
+"""Compositor for US Trade editions. All variable text goes through PDF glyph drawing."""
 from functools import lru_cache
 from html import unescape
 import json
@@ -130,7 +130,7 @@ def wraparound(cfg, geo, art):
               cfg["subtitle"], ITALIC, 18, BRASS)
     image = pdf.Pixmap(str(art))
     picture = min(frame*.78, 240, max(image.width,image.height)*72/300)
-    y = trim_y + (332 if cfg["subtitle"] else 304)
+    y = trim_y + HEIGHT/2 + (34 if cfg["subtitle"] else 6)
     page.insert_image(pdf.Rect(x-picture/2,y-picture/2,x+picture/2,y+picture/2), pixmap=image)
     credit(page, x, trim_y+HEIGHT-108, BRASS)
     return doc
@@ -272,33 +272,34 @@ def article_page(page, box, build, item, family, targets):
 
 def front(page, box, cfg, kind, date):
     x = (box.x0+box.x1)/2
+    offset = (HEIGHT - 596)/2
     if kind == "title":
-        text(page, x, 95, "W A X H A W ,   N O R T H   C A R O L I N A", 8, LABEL, RUST)
-        title(page, x, 251, box.width, PINE)
-        rule(page, x, 273, 55)
-        paragraph(page, pdf.Rect(box.x0,285,box.x1,377), cfg["subtitle"], ITALIC, 20, RUST)
-        credit(page, x, 459, PINE)
-        text(page, x, 535, date, 9, LABEL, RUST)
+        text(page, x, 95+offset, "W A X H A W ,   N O R T H   C A R O L I N A", 8, LABEL, RUST)
+        title(page, x, 251+offset, box.width, PINE)
+        rule(page, x, 273+offset, 55)
+        paragraph(page, pdf.Rect(box.x0,285+offset,box.x1,377+offset), cfg["subtitle"], ITALIC, 20, RUST)
+        credit(page, x, 459+offset, PINE)
+        text(page, x, 535+offset, date, 9, LABEL, RUST)
     elif kind == "dedication":
-        paragraph(page, pdf.Rect(box.x0,65,box.x1,156), cfg["recipient"], BOLD, 24, PINE)
-        rule(page, x, 165, 39)
-        paragraph(page, pdf.Rect(box.x0,176,box.x1,406), cfg["dedication"], ITALIC, 20, INK)
-        paragraph(page, pdf.Rect(box.x0,418,box.x1,534), cfg["inscription"], REGULAR, 14, RUST)
+        paragraph(page, pdf.Rect(box.x0,65+offset,box.x1,156+offset), cfg["recipient"], BOLD, 24, PINE)
+        rule(page, x, 165+offset, 39)
+        paragraph(page, pdf.Rect(box.x0,176+offset,box.x1,406+offset), cfg["dedication"], ITALIC, 20, INK)
+        paragraph(page, pdf.Rect(box.x0,418+offset,box.x1,534+offset), cfg["inscription"], REGULAR, 14, RUST)
     elif kind == "quote":
         words, name = bookends()["quote"]
-        paragraph(page, pdf.Rect(box.x0,210,box.x1,326), words, ITALIC, 23, PINE)
-        text(page, x, 328, name, 16, REGULAR, RUST)
+        paragraph(page, pdf.Rect(box.x0,210+offset,box.x1,326+offset), words, ITALIC, 23, PINE)
+        text(page, x, 328+offset, name, 16, REGULAR, RUST)
     else:
         size = 106 if kind == "seal" else 55
         mark = pdf.open(str(ROOT/"site/terrier.svg"))
         with pdf.open("pdf", mark.convert_to_pdf()) as logo:
-            page.show_pdf_page(pdf.Rect(x-size/2,260-size/2,x+size/2,260+size/2), logo, 0)
+            page.show_pdf_page(pdf.Rect(x-size/2,260+offset-size/2,x+size/2,260+offset+size/2), logo, 0)
         mark.close()
-        rule(page, x, 328, 42)
-        text(page, x, 358, "H I S T O R Y . D O G", 10, LABEL, PINE)
+        rule(page, x, 328+offset, 42)
+        text(page, x, 358+offset, "H I S T O R Y . D O G", 10, LABEL, PINE)
         if kind == "colophon":
-            text(page, x, 382, date, 12, ITALIC, RUST)
-        link(page, pdf.Rect(x-75,205,x+75,392), "https://history.dog/")
+            text(page, x, 382+offset, date, 12, ITALIC, RUST)
+        link(page, pdf.Rect(x-75,205+offset,x+75,392+offset), "https://history.dog/")
 
 
 def render(source, pages, family, cfg, date, build):

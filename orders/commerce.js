@@ -1,5 +1,5 @@
 // https://assets.lulu.com/media/specs/lulu-print-api-spec-sheet.xlsx
-// All eight combinations exist on A5 coated white 80# stock. These catalog
+// All eight combinations exist on US Trade coated white 80# stock. These catalog
 // values are for previews only. Checkout uses the cost API for this exact job.
 const bindings = {
   paperback: {code:'PB', baseCents:199, minPages:32},
@@ -17,7 +17,7 @@ for (const [binding, stock] of Object.entries(bindings))
       products.push({
         binding, color, finish, minPages:stock.minPages, maxPages:800,
         baseCents:stock.baseCents, pageCents:ink.pageCents,
-        sku:['0583X0827','FC',ink.code,stock.code,'080CW444',coating].join('.')
+        sku:['0600X0900','FC',ink.code,stock.code,'080CW444',coating].join('.')
       });
 
 function fail(status, message) {

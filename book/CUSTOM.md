@@ -72,7 +72,7 @@ each proof you want to keep. Keep this directory outside `site/` and Git.
 
 | File | Purpose |
 | --- | --- |
-| `reading.pdf` | A5 reading copy with bookmarks, contents, selectable manuscript text and links |
+| `reading.pdf` | 6 × 9 inch reading copy with bookmarks, contents, selectable manuscript text and links |
 | `interior.pdf` | Single pages for the printer with bleed and no interactive objects |
 | `cover.pdf` | One wraparound sheet with back, spine and front |
 | `manifest.json` | Snapshot, date, page count, one-based contents, geometry in points, SHA-256 digests and local preflight results |
@@ -83,7 +83,8 @@ limits. All four check paper sizes, image resolution and navigation. Local
 preflight covers file geometry. Lulu's own validation and a physical proof
 are still needed before production.
 
-The original pages keep their proportions within A5 (5.83 × 8.27 inches).
+The original pages keep their proportions within US Trade (6 × 9 inches).
+The default is a matte hardcover in premium color.
 The press files use a single flattened RGB image at 360 ppi per page.
 Each interior page includes 0.125 inches of bleed on every edge. The
 reading copy keeps the original type and lighter images. The selected

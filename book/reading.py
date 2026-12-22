@@ -11,29 +11,34 @@ def structure(doc):
         for p in doc])
 
 
+def compact_images(doc):
+    """Compress each image reference once, including shared album crops."""
+    # Keep the fonts, masks, annotations and drawings intact. In this
+    # book only the 909 dpi album panorama needs a lower resolution.
+    images = {image[0]:image for page in doc for image in page.get_images(full=True)}
+    for ref, image in images.items():
+        panorama = image[2:4] == (7524, 1254)
+        if image[5] != 'DeviceRGB' or (image[8] != 'FlateDecode' and not panorama):
+            continue
+        bitmap = pdf.Pixmap(doc, ref)
+        if panorama:
+            bitmap.shrink(1)
+        encoded = bitmap.tobytes('jpeg', jpg_quality=82)
+        if len(encoded) >= len(doc.xref_stream_raw(ref)):
+            continue
+        doc.update_stream(ref, encoded, compress=False)
+        doc.xref_set_key(ref, 'Width', str(bitmap.width))
+        doc.xref_set_key(ref, 'Height', str(bitmap.height))
+        doc.xref_set_key(ref, 'Filter', '/DCTDecode')
+        doc.xref_set_key(ref, 'DecodeParms', 'null')
+
+
 def prepare(source, output):
     if source.resolve() == output.resolve():
         raise ValueError('Keep the press original separate.')
     with pdf.open(source) as doc:
         original = structure(doc)
-        # Keep the fonts, masks, annotations and drawings intact. In this
-        # book only the 909 dpi album panorama needs a lower resolution.
-        images = {image[0]:image for page in doc for image in page.get_images(full=True)}
-        for ref, image in images.items():
-            panorama = image[2:4] == (7524, 1254)
-            if image[5] != 'DeviceRGB' or (image[8] != 'FlateDecode' and not panorama):
-                continue
-            bitmap = pdf.Pixmap(doc, ref)
-            if panorama:
-                bitmap.shrink(1)
-            encoded = bitmap.tobytes('jpeg', jpg_quality=82)
-            if len(encoded) >= len(doc.xref_stream_raw(ref)):
-                continue
-            doc.update_stream(ref, encoded, compress=False)
-            doc.xref_set_key(ref, 'Width', str(bitmap.width))
-            doc.xref_set_key(ref, 'Height', str(bitmap.height))
-            doc.xref_set_key(ref, 'Filter', '/DCTDecode')
-            doc.xref_set_key(ref, 'DecodeParms', 'null')
+        compact_images(doc)
         doc.save(output, garbage=3, deflate=True)
     with pdf.open(output) as doc:
         if structure(doc) != original:
