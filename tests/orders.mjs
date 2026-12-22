@@ -477,3 +477,50 @@ test('The press waits for a cold container before sending a build exactly once',
   press.forward=async()=>new Response('manifest');
   assert.equal(await (await press.fetch(build())).text(),'manifest');
 });
+
+test('LD checks staged production Lulu files privately without Stripe or approving sales',async t=>{
+  const {default:books}=await import('../orders/editions.json',{with:{type:'json'}});
+  const sizes=new Map(Object.values(books).flatMap(b=>Object.values(b.files).map(f=>['editions/'+f.sha256+'.pdf',f.size])));
+  const env={...sample,LD_ORDER_MODE:'sandbox',LIVE_LULU_CLIENT_KEY:'production',LIVE_LULU_CLIENT_SECRET:'fixture',
+    BOOKS:{head:async k=>({size:sizes.get(k)}),get:async()=>({body:'%PDF'})}};
+  const db=new DatabaseSync(':memory:');
+  const sql={exec:(q,...args)=>db.prepare(q).all(...args)};
+  env.ORDERS={idFromName:k=>k,getByName:()=>orders};
+  const orders=new Orders({id:{equals:k=>k==='ld-books'},storage:{sql,getAlarm:()=>null,setAlarm:()=>{}}},env);
+  const check=(book,authorized=true)=>orderRoute(new Request(host+'/api/order/ld/admin/preflight/'+book,{
+    method:'POST',headers:authorized?{Authorization:'Bearer editor'}:{}
+  }),env);
+  let current,link,reject=false;
+  const vendor=t.mock.method(globalThis,'fetch',async(url,init)=>{
+    const {origin,pathname}=new URL(url);
+    assert.equal(origin,'https://api.lulu.com');
+    if(pathname.endsWith('/token')) {
+      assert.equal(init.headers.Authorization,'Basic '+btoa('production:fixture'));
+      return Response.json({access_token:'temporary'});
+    }
+    if(pathname==='/cover-dimensions/')return Response.json({...current.cover,unit:'pt'});
+    assert.ok(['/validate-cover/','/validate-interior/'].includes(pathname));
+    link=JSON.parse(init.body).source_url;
+    assert.equal((await orderRoute(new Request(link),env)).status,200);
+    return Response.json({id:1,status:reject?'ERROR':'NORMALIZED',page_count:current.pages});
+  });
+  assert.equal((await check('genesis',false)).status,403);
+  assert.equal((await check('other')).status,400);
+  assert.equal(vendor.mock.callCount(),0);
+  for(const [name,book] of Object.entries(books)){
+    current=book;
+    const result=await (await check(name)).json();
+    assert.deepEqual(result,{book:name,pages:book.pages,printer:'production',validation:{cover:1,interior:1}});
+    assert.equal((await orderRoute(new Request(link),env)).status,404);
+    assert.equal(orders.rows().length,0);
+    assert.equal(orders.setting('approved/live/'+book.revision),undefined);
+    assert.equal(orders.setting('approved/sandbox/'+book.revision),undefined);
+    assert.equal(mode(orders.env),'sandbox');
+  }
+  reject=true;
+  assert.equal((await check('genesis')).status,422);
+  assert.equal(orders.rows().length,0);
+  await assert.rejects(orders.fulfill.api.coverDimensions({...orders.preflight,LULU_CLIENT_SECRET:''},
+    {book:'genesis',sku:books.genesis.sku},books.genesis.pages),/not connected/);
+  await assert.rejects(orders.fulfill.api.status(orders.preflight,123),/paused/);
+});

@@ -60,10 +60,11 @@ def main():
         commands.add_parser(command).add_argument('number', help='Receipt number')
     if shop_name=='ld':
         commands.add_parser('canceltest').add_argument('number', help='Unpaid LD sandbox job')
-        commands.add_parser('approve').add_argument('book', choices=json.loads((root/'orders/editions.json').read_text()).keys())
+        for action in ('approve','preflight'):
+            commands.add_parser(action).add_argument('book', choices=json.loads((root/'orders/editions.json').read_text()).keys())
     args = parser.parse_args()
-    if args.action=='approve':
-        return request('admin/approve/'+args.book,{})
+    if args.action in ('approve','preflight'):
+        return request(f'admin/{args.action}/{args.book}',{})
     shop = request('admin/orders')
     action = args.action
     if action in (None,'list'):

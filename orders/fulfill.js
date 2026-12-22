@@ -53,28 +53,28 @@ export class Fulfillment {
     this.store.save(o);
     return result;
   }
-  async validate(o) {
+  async validate(o,printer=this.env) {
     if(o.editionFiles && o.validation) {
-      requireThat(o.mode===mode(this.env),409,'Please start a new order.');
+      requireThat(o.mode===mode(printer),409,'Please start a new order.');
       return;
     }
     const api=this.api;
     const {config,pages}=o;
     api.product(config,pages);
-    const dims=await api.coverDimensions(this.env,config,pages);
+    const dims=await api.coverDimensions(printer,config,pages);
     // Lulu reports whole points for some wraps. A half-point rounds up.
     requireThat(['width','height'].every(axis=>Math.abs(dims[axis]-o.cover[axis])<0.5 ||
       (o.editionFiles && dims[axis]===Math.round(o.cover[axis]))),422,
       o.editionFiles ? 'Lulu needs a '+dims.width+' × '+dims.height+' pt wrap.' :
         'The printer requires a different cover size. Please regenerate the proof.');
-    if(!o.validation || o.mode!==mode(this.env)) {
+    if(!o.validation || o.mode!==mode(printer)) {
       // Lulu must be able to fetch these files before validation completes.
       // Persist no stale approval or price when changing provider accounts.
       for(const key of ['validation','options','quotedAt','quote','email','address']) delete o[key];
-      o.mode=mode(this.env);
+      o.mode=mode(printer);
       o.printKey=secret(); o.printUntil=Date.now()+7*day;
       this.store.save(o);
-      o.validation=await api.validateFiles(this.env,config,pages,providerLinks(o));
+      o.validation=await api.validateFiles(printer,config,pages,providerLinks(o));
     }
     this.store.save(o);
   }

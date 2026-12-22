@@ -38,6 +38,21 @@ export async function checkFiles(store,order) {
 }
 export const fileKey = file=>'editions/'+file.sha256+'.pdf';
 
+// Production PDF checks are independent of Stripe and of sale approval.
+// The printer can retrieve this temporary pair only during validation.
+export async function preflight(store,book) {
+  const order=record(store,book,1,id());
+  await checkFiles(store,order);
+  order.expires=Date.now()+10*60000;
+  await store.wake(60000);
+  try {
+    await store.fulfill.validate(order,store.preflight);
+    return {book,pages:order.pages,printer:'production',validation:order.validation};
+  } finally {
+    store.sql.exec('DELETE FROM orders WHERE id=?',order.id);
+  }
+}
+
 // Only the publisher asks Lulu to normalize an edition. Don't make every
 // customer wait for the same large PDFs, or reuse approvals across accounts.
 export async function approve(store,book) {

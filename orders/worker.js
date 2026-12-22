@@ -77,6 +77,8 @@ export class Orders {
   constructor(ctx,env) {
     this.ctx=ctx; this.sql=ctx.storage.sql;
     this.ld=ctx.id?.equals(env.ORDERS.idFromName('ld-books')) ?? false;
+    if(this.ld)this.preflight={ORDER_MODE:'preflight',
+      LULU_CLIENT_KEY:env.LIVE_LULU_CLIENT_KEY,LULU_CLIENT_SECRET:env.LIVE_LULU_CLIENT_SECRET};
     this.env=orderEnvironment(this.ld ? {...env,PRESS:undefined,
       ORDER_MODE:env.LD_ORDER_MODE ?? 'sandbox', LIVE_ORDERS:env.LD_LIVE_ORDERS} : env);
     this.sql.exec('CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, token TEXT UNIQUE, request TEXT UNIQUE, download TEXT UNIQUE, record TEXT)');
@@ -214,6 +216,9 @@ export class Orders {
   }
   async admin(request,[action,key]) {
     checkKey(request,this.env.ORDER_ADMIN);
+    if(this.ld && action==='preflight' && request.method==='POST') {
+      return json(await editions.preflight(this,key));
+    }
     if(this.ld && action==='approve' && request.method==='POST') {
       return json(await editions.approve(this,key));
     }

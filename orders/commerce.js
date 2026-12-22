@@ -70,8 +70,11 @@ async function request(url, options, service) {
 
 // Acquire once per operation. No account credentials or access tokens persist
 // with the order, in route parameters or in logs.
-async function lulu(env) {
-  const origin = live(env) ? 'https://api.lulu.com' : 'https://api.sandbox.lulu.com';
+async function lulu(env, validation=false) {
+  // The preflight credentials can reach only these two validation functions.
+  // All order operations still require live sales approval or a sandbox.
+  const production = (validation && env.ORDER_MODE==='preflight') || live(env);
+  const origin = production ? 'https://api.lulu.com' : 'https://api.sandbox.lulu.com';
   if (!env.LULU_CLIENT_KEY || !env.LULU_CLIENT_SECRET) fail(503, 'Lulu is not connected.');
   const token = await request(origin + '/auth/realms/glasstree/protocol/openid-connect/token', {
     method:'POST',
@@ -88,7 +91,7 @@ async function lulu(env) {
 
 export async function coverDimensions(env, config, pages) {
   const item = product(config, pages);
-  const api = await lulu(env);
+  const api = await lulu(env,true);
   const result = await api('/cover-dimensions/', {
     pod_package_id:item.sku, interior_page_count:pages, unit:'pt'
   });
@@ -113,7 +116,7 @@ function printFiles(files) {
 export async function validateFiles(env, config, pages, files) {
   const item = product(config, pages);
   const links = printFiles(files);
-  const api = await lulu(env);
+  const api = await lulu(env,true);
   async function check(kind) {
     const path = '/validate-' + kind + '/';
     const body = {...links[kind], pod_package_id:item.sku};

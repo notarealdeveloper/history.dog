@@ -46,6 +46,14 @@ for pause, resume, pricing, detail, reconcile and refund. Omitting it
 selects the family archive. Only a matching paid Stripe event authorizes
 a job. Check for unpaid printer invoices and resolve them with Lulu.
 
+## Check the production printer before launch
+
+Run `ORDER_SHOP=ld python3 -I orders/admin.py preflight genesis` with
+any of the three book IDs. This uses the same production Lulu client
+as the archive, even while both shops are in the sandbox. The temporary
+file links expire when the check finishes. It neither starts a print job
+nor approves sales. Stripe is only needed at checkout.
+
 ## Switch modes independently
 
 The first deployment runs in the sandbox with the archive's existing test
