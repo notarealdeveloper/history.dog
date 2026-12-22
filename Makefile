@@ -74,6 +74,7 @@ test: book-pdf $(PDF_PYTHON)
 	node --check site/identify.js
 	node --check site/family.js
 	node --check site/stories.js
+	node tests/biographies.mjs
 	$(MAKE) test-worker
 
 PDF_PYTHON ?= build/pdf-env/bin/python3

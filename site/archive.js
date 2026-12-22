@@ -74,10 +74,12 @@ function select(index,write=true,up=false){
 }
 $('#go-collection').onclick=e=>{e.preventDefault();$('#collection').scrollIntoView({block:'nearest'})};
 $('.brand').onclick=e=>{e.preventDefault();select(0);window.scrollTo(0,0)};
-$('#biographies').innerHTML=Object.entries(family).map(([key,dog])=>
- '<a href="wiki/'+wikiHref(key)+'"><span class="likeness" aria-hidden="true">'+dog.thumbnail+
- '</span><span><strong></strong><small></small></span></a>').join('');
-wikiNames($('#biographies'));
+for(const [key,subject] of Object.entries(family)){
+ biographyList(subject).insertAdjacentHTML('beforeend',
+  '<a href="wiki/'+wikiHref(key)+'"><span class="likeness" aria-hidden="true">'+subject.thumbnail+
+  '</span><span><strong></strong><small></small></span></a>');
+}
+document.querySelectorAll('.biographies').forEach(wikiNames);
 const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
  Object.values(dog.references).some(sources=>sources.includes(id)));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;

@@ -314,26 +314,27 @@ summary{color:var(--accent);cursor:pointer}
 }
 
 /* The same signed prints and captions as the encyclopedia's family index. */
-#biographies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3.2vw,48px)}
-#biographies a{display:flex;align-items:center;gap:clamp(12px,1.25vw,20px);padding:1rem 0;border-bottom:1px solid var(--line)}
-#biographies strong{display:block;font:400 clamp(1.12rem,1.55vw,1.4rem)/1.17 var(--title);letter-spacing:-.02em;text-wrap:balance}
-#biographies small{display:block;margin-top:.38rem;font-size:.9rem;line-height:1.35;color:var(--quiet);text-wrap:pretty}
-#biographies a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.biographies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3.2vw,48px)}
+.biographies a{display:flex;align-items:center;gap:clamp(12px,1.25vw,20px);padding:1rem 0;border-bottom:1px solid var(--line)}
+.biographies strong{display:block;font:400 clamp(1.12rem,1.55vw,1.4rem)/1.17 var(--title);letter-spacing:-.02em;text-wrap:balance}
+.biographies small{display:block;margin-top:.38rem;font-size:.9rem;line-height:1.35;color:var(--quiet);text-wrap:pretty}
+.biographies small:empty{display:none}
+.biographies a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .likeness{flex:0 0 clamp(70px,6.6vw,96px)}
 .likeness .crop{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:2px;box-shadow:1px 2px 5px #321c1129}
 .likeness .crop img{position:absolute;max-width:none;height:auto}
 .likeness .crop[data-snapshot],.result .crop[data-snapshot]{aspect-ratio:auto}
 .likeness .crop[data-snapshot] img,.result .crop[data-snapshot] img{position:static;aspect-ratio:auto;height:auto}
 @media(min-width:681px) and (max-width:1000px){
- #biographies a{flex-direction:column;justify-content:flex-start;text-align:center}
+ .biographies a{flex-direction:column;justify-content:flex-start;text-align:center}
  .likeness{width:5.5rem;flex-basis:auto}
- #biographies small{text-wrap:balance}
+ .biographies small{text-wrap:balance}
 }
 @media(max-width:680px){
- #biographies{grid-template-columns:1fr}
- #biographies a{padding:.75rem 0;gap:1rem}
- #encyclopedia .bar{gap:10px;margin-bottom:6px}
- #encyclopedia h2{font-size:clamp(1.1rem,5.45vw,1.44rem)}
+ .biographies{grid-template-columns:1fr}
+ .biographies a{padding:.75rem 0;gap:1rem}
+ :is(#encyclopedia,#humancyclopedia) .bar{gap:10px;margin-bottom:6px}
+ :is(#encyclopedia,#humancyclopedia) h2{font-size:clamp(1.1rem,5.45vw,1.44rem)}
  #encyclopedia .book-link{gap:.4em;white-space:nowrap}
  #encyclopedia .book-link img{width:1.5rem;height:1.5rem}
 }
@@ -369,7 +370,7 @@ summary{color:var(--accent);cursor:pointer}
  #inside .illustration .story-photo{max-width:31rem}
  .paper-reader .d-top{padding-block:.6rem;margin-bottom:.35rem}
 }
-#biographies,#results,#inside a[href^="wiki/"]{overflow-wrap:anywhere}
+.biographies,#results,#inside a[href^="wiki/"]{overflow-wrap:anywhere}
 
 /* Keep the book beside the featured story, including on small phones. */
 .intro .actions{gap:12px}

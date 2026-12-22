@@ -15,6 +15,10 @@ function describePortrait(root, caption) {
   root.querySelector('.portrait-card')?.setAttribute('aria-label', caption);
 }
 
+function biographyList(subject) {
+  return document.getElementById(subject.kind === 'human' ? 'human-biographies' : 'biographies');
+}
+
 function wikiNames(root) {
   for (const link of root.querySelectorAll('a[href$=".html"], a[href*="entry.html?id="]')) {
     const slug = link.dataset.newPage || new URL(link.href).searchParams.get('id') ||
@@ -24,8 +28,10 @@ function wikiNames(root) {
     const name = link.querySelector('strong');
     if (name) {
       name.textContent = dog.name;
+      // An album's role describes the first photograph, not the subject.
+      const photoCaption = link.closest('.biographies') && link.querySelector('[data-snapshot]');
       link.querySelector('small').textContent = (link.closest('#results') ? 'The Encyclopedia · ' : '') +
-        (dog.role === dog.name ? '' : dog.role);
+        (photoCaption || dog.role === dog.name ? '' : dog.role);
       describePortrait(link, dog.role);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
@@ -51,11 +57,11 @@ function linkedPhoto(article) {
 
 function listNewPages() {
   document.querySelectorAll('[data-new-page]').forEach(link => link.remove());
-  const home = document.getElementById('biographies');
   const directory = document.querySelector('.directory');
   const menu = document.querySelector('.wiki-menu hr');
   for (const [slug, article] of Object.entries(encyclopedia)) {
     if (Object.hasOwn(family, slug)) continue;
+    const home = biographyList(article);
     const link = document.createElement('a');
     link.href = (home ? 'wiki/' : '') + wikiHref(slug);
     link.dataset.newPage = slug;
@@ -101,7 +107,7 @@ function readWiki(render) {
       }
       identifications = data.identifications || {};
       listNewPages();
-      document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, #biographies, #inside').forEach(wikiNames);
+      document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, .biographies, #inside').forEach(wikiNames);
     }
     render();
     window.wikiReady = true;
