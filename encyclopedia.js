@@ -335,6 +335,15 @@ export class Encyclopedia {
   }
 
   reviewGroups() {
+    // Append the source to the reviewed revision only. Later edits, including
+    // removal of the link, must survive every subsequent deployment.
+    const group = this.latestSpots(groupUpload);
+    if (group.version === 3 && group.caption?.includes('Zac Hanson.') &&
+        group.caption.endsWith('after leaving major labels.')) {
+      this.appendSpots(groupUpload, group.version + 1, group.points, group.caption +
+        ' A collection of evidence for this identification is available [here](https://youtu.be/NHozn0YXAeE?is=dpNnOmvri67jgJEx).');
+    }
+
     // An early upload used one article for three humans. Preserve the
     // original dots, the file and all revisions. Old links open the photo.
     const slug = 'entry-unidentified-humans';

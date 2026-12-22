@@ -1546,6 +1546,18 @@ test('Reviewed group dots survive edits and removals across deployments without 
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.get('Location'), origin+'/wiki/unidentified?photo='+group+'#'+group);
   assert.equal((await request('/identify', {files:[group],name:'Unidentified group',kind:'human'})).status, 400);
+  const original = 'Zac Hanson. The band continued after leaving major labels.';
+  const revise = (version, from, to) => request('/identify', {file:group, version, points:dots,
+    edit:{text:{slug:'unidentified',from,to}}});
+  assert.equal((await revise(1, 'Family snapshot', 'Hanson')).status, 201);
+  assert.equal((await revise(2, 'Hanson', original)).status, 201);
+  deploy();
+  deploy();
+  const linked = original + ' A collection of evidence for this identification is available [here](https://youtu.be/NHozn0YXAeE?is=dpNnOmvri67jgJEx).';
+  assert.deepEqual((await read()).spots[group], {version:4,points:dots,caption:linked});
+  assert.equal((await revise(4, linked, original)).status, 201);
+  deploy();
+  assert.deepEqual((await read()).spots[group], {version:5,points:dots,caption:original});
   const points = current.spots[woods].points;
   points[1].x = .7;
   assert.equal((await request('/identify', {file:woods,version:1,points})).status, 201);
