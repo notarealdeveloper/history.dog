@@ -25,6 +25,12 @@ function fail(status, message) {
 }
 
 export function product(config, pages) {
+  if (config.book) {
+    // The Worker supplies both the print code and page count from a frozen edition.
+    if (!config.sku || !Number.isInteger(pages) || pages%2 || pages<24 || pages>800)
+      fail(400,'Invalid print edition.');
+    return {sku:config.sku};
+  }
   const item = products.find(p => p.binding === config.binding && p.color === config.color && p.finish === config.finish);
   if (!item) fail(400, 'This combination is unavailable from Lulu.');
   if (!Number.isSafeInteger(pages) || pages % 2 || pages < item.minPages || pages > item.maxPages)
@@ -124,7 +130,7 @@ export async function validateFiles(env, config, pages, files) {
           fail(422, 'Lulu did not approve the selected print format for this PDF.');
         return report.id;
       }
-      if (attempt >= 8) break;
+      if (attempt >= (config.book ? 12 : 8)) break;
       await new Promise(resolve => setTimeout(resolve, Math.min(2**attempt,8)*1000));
       report = await api(path + report.id + '/');
     }
@@ -147,7 +153,7 @@ function shippingAddress(input) {
   if (!out.name || !out.street1 || !out.postcode || !out.city || !/^[A-Z]{2}$/.test(out.country_code || ''))
     fail(400, 'Enter your name, street, city, postal code and two-letter country.');
   if (['BR','CL','MX'].includes(out.country_code))
-    fail(422, 'This destination requires a recipient tax ID. Please contact the archive.');
+    fail(422, 'This destination requires a recipient tax ID. Please contact the publisher.');
   if (out.state_code) out.state_code = out.state_code.toUpperCase();
   if ((out.state_code || stateRequired.has(out.country_code)) && !/^[A-Z0-9]{2,3}$/.test(out.state_code || ''))
     fail(400, 'Enter a two- or three-character state or province code.');
@@ -283,7 +289,7 @@ export async function print(env,{id,config,pages,address,email,quote,files}) {
     shipping_address:{...shippingAddress(address),email:contact(email)},
     shipping_level:quote.id,
     line_items:[{
-      title:'The Russell Dynasty', quantity:copies(config), external_id:id,
+      title:config.title || 'The Russell Dynasty', quantity:copies(config), external_id:id,
       printable_normalization:{...printFiles(files),pod_package_id:item.sku}
     }]
   };
@@ -319,7 +325,9 @@ export async function checkout(env,{id,config,quote,email,successUrl,cancelUrl})
     success_url:successUrl, cancel_url:cancelUrl
   };
   // The quote covers the whole run, including volume discounts and flat fees.
-  const run = 'The Russell Dynasty · ' + quantity + (quantity === 1 ? ' copy' : ' copies');
+  const title = config.title || 'The Russell Dynasty';
+  const label = config.draft ? title + ' (rough draft, still partially in progress)' : title;
+  const run = label + ' · ' + quantity + (quantity === 1 ? ' copy' : ' copies');
   const lines = [[run,bookCents],['Shipping · ' + quote.name,shippingCents],['Lulu tax',taxCents]];
   lines.filter(([,amount]) => amount > 0).forEach(([name,amount],index) => {
     const line = 'line_items[' + index + ']';

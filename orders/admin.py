@@ -9,6 +9,9 @@ from pathlib import Path
 import shutil
 
 os.umask(0o077)
+shop_name = os.environ.get('ORDER_SHOP','archive')
+if shop_name not in ('ld','archive'):
+    raise SystemExit('Choose ORDER_SHOP=ld or ORDER_SHOP=archive.')
 root = Path(__file__).resolve().parents[1]
 private = Path.home()/'.config/history.dog'
 
@@ -29,7 +32,8 @@ def request(path, body=None, *, role='admin', lease=None, destination=None):
         body = json.dumps(body)
         method = 'POST'
     try:
-        connection.request(method,'/api/order/'+path,body,headers)
+        prefix = 'ld/' if shop_name=='ld' else ''
+        connection.request(method,'/api/order/'+prefix+path,body,headers)
         response = connection.getresponse()
         if response.status not in (200,201,202):
             reason = 'Check the connection and order settings'
@@ -52,9 +56,13 @@ def main():
     for command in ['list','pause','resume']:
         commands.add_parser(command)
     commands.add_parser('pricing').add_argument('file',type=Path)
-    for command in ['detail','download','reconcile','refund','validate']:
-        commands.add_parser(command).add_argument('number', help='HD-… order number')
+    for command in ['detail','reconcile','refund'] + ([] if shop_name=='ld' else ['download','validate']):
+        commands.add_parser(command).add_argument('number', help='Receipt number')
+    if shop_name=='ld':
+        commands.add_parser('approve').add_argument('book', choices=json.loads((root/'orders/editions.json').read_text()).keys())
     args = parser.parse_args()
+    if args.action=='approve':
+        return request('admin/approve/'+args.book,{})
     shop = request('admin/orders')
     action = args.action
     if action in (None,'list'):

@@ -220,3 +220,13 @@ live sales. Never place a paid job without verified payment. Deploy the
 Cloudflare press only after the owner enables Workers Paid and R2. Follow
 docs/cloud.md when switching deployment modes. Keep all credentials out of
 the checkout and the container. Only site/ contains public web assets.
+
+## LD print editions
+
+Serve the LD hub through the separate `ld-books` Orders instance. Keep
+its pause, mode, approval records and prices independent. Use the shared
+verified webhook and provider accounts. Never expose press PDFs through
+the hub or customer receipts. Keep the draft flag for Samuel and Sudocode
+through checkout. Use `orders/edition.py` to measure the actual files and
+`ORDER_SHOP=ld` with the admin commands. See `docs/editions.md` for
+publication, validation and the two LD live switches.

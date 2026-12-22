@@ -1,5 +1,6 @@
 // The same immutable four objects are used for the reader and for fulfillment.
 // With no R2 subscription the family preview uses a bounded SQLite store.
+import {fileKey} from './editions.js';
 import {requireThat} from './config.js';
 export const files = ['reading','interior','cover','pages'];
 const block=1024*1024;
@@ -37,8 +38,9 @@ export class Files {
     requireThat(count===size,502,'Incomplete upload.');
   }
   async get(order,name,request,page) {
-    const key=order.id+'/'+order.lease+'/'+name;
-    const total=order.sizes[name];
+    const edition=order.editionFiles?.[name];
+    const key=edition ? fileKey(edition) : order.id+'/'+order.lease+'/'+name;
+    const total=edition ? edition.size : order.sizes[name];
     let start=0,end=total-1,status=200;
     const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer',
       'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex','Content-Type':page?'image/jpeg':'application/pdf'};
@@ -80,6 +82,7 @@ export class Files {
     return new Response(body,{headers,status});
   }
   async remove(order) {
+    if(order.editionFiles)return; // Many receipts refer to the same edition.
     if(order.r2) {
       if(!this.bucket) throw Error('R2 is unavailable');
       const list=await this.bucket.list({prefix:order.id+'/'});

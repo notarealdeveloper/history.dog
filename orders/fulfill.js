@@ -3,7 +3,7 @@ import {available,day,mode,requireThat,secret} from './config.js';
 
 const origin='https://history.dog';
 export const providerLinks = order => Object.fromEntries(['interior','cover'].map(name=>
-  [name, origin+'/api/order/print/'+order.printKey+'/'+name+'.pdf']));
+  [name, origin+'/api/order/'+(order.editionFiles?'ld/':'')+'print/'+order.printKey+'/'+name+'.pdf']));
 
 function updateJob(o,result) {
   delete o.providerError;
@@ -54,12 +54,19 @@ export class Fulfillment {
     return result;
   }
   async validate(o) {
+    if(o.editionFiles && o.validation) {
+      requireThat(o.mode===mode(this.env),409,'Please start a new order.');
+      return;
+    }
     const api=this.api;
     const {config,pages}=o;
     api.product(config,pages);
     const dims=await api.coverDimensions(this.env,config,pages);
-    requireThat(['width','height'].every(axis=>Math.abs(dims[axis]-o.cover[axis])<0.5),422,
-      'The printer requires a different cover size. Please regenerate the proof.');
+    // Lulu reports whole points for some wraps. A half-point rounds up.
+    requireThat(['width','height'].every(axis=>Math.abs(dims[axis]-o.cover[axis])<0.5 ||
+      (o.editionFiles && dims[axis]===Math.round(o.cover[axis]))),422,
+      o.editionFiles ? 'Lulu needs a '+dims.width+' × '+dims.height+' pt wrap.' :
+        'The printer requires a different cover size. Please regenerate the proof.');
     if(!o.validation || o.mode!==mode(this.env)) {
       // Lulu must be able to fetch these files before validation completes.
       // Persist no stale approval or price when changing provider accounts.
@@ -90,7 +97,7 @@ export class Fulfillment {
       this.store.save(o);
     }
     requireThat(o.attempt>Date.now()-23*3600000 && option===o.quote.id,409,'Check this checkout with the editor.');
-    const url=origin+'/order#order='+o.token;
+    const url=(o.editionFiles?'https://ld0.org':origin)+'/order#order='+o.token;
     o.checkout=await this.api.checkout(this.env,{...o,successUrl:url,cancelUrl:url});
     o.status='checkout';o.message='Awaiting Stripe payment.';
     this.store.save(o);

@@ -1,3 +1,4 @@
+import * as editions from './editions.js';
 import {available, configuration, day, id, mode, orderEnvironment, publicCatalog, requireThat, secret, snapshot, today} from './config.js';
 import {defaultPolicy, pricing, product} from './commerce.js';
 import {Files,files} from './files.js';
@@ -26,13 +27,39 @@ export async function orderRoute(request,env) {
   if(url.origin!=='https://history.dog' && !['localhost','127.0.0.1'].includes(url.hostname))
     return json({error:'Open history.dog to order.'},403);
   if(!env.ORDERS)return json({error:'Order service unavailable.'},503);
-  if(request.method==='POST' && url.pathname!==privatePath+'stripe' && !url.pathname.startsWith(privatePath+'admin/') && !url.pathname.startsWith(privatePath+'runner/')) {
+  let ld=url.pathname.startsWith(privatePath+'ld/');
+  if(url.pathname===privatePath+'stripe' && request.method==='POST') {
+    // This hint selects a queue only. The queue verifies Stripe's signature on
+    // the untouched request before accepting any payment.
+    // Bound the routing copy even when the sender streams the body.
+    const copy=request.clone();
+    let bytes=0,raw='';
+    const decoder=new TextDecoder();
+    for await(const chunk of copy.body || []) {
+      if((bytes+=chunk.length)>262144)return json({},413);
+      raw+=decoder.decode(chunk,{stream:true});
+    }
+    let event;
+    try { event=JSON.parse(raw+decoder.decode()); } catch { return json({},400); }
+    ld=String(event?.data?.object?.metadata?.orderId).startsWith('ld-');
+  }
+  if(url.pathname.startsWith(privatePath+'ld/')) {
+    const action=url.pathname.slice((privatePath+'ld/').length);
+    if(!/^(catalog|start|admin\/[a-z]+(?:\/[a-z0-9-]+)?|print\/[a-f0-9]{64}\/(interior|cover)\.pdf|[a-f0-9]{64}(?:\/(quote|checkout|support))?)$/.test(action))
+      return json({},404);
+    if(request.method==='POST' && !action.startsWith('admin/')) {
+      if(!['https://ld0.org','https://thedynamiclinker.com'].includes(request.headers.get('Origin')))
+        return json({error:'Open ld0.org to order.'},403);
+      if(env.PROOF_LIMIT && !(await env.PROOF_LIMIT.limit({key:'ld/'+action.split('/').at(-1)+'/'+(request.headers.get('CF-Connecting-IP')||'site')})).success)
+        return json({error:'Please wait a minute before trying again.'},429);
+    }
+  } else if(request.method==='POST' && url.pathname!==privatePath+'stripe' && !url.pathname.startsWith(privatePath+'admin/') && !url.pathname.startsWith(privatePath+'runner/')) {
     if(request.headers.get('Origin')!==url.origin)return json({error:'Open history.dog to order.'},403);
     if(url.pathname.endsWith('/preview') && env.PROOF_LIMIT &&
        !(await env.PROOF_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'site'})).success)
       return json({error:'Please wait a minute before making another proof.'},429);
   }
-  return env.ORDERS.getByName('orders').fetch(request);
+  return env.ORDERS.getByName(ld?'ld-books':'orders').fetch(request);
 }
 
 function receipt(o) {
@@ -40,7 +67,7 @@ function receipt(o) {
   const base=privatePath+token+'/';
   return {token,number,config,status,message,pages,toc,printable,issues,tracking,date,expires,mode:o.mode,
     pressFailure:o.pressFailure,
-    files:pages?Object.fromEntries(files.slice(0,3).map(k=>[k,base+k+'.pdf'])):undefined,
+    files:pages && !o.editionFiles?Object.fromEntries(files.slice(0,3).map(k=>[k,base+k+'.pdf'])):undefined,
     totalCents:o.quote?.totalCents,delivery:o.delivery||o.quote?.delivery,production:o.production};
 }
 
@@ -48,7 +75,10 @@ function receipt(o) {
 // The browser has no direct access to the records, renderer, or object store.
 export class Orders {
   constructor(ctx,env) {
-    this.ctx=ctx; this.env=orderEnvironment(env); this.sql=ctx.storage.sql;
+    this.ctx=ctx; this.sql=ctx.storage.sql;
+    this.ld=ctx.id?.equals(env.ORDERS.idFromName('ld-books')) ?? false;
+    this.env=orderEnvironment(this.ld ? {...env,PRESS:undefined,
+      ORDER_MODE:env.LD_ORDER_MODE ?? 'sandbox', LIVE_ORDERS:env.LD_LIVE_ORDERS} : env);
     this.sql.exec('CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, token TEXT UNIQUE, request TEXT UNIQUE, download TEXT UNIQUE, record TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)');
     this.files=new Files(this.sql,env.BOOKS);
@@ -182,9 +212,12 @@ export class Orders {
   }
   async admin(request,[action,key]) {
     checkKey(request,this.env.ORDER_ADMIN);
+    if(this.ld && action==='approve' && request.method==='POST') {
+      return json(await editions.approve(this,key));
+    }
     if(action==='orders' && request.method==='GET') {
-      return json({revision:snapshot.revision,mode:mode(this.env),ordering:available(this.env),...this.settings(),
-        renderer:this.env.PRESS?'Cloudflare':'private proofs only',storage:this.env.BOOKS?'R2':'SQLite',
+      return json({revision:this.ld?undefined:snapshot.revision,mode:mode(this.env),ordering:this.ld?editions.catalog(this).ordering:available(this.env),...this.settings(),
+        renderer:this.ld?'LD print editions':this.env.PRESS?'Cloudflare':'private proofs only',storage:this.env.BOOKS?'R2':'SQLite',
         databaseBytes:this.sql.databaseSize,
         orders:this.rows('ORDER BY rowid DESC').map(o=>({id:o.id,number:o.number,status:o.status,mode:o.mode,production:o.production,
           pressFailure:o.pressFailure,created:o.created,expires:o.expires,pages:o.pages,bytes:Object.values(o.sizes||{}).reduce((s,n)=>s+n,0),
@@ -212,9 +245,15 @@ export class Orders {
   }
   async fetch(request) {
     try {
-      const [key,action,arg]=new URL(request.url).pathname.slice(privatePath.length).split('/');
+      const path=new URL(request.url).pathname.slice(privatePath.length);
+      const [key,action,arg]=(this.ld && path.startsWith('ld/') ? path.slice(3) : path).split('/');
       const get=['GET','HEAD'].includes(request.method);
-      if(key==='catalog' && get)return json(publicCatalog(this.env,this.settings().paused));
+      if(key==='catalog' && get)return json(this.ld?editions.catalog(this):publicCatalog(this.env,this.settings().paused));
+      if(this.ld && key==='start') {
+        const body=await input(request);
+        requireThat(typeof body.requestId==='string' && uuid.test(body.requestId),400,'Invalid request identifier.');
+        return json(receipt(await editions.start(this,body)));
+      }
       if(key==='preview') {
         requireThat(this.env.PRESS,503,'The press is offline. Save your selections and try again later.');
         return await this.create(await input(request));
@@ -237,7 +276,7 @@ export class Orders {
       const o=this.rows('WHERE token=?',key)[0];
       requireThat(o && active(o),404,'The private proof is unavailable or expired.');
       if(!action && get)return json(receipt(o));
-      if(get && o.pages) {
+      if(get && o.pages && !o.editionFiles) {
         if(action==='page' && /^(cover|[1-9]\d{0,3})$/.test(arg))
           return await this.files.get(o,'pages',request,arg);
         if(['reading.pdf','interior.pdf','cover.pdf'].includes(action))
@@ -249,9 +288,12 @@ export class Orders {
           requireThat(typeof body.message==='string' && body.message.trim() && body.message.length<=1500,400,'Check your message.');
           o.support=body.message.trim();this.save(o);return json({saved:true});
         }
-        requireThat(available(this.env) && !this.settings().paused,503,'Checkout is currently closed. You can still download your proof.');
+        requireThat(available(this.env) && !this.settings().paused,503,this.ld?'Ordering is currently closed.':'Checkout is currently closed. You can still download your proof.');
         if(action==='quote')return json(await this.fulfill.quote(o,body));
-        if(action==='checkout')return json(await this.fulfill.checkout(o,body));
+        if(action==='checkout') {
+          if(this.ld)await editions.checkFiles(this,o);
+          return json(await this.fulfill.checkout(o,body));
+        }
         return json({},404);
       });
     } catch(error) {

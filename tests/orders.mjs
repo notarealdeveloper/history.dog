@@ -257,3 +257,96 @@ test('Failed press diagnostics expose only fixed stages and HTTP status',async()
     assert.deepEqual((await admin.json()).orders[0].pressFailure,expected);
   }
 });
+
+test('LD validates each frozen edition once, protects print files and routes paid events to its own shop',async t=>{
+  const {default:books}=await import('../orders/editions.json',{with:{type:'json'}});
+  const {createHmac}=await import('node:crypto');
+  const auth={Authorization:'Bearer editor'};
+  const sizes=new Map(Object.values(books).flatMap(b=>Object.values(b.files).map(f=>['editions/'+f.sha256+'.pdf',f.size])));
+  const env={...sandbox,BOOKS:{head:async k=>({size:sizes.get(k)}),get:async()=>({body:'%PDF'})}};
+  const db=new DatabaseSync(':memory:');
+  const sql={exec:(q,...args)=>db.prepare(q).all(...args)};
+  let orders;
+  env.ORDERS={idFromName:k=>k,getByName:k=>{assert.equal(k,'ld-books');return orders;}};
+  orders=new Orders({id:{equals:k=>k==='ld-books'},storage:{sql,getAlarm:()=>null,setAlarm:()=>{}}},env);
+  const call=async(path,body,headers={})=>orderRoute(new Request(host+'/api/order/'+(path==='stripe'?'':'ld/')+path,{
+    method:body?'POST':'GET',headers:{Origin:'https://ld0.org','Content-Type':'application/json',...headers},
+    body:body?JSON.stringify(body):undefined
+  }),env);
+  const catalog=async()=> (await call('catalog')).json();
+  assert.equal((await catalog()).ordering,false);
+  assert.equal((await call('preview',{})).status,404);
+  assert.equal((await call('start',{},{Origin:'https://elsewhere.example'})).status,403);
+  assert.equal((await call('admin/approve/genesis',{})).status,403);
+  const api=orders.fulfill.api;
+  let validations=0,submissions=0;
+  orders.fulfill.api={...api,
+    coverDimensions:async(_,config)=>{
+      const {width,height}=books[config.book].cover;
+      return {width:Math.round(width),height:Math.round(height)};
+    },
+    validateFiles:async(_,config,pages,links)=>{
+      assert.equal(pages,books[config.book].pages);
+      assert.match(links.cover,/^https:\/\/history\.dog\/api\/order\/ld\/print\/[0-9a-f]{64}\/cover.pdf$/);
+      return {interior:++validations,cover:validations};
+    },
+    quote:async()=>({options:[{id:'MAIL',name:'Mail',bookCents:900,shippingCents:50,taxCents:50,totalCents:1000,currency:'USD'}]})
+  };
+  for(const key of Object.keys(books))assert.equal((await call('admin/approve/'+key,{},auth)).status,200);
+  const menu=await catalog();
+  assert.equal(menu.ordering,true);
+  assert.equal(menu.mode,'sandbox');
+  assert.deepEqual(menu.books.map(b=>b.id),['genesis','samuel','sudocode']);
+  assert.equal(JSON.stringify(menu).includes('sha256'),false);
+  for(const {id:book,revision,draft,pages} of menu.books) {
+    assert.equal(draft,book!=='genesis');
+    const request={book,quantity:2,requestId:crypto.randomUUID(),revision,sku:'wrong',title:'wrong',draft:false};
+    for(const change of [{book:'constructor'},{quantity:26},{revision:'stale'}])
+      assert.ok((await call('start',{...request,...change})).status>=400);
+    const receipt=await (await call('start',request)).json();
+    assert.equal((await (await call('start',request)).json()).token,receipt.token);
+    assert.equal(receipt.files,undefined);
+    assert.equal(receipt.mode,'sandbox');
+    assert.equal(receipt.config.title,books[book].title);
+    assert.equal(receipt.config.draft,draft);
+    assert.equal(receipt.pages,pages);
+    const token=receipt.token;
+    assert.equal((await call(token+'/cover.pdf')).status,404);
+    const o=orders.rows('WHERE token=?',token)[0];
+    assert.equal((await call('print/'+o.printKey+'/cover.pdf')).status,404);
+    const address={name:'Reader',street1:'101 Independence Ave SE',city:'Washington',country_code:'US',state_code:'DC',postcode:'20540',phone_number:'+1 202 555 0112'};
+    assert.equal((await call(token+'/quote',{address,email:'test@example.org'})).status,200);
+    const mock=t.mock.method(globalThis,'fetch',async(url,options)=>{
+      if(url.endsWith('/checkout/sessions')){
+        const fields=new URLSearchParams(options.body);
+        assert.equal(fields.get('success_url'),'https://ld0.org/order#order='+token);
+        const title=fields.get('line_items[0][price_data][product_data][name]');
+        assert.ok(title.startsWith(books[book].title));
+        assert.equal(title.includes('rough draft, still partially in progress'),draft);
+        return Response.json({id:'cs_test',amount_total:1000,currency:'usd',livemode:false,url:'https://checkout.stripe.com/fixture'});
+      }
+      if(url.endsWith('/token'))return Response.json({access_token:'fixture'});
+      assert.ok(url.endsWith('/print-jobs/'));
+      const job=JSON.parse(options.body);
+      assert.equal(job.line_items[0].title,books[book].title);
+      assert.equal(job.line_items[0].quantity,2);
+      assert.equal(job.line_items[0].printable_normalization.pod_package_id,books[book].sku);
+      return Response.json({id:++submissions,status:{name:'CREATED'}});
+    });
+    assert.equal((await call(token+'/checkout',{option:'MAIL',totalCents:1})).status,200);
+    const event={id:'evt_test',type:'checkout.session.completed',livemode:false,data:{object:{
+      metadata:{orderId:o.id},client_reference_id:o.id,id:'cs_test',payment_status:'paid',
+      amount_total:1000,currency:'usd',livemode:false,payment_intent:'pi_fixture'}}};
+    assert.equal((await call('stripe',event)).status,400);
+    assert.equal(orders.byId(o.id).status,'checkout');
+    const time=Math.floor(Date.now()/1000);
+    const sig=createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(time+'.'+JSON.stringify(event)).digest('hex');
+    for(let n=0;n<2;n++)assert.equal((await call('stripe',event,{'Stripe-Signature':'t='+time+',v1='+sig})).status,200);
+    await orders.alarm();
+    assert.equal((await call('print/'+o.printKey+'/cover.pdf')).status,200);
+    assert.equal(orders.byId(o.id).status,'printing');
+    mock.mock.restore();
+  }
+  assert.equal(validations,menu.books.length);
+  assert.equal(submissions,menu.books.length);
+});

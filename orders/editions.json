@@ -1,0 +1,68 @@
+{
+  "genesis": {
+    "title": "We The Nameless · Genesis",
+    "draft": false,
+    "format": "7 × 10 in · Hardcover · Standard color · Matte",
+    "sku": "0700X1000.FC.STD.CW.060UW444.MXX",
+    "pages": 602,
+    "cover": {
+      "width": 1251.0,
+      "height": 846.0
+    },
+    "files": {
+      "interior": {
+        "sha256": "c8b970f1944c62194f340c8d396f6a9c40f29cc3bff0c96232c0f47a4efbd824",
+        "size": 24055430
+      },
+      "cover": {
+        "sha256": "8d00759216dee08b779eb5d686be242ca1341bc97793df22f0e61ba08f836e90",
+        "size": 8100313
+      }
+    },
+    "revision": "bebdcaf50bcb40f71da4a8257d0832689ac4be2165a73cf7376d9c7ce187f060"
+  },
+  "samuel": {
+    "title": "We The Nameless · Samuel",
+    "draft": true,
+    "format": "7 × 10 in · Hardcover · Standard color · Matte",
+    "sku": "0700X1000.FC.STD.CW.060UW444.MXX",
+    "pages": 472,
+    "cover": {
+      "width": 1228.5,
+      "height": 846.0
+    },
+    "files": {
+      "interior": {
+        "sha256": "11a1489b7e3eda1f5292e9aa1690d2e3952fbd66f3c48463e8887a52a124c2fa",
+        "size": 1584237
+      },
+      "cover": {
+        "sha256": "55860f5ed6581a743c1f48a67922149878db198c8fba163126c611f3b51be48e",
+        "size": 7949325
+      }
+    },
+    "revision": "14bdc465e993c86c40fd6ed93775c2b792e251a6593e875cfb7cea5ef84856af"
+  },
+  "sudocode": {
+    "title": "Sudocode · The Book of Roots",
+    "draft": true,
+    "format": "8½ × 11 in · Paperback · Standard color · Matte",
+    "sku": "0850X1100.FC.STD.PB.060UW444.MXX",
+    "pages": 560,
+    "cover": {
+      "width": 1337.13,
+      "height": 810.0
+    },
+    "files": {
+      "interior": {
+        "sha256": "2f4c388f9e4ae8ea65019a0895ca9261dcdecdd3754e8357bb154d65b90d66d7",
+        "size": 86990556
+      },
+      "cover": {
+        "sha256": "cd114ac07dcc14140ae79b907715b9e5c4a55a6566b95188ee770eef6eb2bfa7",
+        "size": 38909
+      }
+    },
+    "revision": "7efa850bf411575e1519c639ddf4c4417528d7989c4eb956b664dd7aa446745f"
+  }
+}
