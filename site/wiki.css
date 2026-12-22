@@ -68,6 +68,7 @@ h2{font-size:1.5em;margin:1em 0 .28em;overflow:hidden;scroll-margin-top:1em}
 .article-tabs>nav>span{border-bottom:2px solid}
 .byline{font-size:.875em;line-height:1.5;margin:.6em 0 1em}
 #article p:not(.byline){margin:.5em 0}
+#article>p:first-child{font-style:italic}
 #article sup{font-size:.75em;line-height:0;vertical-align:super}
 .citation{color:var(--link);font-style:italic}
 .infobox{float:right;box-sizing:border-box;border:1px solid var(--border);background:var(--pale);margin:0 0 1em 1.65em;width:min(22em,35%);padding:5px 8px 9px;text-align:center;font-size:.875em;line-height:1.45}
@@ -184,8 +185,12 @@ article blockquote p,article blockquote cite{font:inherit}
 @media(max-width:640px){
  .snapshot-album{grid-template-columns:minmax(0,1fr)}
  .personal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
- .personal-gallery figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
+ .personal-gallery:not([data-linked-only]) figure:nth-child(3){grid-area:1/2/3/3;align-self:center}
 }
+.personal-gallery[data-linked-only]{grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:1em}
+.personal-gallery[data-linked-only]:has(>figure:only-child){max-width:34rem;margin-inline:auto}
+.personal-gallery [data-linked-photo]{align-self:start}
+.personal-gallery [data-photo]+[data-linked-photo]:last-child{grid-column:1/-1;justify-self:center;width:min(100%,21rem)}
 @media print{.section-edit{display:none}}
 
 .byline .add-photos,.photo-names a{display:inline-flex;align-items:center;min-height:2.65rem;white-space:nowrap}

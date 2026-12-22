@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {withTab} from './browser.mjs';
 
-const family = JSON.parse(readFileSync('book/family.json', 'utf8'));
+const family = JSON.parse(readFileSync('build/wiki-seed.json', 'utf8'));
 const width = 760;
 const scale = 2;
 const output = 'build/wiki';

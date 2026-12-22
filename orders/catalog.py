@@ -27,7 +27,7 @@ def catalog():
         kind = article.get('kind','russell')
         category = {'human':'Humans','horse':'Horses','pig':'Pigs','dog':'Other Dogs',
                     'russell':'The Russell Dynasty'}.get(kind, 'Other Animals')
-        subjects.append(dict(id=slug, name=article['name'], thumbnail=generated[slug]['thumbnail'],
+        subjects.append(dict(id=slug, name=generated[slug]['name'], thumbnail=generated[slug]['thumbnail'],
             href='/wiki/'+slug, category=policy['categories'].get(slug,category)))
     covers = []
     for key, cover in read(book/'covers.json').items():
@@ -123,6 +123,10 @@ def review(action, slug=None, revision=None):
         for field in ['name','role','alt','lead','facts','sections']:
             if field in current and field in proposal:
                 updated[field] = proposal[field]
+        # An unchanged placeholder is derived from manuscript order. Leave the
+        # source name empty until the family approves an actual identification.
+        if proposal.get('reference') and updated['name'] == 'Unidentified ' + proposal['reference']:
+            updated['name'] = ''
         if 'references' in current:
             updated['references'] = {k:current['references'].get(k,[]) for k in ['lead',*updated['sections']]}
         if 'gallery' in current:

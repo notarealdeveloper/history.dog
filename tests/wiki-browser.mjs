@@ -91,7 +91,7 @@ await withTab(async (tab, receive) => {
     check($('article p + p').textContent.includes('A second paragraph.'), 'Paragraph missing');
     check($('article').textContent.includes('A family memory.'), 'Personal Life text missing');
     check($('.personal-gallery figcaption').textContent === 'Petie at home.', 'Photo caption missing');
-    check($('article a[href="helen.html"]') && document.querySelectorAll('.personal-gallery img').length === 5,
+    check($('article a[href="unidentified-human-1"]') && document.querySelectorAll('.personal-gallery img').length === 5,
       'Missing Helen link or photographs');
     check($('article h2:last-of-type').textContent.includes(word), 'Section missing');
     check($('article a[href="archie.html"]') && $('article a[href="#cite-1"]') && $('#cite-1 a'), 'Article links lost');
@@ -106,7 +106,7 @@ await withTab(async (tab, receive) => {
       if (!window.wikiReady) await new Promise(resolve => document.addEventListener('wiki-ready', resolve, {once:true}));
       check($(entry).textContent.includes(name) && $(entry).textContent.includes(summary), 'Listing is stale');
       check(!$(entry).textContent.includes(caption) && $(entry + ' img').alt === caption, 'Caption leaked into the summary');
-      check($(listing + ' a[href$="helen.html"]').textContent.trim() === 'Helen Mahan', 'Unwritten human summary is not blank');
+      check($(listing + ' a[href$="unidentified-human-1"]').textContent.trim() === 'Unidentified Human #1', 'Unwritten human summary is not blank');
       fill($(home ? '#query' : '.article-search input'), summary);
       const result = await wait((home ? '#results' : '.matches') + ' a[href$="petie.html"]');
       check(result.textContent.includes(name) && !result.textContent.includes(caption), 'Search result is stale');
@@ -136,11 +136,40 @@ await withTab(async (tab, receive) => {
     (await wait('[data-article]')).click();
     await wait('[name=role]');
     check($('#photograph a[href="petie.html"]') && $('#article > p:first-child').textContent.includes('allied breeds and species'),
-      'Missing Helen photograph caption or shared notice');
+      'Missing human photograph caption or shared notice');
     check(!$('#wiki-dialog [name=alt]') && $('#photograph img').alt === $('#photograph figcaption').textContent, 'Check human caption');
     check($('[name=summary]').value === '', 'An unwritten human summary should be blank');
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
+    check(getComputedStyle($('#article > p:first-child')).fontStyle==='italic', 'Human notice should be italic');
+    check(location.pathname==='/wiki/unidentified-human-1', 'Old link did not resolve to the new name');
     fits();
+  });
+
+  // A name change updates this album, another sitter's caption and old links.
+  await visit('/wiki/unidentified-human-2');
+  await load(() => run(async ({$, wait, check, fill, button}) => {
+    (await wait('[data-article]')).click();
+    const input = await wait('[name=name]');
+    check(input.value==='Unidentified Human #2', 'Wrong numbered sitter');
+    check($('[name=role]').value.includes('[[Name]]'), 'Self reference lost');
+    fill(input, 'A. Reader');
+    button('Save');
+  }));
+  await run(async ({$, check, wait}) => {
+    await wait('.history');
+    check(location.pathname==='/wiki/a-reader' && $('h1').textContent==='A. Reader', 'URL must follow the new name');
+    check($('#photograph figcaption').textContent==='A. Reader on the couch.', 'Stale self reference');
+  });
+  await visit('/wiki/unidentified-pig-1');
+  await run(async ({$, check, wait}) => {
+    await wait('.history');
+    check($('figcaption a[href="a-reader"]')?.textContent==='A. Reader', 'Reference to the renamed human is stale');
+    check(!$('article').innerText.includes('[['), 'Published a raw caption token');
+  });
+  await visit('/wiki/unidentified-human-2');
+  await run(async ({check,wait})=>{
+    await wait('.history');
+    check(location.pathname==='/wiki/a-reader', 'Old human URL stopped working');
   });
 
   // Exercise both actions in the same field, including real browser confirmations.
@@ -153,12 +182,12 @@ await withTab(async (tab, receive) => {
     const input = await wait('#photograph [role=combobox]');
     check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelector('.identify input')),
       'Missing photograph picker');
-    fill(input, '  bUcK  ');
+    fill(input, '  hOrSe  ');
     const choice = await wait('#photograph [role=option]');
-    check(choice.textContent === 'Link Bucky', 'Expected a suggestion for an existing article');
+    check(choice.textContent === 'Link Unidentified Horse #1', 'Expected a suggestion for an existing article');
     fits();
     choice.click();
-    await wait('#photograph .identified a[href="bucky.html"]');
+    await wait('#photograph .identified a[href="unidentified-horse-1"]');
   });
   const create = async ({$, check, fill, wait, word}) => {
     fill($('#photograph input'), word);
@@ -178,15 +207,18 @@ await withTab(async (tab, receive) => {
     const choice = await wait('figure[data-photo] [role=option]');
     check(choice.textContent === 'Link ' + word, 'New subject not suggested under another photo');
   });
-  await load(() => run(({$}) => $('#photograph .identified a[href="bucky.html"]').click()));
-  await run(async ({wait}) => { await wait('#linked-photos img[src$="pasture-horses.webp"]'); });
+  await load(() => run(({$}) => $('#photograph .identified a[href="unidentified-horse-1"]').click()));
+  await run(async ({$,wait,check}) => {
+    await wait('#linked-photos img[src$="pasture-horses.webp"]');
+    check($('#section-personal-life').textContent==='Personal Life','Missing Personal Life for the linked horse');
+  });
   await visit('/wiki/unidentified');
   await confirm(true, async ({wait}) => {
-    (await wait('#photograph [aria-label="Unlink Bucky"]')).click();
+    (await wait('#photograph [aria-label="Unlink Unidentified Horse #1"]')).click();
     await wait('#photograph .identify:not([inert])');
   });
   await load(() => run(({$, check, word}) => {
-    check(!$('#photograph .identified a[href="bucky.html"]'), 'Unlink failed');
+    check(!$('#photograph .identified a[href="unidentified-horse-1"]'), 'Unlink failed');
     const page = [...document.querySelectorAll('#photograph .identified a')].find(a => a.textContent === word);
     check(page, 'Unlink removed the other subject');
     page.click();
@@ -227,9 +259,9 @@ await withTab(async (tab, receive) => {
     await wait('.upload-publish:not(:disabled)');
     const [existing, create, blank] = document.querySelectorAll('.upload-preview [role=combobox]');
     check(!blank.value, 'Unidentified upload needs a blank name option');
-    fill(existing, 'Buc');
+    fill(existing, 'Horse');
     const choice = await wait('.upload-preview [role=option]');
-    check(choice.textContent === 'Link Bucky', 'Missing existing-page suggestion on upload');
+    check(choice.textContent === 'Link Unidentified Horse #1', 'Missing existing-page suggestion on upload');
     choice.click();
     fill(create, newName);
     fits();

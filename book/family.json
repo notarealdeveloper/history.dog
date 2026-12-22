@@ -18,7 +18,7 @@
       "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
       "Family traditions": "A volume of Union County reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Some have speculated that the terms ‘eating’ and ‘cat’ are likely to be a euphemism for, let us say “carnal activities,” though scholars disagree on the matter.\n\nCatherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
       "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle.",
-      "Personal Life": "The woman asleep beside Petie in the last photograph is Helen Mahan."
+      "Personal Life": "The woman asleep beside Petie in the last photograph is [[Human #1]]."
     },
     "references": {
       "lead": [
@@ -57,7 +57,7 @@
       },
       {
         "file": "petie-helen.webp",
-        "label": "With Helen",
+        "label": "With [[Human #1]]",
         "caption": "Petie. Location unknown."
       }
     ]
@@ -337,8 +337,8 @@
   },
   "helen": {
     "kind": "human",
-    "name": "Helen Mahan",
-    "role": "Asleep beside Petie",
+    "name": "",
+    "role": "[[Name]] asleep beside Petie.",
     "portrait": [
       "petie-helen",
       0,
@@ -349,14 +349,14 @@
       {
         "file": "helen-hats.webp",
         "label": "Hats",
-        "caption": "Helen Mahan and Unknown Person."
+        "caption": "[[Name]] and Unknown Person."
       }
     ]
   },
   "caroline": {
     "kind": "animal",
-    "name": "Caroline Mahan",
-    "role": "Caroline Mahan, the black pig, in the grass.",
+    "name": "",
+    "role": "[[Name]], the black pig, in the grass.",
     "portrait": [
       "caroline",
       0,
@@ -366,7 +366,7 @@
     "facts": {
       "Species": "Pig"
     },
-    "lead": "If anyone has any information on the history or whereabouts of Caroline Mahan, please use the Edit button to add the details to this page.",
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
     "sections": {},
     "references": {
       "lead": []
@@ -375,24 +375,24 @@
       {
         "file": "ron-caroline.webp",
         "label": "In the armchair",
-        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+        "caption": "[[Human #2]] and [[Name]] in the armchair."
       },
       {
         "file": "ron-caroline-chair.webp",
         "label": "Blue harness",
-        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+        "caption": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm."
       },
       {
         "file": "caroline-asleep.webp",
         "label": "Asleep",
-        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+        "caption": "[[Name]] asleep on [[Human #2]]’s chest."
       }
     ]
   },
   "ron": {
     "kind": "human",
-    "name": "Ron Mahan",
-    "role": "Ron Mahan on the couch.",
+    "name": "",
+    "role": "[[Name]] on the couch.",
     "portrait": [
       "ron-couch",
       0,
@@ -403,24 +403,24 @@
       {
         "file": "ron-caroline.webp",
         "label": "In the armchair",
-        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+        "caption": "[[Name]] and [[Pig #1]] in the armchair."
       },
       {
         "file": "ron-caroline-chair.webp",
         "label": "Blue harness",
-        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+        "caption": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm."
       },
       {
         "file": "caroline-asleep.webp",
         "label": "Asleep",
-        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+        "caption": "[[Pig #1]] asleep on [[Name]]’s chest."
       }
     ]
   },
   "christopher": {
     "kind": "human",
-    "name": "Christopher Myles",
-    "role": "Christopher Myles on the porch.",
+    "name": "",
+    "role": "[[Name]] on the porch.",
     "portrait": [
       "christopher-porch",
       0,
@@ -431,24 +431,24 @@
       {
         "file": "christopher-abbey.webp",
         "label": "Dressed in blue",
-        "caption": "Christopher Myles and Abbey Myles, both in blue."
+        "caption": "[[Name]] and [[Human #4]], both in blue."
       },
       {
         "file": "christopher-yard.webp",
         "label": "In the yard",
-        "caption": "Christopher Myles in the yard."
+        "caption": "[[Name]] in the yard."
       },
       {
         "file": "christopher-smiling.webp",
         "label": "In the sunshine",
-        "caption": "Christopher Myles smiling in the sunshine."
+        "caption": "[[Name]] smiling in the sunshine."
       }
     ]
   },
   "abbey": {
     "kind": "human",
-    "name": "Abbey Myles",
-    "role": "Abbey Myles in round glasses.",
+    "name": "",
+    "role": "[[Name]] in round glasses.",
     "portrait": [
       "abbey-portrait",
       0,
@@ -459,24 +459,24 @@
       {
         "file": "abbey-print.webp",
         "label": "Full print",
-        "caption": "The full print of Abbey Myles’s portrait."
+        "caption": "The full print of [[Name]]’s portrait."
       },
       {
         "file": "abbey-overalls.webp",
         "label": "Overalls",
-        "caption": "Abbey Myles in overalls."
+        "caption": "[[Name]] in overalls."
       },
       {
         "file": "christopher-abbey.webp",
         "label": "Dressed in blue",
-        "caption": "Christopher Myles and Abbey Myles, both in blue."
+        "caption": "[[Human #3]] and [[Name]], both in blue."
       }
     ]
   },
   "dan": {
     "kind": "human",
-    "name": "Dan Myles",
-    "role": "Dan Myles riding Bucky bareback.",
+    "name": "",
+    "role": "[[Name]] riding [[Horse #1]] bareback.",
     "portrait": [
       "dan-bucky",
       0,
@@ -487,19 +487,19 @@
       {
         "file": "dan-rope.webp",
         "label": "Rope",
-        "caption": "Dan Myles with a rope among the trees."
+        "caption": "[[Name]] with a rope among the trees."
       },
       {
         "file": "dan-stripes.webp",
         "label": "Stripes",
-        "caption": "Dan Myles carrying a striped frame."
+        "caption": "[[Name]] carrying a striped frame."
       }
     ]
   },
   "bucky": {
     "kind": "animal",
-    "name": "Bucky",
-    "role": "Bucky, the white horse.",
+    "name": "",
+    "role": "[[Name]], the white horse.",
     "portrait": [
       "bucky",
       0,
@@ -509,7 +509,7 @@
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of Bucky, please use the Edit button to add the details to this page.",
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
     "sections": {},
     "references": {
       "lead": []
@@ -518,7 +518,7 @@
       {
         "file": "dan-bucky.webp",
         "label": "In the barn",
-        "caption": "Bucky with Dan Myles in the barn."
+        "caption": "[[Name]] with [[Human #5]] in the barn."
       }
     ]
   },

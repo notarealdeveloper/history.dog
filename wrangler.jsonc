@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/edits", "/api/wiki", "/api/wiki/*", "/api/order/*"]
+    "run_worker_first": ["/wiki/*", "/api/edits", "/api/wiki", "/api/wiki/*", "/api/order/*"]
   },
   "durable_objects": {
     "bindings": [

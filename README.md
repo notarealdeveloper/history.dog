@@ -79,6 +79,13 @@ rows at the end. Citations follow a renamed heading. Write plain text.
 Web addresses are blocked and HTML displays literally. Saves are public,
 including their timestamps and all earlier wording. There is no closing date.
 
+To identify a sitter, open the numbered page and edit **Name**. Save to give
+the page its new address. Older links still work. In a caption, write
+`[[Name]]` for this sitter or `[[Human #2]]` for the second human in the
+archive. For instance, `[[Name]] riding [[Horse #1]] bareback.` follows
+both names as relatives identify the riders and horses. The original
+numbers stay with their subjects. The human introduction is shared.
+
 Use [Add photos](https://history.dog/wiki/unidentified#upload-photos) to
 choose one or more photos from your phone. Each preview has a name field.
 Pick an existing page, enter a new name, or leave it blank for **Unidentified
@@ -90,6 +97,7 @@ under a photograph. Choose **Link** beside an existing article or choose
 **Create** and confirm the new page. Repeat for a second subject. **Unlink**
 removes just that association. The photo stays available for corrections.
 
+Linked photographs appear under **Personal Life** on each subject's page.
 A link, unlink or creation adds one revision to the subject's history. New
 pages appear in search and the family index immediately. Use the name field
 to correct an identification, since restoring article text preserves the

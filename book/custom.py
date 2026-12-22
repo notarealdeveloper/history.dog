@@ -14,6 +14,7 @@ import unicodedata
 import pymupdf as pdf
 
 import lulu
+from encyclopedia import read_family
 from reading import compact_images
 from print_layout import add_covers, render, wraparound
 from web import read_stories
@@ -33,6 +34,8 @@ PER_INDEX = 12
 
 
 def load(path):
+    if path == FAMILY:
+        return read_family()
     return json.loads(path.read_text(encoding="utf-8"))
 
 

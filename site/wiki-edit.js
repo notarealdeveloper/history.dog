@@ -9,7 +9,7 @@ function enable() {
   edit.hidden = history.hidden = false;
   edit.onclick = () => openWiki(false);
   history.onclick = () => openWiki(true);
-  const gallery = document.querySelector('.personal-gallery');
+  const gallery = document.querySelector('.personal-gallery:not([data-linked-only])');
   if (gallery && !document.querySelector('.section-edit')) {
     const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
     control.className = 'section-edit';
@@ -47,27 +47,44 @@ function field(parent, name, label, value, maxLength, rows) {
 
 function editor(body, article) {
   const album = document.querySelector('article .snapshot-album');
-  add(body, 'p', 'Save publishes your changes immediately.' +
-    (album ? ' Type a full name in a caption to link to that person or animal’s article.' :
-             ' Leave a blank line between paragraphs.'));
+  const subject = family[edit.dataset.article];
+  add(body, 'p', 'Save publishes your changes immediately. To rename this article, edit the Name field. ' +
+    'Leave [[Name]] in the text so it follows the new name.');
   const name = field(body, 'name', 'Name', article.name, 160);
-  const summary = field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2);
+  const summary = preview(field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2));
   summary.required = false;
   summary.placeholder = 'Shown in the family index and search results';
+  add(body, 'p', 'In captions, type a full name to link to another article. A reference such as [[Human #1]] ' +
+    'keeps the link and updates the name when that article is renamed.' +
+    (album ? '' : ' Leave a blank line between paragraphs.'));
+
+  // The input keeps the editable template, including when only Name changes.
+  // Preview and alt text follow the proposed name without changing the draft.
+  function preview(input, photo) {
+    const line = add(input.parentElement.parentElement, 'small');
+    function update() {
+      const draft = {...subject, ...article, name:name.value.trim() || article.name};
+      const text = wikiCaption(draft, input.value);
+      line.hidden = text === input.value;
+      line.textContent = line.hidden ? '' : text;
+      if (photo) photo.alt = text;
+    }
+    input.oninput = update;
+    name.addEventListener('input', update);
+    update();
+    return input;
+  }
+
   function photoField(file, key, label, value) {
     const row = add(body, 'div');
     row.className = 'wiki-photo';
     const photo = add(row, 'img');
     photo.src = photoURL(file);
-    const input = field(row, key, label, value, 500, 2);
-    photo.alt = input.value;
-    input.oninput = () => { photo.alt = input.value; };
-    return input;
+    return preview(field(add(row, 'div'), key, label, value, 500, 2), photo);
   }
-  const subject = family[edit.dataset.article];
   const file = subject ? subject.portrait?.[0] + '.webp' : linkedPhoto(article);
   const role = album && file ? photoField(file, 'role', 'Main photograph', article.role)
-                     : field(body, 'role', 'Photograph caption', article.role, 500, 2);
+                     : preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
 
   function rows(title, entries, section) {
     add(body, 'h3', title);
@@ -79,7 +96,7 @@ function editor(body, article) {
       const label = section ? field(pair, 'heading', 'Heading', key, 100)
                             : field(pair, 'fact-label', 'Label', key, 100);
       pair.dataset.original = key;
-      if (section) field(pair, 'body', 'Text', text, 12000, 6);
+      if (section) preview(field(pair, 'body', 'Text', text, 12000, 6));
       else field(pair, 'fact-value', 'Value', text, 1000, 1);
       button(pair, 'Remove', () => {
         pair.dispatchEvent(new Event('input', {bubbles:true}));
@@ -110,13 +127,13 @@ function editor(body, article) {
 
   const human = article.kind === 'human';
   const facts = human ? null : rows('Facts', article.facts, false);
-  const lead = human ? null : field(body, 'lead', 'Introduction', article.lead, 12000, 5);
+  const lead = human ? null : preview(field(body, 'lead', 'Introduction', article.lead, 12000, 5));
   const sections = human ? null : rows('Sections', article.sections, true);
   const photos = family[edit.dataset.article]?.gallery || [];
   const captions = new Map();
   if (photos.length && !album) add(body, 'h3', 'Photographs');
   photos.forEach(({file, label, caption}, index) => {
-    const title = album ? label : 'Photo ' + (index + 1) + ' · ' + label;
+    const title = (album ? '' : 'Photo ' + (index + 1) + ' · ') + wikiCaption(article, label);
     captions.set(file, photoField(file, 'caption', title, article.captions?.[file] ?? caption));
   });
   return () => {
@@ -139,7 +156,7 @@ function fields(article = {}) {
   for (const [key, value] of Object.entries(article)) {
     if (key === 'captions') {
       for (const {file, label} of family[edit.dataset.article]?.gallery || [])
-        if (Object.hasOwn(value, file)) result.set('Photo · ' + label, value[file]);
+        if (Object.hasOwn(value, file)) result.set('Photo · ' + wikiCaption(article, label), value[file]);
     } else if (['facts', 'sections', 'references'].includes(key)) {
       for (const [title, text] of Object.entries(value)) {
         if (key === 'references' && !text.length) continue;

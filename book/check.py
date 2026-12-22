@@ -248,7 +248,7 @@ assert "Big Stick diplomacy" in family["petie"]["lead"]
 assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"
 petie_html = (site / "wiki/petie.html").read_text()
 assert 'id="section-personal-life">Personal Life</h2>' in petie_html
-assert 'href="helen.html">Helen Mahan</a>' in petie_html.split("<article>")[1]
+assert f'href="helen.html">{escape(family["helen"]["name"], quote=False)}</a>' in petie_html.split("<article>")[1]
 for item in family["petie"]["gallery"]:
     assert f'src="../plates/{item["file"]}"' in petie_html
 assert petie_html.count('<figcaption>Petie. Location unknown.</figcaption>') == 5

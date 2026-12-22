@@ -19,7 +19,7 @@ const family = {
       "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
       "Family traditions": "A volume of Union County reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Some have speculated that the terms ‘eating’ and ‘cat’ are likely to be a euphemism for, let us say “carnal activities,” though scholars disagree on the matter.\n\nCatherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
       "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle.",
-      "Personal Life": "The woman asleep beside Petie in the last photograph is Helen Mahan."
+      "Personal Life": "The woman asleep beside Petie in the last photograph is [[Human #1]]."
     },
     "references": {
       "lead": [
@@ -58,16 +58,16 @@ const family = {
       },
       {
         "file": "petie-helen.webp",
-        "label": "With Helen",
+        "label": "With [[Human #1]]",
         "caption": "Petie. Location unknown."
       }
     ],
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/petie.webp\" alt=\"Founding patriarch of The Russell Dynasty\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": [
       "petie",
       "album",
       "comics"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/petie.webp\" alt=\"Founding patriarch of The Russell Dynasty\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    ]
   },
   "charles": {
     "name": "Charles Hancock Mahan",
@@ -99,13 +99,13 @@ const family = {
         "comics"
       ]
     },
+    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
     "sources": [
       "silent",
       "charles",
       "album",
       "comics"
-    ],
-    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>"
+    ]
   },
   "mickey": {
     "name": "Michael “Micky” Clegg Wilkes",
@@ -138,6 +138,7 @@ const family = {
         "comics"
       ]
     },
+    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
     "sources": [
       "silent",
       "mickey",
@@ -145,8 +146,7 @@ const family = {
       "piper",
       "album",
       "comics"
-    ],
-    "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>"
+    ]
   },
   "piper": {
     "name": "Piper",
@@ -183,13 +183,13 @@ const family = {
         "comics"
       ]
     },
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Correspondent of Michael “Micky” Clegg Wilkes\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": [
       "mickey",
       "piper",
       "mick",
       "comics"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Correspondent of Michael “Micky” Clegg Wilkes\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    ]
   },
   "whiskers": {
     "name": "Whiskers Hancock Mahan",
@@ -231,14 +231,14 @@ const family = {
         "greatest"
       ]
     },
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"American airman\" style=\"width:227.2727%;left:-6.8182%;top:-6.8182%\"></span>",
     "sources": [
       "greatest",
       "call",
       "comics",
       "album",
       "postwar"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"American airman\" style=\"width:227.2727%;left:-6.8182%;top:-6.8182%\"></span>"
+    ]
   },
   "yogi": {
     "name": "Yogi Clegg Wilkes",
@@ -279,14 +279,14 @@ const family = {
       ],
       "Cryonics rumor": []
     },
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"Royal Navy helmsman\" style=\"width:227.2727%;left:-120.4545%;top:-6.8182%\"></span>",
     "sources": [
       "greatest",
       "call",
       "album",
       "postwar",
       "comics"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/greatest.webp\" alt=\"Royal Navy helmsman\" style=\"width:227.2727%;left:-120.4545%;top:-6.8182%\"></span>"
+    ]
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
@@ -320,13 +320,13 @@ const family = {
         "postwar"
       ]
     },
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/sea.webp\" alt=\"Commander of Operation Retriever\" style=\"width:277.7778%;left:-38.8889%;top:-2.7778%\"></span>",
     "sources": [
       "greatest",
       "call",
       "comics",
       "postwar"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/sea.webp\" alt=\"Commander of Operation Retriever\" style=\"width:277.7778%;left:-38.8889%;top:-2.7778%\"></span>"
+    ]
   },
   "jack": {
     "name": "Jack Hancock Mahan",
@@ -355,11 +355,11 @@ const family = {
         "album"
       ]
     },
+    "thumbnail": "<span class=\"crop\"><img src=\"plates/album.jpg\" alt=\"The first of the creative types\" style=\"width:600.0000%;left:-400.0000%;top:0.0000%\"></span>",
     "sources": [
       "album",
       "millenials"
-    ],
-    "thumbnail": "<span class=\"crop\"><img src=\"plates/album.jpg\" alt=\"The first of the creative types\" style=\"width:600.0000%;left:-400.0000%;top:0.0000%\"></span>"
+    ]
   },
   "archie": {
     "name": "Archie Hancock Mahan",
@@ -394,18 +394,18 @@ const family = {
         "millenials"
       ]
     },
+    "thumbnail": "<span class=\"crop\" data-paper=\"ivory\"><img src=\"plates/album.jpg\" alt=\"Cartoonist and creator of Archie Comics\" style=\"width:600.0000%;left:-500.0000%;top:0.0000%\"></span>",
     "sources": [
       "album",
       "millenials",
       "comics",
       "call"
-    ],
-    "thumbnail": "<span class=\"crop\" data-paper=\"ivory\"><img src=\"plates/album.jpg\" alt=\"Cartoonist and creator of Archie Comics\" style=\"width:600.0000%;left:-500.0000%;top:0.0000%\"></span>"
+    ]
   },
   "helen": {
     "kind": "human",
-    "name": "Helen Mahan",
-    "role": "Asleep beside Petie",
+    "name": "Unidentified Human #1",
+    "role": "[[Name]] asleep beside Petie.",
     "portrait": [
       "petie-helen",
       0,
@@ -416,7 +416,7 @@ const family = {
       {
         "file": "helen-hats.webp",
         "label": "Hats",
-        "caption": "Helen Mahan and Unknown Person."
+        "caption": "[[Name]] and Unknown Person."
       }
     ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
@@ -425,13 +425,14 @@ const family = {
     "references": {
       "lead": []
     },
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/petie-helen.webp\" alt=\"Asleep beside Petie\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Human #1",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/petie-helen.webp\" alt=\"Unidentified Human #1 asleep beside Petie.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "caroline": {
     "kind": "animal",
-    "name": "Caroline Mahan",
-    "role": "Caroline Mahan, the black pig, in the grass.",
+    "name": "Unidentified Pig #1",
+    "role": "[[Name]], the black pig, in the grass.",
     "portrait": [
       "caroline",
       0,
@@ -441,7 +442,7 @@ const family = {
     "facts": {
       "Species": "Pig"
     },
-    "lead": "If anyone has any information on the history or whereabouts of Caroline Mahan, please use the Edit button to add the details to this page.",
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
     "sections": {},
     "references": {
       "lead": []
@@ -450,26 +451,27 @@ const family = {
       {
         "file": "ron-caroline.webp",
         "label": "In the armchair",
-        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+        "caption": "[[Human #2]] and [[Name]] in the armchair."
       },
       {
         "file": "ron-caroline-chair.webp",
         "label": "Blue harness",
-        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+        "caption": "[[Name]] in a blue harness, tucked under [[Human #2]]’s arm."
       },
       {
         "file": "caroline-asleep.webp",
         "label": "Asleep",
-        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+        "caption": "[[Name]] asleep on [[Human #2]]’s chest."
       }
     ],
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/caroline.webp\" alt=\"Caroline Mahan, the black pig, in the grass.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Pig #1",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/caroline.webp\" alt=\"Unidentified Pig #1, the black pig, in the grass.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "ron": {
     "kind": "human",
-    "name": "Ron Mahan",
-    "role": "Ron Mahan on the couch.",
+    "name": "Unidentified Human #2",
+    "role": "[[Name]] on the couch.",
     "portrait": [
       "ron-couch",
       0,
@@ -480,17 +482,17 @@ const family = {
       {
         "file": "ron-caroline.webp",
         "label": "In the armchair",
-        "caption": "Ron Mahan and Caroline Mahan in the armchair."
+        "caption": "[[Name]] and [[Pig #1]] in the armchair."
       },
       {
         "file": "ron-caroline-chair.webp",
         "label": "Blue harness",
-        "caption": "Caroline Mahan in a blue harness, tucked under Ron Mahan’s arm."
+        "caption": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm."
       },
       {
         "file": "caroline-asleep.webp",
         "label": "Asleep",
-        "caption": "Caroline Mahan asleep on Ron Mahan’s chest."
+        "caption": "[[Pig #1]] asleep on [[Name]]’s chest."
       }
     ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
@@ -499,13 +501,14 @@ const family = {
     "references": {
       "lead": []
     },
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/ron-couch.webp\" alt=\"Ron Mahan on the couch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Human #2",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/ron-couch.webp\" alt=\"Unidentified Human #2 on the couch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "christopher": {
     "kind": "human",
-    "name": "Christopher Myles",
-    "role": "Christopher Myles on the porch.",
+    "name": "Unidentified Human #3",
+    "role": "[[Name]] on the porch.",
     "portrait": [
       "christopher-porch",
       0,
@@ -516,17 +519,17 @@ const family = {
       {
         "file": "christopher-abbey.webp",
         "label": "Dressed in blue",
-        "caption": "Christopher Myles and Abbey Myles, both in blue."
+        "caption": "[[Name]] and [[Human #4]], both in blue."
       },
       {
         "file": "christopher-yard.webp",
         "label": "In the yard",
-        "caption": "Christopher Myles in the yard."
+        "caption": "[[Name]] in the yard."
       },
       {
         "file": "christopher-smiling.webp",
         "label": "In the sunshine",
-        "caption": "Christopher Myles smiling in the sunshine."
+        "caption": "[[Name]] smiling in the sunshine."
       }
     ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
@@ -535,13 +538,14 @@ const family = {
     "references": {
       "lead": []
     },
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/christopher-porch.webp\" alt=\"Christopher Myles on the porch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Human #3",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/christopher-porch.webp\" alt=\"Unidentified Human #3 on the porch.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "abbey": {
     "kind": "human",
-    "name": "Abbey Myles",
-    "role": "Abbey Myles in round glasses.",
+    "name": "Unidentified Human #4",
+    "role": "[[Name]] in round glasses.",
     "portrait": [
       "abbey-portrait",
       0,
@@ -552,17 +556,17 @@ const family = {
       {
         "file": "abbey-print.webp",
         "label": "Full print",
-        "caption": "The full print of Abbey Myles’s portrait."
+        "caption": "The full print of [[Name]]’s portrait."
       },
       {
         "file": "abbey-overalls.webp",
         "label": "Overalls",
-        "caption": "Abbey Myles in overalls."
+        "caption": "[[Name]] in overalls."
       },
       {
         "file": "christopher-abbey.webp",
         "label": "Dressed in blue",
-        "caption": "Christopher Myles and Abbey Myles, both in blue."
+        "caption": "[[Human #3]] and [[Name]], both in blue."
       }
     ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
@@ -571,13 +575,14 @@ const family = {
     "references": {
       "lead": []
     },
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/abbey-portrait.webp\" alt=\"Abbey Myles in round glasses.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Human #4",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/abbey-portrait.webp\" alt=\"Unidentified Human #4 in round glasses.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "dan": {
     "kind": "human",
-    "name": "Dan Myles",
-    "role": "Dan Myles riding Bucky bareback.",
+    "name": "Unidentified Human #5",
+    "role": "[[Name]] riding [[Horse #1]] bareback.",
     "portrait": [
       "dan-bucky",
       0,
@@ -588,12 +593,12 @@ const family = {
       {
         "file": "dan-rope.webp",
         "label": "Rope",
-        "caption": "Dan Myles with a rope among the trees."
+        "caption": "[[Name]] with a rope among the trees."
       },
       {
         "file": "dan-stripes.webp",
         "label": "Stripes",
-        "caption": "Dan Myles carrying a striped frame."
+        "caption": "[[Name]] carrying a striped frame."
       }
     ],
     "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
@@ -602,13 +607,14 @@ const family = {
     "references": {
       "lead": []
     },
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dan-bucky.webp\" alt=\"Dan Myles riding Bucky bareback.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Human #5",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dan-bucky.webp\" alt=\"Unidentified Human #5 riding Unidentified Horse #1 bareback.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "bucky": {
     "kind": "animal",
-    "name": "Bucky",
-    "role": "Bucky, the white horse.",
+    "name": "Unidentified Horse #1",
+    "role": "[[Name]], the white horse.",
     "portrait": [
       "bucky",
       0,
@@ -618,7 +624,7 @@ const family = {
     "facts": {
       "Species": "Horse"
     },
-    "lead": "If anyone has any information on the history or whereabouts of Bucky, please use the Edit button to add the details to this page.",
+    "lead": "If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.",
     "sections": {},
     "references": {
       "lead": []
@@ -627,11 +633,12 @@ const family = {
       {
         "file": "dan-bucky.webp",
         "label": "In the barn",
-        "caption": "Bucky with Dan Myles in the barn."
+        "caption": "[[Name]] with [[Human #5]] in the barn."
       }
     ],
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Bucky, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "reference": "Horse #1",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Unidentified Horse #1, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   },
   "unidentified": {
     "kind": "unidentified",
@@ -681,7 +688,7 @@ const family = {
         "caption": "A wider view of the ride through the field."
       }
     ],
-    "sources": [],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>"
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   }
 };

@@ -4,9 +4,38 @@
 // listings, search and the article reader use the public edition.
 let encyclopedia = family;
 
-function wikiText(dog) {
-  return [dog.name, dog.summary, dog.role, ...Object.entries(dog.facts).flat(),
-    dog.lead, ...Object.entries(dog.sections).flat(), ...Object.values(dog.captions || {})].join(' ');
+// Stable manuscript keys keep the history and print approvals together.
+// Public links follow the names the family gives the sitters.
+let wikiPaths = {};
+let pathKeys = new Map();
+
+function wikiPathSlug() {
+  const path = location.pathname.split('/').pop().replace(/\.html$/, '');
+  return pathKeys.get(path) || new URLSearchParams(location.search).get('id');
+}
+
+function wikiReference(subject, key) {
+  const label = key.trim().toLowerCase();
+  return Object.keys(encyclopedia).find(slug => {
+    const other = encyclopedia[slug];
+    if (label === 'name') return subject === other ||
+      (subject.reference && subject.reference === other.reference);
+    return other.reference?.toLowerCase() === label;
+  });
+}
+
+function wikiCaption(subject, text = subject.role) {
+  return text.replace(/\[\[([^\[\]]+)\]\]/g, (literal, key) => {
+    if (key.trim().toLowerCase() === 'name' || key.trim().toLowerCase() === subject.reference?.toLowerCase())
+      return subject.name;
+    return encyclopedia[wikiReference(subject, key)]?.name ?? literal;
+  });
+}
+
+function wikiText(subject) {
+  const text = [subject.summary, subject.role, ...Object.entries(subject.facts).flat(), subject.lead,
+    ...Object.entries(subject.sections).flat(), ...Object.values(subject.captions || {})].join(' ');
+  return subject.name + ' ' + wikiCaption(subject, text);
 }
 
 function describePortrait(root, caption) {
@@ -22,19 +51,24 @@ function biographyList({kind = 'russell'}) {
 }
 
 function wikiNames(root) {
-  for (const link of root.querySelectorAll('a[href$=".html"], a[href*="entry.html?id="]')) {
-    const slug = link.dataset.newPage || new URL(link.href).searchParams.get('id') ||
-      link.getAttribute('href').match(/^(?:wiki\/)?([a-z-]+)\.html$/)?.[1];
+  for (const link of root.querySelectorAll('a[href]')) {
+    const match = link.getAttribute('href').match(/^(wiki\/)?([a-z0-9-]+)(\.html)?(?:\?id=([a-z-]+))?$/);
+    if (!match) continue;
+    const slug = link.dataset.wikiKey || link.dataset.newPage || match[4] ||
+      (match[3] ? match[2] : pathKeys.get(match[2]));
     if (!slug || !Object.hasOwn(encyclopedia, slug)) continue;
+    link.dataset.wikiKey = slug;
+    link.href = (match[1] || '') + wikiHref(slug);
     const dog = encyclopedia[slug];
+    const role = wikiCaption(dog);
     const name = link.querySelector('strong');
     if (name) {
       name.textContent = dog.name;
       // Only the homepage's original signed portraits have a printed biography.
       // Editing their photo captions must never rewrite that text.
       const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
-      link.querySelector('small').textContent = dog.summary || bio || '';
-      describePortrait(link, dog.role);
+      link.querySelector('small').textContent = wikiCaption(dog, dog.summary || bio || '');
+      describePortrait(link, role);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
     }
@@ -50,6 +84,7 @@ const photoIndex = new Map(family.unidentified ? [
 ] : []);
 
 function wikiHref(slug) {
+  if (Object.hasOwn(wikiPaths, slug) && wikiPaths[slug] !== slug) return wikiPaths[slug];
   return Object.hasOwn(family, slug) ? slug + '.html' : 'entry.html?id=' + encodeURIComponent(slug);
 }
 
@@ -115,6 +150,8 @@ function readWiki(render) {
       for (const [slug, article] of Object.entries(data.family)) {
         if (/^entry-[a-z-]+$/.test(slug)) encyclopedia[slug] = article;
       }
+      wikiPaths = data.paths || {};
+      pathKeys = new Map(Object.entries(wikiPaths).map(([slug, path]) => [path, slug]));
       identifications = data.identifications || {};
       uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();

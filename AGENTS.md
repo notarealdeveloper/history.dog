@@ -97,8 +97,19 @@ in order of first mention. Title the section “The Encyclopedia”.
 On the homepage, follow The Encyclopedia with The Humancyclopedia (Non-dogs).
 Route people there by `kind: human`. Keep dogs in The Encyclopedia. Put the
 other animals and the unidentified gallery in Live Stock Photos, immediately
-before Archie Comics. Show names alone for photo albums. Keep each photograph's caption on its own
-page and retain the dogs' biographical summaries on the homepage.
+before Archie Comics. Show names alone for photo albums until someone writes a
+summary. Preserve the dogs' short biographies and keep captions with their photos.
+
+An empty name in book/family.json is intentional. Number the human sitters and
+each other species independently in manuscript order, counting named entries too.
+Append new sitters after earlier ones so existing references stay valid. Resolve
+[[Name]] against the current article and [[Human #2]] against the same sitter
+even after identification. Leave tokens editable. Keep the original database
+IDs for history, print review and book configurations. Use the current public
+name for human and animal URLs and keep old links working after each rename.
+Put linked photographs in the subject's Personal Life section exactly once.
+Keep wiki edits separate from print approval. Test against a disposable local
+wiki with node tests/wiki-browser.mjs PORT before pushing reader changes.
 
 Keep the full masthead on each article, using WORDMARK
 in book/encyclopedia.py. Each dog has a real page at `/wiki/<slug>`. The

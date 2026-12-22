@@ -45,7 +45,12 @@ function fixture(t) {
       headers:{Origin:origin, 'Content-Type':'image/jpeg', 'X-Photo-Target':encodeURIComponent(JSON.stringify(target)), ...headers}}), env);
   }
   const read = async (path='', headers) => (await request(path, null, headers)).json();
-  return {read, request, env, deploy, upload, db, sql, publish:(...args) => wiki.publish(...args)};
+  env.ASSETS = {fetch:async req => {
+    const url = new URL(req.url);
+    return new Response(null, {headers:{'X-Asset':url.pathname + url.search, 'X-Method':req.method}});
+  }};
+  const page = (path, method='GET') => worker.fetch(new Request(origin + '/wiki/' + path, {method}), env);
+  return {read, request, page, env, deploy, upload, db, sql, publish:(...args) => wiki.publish(...args)};
 }
 
 test('The public edition starts from all the generated articles and remains separate from suggestions', async t => {
@@ -104,9 +109,9 @@ test('New entries can be edited and restored without reviving unlinked portraits
   assert.equal(created, true);
   const path = '/' + slug;
   const draft = await read(path);
-  assert.deepEqual(draft.article, {kind:'animal', name, role:name, facts:{}, sections:{}, references:{lead:[]},
+  assert.deepEqual(draft.article, {kind:'animal', name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
     portrait:[seed.unidentified.portrait[0],0,0,1], identified:[pasture],
-    lead:'If anyone has any information on the history or whereabouts of Velvet Star, please use the Edit button to add the details to this page.'});
+    lead:'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'});
   draft.article.lead = 'Velvet grew up on a farm.';
   assert.equal((await request(path, draft)).status, 201);
   assert.equal((await request('/identify', {file:foal, slug})).status, 201);
@@ -194,7 +199,9 @@ test('Only designated photographs can be identified through the guarded write ro
   assert.equal((await request('/identify', valid)).status, 401);
   env.WIKI_LIMIT.limit = async () => ({success:false});
   assert.equal((await request('/identify', valid)).status, 429);
-  assert.deepEqual(await read(), {family:seed, identifications:{}, uploads:[]});
+  const {paths, ...catalog} = await read();
+  assert.deepEqual(catalog, {family:seed, identifications:{}, uploads:[]});
+  assert.deepEqual(Object.keys(paths), Object.keys(seed));
 });
 
 test('Upload a photograph anonymously, link a second one, and create a new article with a third', async t => {
@@ -207,12 +214,13 @@ test('Upload a photograph anonymously, link a second one, and create a new artic
   const second = await upload({slug:'helen'});
   assert.equal(second.status, 201);
   const linked = await second.json();
-  assert.deepEqual(linked, {file:linked.file, slug:'helen', name:seed.helen.name, created:false});
+  assert.deepEqual(linked, {file:linked.file, slug:'helen', path:'unidentified-human-1', name:seed.helen.name, created:false});
   const third = await upload({name:'Chloë'});
   assert.equal(third.status, 201);
   const added = await third.json();
   assert.equal(added.created, true);
   assert.equal(added.name, 'Chloë');
+  assert.equal(added.path, 'chloe');
   assert.match(added.slug, /^entry-[a-z-]+$/);
   deploy();
   const {family, identifications, uploads} = await read();
@@ -445,7 +453,7 @@ test('Helen and Ron can have their captions corrected independently of the share
     const save = captions => request(path, {version, article:{...article, captions}});
     for (const invalid of [{'unknown.webp':'New'}, {[file]:''}, {[file]:'x'.repeat(501)}])
       assert.equal((await save(invalid)).status, 400);
-    const changes = {name:article.name.split(' ')[0], role:'A family portrait.',
+    const changes = {name:'Revised ' + article.name, role:'A family portrait.',
       captions:{...article.captions, [file]:'In the garden.'}};
     const draft = {...article, ...changes, alt:'Ignored', lead:'Replacement', kind:'dog', facts:{Name:'Test'},
       sections:{Birth:'Unknown'}, references:{lead:['album']}, portrait:['album']};
@@ -556,4 +564,98 @@ test('History pages overlap for diffs. Authenticated exports hold a consistent s
   }
   assert.equal(items.length, Object.keys(seed).length + 25);
   assert.equal(items.at(-1).article.role, 'Caption 25');
+});
+
+async function redirected(page, from, to) {
+  const response = await page(from);
+  assert.equal(response.status, 302, from);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Location'), origin + '/wiki/' + to);
+}
+
+test('A caption reference survives a rename, a new edition and restoration of an older article', async t => {
+  const {read, request, page, publish, deploy} = fixture(t);
+  const {paths} = await read();
+  assert.equal(paths.petie, 'petie');
+  assert.equal(paths.unidentified, 'unidentified');
+  assert.equal(paths.helen, 'unidentified-human-1');
+  assert.equal(paths.caroline, 'unidentified-pig-1');
+  await redirected(page, 'helen.html?edit=1', paths.helen + '?edit=1');
+  await redirected(page, 'helen', paths.helen);
+  const result = await page(paths.helen + '?edit=1', 'HEAD');
+  assert.equal(result.headers.get('X-Asset'), '/wiki/helen?edit=1');
+  assert.equal(result.headers.get('X-Method'), 'HEAD');
+  const draft = await read('/helen');
+  draft.article.name = 'Margaret Jane 2';
+  draft.article.reference = 'Horse #8';
+  draft.article.role = '[[Name]] with [[Pig #1]].';
+  const save = await request('/helen', draft);
+  assert.equal(save.status, 201);
+  assert.equal((await save.json()).path, 'margaret-jane-2');
+  assert.equal((await read('/helen')).article.reference, 'Human #1');
+  await redirected(page, paths.helen, 'margaret-jane-2');
+  assert.equal((await page('margaret-jane-2')).headers.get('X-Asset'), '/wiki/helen');
+  assert.equal((await request('/margaret-jane-2')).status, 404);
+  publish('helen', {...seed.helen, role:'New caption.'});
+  const updated = await read('/helen');
+  assert.equal(updated.article.name, draft.article.name);
+  assert.equal(updated.article.role, draft.article.role);
+  assert.equal(updated.article.reference, 'Human #1');
+  assert.equal((await request('/helen', {version:updated.version, restore:1})).status, 201);
+  deploy();
+  await redirected(page, 'margaret-jane-2', paths.helen);
+  assert.equal((await read()).paths.helen, paths.helen);
+  const old = {...seed.caroline, name:'An earlier pig'};
+  delete old.reference;
+  publish('caroline', old);
+  const {version} = await read('/caroline');
+  publish('caroline', seed.caroline);
+  const current = await read('/caroline');
+  assert.equal((await request('/caroline', {version:current.version, restore:version})).status, 201);
+  assert.equal((await read('/caroline')).article.reference, 'Pig #1');
+  await redirected(page, 'unidentified-pig-1', 'an-earlier-pig');
+});
+
+test('Reader names retain aliases and collision ownership across cold starts', async t => {
+  const {read, request, page, deploy} = fixture(t);
+  const create = async name => {
+    const response = await request('/identify', {file:foal, name});
+    assert.equal(response.status, 201);
+    return response.json();
+  };
+  const first = await create('Férn #12');
+  assert.equal(first.path, 'fern-12');
+  const second = await create('Fern-12');
+  assert.equal(second.path, 'fern-12-2');
+  assert.notEqual(first.slug, second.slug);
+  const draft = await read('/'+first.slug);
+  draft.article.name = 'Letters and Numbers 42';
+  assert.equal((await request('/'+first.slug, draft)).status, 201);
+  deploy();
+  const {paths, family} = await read();
+  assert.equal(paths[first.slug], 'letters-and-numbers-42');
+  assert.equal(paths[second.slug], 'fern-12-2');
+  assert.equal(family[first.slug].role, '[[Name]]');
+  assert.equal((await page(paths[first.slug])).headers.get('X-Asset'), '/wiki/entry');
+  for (const alias of [first.path, first.slug, 'entry.html?id='+first.slug, 'entry?id='+first.slug])
+    await redirected(page, alias, paths[first.slug]);
+  assert.equal((await request('/'+first.slug, {version:2, restore:1})).status, 201);
+  deploy();
+  await redirected(page, 'letters-and-numbers-42', first.path);
+  assert.equal((await read()).paths[second.slug], second.path);
+  assert.equal((await read('/'+first.slug+'/history')).items.length, 3);
+});
+
+test('Special pages, unrelated assets and non-GET requests keep their original routing', async t => {
+  const {request, read, page} = fixture(t);
+  for (const reserved of ['entry','index','brother']) {
+    const created = await (await request('/identify', {file:foal, name:reserved})).json();
+    assert.equal(created.path, reserved+'-2');
+  }
+  for (const original of ['', 'entry', 'index', 'index.html', 'brother', 'unidentified', 'petie', 'file.css', 'mystery'])
+    assert.equal((await page(original)).headers.get('X-Asset'), '/wiki/'+original);
+  const path = (await read()).paths.helen;
+  const post = await page(path,'POST');
+  assert.equal(post.headers.get('X-Method'), 'POST');
+  assert.equal(post.headers.get('X-Asset'), '/wiki/'+path);
 });

@@ -94,36 +94,54 @@ function node(tag, text = '') {
 // generated page supplies destinations. Reader text never becomes markup.
 const crossReferences = new Map(Array.from(document.querySelectorAll('article p a:not([href^="#"])'),
   link => [link.textContent, link.getAttribute('href')]));
-const labels = [...crossReferences.keys()].sort((a,b) => b.length - a.length)
-  .map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-const tokens = new RegExp('(\\bJack Russells?\\b|\\bSt\\. |\\[citation needed\\]|(?<=[.!?][”’"]?) (?=[A-Z“])' +
+const escapePattern = text => text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+const labels = [...crossReferences.keys()].sort((a,b) => b.length - a.length).map(escapePattern);
+const referencePattern = /\[\[[^\]\r\n]+\]\]/.source;
+const tokens = new RegExp('(' + referencePattern +
+  '|\\bJack Russells?\\b|\\bSt\\. |\\[citation needed\\]|(?<=[.!?][”’"]?) (?=[A-Z“])' +
   (labels.length ? '|\\b(?:' + labels.join('|') + ')\\b' : '') + ')');
 
-// Only a published article can supply the destination of a caption link.
+function articleLink(key, text) {
+  const link = node('a', text);
+  link.href = wikiHref(key);
+  return link;
+}
+
+// Resolve the reference before displaying its name. Two people can share a
+// name, and changing the name never changes which page the link points to.
+function namePart(slug, subject, token, lead = false) {
+  const key = wikiReference(subject, token.slice(2, -2));
+  const text = wikiCaption(subject, token);
+  if (key && key !== slug) return articleLink(key, text);
+  return lead && text === subject.name ? node('b', text) : text;
+}
+
 function renderCaptions(slug, dog) {
   const names = new Map();
   for (const [key, subject] of Object.entries(encyclopedia)) {
-    if (key === slug) continue;
     names.set(subject.name.toLowerCase(), key);
-    if (Object.hasOwn(family, key)) names.set(key, key);
+    // Retain short references like Petie, but never infer a person's name
+    // from the identifier used to store an unidentified photograph.
+    if (Object.hasOwn(family, key) && !family[key].reference) names.set(key, key);
   }
   const pattern = [...names.keys()].sort((a,b) => b.length - a.length)
-    .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  const matcher = new RegExp('\\b(' + pattern + ')\\b', 'gi');
+    .map(escapePattern).join('|');
+  const matcher = new RegExp('(' + referencePattern +
+    '|(?<![\\p{L}\\p{N}_])(?:' + pattern + ')(?![\\p{L}\\p{N}_]))', 'giu');
   for (const figure of document.querySelectorAll('figure[data-photo], #photograph')) {
     const file = figure.dataset.photo;
-    const text = file ? dog.captions?.[file] ?? family[slug].gallery.find(p => p.file === file).caption : dog.role;
+    const raw = file ? dog.captions?.[file] ?? family[slug].gallery.find(p => p.file === file).caption : dog.role;
     const caption = figure.querySelector('figcaption');
-    describePortrait(figure, text);
     caption.replaceChildren();
-    for (const [i, part] of text.split(matcher).entries()) {
+    for (const [i, part] of raw.split(matcher).entries()) {
       if (i % 2 === 0) caption.append(part);
+      else if (part.startsWith('[[')) caption.append(namePart(slug, dog, part));
       else {
-        const link = node('a', part);
-        link.href = wikiHref(names.get(part.toLowerCase()));
-        caption.append(link);
+        const key = names.get(part.toLowerCase());
+        caption.append(key && key !== slug ? articleLink(key, part) : part);
       }
     }
+    describePortrait(figure, caption.textContent);
   }
 }
 
@@ -173,45 +191,76 @@ function displayUploads() {
   }
 }
 
-function showIdentifications(slug, dog) {
-  document.getElementById('linked-photos')?.remove();
+// Only the live additions are disposable. The manuscript's own photographs,
+// captions and section remain in place through every refresh or unlink.
+function personalGallery(article, slug, dog) {
+  document.querySelectorAll('[data-linked-photo], [data-linked-only]').forEach(el => el.remove());
+  const original = article.querySelector('.personal-gallery');
+  original?.removeAttribute('id');
   const dynamic = !Object.hasOwn(family, slug);
   const portrait = dynamic && linkedPhoto(dog);
   if (dynamic) {
-    const album = document.querySelector('.snapshot-album');
-    album.replaceChildren();
-    if (portrait) {
-      const figure = identifiedFigure(portrait, dog.role);
-      figure.id = 'photograph';
-      editNames(figure, portrait);
-      album.append(figure);
+    for (const link of document.querySelectorAll('a[href="#photograph"]')) {
+      link.hidden = !portrait || !!link.closest('.contents');
+      link.textContent = 'Personal Life';
     }
-    for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !portrait;
   }
-  const others = (dog.identified || []).filter(file => file !== portrait && (photoIndex.has(file) || uploads.has(file)));
-  if (!others.length) return;
-  const section = node('section'), album = node('div');
-  section.id = 'linked-photos';
-  album.className = 'snapshot-album';
-  for (const file of others) {
-    const figure = identifiedFigure(file, photoIndex.get(file) || '');
+  const photos = new Set(portrait ? [portrait] : []);
+  for (const file of dog.identified || []) {
+    if (photoIndex.has(file) || uploads.has(file)) photos.add(file);
+  }
+  if (!photos.size) return original;
+  const gallery = original || node('div');
+  if (!original) gallery.dataset.linkedOnly = '';
+  gallery.className = 'personal-gallery';
+  gallery.id = 'linked-photos';
+  for (const file of photos) {
+    const main = file === portrait;
+    const text = main ? wikiCaption(dog) : wikiCaption(encyclopedia.unidentified, photoIndex.get(file) || '');
+    const figure = identifiedFigure(file, text);
+    figure.dataset.linkedPhoto = file;
+    if (main) figure.id = 'photograph';
     editNames(figure, file);
-    const caption = figure.querySelector('figcaption');
-    const names = (identifications[file] || []).filter(key => Object.hasOwn(encyclopedia, key));
-    if (names.length) {
-      if (caption.textContent) caption.append(' ', node('br'));
-      for (const key of names) {
-        if (key !== names[0]) caption.append(', ');
-        const name = node(key === slug ? 'span' : 'a', encyclopedia[key].name);
-        if (key !== slug) name.href = wikiHref(key);
-        caption.append(name);
-      }
-      describePortrait(figure, caption.textContent);
-    }
-    album.append(figure);
+    gallery.append(figure);
   }
-  section.append(node('h2', 'Photographs'), album);
-  document.querySelector('.onward').before(section);
+  return gallery;
+}
+
+function captionIdentifications(slug) {
+  for (const figure of document.querySelectorAll('[data-linked-photo]')) {
+    const file = figure.dataset.linkedPhoto;
+    const caption = figure.querySelector('figcaption');
+    const names = (identifications[file] || []).filter(key => Object.hasOwn(encyclopedia, key) &&
+      !(figure.id === 'photograph' && key === slug && caption.textContent));
+    if (!names.length) continue;
+    if (caption.textContent) caption.append(' ', node('br'));
+    for (const key of names) {
+      if (key !== names[0]) caption.append(', ');
+      const name = encyclopedia[key].name;
+      caption.append(key === slug ? name : articleLink(key, name));
+    }
+    describePortrait(figure, caption.textContent);
+  }
+}
+
+function finishGallery(article, gallery, slug, dog) {
+  // An existing Personal Life section takes the gallery as part of that
+  // section. Otherwise add a heading and a contents link only while needed.
+  if (gallery && !gallery.isConnected) {
+    if (gallery.id === 'linked-photos') {
+      const heading = node('h2', 'Personal Life');
+      heading.id = 'section-personal-life';
+      const link = node('a', heading.textContent);
+      link.href = '#' + heading.id;
+      heading.dataset.linkedOnly = link.dataset.linkedOnly = '';
+      const contents = document.querySelector('.contents');
+      contents.insertBefore(link, contents.querySelector('a[href="#references"]'));
+      article.append(heading);
+    }
+    article.append(gallery);
+  }
+  renderCaptions(slug, dog);
+  captionIdentifications(slug);
 }
 
 function renderArticle(slug, dog) {
@@ -219,27 +268,26 @@ function renderArticle(slug, dog) {
   document.querySelector('#article h1').textContent = dog.name;
   document.querySelector('.wiki-summary')?.remove();
   if (dog.summary) {
-    const summary = node('p', dog.summary);
+    const summary = node('p', wikiCaption(dog, dog.summary));
     summary.className = 'wiki-summary';
     document.querySelector('.byline').after(summary);
   }
-  showIdentifications(slug, dog);
-  renderCaptions(slug, dog);
-  if (dog.kind === 'human') return;
+  const article = document.querySelector('article');
+  const gallery = personalGallery(article, slug, dog);
+  if (dog.kind === 'human') return finishGallery(article, gallery, slug, dog);
   const box = document.querySelector('.infobox');
   if (box) {
     box.setAttribute('aria-label', dog.name);
     box.querySelector('strong').textContent = dog.name;
-    box.querySelector('div').textContent = dog.role;
-    describePortrait(box, dog.role);
+    const caption = wikiCaption(dog);
+    box.querySelector('div').textContent = caption;
+    describePortrait(box, caption);
   }
   const facts = document.querySelector('.snapshot-facts');
   (facts || box.querySelector('dl')).replaceChildren(...Object.entries(dog.facts)
     .flatMap(([key,value]) => [node('dt',key), node('dd',value)]));
 
-  const article = document.querySelector('article');
   const quotations = article.querySelectorAll('blockquote');
-  const gallery = article.querySelector('.personal-gallery');
   const album = article.querySelector('.snapshot-album');
   const references = document.querySelector('ol.references');
   const contents = document.querySelector('.contents');
@@ -255,7 +303,9 @@ function renderArticle(slug, dog) {
         paragraph = paragraph.slice(dog.name.length);
       }
       for (const part of paragraph.split(tokens)) {
-        if (links.has(part)) {
+        if (part.startsWith('[[')) {
+          p.append(namePart(slug, dog, part, label === 'lead'));
+        } else if (links.has(part)) {
           const link = node('a',part);
           link.href = links.get(part);
           links.delete(part);
@@ -298,12 +348,11 @@ function renderArticle(slug, dog) {
     contents.lastElementChild.before(link);
     article.append(heading);
     paragraphs(label,text);
-    if (gallery && label === 'Personal Life') article.append(gallery);
+    if (gallery && heading.id === 'section-personal-life') article.append(gallery);
   }
-  // The photographs stay with the article even if a reader renames or removes the section.
-  if (gallery && !gallery.isConnected) article.append(gallery);
   if (album) article.append(album);
   article.append(...quotations);
+  finishGallery(article, gallery, slug, dog);
 }
 
 const editButton = document.querySelector('button[data-article]');
@@ -317,7 +366,7 @@ if (!uploadPanel && location.protocol !== 'file:') {
 }
 readWiki(() => {
   if (uploadPanel) displayUploads();
-  const slug = isEntry ? new URLSearchParams(location.search).get('id') : editButton?.dataset.article;
+  const slug = isEntry ? wikiPathSlug() : editButton?.dataset.article;
   if (isEntry && (!/^entry-[a-z-]+$/.test(slug) || !Object.hasOwn(encyclopedia, slug))) {
     document.querySelector('article p').textContent = wikiOnline
       ? 'This page could not be found. Try the family index.' : 'Reconnect to load this article.';

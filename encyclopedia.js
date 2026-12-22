@@ -121,6 +121,8 @@ function restored(current, past) {
   if (current.kind === 'human')
     past = {...current, name:past.name, role:past.role, summary:past.summary, captions:past.captions};
   delete past.alt;
+  if (current.reference) past.reference = current.reference;
+  else delete past.reference;
   // Restoring a text revision cannot silently identify or unidentify a subject.
   if (current.identified) past.identified = current.identified;
   else delete past.identified;
@@ -153,13 +155,13 @@ function duplicate(articles, name, except) {
   }
 }
 
-function entrySlug(articles, name) {
+function entrySlug(aliases, name) {
   const stem = name.normalize('NFD').toLowerCase().replace(/\p{M}/gu, '')
     .replace(/[^a-z]+/g, '-').slice(0, 48).replace(/^-|-$/g, '') || 'subject';
   const base = 'entry-' + stem;
   let slug = base;
   // Different names can reduce to the same ASCII letters.
-  for (let n = 0; Object.hasOwn(articles, slug); n++)
+  for (let n = 0; aliases.has(slug); n++)
     slug = base + '-' + String.fromCharCode(97 + Math.floor(n / 26), 97 + n % 26);
   return slug;
 }
@@ -196,7 +198,41 @@ export class Encyclopedia {
       this.uploads.set(file, size);
       this.photoBytes += size;
     }
+    this.loadNames();
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
+  }
+
+  loadNames() {
+    // Revision order decides who first used a spelling. Replaying the names
+    // keeps every old link working after a cold start, an export or a restore.
+    // Reserve the original static and reader IDs before allocating public URLs.
+    this.aliases = new Map(this.slugs().map(slug => [slug, slug]));
+    this.paths = Object.create(null);
+    const names = this.sql.exec(`SELECT slug, json_extract(article,'$.name') AS name,
+      json_extract(seed,'$.name') AS published FROM revisions ORDER BY id`);
+    for (const {slug, name, published} of names) {
+      if (this.aliases.has(slug)) this.recordName(slug, name, published);
+    }
+  }
+
+  recordName(slug, name, published) {
+    this.aliases.set(slug, slug);
+    if (Object.hasOwn(family, slug) && !['human','animal'].includes(family[slug].kind)) {
+      this.paths[slug] = slug;
+      return;
+    }
+    const claim = label => {
+      const base = label.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || slug;
+      let path = base;
+      for (let suffix = 2; ['entry','index','brother'].includes(path) ||
+        (this.aliases.has(path) && this.aliases.get(path) !== slug); suffix++)
+        path = base + '-' + suffix;
+      this.aliases.set(path, slug);
+      return path;
+    };
+    if (published && published !== name) claim(published);
+    this.paths[slug] = claim(name);
   }
 
   latest(slug) {
@@ -213,16 +249,18 @@ export class Encyclopedia {
     // head and its version chain, including edits since the approved snapshot.
     const live = JSON.parse(head.article);
     const updated = last ? merge(JSON.parse(last.seed), live, article) : live;
+    if (article.reference) updated.reference = article.reference;
     this.append(slug, head.version + 1, 'repository', updated, null, seed);
   }
 
   append(slug, version, kind, article, restored=null, seed=null) {
     this.sql.exec('INSERT INTO revisions(slug,version,created,kind,restored,article,seed) VALUES(?,?,?,?,?,?,?)',
       slug, version, new Date().toISOString(), kind, restored, json(article), seed);
+    this.recordName(slug, article.name, seed && JSON.parse(seed).name);
   }
 
   // Reader-created entries start without a manuscript seed. Their first
-  // revision establishes both the permanent URL and the creation order.
+  // revision establishes both the permanent API ID and the creation order.
   slugs(through = Number.MAX_SAFE_INTEGER) {
     const entries = this.sql.exec('SELECT slug FROM revisions WHERE version=1 AND seed IS NULL AND id<=? ORDER BY id', through);
     return [...new Set([...Object.keys(family), ...Array.from(entries, row => row.slug)])];
@@ -244,7 +282,7 @@ export class Encyclopedia {
       articles[slug] = article;
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
-    return {family:articles, identifications, uploads:[...this.uploads.keys()].reverse()};
+    return {family:articles, identifications, paths:this.paths, uploads:[...this.uploads.keys()].reverse()};
   }
 
   // One append saves both sides of the association, including the first
@@ -267,10 +305,9 @@ export class Encyclopedia {
       if (conflict) return conflict;
       if (Object.keys(articles).length - Object.keys(family).length >= maxEntries)
         return reply(409, {error:'The limit for new articles has been reached.'});
-      slug = entrySlug(articles, name);
-      article = {kind:'animal', name, role:name, facts:{}, sections:{}, references:{lead:[]},
-        lead:'If anyone has any information on the history or whereabouts of ' + name +
-          ', please use the Edit button to add the details to this page.'};
+      slug = entrySlug(this.aliases, name);
+      article = {kind:'animal', name, role:'[[Name]]', facts:{}, sections:{}, references:{lead:[]},
+        lead:'If anyone has any information on the history or whereabouts of [[Name]], please use the Edit button to add the details to this page.'};
     } else {
       if (typeof slug !== 'string' || !Object.hasOwn(articles, slug) || slug === 'unidentified')
         return reply(400, {error:'Select an article from the encyclopedia.'});
@@ -286,7 +323,7 @@ export class Encyclopedia {
     if (new TextEncoder().encode(json(article)).length > 49152)
       return reply(400, {error:'Keep the article under 48 KiB.'});
     this.append(slug, version + 1, remove ? 'unlink' : 'identify', article);
-    const result = {slug, name:article.name, file, created};
+    const result = {slug, path:this.paths[slug], name:article.name, file, created};
     if (!uploading) result.removed = remove;
     return reply(remove ? 200 : 201, result);
   }
@@ -360,17 +397,27 @@ export class Encyclopedia {
 
   async fetch(request) {
     const {pathname, searchParams} = new URL(request.url);
+    // Internal Worker lookup. Public article APIs continue to use stable IDs.
+    if (pathname.startsWith('/resolve/')) {
+      const slug = this.aliases.get(pathname.slice('/resolve/'.length));
+      if (!slug) return reply(404, {});
+      return reply(200, {path:this.paths[slug], asset:Object.hasOwn(family, slug) ? slug : 'entry'});
+    }
     if (pathname === '/api/wiki/export.json') return this.export(searchParams);
     if (pathname === '/api/wiki') return reply(200, this.catalog());
     if (pathname === '/api/wiki/photos') {
       if (request.method !== 'POST') return reply(405, {error:'Use POST to add a photograph.'});
-      return this.upload(request).catch(() => reply(503, {error:'The photograph could not be saved. Please try again.'}));
+      return this.upload(request).catch(() => {
+        // A failed photo chunk rolls back its new article too.
+        this.loadNames();
+        return reply(503, {error:'The photograph could not be saved. Please try again.'});
+      });
     }
     if (pathname.startsWith('/api/wiki/photos/'))
       return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length)) : reply(405, {});
     if (pathname === '/api/wiki/identify')
       return request.method === 'POST' ? this.identify(await request.json()) : reply(405, {error:'Use POST to identify a photograph.'});
-    const [, slug, history] = pathname.match(/^\/api\/wiki\/([a-z-]+)(\/history)?$/) || [];
+    const [, slug, history] = pathname.match(/^\/api\/wiki\/([a-z0-9-]+)(\/history)?$/) || [];
     if (!this.slugs().includes(slug)) return reply(404, {error:'Unknown article.'});
     if (slug === 'unidentified' && request.method === 'POST')
       return reply(405, {error:'Use Identify beside a photograph.'});
@@ -407,6 +454,6 @@ export class Encyclopedia {
       if (conflict) return conflict;
     }
     this.append(slug, version + 1, input.restore ? 'restore' : 'edit', article, input.restore);
-    return reply(201, {version:version + 1});
+    return reply(201, {version:version + 1, path:this.paths[slug]});
   }
 }

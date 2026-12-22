@@ -42,6 +42,30 @@ async function readInput(request, limit=16384) {
   return JSON.parse(text + decoder.decode());
 }
 
+// A public name is an address for the existing article, never its database ID.
+// Fetch extensionless asset paths so Cloudflare serves HTML without redirecting
+// back to the old name. Browsers must recheck redirects after every rename.
+async function wikiPage(request, url, env) {
+  const match = url.pathname.match(/^\/wiki\/([a-z0-9-]+)(?:\.html|\/)?$/i);
+  if (!match || !env.WIKI) return env.ASSETS.fetch(request);
+  let segment = match[1].toLowerCase();
+  if (segment === 'entry') {
+    const id = url.searchParams.get('id');
+    if (!/^entry-[a-z-]+$/.test(id)) return env.ASSETS.fetch(request);
+    segment = id;
+    url.searchParams.delete('id');
+  }
+  const result = await env.WIKI.getByName('family').fetch(url.origin + '/resolve/' + segment);
+  if (!result.ok) return env.ASSETS.fetch(request);
+  const {path, asset} = await result.json();
+  if (url.pathname !== '/wiki/' + path) {
+    url.pathname = '/wiki/' + path;
+    return new Response(null, {status:302, headers:{Location:url.href, 'Cache-Control':'no-store'}});
+  }
+  url.pathname = '/wiki/' + asset;
+  return env.ASSETS.fetch(new Request(url, request));
+}
+
 async function wiki(request, url, env) {
   const {pathname, origin:site} = url;
   if (site !== origin && !['127.0.0.1', 'localhost'].includes(url.hostname)) return reply(403, {});
@@ -54,7 +78,7 @@ async function wiki(request, url, env) {
       return reply(403, {error:'Export key required.'});
     return book.fetch(url.href);
   }
-  const editable = papers ? /^\/api\/wiki\/papers\/(?:about|(?:story|hero)\/[a-z-]+)$/ : /^\/api\/wiki\/[a-z-]+$/;
+  const editable = papers ? /^\/api\/wiki\/papers\/(?:about|(?:story|hero)\/[a-z-]+)$/ : /^\/api\/wiki\/[a-z0-9-]+$/;
   if (request.method !== 'POST' || !editable.test(pathname)) return reply(405, {});
   if (request.headers.get('Origin') !== site) return reply(403, {error:'Save from the page you are editing.'});
   const photo = pathname === '/api/wiki/photos';
@@ -106,6 +130,8 @@ export class Suggestions {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/wiki/') && ['GET','HEAD'].includes(request.method))
+      return wikiPage(request, url, env);
     if (url.pathname.startsWith('/api/order/')) return orderRoute(request,env);
     if (url.pathname === '/api/wiki' || url.pathname.startsWith('/api/wiki/')) return wiki(request, url, env);
     if (url.pathname !== '/api/edits') return env.ASSETS.fetch(request);

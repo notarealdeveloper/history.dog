@@ -3,6 +3,8 @@
 import json
 import re
 from base64 import b64encode
+from collections import Counter
+from copy import deepcopy
 from html import escape
 from shutil import copyfile
 
@@ -13,13 +15,59 @@ def has_album(subject):
     return subject.get("kind") in ("human", "animal", "unidentified")
 
 
-def read_family():
+def identify(family):
+    """Count within each species in manuscript order, including named sitters."""
+    counts = Counter()
+    for slug, subject in family.items():
+        kind = subject.get("kind")
+        species = None
+        if kind == "human":
+            species = "Human"
+        elif kind == "animal":
+            species = subject["facts"].get("Species")
+        if species:
+            counts[species] += 1
+            subject["reference"] = f"{species} #{counts[species]}"
+            if not subject.get("name", "").strip():
+                subject["name"] = "Unidentified " + subject["reference"]
+        if not subject.get("name"):
+            raise ValueError(f"Missing name or species for {slug}")
+
+
+def resolve_family(templates):
+    """Use the same approved names in prose, photo captions and descriptions."""
+    names = {s["reference"]: s["name"] for s in templates.values() if "reference" in s}
+    family = deepcopy(templates)
+    for slug, subject in family.items():
+        def resolve(text):
+            def replace(match):
+                key = match[1]
+                if key == "Name":
+                    return subject["name"]
+                if key not in names:
+                    raise ValueError(f"Unknown family reference {key!r} in {slug}")
+                return names[key]
+            return re.sub(r"\[\[([^\[\]]+)\]\]", replace, text)
+
+        for field in ("role", "lead"):
+            subject[field] = resolve(subject[field])
+        for field in ("facts", "sections"):
+            subject[field] = {key: resolve(value) for key, value in subject[field].items()}
+        for photo in subject.get("gallery", []):
+            for field in ("label", "caption"):
+                if field in photo:
+                    photo[field] = resolve(photo[field])
+    return family
+
+
+def read_family(*, templates=False):
     family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
     notice = (ROOT / "book/humans.txt").read_text(encoding="utf-8").strip()
     for person in family.values():
         if person.get("kind") == "human":
             person.update(lead=notice, facts={}, sections={}, references={"lead": []})
-    return family
+    identify(family)
+    return family if templates else resolve_family(family)
 
 
 def tex(text):
@@ -202,11 +250,13 @@ def article_links(family, current):
         name = dog["name"]
         if name == current:
             continue
-        aliases = [name, name.removeprefix("Captain ").split()[0]]
+        aliases = [name]
+        if not name.startswith("Unidentified "):
+            aliases.append(name.removeprefix("Captain ").split()[0])
         aliases.extend(re.findall("“([^”]+)”", name))
         aliases.extend(dog["facts"].get("Also known as", "").split(", "))
         for alias in filter(None, aliases):
-            links[alias] = key + ".html"
+            links[escape(alias, quote=False)] = key + ".html"
     options = "|".join(map(re.escape, sorted(links, key=len, reverse=True)))
     pattern = re.compile(r"\b(?:Jack Russells?|" + options + r")\b")
     seen = set()
@@ -306,7 +356,8 @@ def web_directory(directory):
 
 def main():
     stories = read_stories()
-    family = read_family()
+    templates = read_family(templates=True)
+    family = resolve_family(templates)
     wiki = ROOT / "site/wiki"
     wiki.mkdir(exist_ok=True)
     (ROOT / "build").mkdir(exist_ok=True)
@@ -324,6 +375,12 @@ def main():
         photo = portrait(dog, stories)
         # Both directories use the article's exact crop, relative to their own page.
         dog["thumbnail"] = photo.replace('src="../plates/', 'src="plates/')
+        # Keep the editable copy intact. Only the rendered image and the
+        # derived sitting date come from the static presentation.
+        raw = templates[slug]
+        raw.update(thumbnail=dog["thumbnail"], sources=dog["sources"])
+        if "Sitting" in dog["facts"] and "Sitting" not in raw["facts"]:
+            raw["facts"] = {"Sitting": dog["facts"]["Sitting"], **raw["facts"]}
         articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
         next_id = ids[(index+1) % len(ids)]
         following = f'<a href="{next_id}.html">{escape(family[next_id]["name"])} →</a>'
@@ -341,12 +398,12 @@ def main():
     write(ROOT / "build/encyclopedia.tex", rf"\Encyclopedia{{{ids[0]}}}" + "\n" + "\n".join(articles) + "\n")
     # The Worker gets the same sitting dates, without presentation HTML.
     seed = {slug: {k: v for k, v in dog.items() if k not in ("thumbnail", "sources", "gallery")}
-            for slug, dog in family.items()}
-    for slug, subject in family.items():
+            for slug, dog in templates.items()}
+    for slug, subject in templates.items():
         if photos := subject.get("gallery"):
             seed[slug]["captions"] = {photo["file"]: photo["caption"] for photo in photos}
     write(ROOT / "build/wiki-seed.json", json.dumps(seed, ensure_ascii=False))
-    data = json.dumps(family, indent=2, ensure_ascii=False)
+    data = json.dumps(templates, indent=2, ensure_ascii=False)
     write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
 
 
