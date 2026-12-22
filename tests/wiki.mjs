@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import worker, {Encyclopedia} from '../worker.js';
@@ -33,7 +34,6 @@ function fixture(t) {
   function deploy() {
     wiki = new Encyclopedia({storage}, env);
   }
-  deploy();
   function request(path, data, headers={}) {
     return worker.fetch(new Request(origin + '/api/wiki' + path, {
       method:data ? 'POST' : 'GET', body:data && JSON.stringify(data),
@@ -45,12 +45,14 @@ function fixture(t) {
       headers:{Origin:origin, 'Content-Type':'image/jpeg', 'X-Photo-Target':encodeURIComponent(JSON.stringify(target)), ...headers}}), env);
   }
   const read = async (path='', headers) => (await request(path, null, headers)).json();
-  env.ASSETS = {fetch:async req => {
-    const url = new URL(req.url);
+  env.ASSETS = {fetch:async input => {
+    const req = new Request(input), url = new URL(req.url);
     return new Response(null, {headers:{'X-Asset':url.pathname + url.search, 'X-Method':req.method}});
   }};
+  deploy();
   const page = (path, method='GET') => worker.fetch(new Request(origin + '/wiki/' + path, {method}), env);
-  return {read, request, page, env, deploy, upload, db, sql, publish:(...args) => wiki.publish(...args)};
+  return {read, request, page, env, deploy, upload, db, sql, publish:(...args) => wiki.publish(...args),
+    angle:file => wiki.photoAngle(file)};
 }
 
 test('The public edition starts from all the generated articles and remains separate from suggestions', async t => {
@@ -68,6 +70,289 @@ test('The public edition starts from all the generated articles and remains sepa
 
 const pasture = seed.unidentified.portrait[0] + '.webp';
 const [foal] = Object.keys(seed.unidentified.captions);
+
+test('JPEG URLs follow saved rotations while pinned links preserve the original and past views', async t => {
+  const {request, upload, deploy, db} = fixture(t);
+  const {file} = await (await upload()).json(), path = '/photos/' + file;
+  const rotate = (version, angle) => request('/unidentified', {version, rotations:{[file]:angle}});
+  assert.equal((await rotate(1, 90)).status, 201);
+  deploy();
+  const current = await request(path);
+  assert.equal(current.status, 200);
+  assert.equal(current.headers.get('Content-Type'), 'image/jpeg');
+  assert.equal(current.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(current.headers.get('Cache-Control'), 'no-store');
+  const bytes = new Uint8Array(await current.arrayBuffer());
+  assert.equal(Number(current.headers.get('Content-Length')), bytes.length);
+  const stored = () => db.prepare('SELECT data FROM photo_parts WHERE file=? AND part=0').get(file).data;
+  assert.deepEqual(stored(), bytes);
+  assert.equal(bytes[30], 6);
+  assert.deepEqual(bytes.slice(38), jpeg.slice(2));
+  assert.equal((await rotate(2, 270)).status, 201);
+  assert.equal(new Uint8Array(await (await request(path)).arrayBuffer())[30], 8);
+  const pinned = await request(path + '?angle=90');
+  assert.match(pinned.headers.get('Cache-Control'), /immutable/);
+  assert.deepEqual(new Uint8Array(await pinned.arrayBuffer()), bytes);
+  assert.deepEqual(new Uint8Array(await (await request(path + '?angle=0')).arrayBuffer()), jpeg);
+  assert.equal((await request(path + '?angle=45')).status, 400);
+  assert.equal((await rotate(3, 0)).status, 201);
+  assert.deepEqual(stored(), jpeg);
+  assert.deepEqual(new Uint8Array(await (await request(path)).arrayBuffer()), jpeg);
+});
+
+test('A photograph from the album is served as its original WebP or a rotated SVG', async t => {
+  const {env, request, read} = fixture(t);
+  const file = 'petie-helen.webp', path = '/photos/' + file;
+  const image = readFileSync(new URL('../site/plates/' + file, import.meta.url));
+  env.ASSETS.fetch = async input => {
+    const url = new URL(new Request(input).url);
+    assert.equal(url.origin, origin);
+    if (url.pathname === '/plates/' + file) return new Response(image, {headers:{'Content-Type':'image/webp'}});
+    return new Response('Missing photograph', {headers:{'Content-Type':'text/html'}});
+  };
+  const draft = await read('/helen');
+  draft.rotations = {[file]:180};
+  assert.equal((await request('/helen', draft)).status, 201);
+  const rotated = await request(path);
+  assert.equal(rotated.status, 200);
+  assert.equal(rotated.headers.get('Content-Type'), 'image/svg+xml');
+  assert.equal(rotated.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(rotated.headers.get('Cache-Control'), 'no-store');
+  assert.match(rotated.headers.get('Content-Security-Policy'), /default-src 'none'/);
+  const svg = await rotated.text();
+  assert.ok(svg.includes('rotate(180)'));
+  assert.ok(svg.includes('data:image/webp;base64,' + image.toString('base64')));
+  const original = await request(path + '?angle=0');
+  assert.equal(original.headers.get('Content-Type'), 'image/webp');
+  assert.deepEqual(Buffer.from(await original.arrayBuffer()), image);
+  assert.equal((await request('/photos/missing.webp')).status, 404);
+  assert.equal((await request(path + '?angle=invalid')).status, 400);
+});
+
+test('A caption and quarter turns save together, including the other sitter’s portrait and history', async t => {
+  const {read, request, deploy, angle, publish} = fixture(t);
+  const shared = 'petie-helen.webp', single = 'petie-held.webp';
+  const draft = await read('/petie'), stale = await read('/helen');
+  draft.article.captions[shared] = 'Petie with Helen.';
+  draft.rotations = {[shared]:90, [single]:270};
+  assert.equal((await request('/petie', draft)).status, 201);
+  assert.equal(angle(shared), 90);
+  assert.equal(angle('absent.webp'), 0);
+  assert.equal((await request('/helen', {...stale, rotations:{[shared]:180}})).status, 409);
+  deploy();
+  const catalog = await read();
+  assert.deepEqual(catalog.rotations, draft.rotations);
+  assert.deepEqual(catalog.family.petie, {...draft.article, rotations:draft.rotations});
+  assert.deepEqual(catalog.family.helen, {...seed.helen, rotations:{[shared]:90}});
+  assert.equal((await read('/ron')).version, 1);
+  for (const slug of ['petie','helen']) {
+    const history = await read('/' + slug + '/history');
+    assert.equal(history.items.length, 2);
+    assert.deepEqual(history.items[0].article, catalog.family[slug]);
+    assert.deepEqual(history.items[1].article, seed[slug]);
+  }
+  const next = {...seed.petie, role:'An updated caption.'};
+  publish('petie', next);
+  assert.deepEqual((await read('/petie')).article.rotations, draft.rotations);
+  assert.equal((await request('/helen', {version:2, restore:1})).status, 201);
+  assert.equal(angle(shared), 0);
+  const petie = await read('/petie');
+  assert.equal(petie.version, 4);
+  assert.deepEqual(petie.article.rotations, {[single]:270});
+  assert.equal(petie.article.captions[shared], draft.article.captions[shared]);
+  assert.equal(petie.article.role, next.role);
+  assert.equal((await request('/helen', {version:3, restore:2})).status, 201);
+  assert.equal(angle(shared), 90);
+  assert.deepEqual((await read('/petie')).article.rotations, draft.rotations);
+  const history = await read('/helen/history');
+  assert.equal(history.items[0].kind, 'restore');
+  assert.equal(history.items[0].restored, 2);
+  assert.deepEqual(history.items[1].article, seed.helen);
+  assert.deepEqual(history.items[0].article, history.items[2].article);
+});
+
+test('An unassigned upload keeps its orientation through tagging, unlinking, later restores and backup', async t => {
+  const {read, request, upload, deploy, angle} = fixture(t);
+  const {file} = await (await upload()).json();
+  const rotations = {[file]:180, [pasture]:90};
+  assert.equal((await request('/unidentified', {version:1, rotations})).status, 201);
+  deploy();
+  assert.equal(angle(file), 180);
+  assert.deepEqual((await read('/unidentified')).article, {...seed.unidentified, rotations});
+  assert.deepEqual((await read('/foal')).article.rotations, {[pasture]:90});
+  assert.equal((await read('/chestnut')).version, 2);
+  const {slug} = await (await request('/identify', {files:[file,pasture], name:'Brandy', kind:'dog'})).json();
+  const draft = await read('/' + slug);
+  assert.deepEqual(draft.article.rotations, rotations);
+  draft.rotations = {[file]:270};
+  assert.equal((await request('/' + slug, draft)).status, 201);
+  assert.equal((await request('/unidentified', {version:2, rotations})).status, 409);
+  assert.equal((await request('/identify', {file, slug, remove:true})).status, 200);
+  const current = await read('/' + slug);
+  assert.deepEqual(current.article.rotations, {[pasture]:90});
+  current.rotations = {[pasture]:0};
+  assert.equal((await request('/' + slug, current)).status, 201);
+  assert.equal((await read('/' + slug)).article.rotations, undefined);
+  assert.equal((await request('/' + slug, {version:4, restore:1})).status, 201);
+  assert.deepEqual((await read('/' + slug)).article.identified, [pasture]);
+  assert.equal(angle(file), 270);
+  assert.equal((await request('/identify', {file, slug:'ron'})).status, 201);
+  deploy();
+  const final = {[file]:270, [pasture]:90};
+  assert.deepEqual((await read('/ron')).article.rotations, {[file]:270});
+  assert.deepEqual((await read()).rotations, final);
+  assert.deepEqual((await read(exportPath, exportHeaders)).rotations, final);
+  assert.equal((await read(exportPath + '?after=1', exportHeaders)).rotations, undefined);
+  assert.deepEqual((await read('/unidentified/history')).items[0].article.rotations, final);
+  // A revision before the tag cannot reset the newly linked image.
+  const ron = await read('/ron');
+  ron.article.role = 'A different caption.';
+  assert.equal((await request('/ron', ron)).status, 201);
+  assert.equal((await request('/ron', {version:3, restore:1})).status, 201);
+  assert.equal(angle(file), 270);
+});
+
+test('Only linked photographs and valid quarter turns are accepted, with no client-supplied snapshots', async t => {
+  const {read, request, upload, deploy} = fixture(t);
+  const {file} = await (await upload()).json();
+  const draft = await read('/petie');
+  const shared = 'petie-helen.webp';
+  const before = await read(exportPath, exportHeaders);
+  for (const rotations of [null, [], 90, {}, {[shared]:0}, {[file]:90}, {[pasture]:180}, {'petie.webp':270},
+    {[shared]:90, 'other.webp':0}, {[shared]:'90'}, {[shared]:-90}, {[shared]:360}, {[shared]:45}])
+    assert.equal((await request('/petie', {...draft, rotations})).status, 400);
+  assert.equal((await request('/petie', {...draft, article:{...draft.article, rotations:{[shared]:90}}})).status, 400);
+  assert.equal((await request('/petie', {version:1, restore:1, rotations:{[shared]:90}})).status, 400);
+  assert.equal((await request('/unidentified', {version:1, rotations:{[shared]:90}})).status, 400);
+  assert.equal((await request('/unidentified', {version:1, article:seed.unidentified, rotations:{[file]:90}})).status, 405);
+  deploy();
+  assert.deepEqual(await read(exportPath, exportHeaders), before);
+});
+
+test('Storage failure on another sitter rolls back angles, names, and every revision', async t => {
+  const {read, request, db, deploy, angle} = fixture(t);
+  const draft = await read('/ron'), before = await read(), snapshot = await read(exportPath, exportHeaders);
+  const [file, other] = Object.keys(draft.article.captions);
+  draft.article.name = 'Family sitter';
+  draft.rotations = {[file]:90, [other]:180};
+  db.exec("CREATE TRIGGER abort_save BEFORE INSERT ON revisions WHEN NEW.slug='caroline' BEGIN SELECT RAISE(ABORT,'storage unavailable'); END");
+  assert.equal((await request('/ron', draft)).status, 503);
+  assert.equal(angle(file), 0);
+  assert.deepEqual(await read(), before);
+  db.exec('DROP TRIGGER abort_save');
+  deploy();
+  assert.deepEqual(await read(exportPath, exportHeaders), snapshot);
+  assert.equal((await request('/ron', draft)).status, 201);
+  assert.equal((await read('/caroline')).version, 2);
+  assert.deepEqual((await read('/caroline')).article.rotations, draft.rotations);
+});
+
+test('One identification adds a mixed selection to an existing article exactly once', async t => {
+  const {request, upload, read, deploy, env} = fixture(t);
+  const {file} = await (await upload({slug:'petie'})).json();
+  const other = await (await upload()).json();
+  const before = await read('/petie');
+  let units = 0;
+  env.WIKI_LIMIT.limit = async () => ({success:++units <= 2});
+  const input = {files:[pasture,file,pasture,foal,other.file], slug:'petie'};
+  const saved = await request('/identify', input);
+  assert.equal(saved.status, 201);
+  assert.equal(units, 1);
+  const result = {slug:'petie', path:'petie', name:before.article.name, created:false, files:[pasture,file,foal,other.file]};
+  assert.deepEqual(await saved.json(), result);
+  deploy();
+  const retry = await request('/identify', input);
+  assert.equal(retry.status, 200);
+  assert.deepEqual(await retry.json(), result);
+  assert.equal((await request('/identify', {files:[pasture,foal], slug:'bucky'})).status, 429);
+  const {items, version} = await read('/petie/history');
+  assert.equal(version, before.version + 1);
+  assert.equal(items[0].kind, 'identify');
+  assert.deepEqual(items[0].article, {...before.article, identified:[file,pasture,foal,other.file]});
+  const {identifications} = await read();
+  for (const id of result.files) assert.deepEqual(identifications[id], ['petie']);
+});
+
+test('A batch creates one named article with its first portrait, public path and complete history', async t => {
+  const {request, read, upload, deploy} = fixture(t);
+  const {file} = await (await upload()).json();
+  for (const kind of ['human','dog','animal',undefined]) {
+    const name = 'Hazel ' + (kind || 'default');
+    const files = [file,foal,pasture];
+    const saved = await request('/identify', {files, name, kind});
+    assert.equal(saved.status, 201);
+    const {slug, path, ...rest} = await saved.json();
+    assert.deepEqual(rest, {name, created:true, files});
+    deploy();
+    const {family, paths} = await read();
+    assert.equal(path, paths[slug]);
+    assert.equal(family[slug].kind, kind || 'animal');
+    assert.deepEqual(family[slug].identified, files);
+    assert.deepEqual(family[slug].portrait, [file.slice(0,-4),0,0,1]);
+    if (kind === 'human') assert.equal(family[slug].lead, seed.helen.lead);
+    const {items} = await read('/' + slug + '/history');
+    assert.equal(items.length, 1);
+    assert.deepEqual(items[0].article, family[slug]);
+    assert.equal((await request('/identify', {files, name:name.toUpperCase()})).status, 409);
+  }
+});
+
+test('Malformed batches and a full photograph reject the entire selection', async t => {
+  const {request, upload, read, deploy} = fixture(t);
+  const targets = Array.from({length:24}, (_, i) => ({name:'Sitter ' + i}));
+  const {file} = await (await upload({targets})).json();
+  const before = await read(), snapshot = await read(exportPath, exportHeaders);
+  const files = [pasture,foal];
+  for (const invalid of [null, [], 'string', [file,null], [foal,'petie.webp'], [foal,'upload-missing.jpg'],
+                        Array(501).fill(foal)]) {
+    assert.equal((await request('/identify', {files:invalid, name:'Tulip'})).status, 400);
+  }
+  for (const invalid of [{file:foal, slug:'ron'}, {name:'Tulip',slug:'ron'}, {name:'Tulip',kind:'fish'},
+                        {slug:'ron',kind:'dog'}, {slug:'missing'}, {slug:'unidentified'}, {name:' '},
+                        {name:'x'.repeat(161)}, {slug:'helen',remove:true}, {}])
+    assert.equal((await request('/identify', {files, ...invalid})).status, 400);
+  for (const target of [{name:'Tulip'}, {slug:'ron'}])
+    assert.equal((await request('/identify', {files:[foal,file], ...target})).status, 409);
+  deploy();
+  assert.deepEqual(await read(), before);
+  assert.deepEqual(await read(exportPath, exportHeaders), snapshot);
+});
+
+test('500 uploaded filenames fit a single request while the article and body limits remain enforced', async t => {
+  const {request, read, upload, deploy} = fixture(t);
+  const files = [];
+  for (let i = 0; i < 500; i++) files.push((await (await upload()).json()).file);
+  const draft = await read('/petie');
+  for (const key of ['First','Second']) {
+    draft.article.sections[key] = 'a'.repeat(12000);
+    draft.article.references[key] = [];
+  }
+  assert.equal((await request('/petie', draft)).status, 201);
+  const before = await read('/petie');
+  assert.equal((await request('/identify', {slug:'petie', files})).status, 400);
+  assert.deepEqual(await read('/petie'), before);
+  assert.equal((await request('/identify', {slug:'helen', files:['x'.repeat(65536)]})).status, 400);
+  const saved = await request('/identify', {slug:'helen', files});
+  assert.equal(saved.status, 201);
+  assert.deepEqual((await saved.json()).files, files);
+  deploy();
+  const {article, version} = await read('/helen');
+  assert.equal(version, 2);
+  assert.deepEqual(article.identified, files);
+  // A derived snapshot for hundreds of rotations must not block the next
+  // caption edit or unlink. The editor sends only angles that have changed.
+  const rotations = Object.fromEntries(files.map(file => [file, 90]));
+  assert.equal((await request('/helen', {version, article, rotations})).status, 201);
+  deploy();
+  const latest = await read('/helen');
+  assert.deepEqual(latest.article.rotations, rotations);
+  delete latest.article.rotations;
+  latest.article.role = 'A group portrait.';
+  assert.equal((await request('/helen', latest)).status, 201);
+  assert.equal((await request('/identify', {slug:'helen', file:files[0], remove:true})).status, 200);
+  assert.equal(Object.keys((await read('/helen')).article.rotations).length, 499);
+  assert.deepEqual((await read()).rotations, rotations);
+});
 
 test('A photograph accepts multiple subjects. One concurrent identification wins and survives a new edition', async t => {
   const {read, request, deploy, publish} = fixture(t);
@@ -200,7 +485,7 @@ test('Only designated photographs can be identified through the guarded write ro
   env.WIKI_LIMIT.limit = async () => ({success:false});
   assert.equal((await request('/identify', valid)).status, 429);
   const {paths, ...catalog} = await read();
-  assert.deepEqual(catalog, {family:seed, identifications:{}, uploads:[]});
+  assert.deepEqual(catalog, {family:seed, identifications:{}, uploads:[], rotations:{}});
   assert.deepEqual(Object.keys(paths), Object.keys(seed));
 });
 

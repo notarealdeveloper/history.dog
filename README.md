@@ -111,6 +111,24 @@ under a photograph. Choose **Link** beside an existing article or choose
 **Create** and confirm the new page. Repeat for a second subject. **Unlink**
 removes just that association. The photo stays available for corrections.
 
+To tag a group of published photos, tap their thumbnails on **Unidentified
+Animals**. Enter one name above the gallery, choose a page or create one,
+then confirm the count. Each group of up to 500 photos takes one save.
+On a subject's page, choose **Tag photos** in **Personal Life** to add a
+second name to any selection of uploaded pictures. Existing names stay in place.
+
+To turn a photograph, choose **Edit** on its article or **Rotate** under
+the photograph on **Unidentified Animals**. Turn left or right and choose
+**Save**. Each quarter turn is previewed before saving. A shared photograph
+changes on all its pages. Restoring a revision also restores the orientation
+of photographs still on that page. Signed prints and group portrait crops
+stay as published in the manuscript.
+
+The wiki writes each uploaded JPEG's orientation header and the article
+revisions in one SQLite transaction. This preserves the compressed pixels.
+For WebP photographs from the book it records the angle and serves a rotated
+SVG containing the original image. The manuscript files stay untouched.
+
 Linked photographs appear under **Personal Life** on each subject's page.
 A link, unlink or creation adds one revision to the subject's history. New
 pages appear in search and the family index immediately. Use the name field
@@ -154,6 +172,9 @@ local Wrangler storage. With that running, `node tests/wiki-browser.mjs`
 tests editing, history and photo uploads in a phone-sized Chrome tab.
 Run `node tests/batch-browser.mjs` on a fresh local preview to test a
 ten-photo batch with several subjects. This uses the full minute's limit.
+Use fresh local previews for `node tests/gallery-browser.mjs` to test tags
+on existing photographs and `node tests/rotation-browser.mjs` to test
+desktop and phone image edits.
 `make archive && node --test tests/wiki.mjs tests/edits.mjs` exercises both
 databases offline with Node.js 24.
 
@@ -182,7 +203,9 @@ Run `make wiki-export` to download a snapshot into a new UTC timestamped
 directory under `build/wiki-exports/`. It contains `family.json` in book order
 and `history.json` with every revision, oldest first, including the original
 articles, repository updates and restored versions. `uploads.json` lists all
-reader photographs in `photos/`, including those with no name. The export fixes its
+reader photographs in `photos/`, including those with no name. These JPEGs
+use the original orientation. Apply the clockwise angles in `rotations.json`
+to reproduce the public edition. The export fixes its
 last revision at the start of the download. Treat the contents as reader
 text. Keep backups outside the build directory.
 

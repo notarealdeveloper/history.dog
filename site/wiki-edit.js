@@ -2,6 +2,7 @@ const edit = document.querySelector('button[data-article]');
 const history = document.querySelector('button.history');
 
 function enable() {
+  document.querySelector('.section-edit')?.remove();
   if (!wikiOnline || !Object.hasOwn(encyclopedia, edit.dataset.article)) {
     edit.hidden = history.hidden = true;
     return;
@@ -9,11 +10,11 @@ function enable() {
   edit.hidden = history.hidden = false;
   edit.onclick = () => openWiki(false);
   history.onclick = () => openWiki(true);
-  const gallery = document.querySelector('.personal-gallery:not([data-linked-only])');
-  if (gallery && !document.querySelector('.section-edit')) {
+  const gallery = document.querySelector('.personal-gallery');
+  if (gallery) {
     const control = button(gallery.parentNode, 'Edit', () => openWiki(false, true));
     control.className = 'section-edit';
-    control.setAttribute('aria-label', 'Edit Personal Life and photograph captions');
+    control.setAttribute('aria-label', 'Edit Personal Life and photographs');
     const heading = document.getElementById('section-personal-life');
     if (heading) heading.after(control);
     else gallery.before(control);
@@ -43,6 +44,58 @@ function field(parent, name, label, value, maxLength, rows) {
   Object.assign(control, {name, maxLength, value, required:true});
   if (rows) control.rows = rows;
   return control;
+}
+
+// Preview the original in a square so a quarter turn never crops a tall or wide photo.
+function photoRow(body, article, file, label) {
+  const row = add(body, 'div');
+  row.className = 'wiki-photo';
+  row.dataset.file = file;
+  const photo = add(row, 'img');
+  photo.alt = label;
+  photo.loading = 'lazy';
+  photo.src = photoURL(file, false, 0);
+  const info = add(row, 'div');
+  const controls = add(row, 'div');
+  controls.className = 'wiki-turns';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', label);
+  const original = article.rotations?.[file] || 0;
+  let degrees = original;
+  function rotate(delta) {
+    degrees = (degrees + delta + 360) % 360;
+    photo.style.transform = 'rotate(' + degrees + 'deg)';
+    angle.value = degrees + '°';
+    if (degrees === original) delete row.dataset.rotation;
+    else row.dataset.rotation = degrees;
+  }
+  button(controls, 'Rotate left', () => rotate(-90));
+  button(controls, 'Rotate right', () => rotate(90));
+  const angle = add(controls, 'output');
+  angle.setAttribute('aria-label', 'Clockwise rotation');
+  rotate(0);
+  return {photo, info};
+}
+
+function rotationChanges(body) {
+  return Object.fromEntries([...body.querySelectorAll('.wiki-photo[data-rotation]')]
+    .map(row => [row.dataset.file, Number(row.dataset.rotation)]));
+}
+
+export function openPhotoEditor(file, label) {
+  // Keep any unsubmitted photo previews, tags and selections on this page.
+  return openRevisionDialog({endpoint:'/api/wiki/unidentified', heading:'Photograph', refresh:window.refreshWiki,
+    editor(body, article) {
+      body.classList.add('wiki-single');
+      const {info} = photoRow(body, article, file, label || 'Unidentified animal');
+      info.remove();
+      return () => {
+        const rotations = rotationChanges(body);
+        if (!Object.hasOwn(rotations, file)) throw Error('Rotate the photograph before saving.');
+        return {rotations};
+      };
+    }
+  });
 }
 
 function editor(body, article) {
@@ -75,16 +128,17 @@ function editor(body, article) {
     return input;
   }
 
+  const shown = new Set();
   function photoField(file, key, label, value) {
-    const row = add(body, 'div');
-    row.className = 'wiki-photo';
-    const photo = add(row, 'img');
-    photo.src = photoURL(file);
-    return preview(field(add(row, 'div'), key, label, value, 500, 2), photo);
+    shown.add(file);
+    const {photo, info} = photoRow(body, article, file, label);
+    return preview(field(info, key, label, value, 500, 2), photo);
   }
-  const file = subject ? subject.portrait?.[0] + '.webp' : linkedPhoto(article);
-  const role = album && file ? photoField(file, 'role', 'Main photograph', article.role)
-                     : preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
+  // A signed infobox portrait is a crop from the manuscript, not an album photo.
+  const file = subject ? album && subject.portrait && subject.portrait[0] + '.webp'
+                       : linkedPhoto(article) || article.identified?.[0];
+  const role = file ? photoField(file, 'role', 'Main photograph', article.role)
+                    : preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
 
   function rows(title, entries, section) {
     add(body, 'h3', title);
@@ -129,15 +183,24 @@ function editor(body, article) {
   const facts = human ? null : rows('Facts', article.facts, false);
   const lead = human ? null : preview(field(body, 'lead', 'Introduction', article.lead, 12000, 5));
   const sections = human ? null : rows('Sections', article.sections, true);
-  const photos = family[edit.dataset.article]?.gallery || [];
+  const photos = subject?.gallery || [];
   const captions = new Map();
-  if (photos.length && !album) add(body, 'h3', 'Photographs');
+  if (!album && (photos.length || article.identified?.length)) add(body, 'h3', 'Photographs');
   photos.forEach(({file, label, caption}, index) => {
+    if (shown.has(file)) return;
     const title = (album ? '' : 'Photo ' + (index + 1) + ' · ') + wikiCaption(article, label);
     captions.set(file, photoField(file, 'caption', title, article.captions?.[file] ?? caption));
   });
+  (article.identified || []).forEach((file, index) => {
+    if (shown.has(file)) return;
+    shown.add(file);
+    const label = 'Linked photo ' + (index + 1);
+    const {info} = photoRow(body, article, file, label);
+    add(info, 'strong', label);
+  });
   return () => {
     const draft = {...article, name:name.value.trim(), summary:summary.value.trim(), role:role.value.trim()};
+    delete draft.rotations;
     if (!human) {
       const references = Object.create(null);
       references.lead = article.references.lead;
@@ -146,14 +209,16 @@ function editor(body, article) {
     if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
     if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
       throw Error('Please shorten the article to less than 48 KiB.');
-    return {article:draft};
+    const rotations = rotationChanges(body);
+    return Object.keys(rotations).length ? {article:draft, rotations} : {article:draft};
   };
 }
 
-function fields(article = {}) {
+function fields(article = {}, other = {}) {
   const result = new Map();
   const labels = {name:'Name', summary:'Summary', role:'Photograph caption', alt:'Image description', lead:'Introduction', portrait:'Portrait', identified:'Identified photographs'};
   for (const [key, value] of Object.entries(article)) {
+    if (key === 'rotations') continue;
     if (key === 'captions') {
       for (const {file, label} of family[edit.dataset.article]?.gallery || [])
         if (Object.hasOwn(value, file)) result.set('Photo · ' + wikiCaption(article, label), value[file]);
@@ -165,11 +230,24 @@ function fields(article = {}) {
       }
     } else result.set(labels[key] || key, Array.isArray(value) ? value.join(', ') : value);
   }
+  // An omitted angle means the original orientation, including after a restore.
+  const subject = family[edit.dataset.article];
+  for (const file of Object.keys({...other.rotations, ...article.rotations})) {
+    if (article.rotations?.[file] === other.rotations?.[file]) continue;
+    const photo = subject?.gallery?.find(item => item.file === file);
+    const index = article.identified?.indexOf(file) ?? -1;
+    const main = subject ? file === subject.portrait?.[0] + '.webp' : index === 0;
+    // Unlinking a photo removes it from this article without resetting its angle.
+    if (!photo && !main && index < 0) continue;
+    const label = photo ? wikiCaption(article, photo.label) : main ? 'Main photograph' : 'Linked photo ' + (index + 1);
+    const angle = article.rotations?.[file] || 0;
+    result.set('Rotation · ' + label, angle ? angle + '° clockwise' : 'Original orientation (0°)');
+  }
   return result;
 }
 
 function changes(parent, before, after, fields) {
-  const old = fields(before), current = fields(after);
+  const old = before ? fields(before, after) : new Map(), current = fields(after, before);
   for (const label of new Set([...old.keys(), ...current.keys()])) {
     if (old.get(label) === current.get(label)) continue;
     add(parent, 'h3', label);
@@ -184,7 +262,7 @@ function openWiki(showHistory, personalLife = false) {
 }
 
 // Both public editors use the same version checks, sign-in, history and restore controls.
-export async function openRevisionDialog({endpoint, heading, showHistory, editor, fields, personalLife = false, onSaved}) {
+export async function openRevisionDialog({endpoint, heading, showHistory, editor, fields, personalLife = false, onSaved, refresh}) {
   const dialog = add(document.body, 'dialog');
   dialog.id = 'wiki-dialog';
   dialog.setAttribute('aria-labelledby', 'wiki-title');
@@ -204,7 +282,8 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
   title.textContent = (showHistory ? 'Revision history' : 'Edit') + ' · ' + heading;
   let dirty = false;
   form.oninput = event => { if (!showHistory && !['username','password'].includes(event.target.name)) dirty = true; };
-  const canClose = () => !body.inert && (!dirty || confirm('Discard your unsaved changes?'));
+  const canClose = () => !body.inert && ((!dirty && !find('.wiki-photo[data-rotation]')) ||
+    confirm('Discard your unsaved changes?'));
   dialog.oncancel = event => { if (!canClose()) event.preventDefault(); };
   dialog.onclose = () => dialog.remove();
   find('header button').onclick = cancel.onclick = () => { if (canClose()) dialog.close(); };
@@ -245,7 +324,10 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
         await request('', {method:'POST', headers, body:data});
         dirty = false;
         onSaved?.();
-        location.reload();
+        if (refresh) {
+          dialog.close();
+          await refresh();
+        } else location.reload();
       } catch (error) {
         body.inert = save.disabled = false;
         status.textContent = error.message;
@@ -304,7 +386,11 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
       const data = await request('');
       publish(data, editor(body, data.article));
       if (personalLife) {
-        const control = find('[data-original="Personal Life"] textarea') || find('[name=caption]');
+        const first = document.querySelector('.personal-gallery figure')?.dataset;
+        const file = first?.linkedPhoto || first?.photo;
+        const control = find('[data-original="Personal Life"] textarea') ||
+          (file && find('.wiki-photo[data-file="' + CSS.escape(file) + '"] :is(textarea, button)')) ||
+          find('[name=caption]') || find('.wiki-turns button');
         control?.focus();
         control?.scrollIntoView({block:'center'});
       }

@@ -1,3 +1,5 @@
+import {jpegHeader, orientImage} from './orientation.js';
+import {cleanJPEG} from './photos.js';
 import family from './build/wiki-seed.json' with {type:'json'};
 
 const json = JSON.stringify;
@@ -73,6 +75,10 @@ function text(value, max, single=false) {
   return value.trim();
 }
 
+// Orientation snapshots are derived from the photograph index. They should
+// never use up an article's text budget or prevent someone removing a tag.
+const tooLarge = article => new TextEncoder().encode(json({...article, rotations:undefined})).length > 49152;
+
 // Accept text only. Paths, portraits, source IDs and any future manuscript
 // metadata come from the server, never from a visitor's JSON.
 function edited(current, input) {
@@ -112,7 +118,7 @@ function edited(current, input) {
       return [key, refs];
     }));
   }
-  if (new TextEncoder().encode(json(article)).length > 49152) throw Error('Keep the article under 48 KiB.');
+  if (tooLarge(article)) throw Error('Keep the article under 48 KiB.');
   return article;
 }
 
@@ -175,10 +181,21 @@ function linkPhotos(article, files, dynamic) {
   }
 }
 
-// One SQLite database for the whole encyclopedia. Only inserts, including
-// on restore. The last row for each slug is also its current article.
+// Signed prints and crops of the group portraits are fixed artwork. A
+// reader-created page's main photograph is already in its identified list.
+function photoFiles(article) {
+  const files = new Set([...Object.keys(article.captions ?? {}), ...(article.identified ?? [])]);
+  const [stem, x, y, scale] = article.portrait ?? [];
+  if (['human','animal','dog','unidentified'].includes(article.kind) &&
+      x === 0 && y === 0 && scale === 1 && !stem.startsWith('upload-')) files.add(stem + '.webp');
+  return files;
+}
+
+// One SQLite database for the whole encyclopedia. Revisions are append-only,
+// including on restore. The last row for each slug is its current article.
 export class Encyclopedia {
   constructor(ctx, env) {
+    this.assets = env.ASSETS;
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
     this.auth = authEnabled(env);
@@ -190,6 +207,7 @@ export class Encyclopedia {
     this.sql.exec('CREATE INDEX IF NOT EXISTS entries ON revisions(id) WHERE version=1 AND seed IS NULL');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY, file TEXT UNIQUE NOT NULL, size INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photo_parts (file TEXT, part INTEGER, data BLOB NOT NULL, PRIMARY KEY(file, part))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS photo_rotations (file TEXT PRIMARY KEY, angle INTEGER NOT NULL CHECK(angle IN (90,180,270)))');
     // Cache only the bounded index, never the image data. Linked photos
     // can then be resolved in memory during an encyclopedia search.
     this.uploads = new Map();
@@ -198,6 +216,8 @@ export class Encyclopedia {
       this.uploads.set(file, size);
       this.photoBytes += size;
     }
+    // One sparse entry per known photograph, independent of its current tags.
+    this.angles = new Map(Array.from(this.sql.exec('SELECT file, angle FROM photo_rotations'), row => [row.file, row.angle]));
     this.loadNames();
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
   }
@@ -253,10 +273,72 @@ export class Encyclopedia {
     this.append(slug, head.version + 1, 'repository', updated, null, seed);
   }
 
-  append(slug, version, kind, article, restored=null, seed=null) {
+  photoAngle(file) {
+    return this.angles.get(file) ?? 0;
+  }
+
+  files(article) {
+    const files = photoFiles(article);
+    if (article.kind === 'unidentified') for (const file of this.uploads.keys()) files.add(file);
+    return files;
+  }
+
+  // Freeze the angles visible on this page into each revision. Adding a tag
+  // or publishing a new edition inherits the photograph's current angle.
+  oriented(article, angles) {
+    if (!angles.size && !article.rotations) return article;
+    const copy = {...article};
+    delete copy.rotations;
+    for (const file of this.files(article))
+      if (angles.has(file)) (copy.rotations ??= {})[file] = angles.get(file);
+    return copy;
+  }
+
+  append(slug, version, kind, article, restored=null, seed=null, angles=this.angles) {
     this.sql.exec('INSERT INTO revisions(slug,version,created,kind,restored,article,seed) VALUES(?,?,?,?,?,?,?)',
-      slug, version, new Date().toISOString(), kind, restored, json(article), seed);
+      slug, version, new Date().toISOString(), kind, restored, json(this.oriented(article, angles)), seed);
     this.recordName(slug, article.name, seed && JSON.parse(seed).name);
+  }
+
+  save(slug, version, article, restore, changes) {
+    const kind = restore ? 'restore' : 'edit';
+    if (!changes.size) return this.append(slug, version + 1, kind, article, restore);
+
+    // The index, the edited page and every other page displaying one of
+    // these photographs must advance together. A stale editor on any of
+    // them then sees the same version conflict as for a text correction.
+    const angles = new Map(this.angles);
+    this.storage.transactionSync(() => {
+      for (const [file, angle] of changes) {
+        // Write the edited JPEG in the same transaction as its revision.
+        // Only the header changes. The size quota counts original bytes and
+        // the camera metadata stripped at upload can never be recovered.
+        if (this.uploads.has(file)) {
+          const from = 1 + jpegHeader(this.photoAngle(file)).length; // SQLite is one-based.
+          const updated = this.sql.exec(`UPDATE photo_parts SET data=CAST(? || substr(data, ?) AS BLOB)
+            WHERE file=? AND part=0 RETURNING file`, jpegHeader(angle).buffer, from, file);
+          if (![...updated].length) throw Error('Missing photograph header.');
+        }
+        if (angle) {
+          this.sql.exec('INSERT OR REPLACE INTO photo_rotations(file, angle) VALUES (?, ?)', file, angle);
+          angles.set(file, angle);
+        } else {
+          this.sql.exec('DELETE FROM photo_rotations WHERE file=?', file);
+          angles.delete(file);
+        }
+      }
+      this.append(slug, version + 1, kind, article, restore, null, angles);
+      for (const other of this.slugs()) {
+        if (other === slug) continue;
+        const head = this.read(other);
+        for (const file of this.files(head.article)) {
+          if (!changes.has(file)) continue;
+          this.append(other, head.version + 1, 'edit', head.article, null, null, angles);
+          break;
+        }
+      }
+    });
+    this.angles = angles;
   }
 
   // Reader-created entries start without a manuscript seed. Their first
@@ -270,8 +352,13 @@ export class Encyclopedia {
     const row = this.latest(slug);
     const article = JSON.parse(row.article);
     // A new edition can retire a photo without rewriting the public history.
-    if (article.identified)
-      linkPhotos(article, article.identified.filter(file => photographs.has(file) || this.uploads.has(file)), !Object.hasOwn(family, slug));
+    if (article.identified) {
+      const files = article.identified.filter(file => photographs.has(file) || this.uploads.has(file));
+      if (files.length !== article.identified.length) {
+        linkPhotos(article, files, !Object.hasOwn(family, slug));
+        return {version:row.version, article:this.oriented(article, this.angles)};
+      }
+    }
     return {version:row.version, article};
   }
 
@@ -283,12 +370,13 @@ export class Encyclopedia {
       articles[slug] = article;
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
-    return {family:articles, identifications, paths:this.paths, uploads:[...this.uploads.keys()].reverse()};
+    return {family:articles, identifications, paths:this.paths, uploads:[...this.uploads.keys()].reverse(),
+      rotations:Object.fromEntries(this.angles)};
   }
 
   // Resolve each subject against a request-local catalog. A later target
   // sees earlier names and links before any revisions are written.
-  prepareSubject({family:articles, identifications}, file, input, remove = false, kind = 'animal') {
+  prepareSubject({family:articles, identifications}, selection, input, remove = false, kind = 'animal') {
     const created = Object.hasOwn(input, 'name');
     if (created === Object.hasOwn(input, 'slug') || typeof remove !== 'boolean' || (created && remove))
       return reply(400, {error:'Choose a single article or enter a new name.'});
@@ -311,27 +399,40 @@ export class Encyclopedia {
         return reply(400, {error:'Select an article from the encyclopedia.'});
       article = articles[slug];
     }
-    const files = article.identified || [];
-    if (files.includes(file) !== remove)
+    const files = article.identified || [], linked = new Set(files);
+    const batch = Array.isArray(selection);
+    if (!batch && linked.has(selection) !== remove)
       return reply(409, {slug, name:article.name, error:remove ? 'Already removed.' : 'Already identified.'});
-    if (!remove && identifications[file]?.length >= maxSubjects)
+    const additions = batch ? selection.filter(file => !linked.has(file)) : [selection];
+    if (!remove && additions.some(file => identifications[file]?.length >= maxSubjects))
       return reply(409, {error:'This photograph already has the maximum number of subjects.'});
-    linkPhotos(article, remove ? files.filter(item => item !== file) : [...files, file], !Object.hasOwn(family, slug));
-    if (new TextEncoder().encode(json(article)).length > 49152)
+    linkPhotos(article, remove ? files.filter(item => item !== selection) : [...files, ...additions], !Object.hasOwn(family, slug));
+    if (tooLarge(article))
       return reply(400, {error:'Keep the article under 48 KiB.'});
     articles[slug] = article;
     return {slug, name:article.name, created};
   }
 
   identify(input) {
-    if (!object(input) || (!photographs.has(input.file) && !this.uploads.has(input.file)))
+    if (!object(input)) return reply(400, {error:'Choose a photograph.'});
+    const batch = Object.hasOwn(input, 'files');
+    if (batch && (!Array.isArray(input.files) || !input.files.length || input.files.length > 500 ||
+        Object.keys(input).some(key => !['files','slug','name','kind'].includes(key)) ||
+        (Object.hasOwn(input, 'kind') && (!Object.hasOwn(input, 'name') || !['animal','dog','human'].includes(input.kind)))))
+      return reply(400, {error:'Choose 1 to 500 photographs and one existing article or new name.'});
+    const files = batch ? [...new Set(input.files)] : [input.file];
+    if (files.some(file => !photographs.has(file) && !this.uploads.has(file)))
       return reply(400, {error:'Choose an unidentified photograph.'});
     const {file, remove = false} = input;
     const versions = new Map(), catalog = this.catalog(versions);
-    const subject = this.prepareSubject(catalog, file, input, remove);
+    const subject = this.prepareSubject(catalog, batch ? files : file, input, remove, batch ? input.kind : 'animal');
     if (subject instanceof Response) return subject;
     const {slug} = subject;
-    this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
+    // Validate the entire selection before one append. Retrying a completed
+    // batch leaves both the original file order and revision count intact.
+    const unchanged = batch && files.every(item => catalog.identifications[item]?.includes(slug));
+    if (!unchanged) this.append(slug, (versions.get(slug) ?? 0) + 1, remove ? 'unlink' : 'identify', catalog.family[slug]);
+    if (batch) return reply(unchanged ? 200 : 201, {...subject, path:this.paths[slug], files});
     return reply(remove ? 200 : 201, {...subject, path:this.paths[slug], file, removed:remove});
   }
 
@@ -389,9 +490,25 @@ export class Encyclopedia {
     return reply(201, {file, ...(subjects[0] ?? {slug:null, name:null, created:false})});
   }
 
-  photo(file) {
-    const size = this.uploads.get(file);
-    if (!size) return reply(404, {error:'Unknown photograph.'});
+  // Unversioned links follow the current wiki edit. A pinned angle lets the
+  // editor and backups read the original even during concurrent revisions.
+  async photo(file, pinned) {
+    if (pinned != null && !['0','90','180','270'].includes(pinned))
+      return reply(400, {error:'Choose a quarter turn.'});
+    const angle = pinned == null ? this.photoAngle(file) : Number(pinned);
+    const headers = {'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-store'};
+    if (/^[a-z0-9-]+\.webp$/.test(file) && this.assets) {
+      const source = await this.assets.fetch('https://history.dog/plates/' + file);
+      if (!source.ok || source.headers.get('Content-Type') !== 'image/webp')
+        return reply(404, {error:'Unknown photograph.'});
+      const bytes = orientImage(new Uint8Array(await source.arrayBuffer()), angle);
+      headers['Content-Type'] = angle ? 'image/svg+xml' : 'image/webp';
+      if (angle) headers['Content-Security-Policy'] = "default-src 'none'; img-src data:; frame-ancestors 'none'";
+      return new Response(bytes, {headers});
+    }
+    if (!this.uploads.has(file)) return reply(404, {error:'Unknown photograph.'});
+    const stored = this.photoAngle(file);
+    const size = this.uploads.get(file) + jpegHeader(stored).length - 2;
     const image = new Uint8Array(size);
     let offset = 0;
     for (const {data} of this.sql.exec('SELECT data FROM photo_parts WHERE file=? ORDER BY part', file)) {
@@ -399,8 +516,11 @@ export class Encyclopedia {
       offset += data.byteLength;
     }
     if (offset !== size) return reply(503, {error:'Photograph unavailable.'});
-    return new Response(image, {headers:{'Content-Type':'image/jpeg', 'X-Content-Type-Options':'nosniff',
-      'Content-Length':String(size), 'Cache-Control':'public, max-age=86400, immutable'}});
+    const bytes = angle === stored ? image : orientImage(cleanJPEG(image), angle);
+    headers['Content-Type'] = 'image/jpeg';
+    headers['Content-Length'] = String(bytes.length);
+    if (pinned != null) headers['Cache-Control'] = 'public, max-age=86400, immutable';
+    return new Response(bytes, {headers});
   }
 
   // Pin a high-water mark so a busy wiki can be exported in bounded pages.
@@ -413,7 +533,10 @@ export class Encyclopedia {
     const rows = this.sql.exec('SELECT * FROM revisions WHERE id>? AND id<=? ORDER BY id LIMIT ?', after, through, pageSize);
     const items = Array.from(rows, ({seed, ...row}) => ({...revision(row), seed:JSON.parse(seed)}));
     const snapshot = {slugs:this.slugs(through), through, items};
-    if (after === 0) snapshot.uploads = [...this.uploads.keys()].reverse();
+    if (after === 0) {
+      snapshot.uploads = [...this.uploads.keys()].reverse();
+      snapshot.rotations = Object.fromEntries(this.angles);
+    }
     return reply(200, snapshot);
   }
 
@@ -436,14 +559,11 @@ export class Encyclopedia {
       });
     }
     if (pathname.startsWith('/api/wiki/photos/'))
-      return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length)) : reply(405, {});
+      return request.method === 'GET' ? this.photo(pathname.slice('/api/wiki/photos/'.length), searchParams.get('angle')) : reply(405, {});
     if (pathname === '/api/wiki/identify')
       return request.method === 'POST' ? this.identify(await request.json()) : reply(405, {error:'Use POST to identify a photograph.'});
     const [, slug, history] = pathname.match(/^\/api\/wiki\/([a-z0-9-]+)(\/history)?$/) || [];
     if (!this.slugs().includes(slug)) return reply(404, {error:'Unknown article.'});
-    if (slug === 'unidentified' && request.method === 'POST')
-      return reply(405, {error:'Use Identify beside a photograph.'});
-
     // Finish all awaits before reading the head. The comparison and insert
     // then run in one synchronous turn of this Durable Object.
     const input = request.method === 'POST' ? await request.json() : null;
@@ -458,24 +578,48 @@ export class Encyclopedia {
       return reply(200, {auth, version, items, next});
     }
     if (!input) return reply(200, {auth, version, article:current});
+    if (slug === 'unidentified' && (!Object.hasOwn(input, 'rotations') ||
+        Object.keys(input).some(key => !['version','rotations'].includes(key))))
+      return reply(405, {error:'Use Identify beside a photograph.'});
     if (input.version !== version)
       return reply(409, {error:'Someone saved a newer revision. Copy your changes before reloading.'});
+    const changes = new Map();
     let article;
     if (Object.hasOwn(input, 'restore')) {
+      if (Object.hasOwn(input, 'rotations')) return reply(400, {error:'Restore or edit one revision at a time.'});
       const [past] = Number.isSafeInteger(input.restore) ?
         this.sql.exec('SELECT article FROM revisions WHERE slug=? AND version=?', slug, input.restore) : [];
       if (!past) return reply(404, {error:'Unknown revision.'});
-      article = restored(current, JSON.parse(past.article));
+      const previous = JSON.parse(past.article), earlier = photoFiles(previous);
+      // Do not touch photographs added or unlinked since this revision.
+      for (const file of this.files(current)) {
+        const angle = previous.rotations?.[file] ?? 0;
+        if (earlier.has(file) && angle !== this.photoAngle(file)) changes.set(file, angle);
+      }
+      article = this.oriented(restored(current, previous), this.angles);
     } else {
-      try { article = edited(current, input.article); }
+      if (Object.hasOwn(input, 'rotations')) {
+        if (!object(input.rotations)) return reply(400, {error:'Check the photograph rotations.'});
+        const files = this.files(current);
+        for (const [file, angle] of Object.entries(input.rotations)) {
+          if (!files.has(file) || ![0,90,180,270].includes(angle))
+            return reply(400, {error:'Choose a photograph on this page and rotate it in quarter turns.'});
+          if (angle !== this.photoAngle(file)) changes.set(file, angle);
+        }
+      }
+      try { article = slug === 'unidentified' ? current : edited(current, input.article); }
       catch (error) { return reply(400, {error:error.message}); }
     }
-    if (same(current, article)) return reply(400, {error:'There are no changes to save.'});
+    if (!changes.size && same(current, article)) return reply(400, {error:'There are no changes to save.'});
     if (article.name !== current.name) {
       const conflict = duplicate(this.catalog().family, article.name, slug);
       if (conflict) return conflict;
     }
-    this.append(slug, version + 1, input.restore ? 'restore' : 'edit', article, input.restore);
+    try { this.save(slug, version, article, input.restore, changes); }
+    catch {
+      this.loadNames();
+      return reply(503, {error:'The revision could not be saved. Please try again.'});
+    }
     return reply(201, {version:version + 1, path:this.paths[slug]});
   }
 }

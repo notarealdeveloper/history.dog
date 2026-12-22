@@ -77,6 +77,7 @@ function wikiNames(root) {
 
 let identifications = {};
 let uploads = new Set();
+let photoRotations = {};
 let wikiOnline = false;
 const photoIndex = new Map(family.unidentified ? [
   [family.unidentified.portrait[0] + '.webp', family.unidentified.role],
@@ -88,8 +89,27 @@ function wikiHref(slug) {
   return Object.hasOwn(family, slug) ? slug + '.html' : 'entry.html?id=' + encodeURIComponent(slug);
 }
 
-function photoURL(file, home = false) {
-  return uploads.has(file) ? '/api/wiki/photos/' + file : (home ? '' : '../') + 'plates/' + file;
+function photoURL(file, home = false, pinned) {
+  const angle = pinned ?? photoRotations[file] ?? 0;
+  if (angle) return '/api/wiki/photos/' + file + '?angle=' + angle;
+  if (file.endsWith('.jpg')) return '/api/wiki/photos/' + file + (pinned === 0 ? '?angle=0' : '');
+  return (home ? '' : '../') + 'plates/' + file;
+}
+
+// Some portraits and albums start as manuscript HTML, while others are
+// built from the catalog. Refresh both the thumbnail and its full-size link.
+function refreshPhotographs() {
+  for (const image of document.querySelectorAll('img[src*="plates/"], img[src*="/api/wiki/photos/"]')) {
+    if (image.closest('dialog')) continue;
+    const url = new URL(image.src), file = url.pathname.split('/').pop();
+    if (!photoRotations[file] && !url.searchParams.has('angle')) continue;
+    const src = photoURL(file, !location.pathname.startsWith('/wiki/'));
+    const old = image.src;
+    if (old === new URL(src, document.baseURI).href) continue;
+    const link = image.closest('a') || image.closest('figure')?.querySelector('.photo-full');
+    if (link?.href === old) link.href = src;
+    image.src = src;
+  }
 }
 
 function linkedPhoto(article) {
@@ -152,12 +172,14 @@ function readWiki(render) {
       }
       wikiPaths = data.paths || {};
       pathKeys = new Map(Object.entries(wikiPaths).map(([slug, path]) => [path, slug]));
+      photoRotations = data.rotations || {};
       identifications = data.identifications || {};
       uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();
       document.querySelectorAll('.directory, .contents, .wiki-menu, .onward, .biographies, #inside').forEach(wikiNames);
     }
     render();
+    refreshPhotographs();
     window.wikiReady = true;
     document.dispatchEvent(new Event('wiki-ready'));
   }

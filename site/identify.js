@@ -1,6 +1,6 @@
 'use strict';
 
-// One name field per photograph. A photograph can belong to several articles.
+// One name field per photograph or selection. A photograph can belong to several articles.
 (() => {
   const controls = new WeakMap();
   const tidy = name => name.normalize('NFKC').trim().replace(/\s+/g, ' ');
@@ -242,23 +242,33 @@
     return page.slug === 'unidentified' ? {} : {slug:page.slug};
   }
 
-  function uploader(root) {
-    root.innerHTML = `
-      <input type="file" accept="image/*" multiple hidden>
-      <button type="button" class="upload-add">Add photos</button>
-      <p>Tap photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
-      <div class="upload-selection" hidden>
-        <div><strong role="status"></strong><button type="button" class="upload-clear">Clear selection</button></div>
-      </div>
-      <div class="upload-list"></div>
-      <button type="button" class="upload-publish" hidden></button>
-      <div class="upload-progress" role="status"></div>
-      <div class="upload-results"></div>`;
-    const files = root.querySelector('[type=file]'), add = root.querySelector('.upload-add');
-    const publish = root.querySelector('.upload-publish'), progress = root.querySelector('.upload-progress');
-    const previews = root.querySelector('.upload-list'), results = root.querySelector('.upload-results');
-    const queue = new Set(), subjects = new Map(), selected = new Set();
-    const panel = root.querySelector('.upload-selection'), selectionCount = panel.querySelector('strong');
+  const count = n => n === 1 ? '1 photo' : n + ' photos';
+
+  function pageType(label) {
+    const kind = node('select');
+    kind.setAttribute('aria-label', label);
+    for (const [value, label] of [['animal','New animal'],['dog','New dog'],['human','New person']])
+      kind.add(new Option(label, value));
+    return kind;
+  }
+
+  function photoButton(image, number) {
+    const select = node('button');
+    select.type = 'button';
+    select.className = 'upload-select';
+    select.setAttribute('aria-label', 'Select photo ' + number);
+    select.setAttribute('aria-pressed', 'false');
+    select.append(image);
+    return select;
+  }
+
+  function selectionBar(before, className, applySelection) {
+    const selected = new Set(), panel = node('div');
+    panel.className = 'photo-selection ' + className;
+    panel.hidden = true;
+    panel.innerHTML = '<div><strong role="status"></strong><button type="button" class="upload-clear">Clear selection</button></div>';
+    before.before(panel);
+    const selectionCount = panel.querySelector('strong');
     const group = nameField(panel, 'Name for selected photos', applySelection);
     group.input.placeholder = 'Name for selected photos';
     const apply = node('button', 'Apply');
@@ -269,7 +279,42 @@
     group.input.addEventListener('input', () => { apply.disabled = !tidy(group.input.value); });
     apply.onclick = () => applySelection(destination(group.input.value));
     panel.querySelector('.upload-clear').onclick = clearSelection;
-    const count = n => n === 1 ? '1 photo' : n + ' photos';
+
+    function clearSelection() {
+      for (const item of selected) item.select.setAttribute('aria-pressed', 'false');
+      selected.clear();
+      group.close();
+      group.input.value = group.status.textContent = '';
+      apply.disabled = true;
+      panel.hidden = true;
+    }
+
+    function toggleSelection(item) {
+      if (!selected.delete(item)) selected.add(item);
+      item.select.setAttribute('aria-pressed', String(selected.has(item)));
+      if (!selected.size) return clearSelection();
+      panel.hidden = false;
+      selectionCount.textContent = count(selected.size) + ' selected';
+    }
+
+    return {panel, group, selected, toggleSelection, clearSelection};
+  }
+
+  function uploader(root) {
+    root.innerHTML = `
+      <input type="file" accept="image/*" multiple hidden>
+      <button type="button" class="upload-add">Add photos</button>
+      <p>Tap photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
+      <div class="upload-list"></div>
+      <button type="button" class="upload-publish" hidden></button>
+      <div class="upload-progress" role="status"></div>
+      <div class="upload-results"></div>`;
+    const files = root.querySelector('[type=file]'), add = root.querySelector('.upload-add');
+    const publish = root.querySelector('.upload-publish'), progress = root.querySelector('.upload-progress');
+    const previews = root.querySelector('.upload-list'), results = root.querySelector('.upload-results');
+    const queue = new Set(), subjects = new Map();
+    const {panel, group, selected, toggleSelection, clearSelection} =
+      selectionBar(previews, 'upload-selection', applySelection);
     let decoding = Promise.resolve(), busy = false, number = 0;
 
     // Each preview owns its set of tags. Sharing the subjects means choosing
@@ -331,10 +376,7 @@
         };
         chip.append(title);
         if (!tag.slug) {
-          const kind = node('select');
-          kind.setAttribute('aria-label', 'New page type for ' + tag.name);
-          for (const [value, label] of [['animal','New animal'],['dog','New dog'],['human','New person']])
-            kind.add(new Option(label, value));
+          const kind = pageType('New page type for ' + tag.name);
           kind.value = tag.kind;
           kind.onchange = () => {
             tag.kind = kind.value;
@@ -376,23 +418,6 @@
       source.status.textContent = 'Applied to all ' + count(items.length) + '.';
     }
 
-    function clearSelection() {
-      for (const item of selected) item.select.setAttribute('aria-pressed', 'false');
-      selected.clear();
-      group.close();
-      group.input.value = group.status.textContent = '';
-      apply.disabled = true;
-      panel.hidden = true;
-    }
-
-    function toggleSelection(item) {
-      if (!selected.delete(item)) selected.add(item);
-      item.select.setAttribute('aria-pressed', String(selected.has(item)));
-      if (!selected.size) return clearSelection();
-      panel.hidden = false;
-      selectionCount.textContent = count(selected.size) + ' selected';
-    }
-
     function applySelection(change) {
       const tag = subject(change);
       if (!tag || !selected.size) return;
@@ -404,12 +429,7 @@
       const row = node('div'), image = node('img'), remove = node('button', 'Remove photo');
       row.className = 'upload-preview';
       image.alt = 'Photo ' + ++number;
-      const select = node('button');
-      select.type = 'button';
-      select.className = 'upload-select';
-      select.setAttribute('aria-label', 'Select photo ' + number);
-      select.setAttribute('aria-pressed', 'false');
-      select.append(image);
+      const select = photoButton(image, number);
       remove.type = 'button';
       remove.className = 'upload-remove';
       remove.setAttribute('aria-label', 'Remove photo ' + number);
@@ -551,15 +571,165 @@
     return sync;
   }
 
-  let syncUploads;
+  // Keep the upload queue and the published album independent. In a named
+  // album leave normal image links alone until the reader chooses Tag photos.
+  function galleryTools(album, inbox) {
+    const {panel, group, selected, toggleSelection, clearSelection} =
+      selectionBar(album, 'gallery-selection', save);
+    const kind = pageType('New page type');
+    kind.hidden = true;
+    group.list.after(kind);
+    function resetKind() {
+      kind.hidden = true;
+      kind.value = 'animal';
+    }
+    panel.querySelector('.upload-clear').addEventListener('click', resetKind);
+    group.input.addEventListener('input', () => {
+      kind.hidden = !destination(group.input.value).name;
+    });
+    const receipt = node('div'), toggle = node('button', 'Tag photos');
+    receipt.className = 'gallery-result';
+    receipt.setAttribute('role', 'status');
+    toggle.className = 'gallery-toggle';
+    toggle.type = 'button';
+    let active = inbox, busy = false;
+    const items = new Map();
+    toggle.onclick = () => {
+      active = !active;
+      clearSelection();
+      resetKind();
+      sync(album);
+    };
+
+    async function save(change) {
+      if (busy || !wikiOnline || !selected.size || (!change.slug && !change.name)) return;
+      const files = [...selected].map(item => item.file);
+      const action = change.name ? 'Create a page for “' + change.name + '” and link it to ' :
+        'Link “' + encyclopedia[change.slug].name + '” to ';
+      if (!confirm(action + count(files.length) + '?')) return;
+      if (change.name) change.kind = kind.value;
+      group.close();
+      busy = panel.inert = album.inert = toggle.disabled = true;
+      group.status.textContent = 'Saving…';
+      try {
+        const response = await fetch('/api/wiki/identify', {
+          method:'POST', redirect:'error', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({files, ...change})
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          group.status.textContent = data.error || 'Couldn’t save these names. Please try again.';
+          if (response.status === 409) await window.refreshWiki();
+          return;
+        }
+        clearSelection();
+        resetKind();
+        const link = node('a', data.name);
+        link.href = data.path || wikiHref(data.slug);
+        receipt.replaceChildren('Linked ' + count(files.length) + ' to ', link, '.');
+        await window.refreshWiki();
+        receipt.scrollIntoView({block:'nearest'});
+      } catch {
+        group.status.textContent = 'Couldn’t confirm the change. Reload to check the photos.';
+      } finally {
+        busy = panel.inert = album.inert = toggle.disabled = false;
+      }
+    }
+
+    function sync(current) {
+      album = current;
+      const figures = album?.querySelectorAll(inbox ? 'figure' : 'figure[data-linked-photo]') || [];
+      if (!inbox && figures.length) {
+        album.before(toggle);
+        toggle.textContent = active ? 'Done tagging' : 'Tag photos';
+        toggle.disabled = busy || !wikiOnline;
+      } else toggle.remove();
+      if (album) album.before(receipt, panel);
+      else { panel.remove(); receipt.remove(); }
+      const present = new Set();
+      figures.forEach((figure, i) => {
+        const {upload, photo, linkedPhoto} = figure.dataset;
+        const file = upload || photo || linkedPhoto;
+        const image = figure.querySelector('img');
+        let item = items.get(file);
+        if (!item) {
+          item = {file};
+          items.set(file, item);
+        }
+        present.add(file);
+        if (item.figure !== figure) {
+          item.figure = figure;
+          item.link = image.closest('a');
+          item.select = null;
+        }
+        if (active && !item.select && !album.hasAttribute('data-single')) {
+          const select = item.select = photoButton(image, i + 1);
+          select.setAttribute('aria-pressed', String(selected.has(item)));
+          select.onclick = () => {
+            receipt.replaceChildren();
+            if (!selected.has(item) && selected.size >= 500) {
+              group.status.textContent = 'Select up to 500 photos at a time.';
+              return;
+            }
+            group.status.textContent = '';
+            toggleSelection(item);
+            if (!selected.size) resetKind();
+          };
+          item.link.before(select);
+          item.link.className = 'photo-full';
+          item.link.textContent = 'Full size';
+          if (!inbox) figure.querySelector('.photo-names').prepend(item.link);
+        } else if (!active && item.select) {
+          item.select.replaceWith(item.link);
+          item.link.className = '';
+          item.link.replaceChildren(image);
+          item.select = null;
+        }
+        if (item.select) item.select.disabled = !wikiOnline;
+      });
+      for (const [file, item] of items) {
+        if (present.has(file)) continue;
+        if (selected.has(item)) toggleSelection(item);
+        items.delete(file);
+      }
+      panel.inert = busy || !wikiOnline;
+    }
+    return sync;
+  }
+
+  let syncUploads, syncGallery;
   function refresh() {
     const root = document.getElementById('upload-photos');
     if (root) {
       syncUploads ??= uploader(root);
       syncUploads();
     }
-    document.querySelectorAll('.snapshot-album figure').forEach((figure, index) => {
-      if (!controls.has(figure)) controls.set(figure, picker(figure, index));
+    const album = document.querySelector(root ? '.snapshot-album' : '.personal-gallery');
+    if (album) syncGallery ??= galleryTools(album, Boolean(root));
+    syncGallery?.(album);
+    if (!root || !album) return;
+    const intro = album.closest('article').querySelector('p');
+    if (intro && wikiOnline) intro.textContent = album.hasAttribute('data-single') ? 'Type a name to link or create a page.' :
+      album.childElementCount ? 'Tap photos to tag them together, or type a name under one photo.' :
+      'All photographs have been identified.';
+    album.querySelectorAll('figure').forEach((figure, index) => {
+      if (!controls.has(figure)) {
+        const image = figure.querySelector('img');
+        const rotate = node('button', 'Rotate');
+        rotate.className = 'gallery-rotate';
+        rotate.type = 'button';
+        rotate.onclick = async () => {
+          const {openPhotoEditor} = await import('./wiki-edit.js');
+          openPhotoEditor(figure.id, image.alt);
+        };
+        const actions = node('div'), link = figure.querySelector('.photo-full');
+        actions.className = 'photo-names';
+        if (link) actions.append(link);
+        actions.append(rotate);
+        figure.append(actions);
+        controls.set(figure, picker(figure, index));
+      }
+      figure.querySelector('.gallery-rotate').disabled = !wikiOnline;
       controls.get(figure)();
     });
   }

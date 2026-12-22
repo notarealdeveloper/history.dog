@@ -201,6 +201,7 @@ function displayUploads() {
         !figure.querySelector('.identify[inert]') && !figure.matches(':focus-within'))) figure.remove();
   }
   album.id = 'photograph';
+  album.toggleAttribute('data-single', single);
   const added = document.createDocumentFragment();
   for (const file of files) {
     const names = photoSubjects(file).map(key => encyclopedia[key].name);
@@ -299,6 +300,13 @@ function finishGallery(article, gallery, slug, dog) {
   }
   renderCaptions(slug, dog);
   captionIdentifications(slug);
+  if (gallery?.querySelector('[data-linked-photo]') && !document.querySelector('script[src$="identify.js"]')) {
+    const style = node('link'), script = node('script');
+    style.rel = 'stylesheet';
+    style.href = '../identify.css';
+    script.src = '../identify.js';
+    document.head.append(style, script);
+  }
 }
 
 function renderArticle(slug, dog) {

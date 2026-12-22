@@ -14,7 +14,7 @@ def photos(directory, files):
     for file in files:
         if not re.fullmatch(r'upload-[a-f0-9-]{36}\.jpg', file):
             raise ValueError('Invalid photo filename')
-        with urlopen('https://history.dog/api/wiki/photos/' + file, timeout=60) as response:
+        with urlopen('https://history.dog/api/wiki/photos/' + file + '?angle=0', timeout=60) as response:
             data = response.read(1310721)
         if len(data) > 1310720 or not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9'):
             raise ValueError(f'Incomplete photo {file}')
@@ -38,6 +38,7 @@ def export(directory, key):
                 through = page['through']
                 family = dict.fromkeys(page['slugs'])
                 uploads = page.get('uploads', [])
+                rotations = page.get('rotations', {})
             if not page['items'] or page['through'] != through:
                 raise ValueError('Incomplete wiki export')
             for item in page['items']:
@@ -50,7 +51,9 @@ def export(directory, key):
         out.write('\n]\n')
     if None in family.values():
         raise ValueError('Missing article')
+    # Keep pristine JPEGs and the matching edit state from the same snapshot.
     photos(directory, uploads)
+    (directory / 'rotations.json').write_text(json.dumps(rotations, indent=2) + '\n', encoding='utf-8')
     (directory / 'family.json').write_text(json.dumps(family, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 

@@ -35,9 +35,23 @@
 #wiki-dialog .wiki-fact textarea{min-height:42px}
 #wiki-dialog .wiki-fact button{margin-top:2.3rem}
 #wiki-dialog .wiki-section{border-bottom:1px solid var(--soft)}
-#wiki-dialog .wiki-photo{display:grid;grid-template-columns:min(27%,9rem) minmax(0,1fr);align-items:center;gap:1rem;margin:.9rem 0}
-#wiki-dialog .wiki-photo img{width:100%;max-height:8rem;object-fit:contain}
+#wiki-dialog .wiki-photo{
+  display:grid;grid-template-columns:min(31%,11rem) minmax(0,1fr);gap:.45rem 1rem;
+  margin-top:1rem;padding-top:1rem;border-top:1px solid var(--soft)
+}
+#wiki-dialog .wiki-photo img{grid-row:1/3;width:100%;aspect-ratio:1;object-fit:contain;align-self:center}
+#wiki-dialog .wiki-photo>div:first-of-type{align-self:end}
 #wiki-dialog .wiki-photo label{margin-top:0}
+#wiki-dialog .wiki-turns{display:flex;align-items:center;align-self:start;flex-wrap:wrap;gap:.5rem;font-size:.9rem}
+#wiki-dialog .wiki-turns button{border:1px solid var(--border);border-radius:3px;padding:0 .55rem;background:var(--pale)}
+#wiki-dialog .wiki-turns button:hover{background:var(--highlight);text-decoration:none}
+#wiki-dialog .wiki-turns button::before{font-size:1.25rem;vertical-align:middle;margin-right:.25rem}
+#wiki-dialog .wiki-turns button:first-child::before{content:'↶' / ''}
+#wiki-dialog .wiki-turns button:last-of-type::before{content:'↷' / ''}
+#wiki-dialog .wiki-turns output{color:var(--muted)}
+#wiki-dialog [data-rotation] output{color:var(--link);font-weight:bold}
+#wiki-dialog .wiki-single .wiki-photo{grid-template-columns:100%;justify-items:center;margin:0;padding:0;border:0}
+#wiki-dialog .wiki-single .wiki-photo img{grid-row:auto;width:min(100%,56dvh)}
 #wiki-dialog .wiki-section button,#wiki-dialog .wiki-fact button{color:var(--muted);font-size:.9rem}
 #wiki-dialog details{border-bottom:1px solid var(--soft)}
 #wiki-dialog details[open]{padding-bottom:1rem}
@@ -56,6 +70,9 @@
   #wiki-dialog{width:100%;max-width:100%;max-height:100dvh;border:0;border-radius:0}
   #wiki-dialog form{height:100dvh;max-height:none}
   #wiki-dialog .wiki-body{flex:auto}
+  #wiki-dialog .wiki-photo{grid-template-columns:minmax(0,1fr)}
+  #wiki-dialog .wiki-photo img{grid-row:auto;width:min(100%,14rem);justify-self:center}
+  #wiki-dialog .wiki-turns{justify-content:center}
   #wiki-dialog .wiki-fact{grid-template-columns:1fr auto;gap:0 .75rem}
   #wiki-dialog .wiki-fact label:last-of-type{grid-row:2;grid-column:1/-1}
   #wiki-dialog time{display:block}

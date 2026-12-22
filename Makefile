@@ -144,7 +144,7 @@ orders:
 
 test-worker: archive
 	python3 -B tests/test_catalog.py
-	node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs tests/order-plan.mjs tests/orders.mjs tests/commerce.mjs
+	node --test tests/orientation.mjs tests/edits.mjs tests/wiki.mjs tests/papers.mjs tests/order-plan.mjs tests/orders.mjs tests/commerce.mjs
 
 # Keep the earlier public target names, pointed at the configurable press.
 .PHONY: test-lulu configure-print
