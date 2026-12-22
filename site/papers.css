@@ -123,6 +123,11 @@ html:not([data-accessible]) .generation-heading{gap:0}
 }
 @media print{[data-edit],[data-paper-history]{display:none}}
 
+/* Match the blank line a reader gets by pressing Enter twice within a passage. */
+.sheet:not(.inline-editor) #inside .prose > p:not(.source,.footnote,.signed) + p:not(.source,.footnote,.signed){
+  margin-top:1lh
+}
+
 /* Keep the manuscript on its own paper during editing. */
 .inline-editor{
   --text:var(--ink);--surface:#fffdf7;--soft:var(--line);--muted:var(--quiet);

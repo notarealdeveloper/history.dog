@@ -58,6 +58,7 @@ await withTab(async (tab, receive) => {
     check(citation, 'Missing Campbell’s passage');
     check(!citation.value.endsWith('1'), 'Footnote number must stay out of the editor');
     replace(citation, 'The crew shared a tin of soup.');
+    replace(fields.at(-2), 'First.\n\nSecond.\nThird.');
     replace(fields.at(-1), ending);
     const confirm = window.confirm;
     window.confirm = () => false;
@@ -74,6 +75,25 @@ await withTab(async (tab, receive) => {
       'The crew shared a tin of soup.1', 'Edited soup passage lost its citation');
     fits();
   });
+  // Compare the last and first text lines, including when the preceding passage wraps.
+  for (const width of [1366, 396, 320]) {
+    await tab('Emulation.setDeviceMetricsOverride', {width,height:800,deviceScaleFactor:1,mobile:width<500});
+    await run(async ({check}) => {
+      await document.fonts.ready;
+      const passage = [...document.querySelectorAll('.prose p')].at(-2);
+      const range = document.createRange();
+      const top = (node, line = 0) => {
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].at(line).top;
+      };
+      const first = top(passage.firstChild);
+      const second = top(passage.querySelector('br + br').nextSibling);
+      const third = top(passage.lastChild);
+      const between = first - top(passage.previousElementSibling, -1);
+      check(Math.abs(between - (second - first)) < .1, 'Paragraph gaps differ across passages');
+      check(Math.abs(second - first - 2 * (third - second)) < .1, 'Single break changed');
+    });
+  }
   await load(() => run(async ({$, check, wait, fits, version, marker}) => {
     $('#inside [data-paper-history]').click();
     const previous = await wait('details[data-version="' + version + '"] summary');
