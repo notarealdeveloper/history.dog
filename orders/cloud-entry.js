@@ -10,6 +10,20 @@ export class BookPress extends Container {
   enableInternet = false;
 
   async fetch(request) {
+    // A cold instance can take longer than the SDK's default eight seconds.
+    // Wait before forwarding any build data. Never resubmit an uncertain POST.
+    if (request.method === 'POST' && new URL(request.url).pathname === '/build' &&
+        (!this.ctx.container.running || (await this.getState()).status !== 'healthy')) {
+      try {
+        await this.startAndWaitForPorts({
+          ports: this.defaultPort,
+          cancellationOptions: {abort:request.signal, instanceGetTimeoutMS:45_000,
+            portReadyTimeoutMS:75_000, waitInterval:750}
+        });
+      } catch {
+        return new Response(null, {status:503});
+      }
+    }
     // The Python renderer closes each HTTP/1.0 connection. Tell the proxy
     // before it tries to reuse the completed build's socket for the first PDF.
     const headers = new Headers(request.headers);

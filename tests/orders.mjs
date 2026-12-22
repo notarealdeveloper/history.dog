@@ -350,3 +350,36 @@ test('LD validates each frozen edition once, protects print files and routes pai
   assert.equal(validations,menu.books.length);
   assert.equal(submissions,menu.books.length);
 });
+
+test('The press waits for a cold container before sending a build exactly once',async t=>{
+  const {registerHooks}=await import('node:module');
+  const sdk='data:text/javascript,'+encodeURIComponent(
+    'export class Container { fetch(request){return this.forward(request)} }');
+  const hooks=registerHooks({resolve(name,ctx,next) {
+    return name==='@cloudflare/containers'?{url:sdk,shortCircuit:true}:next(name,ctx);
+  }});
+  t.after(()=>hooks.deregister());
+  const {BookPress}=await import('../orders/cloud-entry.js');
+  const press=new BookPress();
+  const build=()=>new Request('http://container/build',{method:'POST',body:'request'});
+  const calls=[];
+  press.ctx={container:{running:false}};
+  press.getState=async()=>({status:'healthy'});
+  press.startAndWaitForPorts=async options=>{calls.push(options)};
+  press.forward=async request=>{calls.push(request.method);return new Response(null,{status:503})};
+  const first=build();
+  assert.equal((await press.fetch(first)).status,503);
+  assert.equal(calls[0].ports,8080);
+  assert.equal(calls[0].cancellationOptions.abort,first.signal);
+  assert.ok(calls[0].cancellationOptions.instanceGetTimeoutMS>=30_000);
+  assert.ok(calls[0].cancellationOptions.portReadyTimeoutMS>=60_000);
+  assert.deepEqual(calls.slice(1),['POST']);
+  calls.length=0;
+  press.startAndWaitForPorts=async()=>{throw Error('unavailable')};
+  assert.equal((await press.fetch(build())).status,503);
+  assert.deepEqual(calls,[]);
+  await press.fetch(new Request('http://container/file/test/cover'));
+  press.ctx.container.running=true;
+  await press.fetch(build());
+  assert.deepEqual(calls,['GET','POST']);
+});
