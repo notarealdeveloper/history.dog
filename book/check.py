@@ -307,7 +307,7 @@ assert "Yogi’s family had him cryogenically frozen following his death" in cry
 assert "have not been substantiated" in cryonics and "no receipt from a licensed veterinarian" in cryonics
 dates = "Early 1990s (exact date unknown) – Circa 2010 (date unknown)"
 assert family["petie"]["facts"]["Dates"] == dates and dates in petie_html
-assert "Early 1990s to late 200s (date unknown)" in home
+assert "Early 1990s to late 2000s (date unknown)" in home
 assert 'id="expand-photo"' not in home
 assert 'href="#album"' in home
 
