@@ -166,7 +166,8 @@ function quotes(order,catalog,api) {
   const token=encodeURIComponent(order.token);
   const send=shipping.querySelector('button');
   const pay=checkout.querySelector('button');
-  const sandbox=catalog.mode==='sandbox';
+  const {mode}=catalog;
+  const sandbox=mode==='sandbox';
   $('#shipping-note').textContent=sandbox?'Sandbox only. Enter a test address and use a Stripe test card.':
     'Lulu uses your address to confirm available delivery methods and the final price.';
   shipping.hidden=false;
@@ -186,7 +187,7 @@ function quotes(order,catalog,api) {
     checkout.hidden=true;
     checkout.reset();
     try{
-      const {options}=await api(token+'/quote',{address,email});
+      const {options}=await api(token+'/quote',{address,email,mode});
       if(seq!==revision)return;
       if(!options?.length)throw Error('No shipping methods were found for this address.');
       const rates=$('#rates');
@@ -232,7 +233,7 @@ function quotes(order,catalog,api) {
     error.hidden=true;
     shipping.inert=checkout.inert=true;
     try{
-      await stripeCheckout(api,token,{option});
+      await stripeCheckout(api,token,{option,mode});
     }catch(e){
       if(seq!==revision)return;
       shipping.inert=checkout.inert=false;
@@ -301,7 +302,8 @@ export function showEdition(order,catalog,api){
     'This test checkout has closed. Choose Make another book to place a new order.':
     'Checkout is temporarily unavailable. Please return later or contact the archive.';
   if(!resume.hidden) {
-    resume.textContent=catalog.mode==='sandbox'?'Resume test checkout':'Resume Stripe checkout';
+    const {mode}=catalog;
+    resume.textContent=mode==='sandbox'?'Resume test checkout':'Resume Stripe checkout';
     resume.disabled=false;
     resume.onclick=async ()=>{
       const seq=revision;
@@ -309,7 +311,7 @@ export function showEdition(order,catalog,api){
       const error=$('#payment-error');
       error.hidden=true;
       try{
-        await stripeCheckout(api,encodeURIComponent(order.token),{});
+        await stripeCheckout(api,encodeURIComponent(order.token),{mode});
       }catch(e){
         if(seq!==revision)return;
         error.hidden=false;

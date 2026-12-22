@@ -218,6 +218,45 @@ test('Cloud releases retain the selected mode and never fall back to sandbox pro
   }
 });
 
+test('A sandbox tab cannot request live prices, start payment or reopen a live checkout',async()=>{
+  const {orders,call}=shop({...sandbox,ORDER_MODE:'live',LIVE_ORDERS:'approved',
+    LIVE_STRIPE_SECRET_KEY:'sk_live_fixture',LIVE_STRIPE_WEBHOOK_SECRET:'whsec_production',
+    LIVE_LULU_CLIENT_KEY:'live-client',LIVE_LULU_CLIENT_SECRET:'live-secret',LIVE_LULU_CONTACT_EMAIL:'production@example.com'});
+  await orders.create({});
+  const proof=orders.rows()[0];
+  Object.assign(proof,{status:'ready',printable:true,mode:'sandbox',validation:{interior:1,cover:2},
+    pages:54,cover:{width:1008,height:774}});
+  orders.save(proof);
+  let validations=0,sessions=0;
+  const option={id:'MAIL',totalCents:1234,bookCents:900,taxCents:34,shippingCents:300,currency:'USD'};
+  orders.fulfill.api={
+    product:()=>{},coverDimensions:async()=>proof.cover,validateFiles:async()=>{validations++;return {interior:3,cover:4}},
+    quote:async()=>({options:[option]}),
+    checkout:async()=>{sessions++;return {id:'cs_fixture',url:'https://checkout.stripe.com/fixture'};}
+  };
+  const post=(action,body)=>call(proof.token+'/'+action,body);
+  async function stale(action,body) {
+    for(const mode of [undefined,'sandbox']) {
+      const response=await post(action,{...body,mode});
+      assert.equal(response.status,409);
+      assert.match((await response.json()).error,/refresh/i);
+    }
+  }
+  const destination={address:{name:'Customer'},email:'reader@example.com'};
+  await stale('quote',destination);
+  assert.equal(validations,0);
+  assert.equal(orders.byId(proof.id).mode,'sandbox');
+  assert.equal((await post('quote',{...destination,mode:'live'})).status,200);
+  assert.equal(validations,1);
+  assert.equal(orders.byId(proof.id).mode,'live');
+  await stale('checkout',{option:'MAIL'});
+  assert.equal(sessions,0);
+  assert.equal((await post('checkout',{option:'MAIL',mode:'live'})).status,200);
+  await stale('checkout',{});
+  assert.equal((await post('checkout',{mode:'live'})).status,200);
+  assert.equal(sessions,1);
+});
+
 test('Cloud proof files use manifest sizes when the proxy strips Content-Length',async()=>{
   const sizes={reading:17,interior:15,cover:11,pages:41};
   for(const legacy of [false,true]){

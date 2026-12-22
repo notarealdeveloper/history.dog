@@ -184,7 +184,8 @@ try {
         check($('#payment').hidden,'Stale checkout active');
       });
       assert.deepEqual(posts.slice(-2).map(p=>p.route),[path+'/quote',path+'/checkout']);
-      assert.deepEqual(posts.at(-1).input,{option:'1'});
+      assert.deepEqual(posts.at(-1).input,{option:'1',mode:'sandbox'});
+      assert.equal(posts.at(-2).input.mode,'sandbox');
       assert.equal(posts.at(-2).input.address.country_code,'US');
       console.log('Order configuration, proof, help and mock checkout at '+width+'px passed');
     }
@@ -208,7 +209,7 @@ try {
       click('#resume');
       await wait('#payment-error');
     });
-    assert.deepEqual(posts.at(-1).input,{});
+    assert.deepEqual(posts.at(-1).input,{mode:'sandbox'});
     order.mode='sandbox';
     catalog.mode='live';
     await visit('?test=closed-checkout#order='+token);

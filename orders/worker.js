@@ -289,6 +289,12 @@ export class Orders {
           o.support=body.message.trim();this.save(o);return json({saved:true});
         }
         requireThat(available(this.env) && !this.settings().paused,503,this.ld?'Ordering is currently closed.':'Checkout is currently closed. You can still download your proof.');
+        if(!this.ld && (action==='quote' || action==='checkout')) {
+          // Older tabs predate the mode field and may still say "Test checkout".
+          const current=mode(this.env);
+          requireThat(body.mode===current || (body.mode===undefined && current==='sandbox'),
+            409,'Checkout mode changed. Refresh this page and review the price before continuing.');
+        }
         if(action==='quote')return json(await this.fulfill.quote(o,body));
         if(action==='checkout') {
           if(this.ld)await editions.checkFiles(this,o);
