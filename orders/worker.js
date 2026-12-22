@@ -177,9 +177,11 @@ export class Orders {
       this.set('shop',JSON.stringify({paused,policy:pricing(policy)}));
       return json(this.settings());
     }
+    // The alarm can submit the print job while the request body is arriving.
+    // Read the current order immediately before taking the fulfillment lock.
+    const {confirm}=action==='detail' ? {} : await input(request);
     const o=this.byId(key);requireThat(o,404,'No such order.');
     if(action==='detail') return json({...receipt(o),job:o.jobId,support:o.support,customer:o.email,refund:o.refund,sha256:o.sha256,providerError:o.providerError});
-    const {confirm}=await input(request);
     requireThat(confirm===o.number && ['reconcile','refund','validate'].includes(action),400,'Confirm the order number.');
     if(action==='validate') {
       requireThat(mode(this.env)==='sandbox' && o.status==='ready' && o.printable,409,'Choose a printable sandbox proof.');
@@ -254,7 +256,9 @@ export class Orders {
       } else if(['queued','building'].includes(o.status) &&
         (o.config.revision!==snapshot.revision || (o.attempts>=2 && o.started<Date.now()-10*minute))) {
         o.status='failed';o.message='This snapshot is unavailable. Please generate a fresh proof.';this.save(o);
-      } else if(o.paymentIntent && (o.status==='paid' || o.status==='printing' && (!o.pollAt || o.pollAt<Date.now()))) {
+      } else if(o.paymentIntent && (o.status==='paid' || (
+        o.status==='printing' || (o.status==='shipped' && o.production!=='DELIVERED')
+      ) && (!o.pollAt || o.pollAt<Date.now()))) {
         try {await this.fulfill.exclusive(o,()=>this.fulfill.process(o));}
         catch (error) {
           o.providerError=error.status ? error.message : 'Printer response unavailable.';

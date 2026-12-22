@@ -20,7 +20,8 @@ function updateJob(o,result) {
   if(o.status==='printing') o.printUntil=Date.now()+7*day;
   if(o.status==='shipped') {
     delete o.address;
-    o.expires=Date.now()+60*day;
+    o.expires ??= Date.now()+60*day;
+    o.pollAt=Date.now()+day/4;
   }
 }
 

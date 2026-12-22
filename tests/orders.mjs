@@ -124,5 +124,35 @@ test('payment, uncertain print response, reconciliation, tracking, duplicate web
   assert.equal(orders.byId(o.id).status,'shipped');
   assert.equal(orders.byId(o.id).tracking[0].number,'tracking');
   assert.equal(orders.byId(o.id).address,undefined);
-  await assert.rejects(()=>f.process(orders.byId(o.id),'refund'));
+  const shipped=orders.byId(o.id);
+  const expires=shipped.expires;
+  orders.save({...shipped,pollAt:1});
+  api.status=async()=>({jobId:42,status:'DELIVERED',tracking:[{id:'added-after-shipping'}]});
+  await orders.alarm();
+  const delivered=orders.byId(o.id);
+  assert.equal(delivered.production,'DELIVERED');
+  assert.equal(delivered.tracking[0].id,'added-after-shipping');
+  assert.equal(delivered.expires,expires);
+  await assert.rejects(()=>f.process(delivered,'refund'));
+});
+
+test('reconciliation uses the job the alarm submitted while the editor request was arriving',async()=>{
+  const {orders}=shop({...sandbox});
+  await orders.create({});
+  const o=orders.rows()[0];
+  Object.assign(o,{status:'paid',mode:'sandbox',paymentIntent:'pi_test',printKey:'fixture'});
+  orders.save(o);
+  let prints=0;
+  orders.fulfill=new Fulfillment(orders,{
+    print:async()=>({jobId:++prints,status:'CREATED'}),
+    status:async(_,jobId)=>({jobId,status:'IN_PRODUCTION'}),
+  });
+  const request={method:'POST',headers:new Headers({Authorization:'Bearer editor','Content-Type':'application/json'}),
+    body:(async function*(){
+      await orders.alarm();
+      yield new TextEncoder().encode(JSON.stringify({confirm:o.number}));
+    })()};
+  await orders.admin(request,['reconcile',o.id]);
+  assert.equal(prints,1);
+  assert.equal(orders.byId(o.id).production,'IN_PRODUCTION');
 });

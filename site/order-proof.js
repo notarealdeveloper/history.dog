@@ -25,7 +25,7 @@ function receipt(order,catalog) {
     const label=order.status==='refunded'?'Refunded':order.status==='checkout'?'Total':'Paid';
     $('#receipt').append(text('p',label+' '+money(totalCents)));
   }
-  if(delivery) $('#receipt').append(text('p','Estimated delivery '+delivery));
+  if(delivery && order.production!=='DELIVERED') $('#receipt').append(text('p','Estimated delivery '+delivery));
   for(const record of tracking || []){
     const url=typeof record==='string'?record:record.url;
     const title='Track shipment'+(record.id?' · '+record.id:'');
@@ -279,7 +279,7 @@ export function clearEdition(){
 export function showEdition(order,catalog,api){
   const busy=['queued','building'].includes(order.status);
   const ready=order.status==='ready';
-  const title=titles[order.status] || 'Your order';
+  const title=order.production==='DELIVERED'?'Delivered':titles[order.status] || 'Your order';
   document.title=title+' · history.dog';
   $('#edition-title').textContent=title;
   $('#working').hidden=!busy;
