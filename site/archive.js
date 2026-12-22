@@ -172,6 +172,8 @@ function reading(id){
   if(id==='album')text='<div class="sittings">'+text+'</div>';
   html+=art ? '<div class="spread"><div class="illustration">'+art+'</div><div class="prose">'+text+'</div></div>' : text;
  }
+ // Only the manuscript passages go to the editor. Navigation follows below.
+ html=html.replace(/<p(?=[ >])/g,'<p data-passage');
  if(correspondence)html+='<div class="related">';
  if(story.caption && index>=0)html+=paperIndex(story.section);
  else if(owner){
@@ -207,10 +209,10 @@ function openPanel(kind,id){
     '<p><em>The Russell Dynasty</em><br>'+$('#archive-name').textContent+'</p>'+
     '<figure class="frontispiece"><a href="'+portrait+'" target="_blank" rel="noopener">'+
     '<img src="'+portrait+'" alt="Mickey in his tweed cap, waistcoat and tie"></a>'+
-    '<figcaption>'+bookends.caption.join('<br>')+'</figcaption></figure>'+
-    '<p>'+bookends.surnames+'</p>'+
+    '<figcaption data-passage>'+bookends.caption.join('<br>')+'</figcaption></figure>'+
+    '<p data-passage>'+bookends.surnames+'</p>'+
     storyLink('album',stories.album.title,'The family album')+
-   '<blockquote><p>'+words+'</p><cite>'+credit+'</cite></blockquote><div class="story-controls"><button data-edit="about">Edit</button></div>';
+   '<blockquote data-passage><p>'+words+'</p><cite>'+credit+'</cite></blockquote><div class="story-controls"><button data-edit="about">Edit</button></div>';
  }else if(kind==='find'){
    content='<h2 id="panel-title">Search the archive</h2><input type="search" id="query" autocomplete="off" placeholder="Try Whiskers, Scotland or big stick" aria-label="Search stories and names"><div id="results" aria-live="polite"></div>';
  }
@@ -333,7 +335,7 @@ $('.view-area').onclick=e=>{if(e.target===$('.view-area'))viewer.close()};
 $('#prev-big').onclick=$('#prev').onclick=()=>select(current-1,true,true);
 $('#next-big').onclick=$('#next').onclick=()=>select(current+1,true,true);
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey||$('#wiki-dialog[open]'))return;
+ if(e.altKey||e.metaKey||e.ctrlKey||$('#wiki-dialog[open],.inline-editor'))return;
  if(info.open){if(e.target.id==='query'&&e.key==='Enter')$('#results .result')?.click();return}
  if($('.zoomed')&&viewer.open)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1))}
@@ -343,7 +345,7 @@ for(const el of [$('#display'),$('.view-area')]){
  let start=null,skip=false;
  el.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;skip=false},{passive:true});
  el.addEventListener('touchend',e=>{
-  if(!start||el.classList.contains('zoomed'))return;
+  if(!start||el.classList.contains('zoomed')||$('.inline-editor'))return;
   const end=e.changedTouches[0],dx=start.clientX-end.clientX,dy=start.clientY-end.clientY;start=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.8){skip=true;select(current+Math.sign(dx));setTimeout(()=>skip=false,380)}
  },{passive:true});

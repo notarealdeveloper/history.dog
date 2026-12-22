@@ -1,32 +1,59 @@
 import {maxText} from './edit-request.js';
-import {add, openRevisionDialog} from './wiki-edit.js';
+import {cancelInlineEditor, openInlineEditor, openRevisionDialog, textBox} from './wiki-edit.js';
 
 const endpoint = '/api/wiki/papers';
+const introduction = ['summary', 'date', 'place'];
 
-// Draft all passages together so switching between them never loses text.
-function editor(body, article) {
-  add(body, 'p', 'Save publishes your changes immediately. Every revision stays public in the history.');
-  const passages = add(add(body, 'label', 'Passage'), 'select');
-  passages.name = 'passage';
-  passages.oninput = event => event.stopPropagation(); // Selecting a passage leaves the draft unchanged.
-  const revision = add(add(body, 'label', 'Text'), 'textarea');
-  Object.assign(revision, {name:'revision', required:true, rows:8, maxLength:maxText});
-  const draft = article.map(({label, text}, i) => {
-    passages.add(new Option(label, i));
-    return text;
-  });
-  passages.onchange = () => { revision.value = draft[passages.selectedIndex]; };
-  revision.oninput = () => { draft[passages.selectedIndex] = revision.value; };
-  passages.onchange();
-  return () => {
-    const empty = draft.findIndex(text => !text.trim());
-    if (empty >= 0) {
-      passages.selectedIndex = empty;
-      passages.onchange();
-      revision.focus();
-      throw Error('Please enter text for this passage.');
+// The catalog and the reader follow the manuscript's paragraph order. Keep
+// the original DOM intact for Cancel, including typesetting and citations.
+function editor(root, article) {
+  const hero = root.classList.contains('intro');
+  const passages = hero
+    ? introduction.slice(0, article.length).map(id => root.querySelector('#' + id))
+    : [...root.querySelectorAll('[data-passage]')];
+  if (passages.length !== article.length || passages.includes(null))
+    throw Error('This page has changed. Please reload it before editing.');
+
+  const originals = new Map();
+  const expanded = root.querySelectorAll('.comic-page details:not([open])');
+  expanded.forEach(details => { details.open = true; });
+
+  function field(target, label, value) {
+    originals.set(target, [...target.childNodes]);
+    target.replaceChildren();
+    return textBox(target, 'revision', label, value, maxText);
+  }
+
+  const read = article.map(({label, text}, index) => {
+    const target = passages[index];
+    if (target.matches('blockquote')) {
+      // The archive keeps the closing credit on the final line of the quote.
+      const lines = text.split('\n');
+      const by = lines.length > 1 ? lines.pop() : '';
+      const words = field(target.querySelector('p'), label, lines.join('\n'));
+      const credit = field(target.querySelector('cite'), 'Quote credit', by);
+      credit.required = false;
+      credit.placeholder = 'Credit';
+      return () => [words.value, credit.value].filter(Boolean).join('\n');
     }
-    return {article:draft};
+    const input = field(target, label, text);
+    return () => input.value;
+  });
+
+  return {
+    draft() {
+      const values = read.map(value => value());
+      const index = values.findIndex(value => !value.trim() || value.length > maxText);
+      if (index >= 0) {
+        passages[index].querySelector('textarea').focus();
+        throw Error('Use 1 to ' + maxText + ' characters for each passage.');
+      }
+      return {article:values};
+    },
+    cleanup() {
+      for (const [node, children] of originals) node.replaceChildren(...children);
+      expanded.forEach(details => { details.open = false; });
+    }
   };
 }
 
@@ -37,15 +64,44 @@ function fields(article = []) {
 document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-edit], [data-paper-history]');
   if (!trigger || !document.documentElement.classList.contains('edits-open') ||
-      document.querySelector('#wiki-dialog')) return;
+      document.querySelector('#wiki-dialog, .inline-editor')) return;
   const page = trigger.parentElement.querySelector('[data-edit]').dataset.edit;
-  const heading = page.startsWith('hero/') ? document.querySelector('#title') : document.querySelector('#panel-title');
-  openRevisionDialog({endpoint:endpoint + '/' + page, heading:heading.textContent,
-    showHistory:trigger.hasAttribute('data-paper-history'), editor, fields,
-    onSaved:() => {
-      if (page === 'about' && location.hash !== '#about') window.history.replaceState(null, '', '#about');
-    }});
+  const hero = page.startsWith('hero/');
+  const onSaved = () => {
+    if (page === 'about' && location.hash !== '#about') window.history.replaceState(null, '', '#about');
+  };
+  const url = endpoint + '/' + page;
+  if (trigger.hasAttribute('data-paper-history')) {
+    const heading = document.querySelector(hero ? '#title' : '#panel-title').textContent;
+    openRevisionDialog({endpoint:url, heading, showHistory:true, fields, onSaved});
+    return;
+  }
+  const root = document.querySelector(hero ? '.intro' : '#info .sheet');
+  const toolbar = root.querySelector(hero ? '.generation-heading' : '.d-top');
+  if (hero) root.scrollIntoView({block:'nearest'});
+  openInlineEditor({root, toolbar, endpoint:url, editor, onSaved, trigger});
 });
+
+// Both the carousel and the paper reader navigate within this document.
+// Guard drafts even on browser Back, where beforeunload never fires.
+function guard(event) {
+  if (!document.querySelector('.inline-editor') || cancelInlineEditor()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.type === 'hashchange') window.history.replaceState(null, '', event.oldURL);
+}
+window.addEventListener('hashchange', guard, true);
+document.addEventListener('cancel', event => {
+  if (event.target.id === 'info' && document.querySelector('.inline-editor')) {
+    event.preventDefault();
+    cancelInlineEditor();
+  }
+}, true);
+document.addEventListener('click', event => {
+  if (event.target.matches('#info') ||
+      event.target.closest('#info .dismiss, .brand, .step, .tile, [data-panel], a[href^="#"]:not([target])'))
+    guard(event);
+}, true);
 
 // Readers supply only text. Preserve the edition's markup on untouched
 // passages, and keep citation numbers attached to revised text.
@@ -99,7 +155,7 @@ function apply(pages) {
       const item = items.find(item => item.id === id);
       if (!item) continue;
       for (const {index, before, text} of edits) {
-        const field = ['summary', 'date', 'place'][index];
+        const field = introduction[index];
         if (item[field] === before) item[field] = text;
       }
     } else if (type === 'about') {
@@ -132,5 +188,5 @@ async function read() {
 
 document.addEventListener('DOMContentLoaded', () => read().catch(() => {}), {once:true});
 window.addEventListener('pageshow', event => {
-  if (event.persisted && !document.querySelector('#wiki-dialog')) location.reload();
+  if (event.persisted && !document.querySelector('#wiki-dialog, .inline-editor')) location.reload();
 });

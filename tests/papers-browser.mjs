@@ -44,28 +44,27 @@ await withTab(async (tab, receive) => {
   await load(() => tab('Page.navigate', {url:origin + '/#story/call'}));
   await load(() => run(async ({$, check, wait, fits, caption, ending, first}) => {
     (await wait('#inside [data-edit]')).click();
-    const text = await wait('[name=revision]');
-    const select = $('[name=passage]');
-    const replace = value => {
-      text.value = value;
-      text.dispatchEvent(new Event('input', {bubbles:true}));
+    const text = await wait('#inside .source [name=revision]');
+    const fields = [...document.querySelectorAll('#inside [name=revision]')];
+    check(!$('#wiki-dialog') && $('#info').open && !$('#inside select'), 'Edit should stay in the reader');
+    check($('#inside .story-photo img') && $('#inside .prose textarea'), 'The spread should stay in place');
+    const replace = (field, value) => {
+      field.value = value;
+      field.dispatchEvent(new Event('input', {bubbles:true}));
     };
     check(text.value === first, 'Wrong initial caption');
-    replace(caption);
-    const citation = [...select.options].find(option => option.textContent.includes('By four o’clock'));
+    replace(text, caption);
+    const citation = fields.find(input => input.value.includes('By four o’clock'));
     check(citation, 'Missing Campbell’s passage');
-    select.selectedIndex = citation.index;
-    select.dispatchEvent(new Event('change'));
-    check(!text.value.endsWith('1'), 'Footnote number must stay out of the editor');
-    replace('The crew shared a tin of soup.');
-    select.selectedIndex = select.options.length - 1;
-    select.dispatchEvent(new Event('change'));
-    replace(ending);
-    select.selectedIndex = 0;
-    select.dispatchEvent(new Event('change'));
-    check(text.value === caption, 'Lost draft');
+    check(!citation.value.endsWith('1'), 'Footnote number must stay out of the editor');
+    replace(citation, 'The crew shared a tin of soup.');
+    replace(fields.at(-1), ending);
+    const confirm = window.confirm;
+    window.confirm = () => false;
+    try { $('#info').click(); } finally { window.confirm = confirm; }
+    check($('#info').open && text.isConnected && text.value === caption, 'Lost draft on backdrop click');
     fits();
-    $('#wiki-dialog button[type=submit]').click();
+    $('.inline-actions button[type=submit]').click();
   }));
   await run(async ({$, check, wait, fits, caption, ending}) => {
     await wait('#inside [data-paper-history]');
@@ -89,9 +88,60 @@ await withTab(async (tab, receive) => {
     await wait('#inside [data-edit]');
     check($('#inside .source').textContent === first, 'Restore did not update the reader');
   });
+
+  // Exercise every editable manuscript passage at both phone and desktop
+  // widths, including the footer shortcut and every Operation Retriever spread.
+  for (const width of [320, 1366]) {
+    await tab('Emulation.setDeviceMetricsOverride', {width,height:800,deviceScaleFactor:1,mobile:width<500});
+    await run(async ({$, wait, check, fits}) => {
+      const catalog = await (await fetch('/edit-catalog.json')).json();
+      const reader = $('#info');
+      reader.close();
+      for (const [page, {fields}] of Object.entries(catalog)) {
+        const [kind,id] = page.split('/');
+        const hero = kind === 'hero';
+        if (hero) {
+          reader.close();
+          select(items.findIndex(item => item.id === id), false);
+        } else openPanel(kind,id);
+        const root = $(hero ? '.intro' : '#info .sheet');
+        const before = root.innerHTML;
+        const button = page === 'hero/petie' ? $('#edit-hero') : root.querySelector('[data-edit]');
+        check(button.dataset.edit === page, 'Wrong editor for ' + page);
+        button.click();
+        await wait('.inline-editor textarea');
+        check(!$('#wiki-dialog') && reader.open !== hero, 'Unexpected dialog for ' + page);
+        const inputs = [...root.querySelectorAll('textarea')];
+        const values = new Map(fields.map(field => [field.label, field.text]));
+        if (kind === 'about') {
+          const {label,text} = fields.at(-1);
+          const lines = text.split('\n');
+          values.set('Quote credit', lines.pop());
+          values.set(label, lines.join('\n'));
+        }
+        check(inputs.length === values.size, 'Wrong number of fields for ' + page);
+        for (const input of inputs) {
+          check(input.checkVisibility() && !input.disabled && !input.readOnly && input.getAttribute('aria-label'),
+            'Hidden, disabled or unlabeled field in ' + page);
+          check(input.scrollHeight <= input.clientHeight + 2, 'Passage did not fit in ' + page + ' ' + input.getAttribute('aria-label'));
+          check(values.get(input.getAttribute('aria-label')) === input.value, 'Unexpected passage in ' + page);
+        }
+        if (hero) {
+          const input = $('#summary textarea');
+          input.focus();
+          for (const key of ['ArrowRight','/'])
+            input.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+          check(input.isConnected && !reader.open, 'Typing in the introduction activated a shortcut');
+        }
+        fits();
+        $('.inline-actions button[type=button]').click();
+        check(root.innerHTML === before, 'Cancel changed the original layout for ' + page);
+      }
+    });
+  }
 });
 
 const restored = await read();
 assert.equal(restored.version, original.version + 2);
 assert.deepEqual(restored.article, original.article);
-console.log('Verified mobile paper editing, multiple passages, history and restoration.');
+console.log('Verified desktop and mobile inline editing, every passage, history and restoration.');

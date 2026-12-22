@@ -2,24 +2,27 @@
    Keep controls absent in print, offline snapshots and read-only articles. */
 .article-tabs button{color:var(--link)}
 @media screen{
-  button:is([data-article],[data-edit],.section-edit):not([hidden]){
+  button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):not([hidden]){
     display:inline-flex;align-items:center;justify-content:center;gap:.42em;
     min-height:3.5rem;min-width:7.25rem;padding:.55rem 1rem;
     color:white;background:#174887;border:2px solid transparent;border-radius:.42rem;
     font:bold 1.32rem/1.2 Arial,sans-serif;text-transform:none;letter-spacing:normal;
     white-space:nowrap;cursor:pointer
   }
-  button:is([data-article],[data-edit],.section-edit)::before{
+  button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag)::before{
     content:"";display:block;width:1em;height:1em;background:currentColor;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 16-1 6 6-1L20 9l-5-5zM16.5 2.5 18 1a1.5 1.5 0 0 1 2 0l3 3a1.5 1.5 0 0 1 0 2l-1.5 1.5z'/%3E%3C/svg%3E") center/contain no-repeat
   }
-  button:is([data-article],[data-edit],.section-edit):not([hidden]):hover{
+  button:is(.spot-open,.gallery-tag)::before{
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 3h9l10 10-9 9L3 12z'/%3E%3Ccircle cx='8' cy='8' r='1.6'/%3E%3C/svg%3E") center/contain no-repeat
+  }
+  button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):not([hidden]):hover{
     background:#0c3263;color:white;text-decoration:none
   }
-  button:is([data-article],[data-edit],.section-edit):focus-visible{
+  button:is([data-article],[data-edit],.section-edit,.spot-open,.gallery-tag):focus-visible{
     outline:3px solid var(--text,var(--ink));outline-offset:3px
   }
-  :root[data-theme=dark] button:is([data-article],.section-edit){border-color:#b7d3ff}
+  :root[data-theme=dark] button:is([data-article],.section-edit,.spot-open,.gallery-tag){border-color:#b7d3ff}
   .article-tabs:has([data-article]:not([hidden])){
     flex-wrap:wrap;gap:.25rem .75rem;padding-block:.4rem;background:var(--surface)
   }
@@ -40,11 +43,11 @@
   .article-tabs:has([data-article]:not([hidden]))>nav>span{display:none}
   .article-tabs>nav:has([data-article]:not([hidden])){gap:.25rem .6rem}
   .article-tabs .history{font-size:.94rem}
-  .article-tabs button[data-article]:not([hidden]){min-width:6.5rem;padding-inline:.65rem}
+  button:is([data-article],[data-edit],.spot-open,.gallery-tag):not([hidden]){min-width:6.5rem;padding-inline:.65rem}
 }
 @media screen and (max-width:360px){
   .article-tabs:has([data-article]:not([hidden])),.article-tabs>nav:has([data-article]:not([hidden])){column-gap:.35rem}
-  .article-tabs button[data-article]:not([hidden]){min-width:6rem}
+  button:is([data-article],[data-edit],.spot-open,.gallery-tag):not([hidden]){min-width:6rem}
   .article-tabs:has([data-article]:not([hidden]))>nav:first-child a{padding-block:0}
 }
 #wiki-dialog{
@@ -73,12 +76,7 @@
   display:block;color:var(--text);background:var(--surface);font:1rem/1.5 Arial,sans-serif;
   border:1px solid var(--border);border-radius:2px;padding:.5rem;width:100%;margin-top:.25rem
 }
-#wiki-dialog input[name=name]::placeholder{color:var(--muted);opacity:1}
 #wiki-dialog textarea{resize:vertical;field-sizing:content;min-height:4.25rem;max-height:45dvh}
-#wiki-dialog .wiki-fact{display:grid;grid-template-columns:1fr 2fr auto;align-items:start;gap:.65rem}
-#wiki-dialog .wiki-fact textarea{min-height:42px}
-#wiki-dialog .wiki-fact button{margin-top:2.3rem}
-#wiki-dialog .wiki-section{border-bottom:1px solid var(--soft)}
 #wiki-dialog .wiki-photo{
   display:grid;grid-template-columns:min(31%,11rem) minmax(0,1fr);gap:.45rem 1rem;
   margin-top:1rem;padding-top:1rem;border-top:1px solid var(--soft)
@@ -96,7 +94,6 @@
 #wiki-dialog [data-rotation] output{color:var(--link);font-weight:bold}
 #wiki-dialog .wiki-single .wiki-photo{grid-template-columns:100%;justify-items:center;margin:0;padding:0;border:0}
 #wiki-dialog .wiki-single .wiki-photo img{grid-row:auto;width:min(100%,56dvh)}
-#wiki-dialog .wiki-section button,#wiki-dialog .wiki-fact button{color:var(--muted);font-size:.9rem}
 #wiki-dialog details{border-bottom:1px solid var(--soft)}
 #wiki-dialog details[open]{padding-bottom:1rem}
 #wiki-dialog summary{padding-block:.75rem;color:var(--link)}
@@ -117,8 +114,78 @@
   #wiki-dialog .wiki-photo{grid-template-columns:minmax(0,1fr)}
   #wiki-dialog .wiki-photo img{grid-row:auto;width:min(100%,14rem);justify-self:center}
   #wiki-dialog .wiki-turns{justify-content:center}
-  #wiki-dialog .wiki-fact{grid-template-columns:1fr auto;gap:0 .75rem}
-  #wiki-dialog .wiki-fact label:last-of-type{grid-row:2;grid-column:1/-1}
   #wiki-dialog time{display:block}
   #wiki-dialog [role=status]{flex-basis:100%}
+}
+
+/* The fields inherit the type of the passage they replace. */
+.inline-toolbar>:not(.inline-actions){display:none!important}
+.inline-actions{
+  display:flex;align-items:center;justify-content:flex-end;gap:.65rem;flex-wrap:wrap;
+  width:100%;min-width:0;margin:0;color:var(--text,var(--ink));text-align:left;
+  font:1rem/1.35 Arial,sans-serif;letter-spacing:normal;text-transform:none
+}
+.inline-actions [role=status]{margin-right:auto;flex:1 1 5rem;min-width:0;overflow-wrap:anywhere}
+.inline-actions button,.inline-editor .edit-control,.inline-editor .wiki-turns button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;
+  padding:.45rem .75rem;border:1px solid var(--border,var(--line));border-radius:.35rem;
+  font:600 .96rem/1.25 Arial,sans-serif;letter-spacing:normal;text-transform:none;
+  background:var(--surface,#fffdf7);color:var(--link,var(--ink));cursor:pointer
+}
+.inline-actions [type=submit]{background:#174887;color:white;border-color:#174887;min-width:5.25rem}
+.inline-actions button:disabled{opacity:.65;cursor:wait}
+.inline-actions .wiki-signin{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5rem}
+.inline-actions .wiki-signin label{display:grid;flex:1;min-width:0}
+.inline-actions .wiki-signin input{min-width:0;max-width:100%;font:inherit;padding:.35rem}
+.inline-editor .inline-field{
+  display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;min-height:44px;
+  color:inherit;background:var(--surface,#fffdf7);border:1px solid #6788b8;border-radius:.3rem;
+  padding:.32em .44em;font:inherit;letter-spacing:inherit;text-align:inherit;
+  text-transform:none;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;resize:vertical;
+  scroll-margin-block:5.5rem 2rem
+}
+.inline-editor .inline-field::placeholder{color:var(--muted,var(--quiet));opacity:1}
+.inline-editor .inline-field:focus,.inline-actions button:focus-visible,.inline-editor .edit-control:focus-visible{
+  border-color:var(--link,#174887);outline:2px solid var(--link,#174887);outline-offset:1px
+}
+.inline-saving .inline-field,.inline-saving .edit-control,.inline-saving .wiki-turns{pointer-events:none;opacity:.68}
+@media(max-width:560px){
+  .inline-actions{gap:.4rem;font-size:.9rem}
+  .inline-actions button{padding-inline:.55rem}
+  .inline-editor .inline-field{font-size:max(1em,16px)}
+}
+#article.inline-editor :is(.section-edit,.add-photos,.gallery-tools,.gallery-selection,.gallery-result,.photo-names){display:none}
+#article.inline-editor .article-tabs{background:var(--surface);position:sticky;top:0;z-index:4}
+#article.inline-editor h1{border-bottom:none}
+#article.inline-editor .wiki-summary{margin-block:.65rem}
+#article.inline-editor article>p,#article.inline-editor .wiki-section{display:flow-root}
+#article.inline-editor .wiki-section{margin:1em 0 .5em}
+#article.inline-editor .wiki-section h2{margin:0 0 .4rem;overflow:visible;border:none}
+#article.inline-editor .infobox dl,#article.inline-editor .snapshot-facts{display:block}
+#article.inline-editor .infobox strong{overflow-wrap:anywhere}
+#article.inline-editor .infobox dl{grid-column:1/-1}
+#article.inline-editor .snapshot-facts{margin-bottom:1em}
+#article.inline-editor .article-tabs{margin-top:3px}
+#article.inline-editor .wiki-fact{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:.35rem;
+  margin:.55rem 0;align-items:start
+}
+#article.inline-editor .wiki-fact [name=fact-label]{font-weight:bold}
+#article.inline-editor .wiki-fact .remove-row{grid-column:1/-1}
+#article.inline-editor .remove-row{float:right;justify-self:end;color:var(--muted);font-size:.88rem;border-color:transparent;background:none}
+#article.inline-editor .remove-row:hover{color:var(--text);text-decoration:underline}
+#article.inline-editor .wiki-photo{display:flex;flex-direction:column;justify-content:flex-end;gap:.45rem;min-width:0}
+#article.inline-editor .wiki-photo img{margin-block:auto;object-fit:contain}
+#article.inline-editor .wiki-photo img.quarter-turn{aspect-ratio:1}
+#article.inline-editor .wiki-photo>div:empty{display:none}
+#article.inline-editor .wiki-turns{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:.3rem}
+#article.inline-editor .wiki-turns output{color:var(--muted);font-size:.9rem}
+#article.inline-editor .wiki-turns button{font-size:0;min-width:44px;padding:0}
+#article.inline-editor .wiki-turns button::before{font-size:1.55rem;content:'↶' / ''}
+#article.inline-editor .wiki-turns button:last-of-type::before{content:'↷' / ''}
+#article.inline-editor .personal-gallery{grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+#article.inline-editor .personal-gallery figure{grid-area:auto;align-self:stretch}
+@media (max-width:640px){
+  #article.inline-editor .infobox{grid-template-columns:35% minmax(0,1fr)}
+  #article.inline-editor .infobox :is(.crop,.signature,.portrait-card){grid-row:1/3}
 }

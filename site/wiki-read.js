@@ -174,7 +174,7 @@ function readWiki(render) {
     const current = ++revision;
     const response = await fetch('/api/wiki', {cache:'no-store'}).catch(() => null);
     const data = response?.ok ? await response.json().catch(() => null) : null;
-    if (current !== revision) return;
+    if (current !== revision || document.querySelector('#article.inline-editor')) return;
     wikiOnline = Boolean(data?.family);
     if (wikiOnline) {
       encyclopedia = Object.fromEntries(Object.entries(family).map(([slug,dog]) => [slug,data.family[slug] ?? dog]));

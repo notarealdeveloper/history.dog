@@ -16,12 +16,6 @@ footer [data-paper-history]{margin-left:0}
 #wiki-dialog summary{list-style:none;cursor:pointer}
 #wiki-dialog [type=submit]{background:#143b32}
 #wiki-dialog [type=submit]:hover{background:#24574b}
-#wiki-dialog select{
-  display:block;width:100%;border:1px solid var(--line);border-radius:2px;padding:.6rem;
-  background:var(--surface);color:var(--ink);margin-top:.25rem;font:1rem/1.5 "DM Sans",sans-serif;
-  text-overflow:ellipsis
-}
-#wiki-dialog textarea{font:1rem/1.6 var(--body);min-height:min(12rem,32dvh)}
 @media(max-width:520px){
   footer button{margin-inline:0}
   footer span:first-child{width:100%}
@@ -40,3 +34,26 @@ footer [data-paper-history]{margin-left:0}
   .edits-open .generation-heading button[data-edit],.d-top button[data-edit]:not([hidden]){min-width:6.25rem;padding-inline:.55rem}
 }
 @media print{[data-edit],[data-paper-history]{display:none}}
+
+/* Keep the manuscript on its own paper during editing. */
+.inline-editor{
+  --text:var(--ink);--surface:#fffdf7;--soft:var(--line);--muted:var(--quiet);
+  --border:var(--line);--link:var(--accent)
+}
+.intro.inline-editor{min-width:0;scroll-margin-top:1rem}
+.intro.inline-editor .generation-heading{
+  position:sticky;top:0;z-index:2;background:var(--paper);padding-block:.5rem
+}
+.d-top.inline-toolbar{
+  color:var(--ink);letter-spacing:normal;text-transform:none;
+  font:1rem/1.4 "DM Sans",Arial,sans-serif
+}
+.inline-editor .inline-field{scroll-margin-block:6rem}
+.inline-editor .facts #place{flex:1 1 10rem}
+.inline-editor .facts .inline-field{font-size:1rem}
+.sheet.inline-editor #inside .diary-leaf{aspect-ratio:auto;padding:1.9rem 5% 1.9rem 14%}
+.sheet.inline-editor #inside .diary-leaf p{position:static;width:auto}
+.sheet.inline-editor #inside .sitting-caption{display:flow-root}
+.sheet.inline-editor .letter .inline-field{background-color:#fffdf775}
+.sheet.inline-editor .story-controls :is([data-edit],[data-paper-history]),
+body:has(.intro.inline-editor) footer :is([data-edit],[data-paper-history]){display:none!important}

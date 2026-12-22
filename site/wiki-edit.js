@@ -47,8 +47,8 @@ function field(parent, name, label, value, maxLength, rows) {
 }
 
 // Preview the original in a square so a quarter turn never crops a tall or wide photo.
-function photoRow(body, article, file, label) {
-  const row = add(body, 'div');
+function photoRow(body, article, file, label, inline = false) {
+  const row = add(body, inline ? 'figure' : 'div');
   row.className = 'wiki-photo';
   row.dataset.file = file;
   const photo = add(row, 'img');
@@ -64,6 +64,7 @@ function photoRow(body, article, file, label) {
   let degrees = original;
   function rotate(delta) {
     degrees = (degrees + delta + 360) % 360;
+    if (inline) photo.classList.toggle('quarter-turn', degrees % 180 !== 0);
     photo.style.transform = 'rotate(' + degrees + 'deg)';
     angle.value = degrees + '°';
     if (degrees === original) delete row.dataset.rotation;
@@ -98,13 +99,66 @@ export function openPhotoEditor(file, label) {
   });
 }
 
-function editor(body, article) {
-  const album = document.querySelector('article .snapshot-album');
+export function textBox(parent, name, label, value, maxLength, single = false) {
+  const input = add(parent, single ? 'input' : 'textarea');
+  Object.assign(input, {name, maxLength, value, required:true, className:'inline-field', placeholder:label});
+  if (!single) input.rows = 1;
+  input.setAttribute('aria-label', label);
+  return input;
+}
+
+function editRows(parent, entries, sections) {
+  const more = button(parent, sections ? 'Add section' : 'Add fact', () => row('', '').focus());
+  more.className = 'edit-control';
+  const rows = new Map();
+  function row(key, value) {
+    const pair = document.createElement('div');
+    pair.className = sections ? 'wiki-section' : 'wiki-fact';
+    pair.dataset.original = key;
+    more.before(pair);
+    const label = sections ? textBox(add(pair, 'h2'), 'heading', 'Heading', key, 100, true)
+                           : textBox(pair, 'fact-label', 'Label', key, 100, true);
+    const body = sections ? textBox(pair, 'body', 'Section text', value, 12000)
+                          : textBox(pair, 'fact-value', 'Value', value, 1000);
+    rows.set(pair, {label, body});
+    const remove = button(pair, 'Remove', () => {
+      rows.delete(pair);
+      pair.dispatchEvent(new Event('input', {bubbles:true}));
+      pair.remove();
+      more.disabled = false;
+      more.focus({preventScroll:true});
+    });
+    remove.className = 'edit-control remove-row';
+    remove.setAttribute('aria-label', 'Remove ' + (key || (sections ? 'section' : 'fact')));
+    more.disabled = rows.size >= 40;
+    return label;
+  }
+  for (const [name, value] of Object.entries(entries)) row(name, value);
+  return (references, originals) => {
+    const values = Object.create(null);
+    for (const [pair, {label, body}] of rows) {
+      const key = label.value.trim();
+      if (!key || Object.hasOwn(values, key) || key === 'lead' || key in Object.prototype || key === 'prototype') {
+        label.focus();
+        throw Error('Please use a different ' + (sections ? 'heading.' : 'fact label.'));
+      }
+      values[key] = body.value.trim();
+      if (references) references[key] = originals[pair.dataset.original] || [];
+    }
+    return values;
+  };
+}
+
+// Swap only the editable parts. Preserve the original reader nodes and their
+// listeners so Cancel restores the same gallery, navigation and scroll context.
+function editor(root, article, personalLife) {
   const subject = family[edit.dataset.article];
   const human = article.kind === 'human';
-  add(body, 'p', 'Save publishes your changes immediately. To rename this article, edit the Name field.' +
-    (human ? '' : ' Leave [[Name]] in the text so it follows the new name.'));
-  const name = field(body, 'name', 'Name', article.name, 160);
+  const original = root.querySelector('article');
+  const body = original.cloneNode(false);
+  const title = document.createElement('h1');
+  const name = textBox(title, 'name', 'Name', article.name, 160, true);
+  name.placeholder = '';
   // Numbered references survive renames. Match only this sitter's own label.
   const label = 'Unidentified ' + article.reference;
   let keepOriginal = false;
@@ -121,124 +175,114 @@ function editor(body, article) {
     }
   }
   const draftName = () => keepOriginal ? article.name : name.value.trim() || name.placeholder;
-  let summary;
-  if (!human) {
-    summary = preview(field(body, 'summary', 'Summary (optional)', article.summary || '', 500, 2));
-    summary.required = false;
-    summary.placeholder = 'Shown in the family index and search results';
-    add(body, 'p', 'In captions, type a full name to link to another article. A reference such as [[Human #1]] ' +
-      'keeps the link and updates the name when that article is renamed.' +
-      (album ? '' : ' Leave a blank line between paragraphs.'));
-  }
-
-  // The input keeps the editable template, including when only Name changes.
-  // Preview and alt text follow the proposed name without changing the draft.
-  function preview(input, photo) {
-    const line = add(input.parentElement.parentElement, 'small');
-    function update() {
-      const draft = {...subject, ...article, name:draftName() || article.name};
-      const text = wikiCaption(draft, input.value);
-      line.hidden = text === input.value;
-      line.textContent = line.hidden ? '' : text;
-      if (photo) photo.alt = text;
-    }
-    input.oninput = update;
-    name.addEventListener('input', update);
-    update();
-    return input;
-  }
-
-  const shown = new Set();
-  function photoField(file, key, label, value) {
-    shown.add(file);
-    const {photo, info} = photoRow(body, article, file, label);
-    if (human) {
-      const describe = () => { photo.alt = wikiCaption({...article, name:draftName()}, value); };
-      describe();
-      name.addEventListener('input', describe);
-      return;
-    }
-    return preview(field(info, key, label, value, 500, 2), photo);
-  }
-  // A signed infobox portrait is a crop from the manuscript, not an album photo.
-  const file = subject ? album && subject.portrait && subject.portrait[0] + '.webp'
-                       : linkedPhoto(article) || article.identified?.[0];
-  const role = file ? photoField(file, 'role', 'Main photograph', article.role)
-                    : !human && preview(field(body, 'role', 'Photograph caption', article.role, 500, 2));
-
-  function rows(title, entries, section) {
-    add(body, 'h3', title);
-    const list = add(body, 'div');
-    const more = button(body, section ? 'Add section' : 'Add fact', () => row('', '').focus());
-    function row(key, text) {
-      const pair = add(list, 'div');
-      pair.className = section ? 'wiki-section' : 'wiki-fact';
-      const label = section ? field(pair, 'heading', 'Heading', key, 100)
-                            : field(pair, 'fact-label', 'Label', key, 100);
-      pair.dataset.original = key;
-      if (section) preview(field(pair, 'body', 'Text', text, 12000, 6));
-      else field(pair, 'fact-value', 'Value', text, 1000, 1);
-      button(pair, 'Remove', () => {
-        pair.dispatchEvent(new Event('input', {bubbles:true}));
-        pair.remove();
-        more.disabled = false;
-        more.focus();
-      }).setAttribute('aria-label', 'Remove ' + (key || (section ? 'section' : 'fact')));
-      more.disabled = list.childElementCount >= 40;
-      return label;
-    }
-    for (const [key, text] of Object.entries(entries)) row(key, text);
-    return references => {
-      const result = Object.create(null);
-      for (const pair of list.children) {
-        const [label, text] = pair.querySelectorAll('input, textarea');
-        const key = label.value.trim();
-        if (Object.hasOwn(result, key) || key === 'lead' || !key) {
-          label.focus();
-          throw Error('Please use a different ' + (section ? 'heading.' : 'fact label.'));
-        }
-        result[key] = text.value.trim();
-        // Citations follow their section when the heading changes.
-        if (section) references[key] = article.references[pair.dataset.original] || [];
-      }
-      return result;
-    };
-  }
-
-  const facts = human ? null : rows('Facts', article.facts, false);
-  const lead = human ? null : preview(field(body, 'lead', 'Introduction', article.lead, 12000, 5));
-  const sections = human ? null : rows('Sections', article.sections, true);
-  const photos = subject?.gallery || [];
+  const box = root.querySelector('.infobox')?.cloneNode(true);
+  const summaryRow = document.createElement('p');
+  summaryRow.className = 'wiki-summary';
   const captions = new Map();
-  if (!album && (photos.length || article.identified?.length)) add(body, 'h3', 'Photographs');
-  photos.forEach(({file, label, caption}, index) => {
-    if (shown.has(file)) return;
-    const title = (album ? '' : 'Photo ' + (index + 1) + ' · ') + wikiCaption(article, label);
-    captions.set(file, photoField(file, 'caption', title, article.captions?.[file] ?? caption));
-  });
-  (article.identified || []).forEach((file, index) => {
-    if (shown.has(file)) return;
-    shown.add(file);
-    const label = 'Linked photo ' + (index + 1);
-    const {info} = photoRow(body, article, file, label);
-    add(info, 'strong', label);
-  });
-  return () => {
-    // A human rename or rotation must preserve the stored photo descriptions.
-    const draft = {...article, name:draftName()};
-    delete draft.rotations;
-    if (!human) {
-      draft.summary = summary.value.trim();
-      draft.role = role.value.trim();
-      const references = Object.create(null);
-      references.lead = article.references.lead;
-      Object.assign(draft, {lead:lead.value.trim(), facts:facts(), sections:sections(references), references});
-      if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
+  let summary, role, lead, facts, sections;
+  if (!human) {
+    summary = textBox(summaryRow, 'summary', 'Short summary for the family index (optional)', article.summary || '', 500);
+    summary.required = false;
+    lead = textBox(add(body, 'p'), 'lead', 'Introduction', article.lead, 12000);
+    let factList;
+    if (box) {
+      const byName = box.querySelector('strong');
+      name.addEventListener('input', () => { byName.textContent = draftName(); });
+      const caption = box.querySelector('div');
+      caption.replaceChildren();
+      role = textBox(caption, 'role', 'Photograph caption', article.role, 500);
+      factList = box.querySelector('dl');
+      factList.replaceChildren();
+    } else {
+      factList = add(body, 'div');
+      factList.className = 'snapshot-facts';
     }
-    if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
-      throw Error('Please shorten the article to less than 48 KiB.');
-    const rotations = rotationChanges(body);
-    return Object.keys(rotations).length ? {article:draft, rotations} : {article:draft};
+    facts = editRows(factList, article.facts, false);
+    sections = editRows(body, article.sections, true);
+    const headings = original.querySelectorAll('h2:not([data-linked-only])');
+    body.querySelectorAll('h2').forEach((heading, i) => {
+      if (headings[i]?.id) heading.id = headings[i].id;
+    });
+  }
+
+  const album = original.querySelector('.snapshot-album');
+  const primary = subject ? album && subject.portrait?.[0] + '.webp' : linkedPhoto(article) || article.identified?.[0];
+  const pictures = new Map();
+  if (primary) pictures.set(primary, {label:'Main photograph', value:article.role});
+  for (const {file, label, caption} of subject?.gallery || []) {
+    pictures.set(file, {label:wikiCaption(article, label), value:article.captions?.[file] ?? caption});
+  }
+  for (const file of article.identified || []) {
+    if (!pictures.has(file)) pictures.set(file, {label:'Linked photograph'});
+  }
+  if (pictures.size) {
+    const personal = body.querySelector('[data-original="Personal Life"]');
+    const gallery = add(body, 'div');
+    gallery.className = album ? 'snapshot-album' : 'personal-gallery';
+    if (personal) personal.after(gallery);
+    else if (!album) {
+      const heading = document.createElement('h2');
+      heading.textContent = 'Personal Life';
+      heading.id = 'section-personal-life';
+      gallery.before(heading);
+    }
+    for (const [file, {label, value}] of pictures) {
+      const {photo, info} = photoRow(gallery, article, file, label, true);
+      if (file === primary) photo.parentElement.id = 'photograph';
+      if (value === undefined) continue;
+      let input;
+      if (!human) {
+        input = textBox(info, file === primary ? 'role' : 'caption', 'Caption · ' + label, value, 500);
+        if (file === primary) role = input;
+        else captions.set(file, input);
+      }
+      function describe() {
+        photo.alt = wikiCaption({...article, name:draftName()}, input?.value ?? value);
+      }
+      name.addEventListener('input', describe);
+      input?.addEventListener('input', describe);
+      describe();
+    }
+  }
+  if (!human && !role) role = textBox(body, 'role', 'Photograph caption', article.role, 500);
+  for (const quote of original.querySelectorAll('blockquote')) body.append(quote.cloneNode(true));
+
+  const replaced = new Map([[title,root.querySelector('h1')], [body,original]]);
+  if (box) replaced.set(box, root.querySelector('.infobox'));
+  if (summary) {
+    const old = root.querySelector('.wiki-summary');
+    if (old) replaced.set(summaryRow, old);
+    else root.querySelector('.byline').after(summaryRow);
+  }
+  for (const [next, prev] of replaced) prev.replaceWith(next);
+  if (personalLife) {
+    const target = body.querySelector('[data-original="Personal Life"] textarea') ||
+      body.querySelector('.wiki-photo :is(textarea,button)');
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center'});
+  } else if (name.getBoundingClientRect().bottom > 0) {
+    name.focus({preventScroll:true});
+  }
+  return {
+    cleanup() {
+      for (const [next, prev] of replaced) next.replaceWith(prev);
+      summaryRow.remove();
+    },
+    draft() {
+      const draft = {...article, name:draftName()};
+      delete draft.rotations;
+      if (!human) {
+        const references = Object.create(null);
+        references.lead = article.references.lead;
+        Object.assign(draft, {summary:summary.value.trim(), role:role.value.trim(), lead:lead.value.trim(),
+          facts:facts(), sections:sections(references, article.references), references});
+        if (captions.size) draft.captions = Object.fromEntries([...captions].map(([file, input]) => [file, input.value.trim()]));
+      }
+      if (new TextEncoder().encode(JSON.stringify(draft)).length > 48 * 1024)
+        throw Error('Please shorten the article to less than 48 KiB.');
+      const rotations = rotationChanges(body);
+      return Object.keys(rotations).length ? {article:draft, rotations} : {article:draft};
+    }
   };
 }
 
@@ -284,13 +328,166 @@ function changes(parent, before, after, fields) {
   }
 }
 
+async function revisionRequest(url, options) {
+  const response = await fetch(url, {cache:'no-store', redirect:'error', ...options});
+  const data = await response.json();
+  if (!response.ok)
+    throw Object.assign(Error(data.error || 'Please try again.'), {status:response.status, slug:data.slug});
+  return data;
+}
+
+function credentials(body) {
+  const group = add(body, 'div');
+  group.className = 'wiki-signin';
+  add(group, 'strong', 'Sign in to publish');
+  const user = field(group, 'username', 'Username', '', 160);
+  user.autocomplete = 'username';
+  const password = field(group, 'password', 'Password', '', 256);
+  password.type = 'password';
+  password.autocomplete = 'current-password';
+  return () => {
+    const bytes = new TextEncoder().encode(user.value + ':' + password.value);
+    return 'Basic ' + btoa(String.fromCharCode(...bytes));
+  };
+}
+
+function saveRevision(endpoint, version, draft, authorization) {
+  const headers = {'Content-Type':'application/json'};
+  if (authorization) headers.Authorization = authorization();
+  return revisionRequest(endpoint, {method:'POST', headers, body:JSON.stringify({version, ...draft()})});
+}
+
+function conflict(status) {
+  add(status, 'br');
+  const link = add(status, 'a', 'Open the latest version in a new tab');
+  link.href = location.href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+}
+
+let editing;
+export function cancelInlineEditor() {
+  return !editing || editing.cancel();
+}
+
+// The reading view owns the layout. The two editors only supply fields, a
+// way to collect the current draft, and a way to put the original nodes back.
+export async function openInlineEditor({root, toolbar, endpoint, editor, trigger, refresh, onSaved, onCancel}) {
+  if (editing || document.getElementById('wiki-dialog')) return;
+  const form = add(toolbar, 'form');
+  form.className = 'inline-actions';
+  form.autocomplete = 'off';
+  const status = add(form, 'span', 'Loading…');
+  status.setAttribute('role', 'status');
+  const cancel = button(form, 'Cancel', () => cancelInlineEditor());
+  const save = add(form, 'button', 'Save');
+  save.disabled = true;
+  save.type = 'submit';
+  root.classList.add('inline-editor');
+  toolbar.classList.add('inline-toolbar');
+  const listeners = new AbortController();
+  const {signal} = listeners;
+  let dirty = false, busy = false, cleanup, authorization;
+  const changed = () => dirty || root.querySelector('[data-rotation]');
+  const finish = () => {
+    listeners.abort();
+    cleanup?.();
+    form.remove();
+    toolbar.classList.remove('inline-toolbar');
+    root.classList.remove('inline-editor');
+    editing = null;
+  };
+  editing = {cancel() {
+    if (busy || (changed() && !confirm('Discard your unsaved changes?'))) return false;
+    finish();
+    onCancel?.();
+    trigger?.focus({preventScroll:true});
+    return true;
+  }};
+  window.addEventListener('beforeunload', event => {
+    if (changed()) { event.preventDefault(); event.returnValue = true; }
+  }, {signal});
+  document.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' || (event.key === 'Enter' && (event.metaKey || event.ctrlKey))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.key === 'Escape') cancelInlineEditor();
+      else if (!save.disabled) form.requestSubmit();
+    }
+  }, {capture:true, signal});
+
+  try {
+    const {article, version, auth} = await revisionRequest(endpoint, {signal});
+    if (signal.aborted) return;
+    const result = editor(root, article);
+    cleanup = result.cleanup;
+    const draft = result.draft || result;
+    if (auth) authorization = credentials(form);
+    // Older phone browsers lack field-sizing:content.
+    if (!CSS.supports('field-sizing', 'content')) {
+      function fit() {
+        for (const field of root.querySelectorAll('textarea.inline-field')) {
+          field.style.height = 'auto';
+          field.style.height = field.scrollHeight + 4 + 'px';
+        }
+      }
+      fit();
+      root.addEventListener('input', fit, {signal});
+      window.addEventListener('resize', fit, {signal});
+    }
+    root.addEventListener('input', event => {
+      if (!form.contains(event.target)) dirty = true;
+    }, {signal});
+    status.textContent = 'Editing';
+    save.title = 'Publish your changes';
+    save.disabled = false;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (busy || save.disabled) return;
+      for (const field of root.querySelectorAll('.inline-field')) {
+        if (!field.reportValidity()) return;
+      }
+      try {
+        const request = saveRevision(endpoint, version, draft, authorization);
+        busy = save.disabled = cancel.disabled = true;
+        root.inert = true;
+        root.classList.add('inline-saving');
+        status.textContent = 'Saving…';
+        await request;
+      } catch (error) {
+        busy = save.disabled = cancel.disabled = false;
+        status.textContent = error.message;
+        if (error.status === 409 && !error.slug) {
+          save.disabled = true;
+          conflict(status);
+        } else if (error.status === 401 && !authorization) authorization = credentials(form);
+        return;
+      } finally {
+        root.inert = false;
+        root.classList.remove('inline-saving');
+      }
+      finish();
+      onSaved?.();
+      if (refresh) await refresh();
+      else location.reload();
+    };
+  } catch (error) {
+    if (!signal.aborted) status.textContent = error.message;
+  }
+}
+
 function openWiki(showHistory, personalLife = false) {
-  return openRevisionDialog({endpoint:'/api/wiki/' + edit.dataset.article,
-    heading:document.querySelector('h1').textContent, showHistory, editor, fields, personalLife});
+  const endpoint = '/api/wiki/' + edit.dataset.article;
+  if (showHistory) return openRevisionDialog({endpoint, heading:document.querySelector('h1').textContent, showHistory, fields});
+  if (!document.dispatchEvent(new Event('wiki-edit-start', {cancelable:true}))) return;
+  return openInlineEditor({root:document.getElementById('article'), toolbar:edit.closest('.article-tabs'),
+    trigger:personalLife ? document.querySelector('.section-edit') : edit, endpoint,
+    editor:(root, article) => editor(root, article, personalLife)});
 }
 
 // Both public editors use the same version checks, sign-in, history and restore controls.
-export async function openRevisionDialog({endpoint, heading, showHistory, editor, fields, personalLife = false, onSaved, refresh}) {
+export async function openRevisionDialog({endpoint, heading, showHistory, editor, fields, onSaved, refresh}) {
   const dialog = add(document.body, 'dialog');
   dialog.id = 'wiki-dialog';
   dialog.setAttribute('aria-labelledby', 'wiki-title');
@@ -317,24 +514,8 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
   find('header button').onclick = cancel.onclick = () => { if (canClose()) dialog.close(); };
   dialog.showModal();
 
-  async function request(path, options) {
-    const response = await fetch(endpoint + path, {cache:'no-store', redirect:'error', ...options});
-    const data = await response.json();
-    if (!response.ok)
-      throw Object.assign(Error(data.error || 'Please try again.'), {status:response.status});
-    return data;
-  }
-
   function publish({version, auth}, draft) {
-    let user, password;
-    if (auth) {
-      add(body, 'h3', 'Sign in to publish');
-      user = field(body, 'username', 'Username', '', 160);
-      user.autocomplete = 'username';
-      password = field(body, 'password', 'Password', '', 256);
-      password.type = 'password';
-      password.autocomplete = 'current-password';
-    }
+    const authorization = auth && credentials(body);
     save.hidden = false;
     form.onsubmit = async event => {
       event.preventDefault();
@@ -342,14 +523,9 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
       save.disabled = true;
       status.textContent = 'Saving…';
       try {
-        const headers = {'Content-Type':'application/json'};
-        if (auth) {
-          const bytes = new TextEncoder().encode(user.value + ':' + password.value);
-          headers.Authorization = 'Basic ' + btoa(String.fromCharCode(...bytes));
-        }
-        const data = JSON.stringify({version, ...draft()});
+        const request = saveRevision(endpoint, version, draft, authorization);
         body.inert = true;
-        await request('', {method:'POST', headers, body:data});
+        await request;
         dirty = false;
         onSaved?.();
         if (refresh) {
@@ -361,11 +537,7 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
         status.textContent = error.message;
         if (error.status === 409) {
           save.hidden = true;
-          add(status, 'br');
-          const link = add(status, 'a', 'Open the latest version in a new tab');
-          link.href = location.href;
-          link.target = '_blank';
-          link.rel = 'noopener';
+          conflict(status);
         } else if (error.status === 401 && !auth) {
           publish({version, auth:true}, draft);
         }
@@ -374,7 +546,7 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
   }
 
   async function revisions(before, head) {
-    const page = await request('/history' + (before ? '?before=' + before : ''));
+    const page = await revisionRequest(endpoint + '/history' + (before ? '?before=' + before : ''));
     if (!save.hidden) return; // A restore has already been selected.
     head ??= page.version;
     const {items, next} = page;
@@ -411,17 +583,8 @@ export async function openRevisionDialog({endpoint, heading, showHistory, editor
   try {
     if (showHistory) await revisions();
     else {
-      const data = await request('');
+      const data = await revisionRequest(endpoint);
       publish(data, editor(body, data.article));
-      if (personalLife) {
-        const first = document.querySelector('.personal-gallery figure')?.dataset;
-        const file = first?.linkedPhoto || first?.photo;
-        const control = find('[data-original="Personal Life"] textarea') ||
-          (file && find('.wiki-photo[data-file="' + CSS.escape(file) + '"] :is(textarea, button)')) ||
-          find('[name=caption]') || find('.wiki-turns button');
-        control?.focus();
-        control?.scrollIntoView({block:'center'});
-      }
       status.textContent = '';
     }
   } catch (error) { status.textContent = error.message; }

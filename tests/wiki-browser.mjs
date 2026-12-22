@@ -65,7 +65,10 @@ await withTab(async (tab, receive) => {
   });
   await load(() => run(async ({$, check, wait, button, fill, fits, article, name, caption, word, summary}) => {
     (await wait('[data-article]')).click();
-    const title = await wait('#wiki-dialog [name=name]');
+    const title = await wait('#article h1 [name=name]');
+    check(!$('#wiki-dialog') && $('article [name=lead]') && $('.infobox [name=role]') &&
+      $('.personal-gallery [name=caption]') && $('.article-tabs [type=submit]'), 'Edit should keep fields on the article');
+    check(getComputedStyle(title).fontFamily === getComputedStyle($('h1')).fontFamily, 'Lost the original heading font');
     check(title.value === article.name && $('[name=lead]').value === article.lead, 'Editor did not load the current revision');
     check(!$('[name=alt]'), 'Unexpected separate description field');
     check($('[name=summary]').value === (article.summary || ''), 'Summary defaulted to a caption');
@@ -138,7 +141,7 @@ await withTab(async (tab, receive) => {
     check($('#article > p:first-child').textContent.includes('allied breeds and species'), 'Missing shared notice');
     check(!$('article figcaption:not([hidden])') && $('#photograph img').alt.includes('Petie'),
       'Human photos should keep image descriptions without visible captions');
-    check(!$('#wiki-dialog textarea') && $('.wiki-turns button') && $('#photograph .photo-names a'),
+    check(!$('#article textarea') && $('.wiki-turns button') && $('.snapshot-album .wiki-photo img'),
       'Human editor should keep names and rotations without captions');
     check(!$('[name=lead]') && !$('.wiki-section'), 'Human notice should be shared');
     check(getComputedStyle($('#article > p:first-child')).fontStyle==='italic', 'Human notice should be italic');
@@ -169,14 +172,14 @@ await withTab(async (tab, receive) => {
       check(!$('[name=summary]') && !$('[name=role]') && !$('[name=caption]'), 'Human caption fields still present');
       button('Rotate right');
       button('Save');
-      await wait('#wiki-dialog [type=submit]:enabled');
+      await wait('.inline-actions [type=submit]:enabled');
       check(saved.name === revision.article.name && saved.summary === revision.article.summary &&
         saved.role === revision.article.role && JSON.stringify(saved.captions) === JSON.stringify(revision.article.captions),
         'Rotating a human photograph changed the stored name or descriptions');
       if (suffix) {
         fill(input, 'Another Reader');
         button('Save');
-        await wait('#wiki-dialog [type=submit]:enabled');
+        await wait('.inline-actions [type=submit]:enabled');
         check(saved.name === 'Another Reader', 'Could not correct a name appended to its old label');
       }
     });
@@ -223,6 +226,26 @@ await withTab(async (tab, receive) => {
   await run(async ({check,wait})=>{
     await wait('.history');
     check(location.pathname==='/wiki/a-reader', 'Old human URL stopped working');
+  });
+
+  // A conflicting save must preserve the actual in-page draft for copying.
+  await visit('/wiki/petie');
+  await run(async ({$, wait, check, fill, button}) => {
+    (await wait('[data-article]')).click();
+    const text = await wait('article [name=lead]');
+    const before = text.value;
+    fill(text, 'My unsubmitted revision');
+    await window.refreshWiki();
+    check(text.isConnected && text.value === 'My unsubmitted revision', 'Refresh replaced an unsaved edit');
+    window.fetch = async () => Response.json({error:'Newer revision'}, {status:409});
+    button('Save');
+    await wait('.inline-actions [role=status] a');
+    check(text.value === 'My unsubmitted revision' && $('.inline-actions [type=submit]').disabled,
+      'Conflict lost the draft or permitted a stale save');
+    window.confirm = () => true;
+    button('Cancel');
+    check(!$('.inline-editor') && $('article').innerText.includes(before.split(' ')[0]),
+      'Cancel did not restore the reader');
   });
 
   // Exercise both actions in the same field, including real browser confirmations.
