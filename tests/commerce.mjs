@@ -37,7 +37,7 @@ function providers(t, route) {
     assert.equal(options.redirect,'manual');
     if (url.startsWith('https://api.stripe.com/v1/')) {
       assert.equal(options.headers.Authorization,'Bearer ' + env.STRIPE_SECRET_KEY);
-      return Response.json(route(new URL(url).pathname,options.body,options));
+      return Response.json(route(new URL(url).pathname,new URLSearchParams(options.body),options));
     }
     assert.equal(new URL(url).origin,sandbox);
     if (url.endsWith('/auth/realms/glasstree/protocol/openid-connect/token')) {

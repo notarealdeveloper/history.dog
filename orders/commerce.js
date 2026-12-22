@@ -48,7 +48,15 @@ async function request(url, options, service) {
   if (response.status === 429) fail(503, service + ' is busy. Please wait a minute before trying again.');
   if (response.status === 400 && url.endsWith('/print-job-cost-calculations/'))
     fail(422, 'Lulu could not quote this order. Please check the shipping address and phone number.');
-  if (!response.ok) fail(502, service + ' returned HTTP ' + response.status + '.');
+  if (!response.ok) {
+    // Keep free-form provider messages and request data private. Enumerated
+    // Stripe error codes and fields identify version or configuration errors.
+    const reason=service==='Stripe' ? (await response.json().catch(()=>null))?.error : null;
+    const fields=[reason?.type, reason?.code, reason?.param]
+      .filter(item=>typeof item==='string' && /^[a-z_]{1,60}$/.test(item));
+    const detail=fields.length?' ('+fields.join(', ')+')':'';
+    fail(502,service+' returned HTTP '+response.status+detail+'.');
+  }
   const value = await response.json().catch(() => null);
   if (value === null || typeof value !== 'object') fail(502, service + ' returned an incomplete response.');
   return value;
@@ -292,7 +300,7 @@ function stripeKey(env) {
 
 function stripe(env,path,key,fields) {
   return request('https://api.stripe.com/v1/' + path,{
-    method:'POST', body:new URLSearchParams(fields),
+    method:'POST', body:new URLSearchParams(fields).toString(),
     headers:{Authorization:'Bearer ' + stripeKey(env), 'Idempotency-Key':'history.dog/' + key,
       'Stripe-Version':'2026-12-16.endive','Content-Type':'application/x-www-form-urlencoded'}
   },'Stripe');
