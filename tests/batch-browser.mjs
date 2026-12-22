@@ -7,6 +7,14 @@ const read = async path => (await fetch(origin + '/api/wiki' + path, {redirect:'
 assert.equal((await read('/bucky')).auth, false, 'Use the anonymous local preview');
 const before = await read('');
 const name = 'Copper ' + Date.now();
+const withHelen = [0, 3, 6, 9];
+const expected = Array.from({length:10}, (_, index) => {
+  const tags = ['dog'];
+  if (index === 0) tags.push('bucky');
+  if (withHelen.includes(index)) tags.push('helen');
+  return tags;
+});
+const labels = {dog:name, bucky:before.family.bucky.name, helen:before.family.helen.name};
 
 async function exercise(action, data) {
   const check = (ok, why) => { if (!ok) throw Error(why); };
@@ -35,7 +43,7 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   };
   await visit('/wiki/unidentified');
-  await run(async ({check, wait, all, name}) => {
+  await run(async ({check, wait, all, name, withHelen}) => {
     await wait('.upload-add:not(:disabled)');
     const input = document.querySelector('#upload-photos input[type=file]');
     const files = new DataTransfer();
@@ -57,13 +65,13 @@ await withTab(async (tab, receive) => {
     check(rows.length === 10, 'Expected ten previews');
     const first = rows[0], field = first.querySelector('[role=combobox]');
     const tags = row => [...row.querySelectorAll('.upload-tag')];
-    const type = text => {
-      field.value = text;
-      field.dispatchEvent(new Event('input', {bubbles:true}));
+    const type = (text, input = field) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
     };
-    const choose = (text, label) => {
-      type(text);
-      const option = [...first.querySelectorAll('[role=option]')].find(item =>
+    const choose = (text, label, scope = first) => {
+      type(text, scope.querySelector('[role=combobox]'));
+      const option = [...scope.querySelectorAll('[role=option]')].find(item =>
         item.checkVisibility() && item.textContent.includes(label));
       check(option, 'Missing suggestion for ' + text);
       option.click();
@@ -82,7 +90,20 @@ await withTab(async (tab, receive) => {
       check(tag.querySelector('select').value === 'dog', 'New page type was not shared');
     }
     choose('Horse', 'Unidentified Horse #1');
-    choose('Human #1', 'Unidentified Human #1');
+    const toggle = (index, pressed) => {
+      const button = rows[index].querySelector('button.upload-select');
+      check(button?.checkVisibility(), 'Missing photo selection control');
+      button.click();
+      check(button.getAttribute('aria-pressed') === String(pressed), 'Wrong selection on photo ' + (index + 1));
+    };
+    toggle(2, true);
+    for (const index of withHelen) toggle(index, true);
+    toggle(2, false);
+    const selection = await wait('.upload-selection input[role=combobox]');
+    choose('Human #1', 'Link Unidentified Human #1', selection.closest('.upload-selection'));
+    check(!selection.checkVisibility() && !all('.upload-select[aria-pressed=true]').length,
+      'Applying a name should close and reset the selection');
+
     const bucky = () => tags(first).find(tag => tag.textContent.includes('Unidentified Horse #1'));
     check(tags(first).length === 3 && bucky(), 'Missing individual tags');
     bucky().querySelector('button').click();
@@ -94,17 +115,27 @@ await withTab(async (tab, receive) => {
       check(tags(first).length === 3, 'Duplicate tag accepted');
     }
     type('');
-    check(rows.slice(1).every(row => tags(row).length === 1), 'Individual tags spread to other photos');
-  });
+  }, {withHelen});
 
+  const checkTags = () => run(({all, check, expected, labels}) => {
+    const rows = all('.upload-preview');
+    check(rows.length === expected.length, 'Lost previews');
+    rows.forEach((row, index) => {
+      const tags = [...row.querySelectorAll('.upload-tag')];
+      check(tags.length === expected[index].length && expected[index].every(key =>
+        tags.some(tag => tag.textContent.includes(labels[key]))),
+        'Missing, duplicate or unexpected tags on photo ' + (index + 1));
+    });
+  }, {expected, labels});
   const publish = accept => Promise.all([
     receive('Page.javascriptDialogOpening').then(() => tab('Page.handleJavaScriptDialog', {accept})),
     run(async ({wait}) => (await wait('.upload-publish:not(:disabled)')).click())
   ]);
+  await checkTags();
   await publish(false);
   assert.deepEqual(await read(''), before, 'Cancel must not publish a page or photo');
-  await run(({all, check}) => {
-    check(all('.upload-preview').length === 10 && all('.upload-tag').length === 12, 'Cancel lost previews or tags');
+  await checkTags();
+  await run(({check}) => {
     check(!performance.getEntriesByName(location.origin + '/api/wiki/photos').length, 'Uploaded before confirmation');
   });
   await publish(true);
@@ -121,30 +152,37 @@ await withTab(async (tab, receive) => {
   const files = after.uploads.filter(file => !before.uploads.includes(file));
   assert.equal(files.length, 10);
   assert.equal(new Set(files).size, 10);
-  const shared = files.find(file => after.identifications[file]?.includes('bucky'));
-  assert.ok(shared, 'Missing photo shared with Bucky');
-  for (const file of files) {
-    const subjects = file === shared ? [slug, 'bucky', 'helen'] : [slug];
-    assert.deepEqual(after.identifications[file].toSorted(), subjects.sort());
-  }
-  for (const id of [slug, 'bucky', 'helen']) {
-    await visit('/wiki/' + after.paths[id]);
-    await run(async ({wait, check, files, shared, all}) => {
-      const widths = [];
-      for (const file of files) {
-        const selector = '#linked-photos img[src$="/' + file + '"]';
-        const image = await wait(selector);
-        check(all(selector).length === 1, 'A tagged photo must appear once in Personal Life');
+  const ids = {dog:slug, bucky:'bucky', helen:'helen'};
+  const paths = Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, '/wiki/' + after.paths[id]]));
+  const subjects = Object.fromEntries(files.map(file => [file, after.identifications[file]]));
+  for (const [page, id] of Object.entries(ids)) {
+    const tagged = files.filter(file => subjects[file].includes(id));
+    assert.equal(tagged.length, expected.filter(tags => tags.includes(page)).length);
+    await visit(paths[page]);
+    await run(async ({wait, check, all, tagged, subjects, expected, page, labels, ids, paths}) => {
+      const selector = file => '#linked-photos img[src$="/' + file + '"]';
+      const seen = new Set();
+      for (const file of tagged) {
+        const image = await wait(selector(file));
+        check(all(selector(file)).length === 1, 'A tagged photo must appear once in Personal Life');
         image.loading = 'eager';
         await image.decode();
-        widths.push(image.naturalWidth);
-        if (file === shared) {
-          check(image.naturalWidth === 320, 'Wrong photo on shared pages');
-          check(image.closest('figure').querySelectorAll('figcaption a').length === 2, 'Missing links to other subjects');
-        }
+        const index = image.naturalWidth - 320;
+        const tags = expected[index];
+        check(tags?.includes(page) && !seen.has(index), 'Unexpected or repeated photo on ' + page);
+        seen.add(index);
+        check(subjects[file].length === tags.length && tags.every(key => subjects[file].includes(ids[key])),
+          'Incorrect published tags on photo ' + (index + 1));
+        const links = [...image.closest('figure').querySelectorAll('figcaption a')];
+        const others = tags.filter(key => key !== page);
+        check(links.length === others.length && others.every(key => links.some(link =>
+          link.pathname === paths[key] && link.textContent === labels[key])),
+          'Incorrect caption links on photo ' + (index + 1));
       }
-      check(new Set(widths).size === files.length, 'The page repeated an image');
-    }, {files:id === slug ? files : [shared], shared});
+      for (const file of Object.keys(subjects)) {
+        if (!tagged.includes(file)) check(!all(selector(file)).length, 'An untagged photo appeared on ' + page);
+      }
+    }, {tagged, subjects, expected, page, labels, ids, paths});
   }
 });
-console.log('Verified ten mobile uploads, shared and individual tags, cancellation and all three pages.');
+console.log('Verified ten mobile uploads, four selected photos, individual tags, cancellation and cross-links.');

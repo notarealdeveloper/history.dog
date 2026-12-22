@@ -94,9 +94,17 @@ to put a photo in **Unidentified Animals**.
 
 For ten photos of the same dog, choose his name once and tap **Apply to
 all 10**. This copies all names on that preview and keeps any other tags
-you've added. Tap **×** to remove a name from just one photo. Confirm
-**Publish** to make the photos public. Use **Edit names** under a published
-upload to correct a name or add another subject.
+you've added.
+
+If a person is in four of those photos, tap those four thumbnails. Check
+the count, then type the person's name once in **Name for selected photos**.
+Choose a suggestion or tap **Apply**. Only the checked photos get that
+name. You can tap a thumbnail again to deselect it, or use **Clear
+selection** to start over. Both leave existing tags in place.
+
+Tap **×** to remove a name from just one photo. Confirm **Publish** to
+make the entire batch public. Use **Edit names** under a published upload
+to correct a name or add another subject.
 
 On [Unidentified Animals](https://history.dog/wiki/unidentified), type a name
 under a photograph. Choose **Link** beside an existing article or choose

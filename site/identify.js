@@ -246,7 +246,10 @@
     root.innerHTML = `
       <input type="file" accept="image/*" multiple hidden>
       <button type="button" class="upload-add">Add photos</button>
-      <p>Choose a name, then add another or apply it to all photos. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
+      <p>Tap photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
+      <div class="upload-selection" hidden>
+        <div><strong role="status"></strong><button type="button" class="upload-clear">Clear selection</button></div>
+      </div>
       <div class="upload-list"></div>
       <button type="button" class="upload-publish" hidden></button>
       <div class="upload-progress" role="status"></div>
@@ -254,7 +257,18 @@
     const files = root.querySelector('[type=file]'), add = root.querySelector('.upload-add');
     const publish = root.querySelector('.upload-publish'), progress = root.querySelector('.upload-progress');
     const previews = root.querySelector('.upload-list'), results = root.querySelector('.upload-results');
-    const queue = new Set(), subjects = new Map();
+    const queue = new Set(), subjects = new Map(), selected = new Set();
+    const panel = root.querySelector('.upload-selection'), selectionCount = panel.querySelector('strong');
+    const group = nameField(panel, 'Name for selected photos', applySelection);
+    group.input.placeholder = 'Name for selected photos';
+    const apply = node('button', 'Apply');
+    apply.type = 'button';
+    apply.className = 'upload-apply-selected';
+    apply.disabled = true;
+    group.input.after(apply);
+    group.input.addEventListener('input', () => { apply.disabled = !tidy(group.input.value); });
+    apply.onclick = () => applySelection(destination(group.input.value));
+    panel.querySelector('.upload-clear').onclick = clearSelection;
     const count = n => n === 1 ? '1 photo' : n + ' photos';
     let decoding = Promise.resolve(), busy = false, number = 0;
 
@@ -294,6 +308,7 @@
       publish.disabled = busy || !wikiOnline || !ready.length || [...queue].some(item => item.loading);
       publish.textContent = (ready.some(item => item.retry) ? 'Retry ' : 'Publish ') + count(ready.length);
       previews.inert = busy;
+      panel.inert = busy;
       if (!queue.size) subjects.clear();
       updateActions();
       if (!wikiOnline) progress.textContent = 'Reconnect to publish photos.';
@@ -342,33 +357,66 @@
       showTags(item);
     }
 
-    function applyToAll(source) {
-      accept(source);
-      let total = 0;
-      for (const item of queue) {
-        if (item.input.hidden) continue;
-        total++;
+    function applyTags(items, tags) {
+      for (const item of items) {
         // Preserve unrelated tags and anything still being typed on another photo.
-        for (const tag of source.tags) item.tags.add(tag);
+        for (const tag of tags) item.tags.add(tag);
         const {name, slug} = destination(item.input.value);
         const title = slug ? encyclopedia[slug].name : name;
-        if (title && source.tags.has(subjects.get(key(title)))) accept(item);
+        if (title && tags.has(subjects.get(key(title)))) accept(item);
         else showTags(item);
       }
-      source.status.textContent = 'Applied to all ' + count(total) + '.';
       updateActions();
+    }
+
+    function applyToAll(source) {
+      accept(source);
+      const items = [...queue].filter(item => !item.input.hidden);
+      applyTags(items, source.tags);
+      source.status.textContent = 'Applied to all ' + count(items.length) + '.';
+    }
+
+    function clearSelection() {
+      for (const item of selected) item.select.setAttribute('aria-pressed', 'false');
+      selected.clear();
+      group.close();
+      group.input.value = group.status.textContent = '';
+      apply.disabled = true;
+      panel.hidden = true;
+    }
+
+    function toggleSelection(item) {
+      if (!selected.delete(item)) selected.add(item);
+      item.select.setAttribute('aria-pressed', String(selected.has(item)));
+      if (!selected.size) return clearSelection();
+      panel.hidden = false;
+      selectionCount.textContent = count(selected.size) + ' selected';
+    }
+
+    function applySelection(change) {
+      const tag = subject(change);
+      if (!tag || !selected.size) return;
+      applyTags(selected, new Set([tag]));
+      clearSelection();
     }
 
     function preview(file) {
       const row = node('div'), image = node('img'), remove = node('button', 'Remove photo');
       row.className = 'upload-preview';
       image.alt = 'Photo ' + ++number;
+      const select = node('button');
+      select.type = 'button';
+      select.className = 'upload-select';
+      select.setAttribute('aria-label', 'Select photo ' + number);
+      select.setAttribute('aria-pressed', 'false');
+      select.append(image);
       remove.type = 'button';
       remove.className = 'upload-remove';
       remove.setAttribute('aria-label', 'Remove photo ' + number);
-      row.append(image, remove);
+      row.append(select, remove);
       previews.append(row);
-      const item = {row, image, number, tags:new Set(), loading:true};
+      const item = {row, image, select, number, tags:new Set(), loading:true};
+      select.onclick = () => toggleSelection(item);
       const {form, input, status, close} = nameField(row, 'Name for upload ' + number + ' (optional)', change => {
         accept(item, change);
         updateActions();
@@ -386,6 +434,7 @@
       queue.add(item);
       remove.onclick = () => {
         close();
+        if (selected.has(item)) toggleSelection(item);
         queue.delete(item);
         row.remove();
         sync();
@@ -401,6 +450,8 @@
         } catch {
           image.alt = file.name;
           close();
+          select.disabled = true;
+          if (selected.has(item)) toggleSelection(item);
           input.hidden = true;
           labels.replaceChildren();
           apply.hidden = true;
@@ -440,6 +491,7 @@
     };
     publish.onclick = async () => {
       if (busy || publish.disabled) return;
+      if (selected.size && tidy(group.input.value)) applySelection(destination(group.input.value));
       const batch = [...queue].filter(item => item.blob);
       const newNames = new Set();
       for (const item of batch) {
@@ -452,6 +504,7 @@
       const question = 'Publish ' + count(batch.length) + ' publicly on history.dog?' +
         (pages ? '\n\nCreate ' + (newNames.size === 1 ? 'a new page' : 'new pages') + ' for ' + pages + '?' : '');
       if (!confirm(question)) return;
+      clearSelection();
       opened?.close();
       busy = true;
       sync();
