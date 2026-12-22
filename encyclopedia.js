@@ -185,10 +185,13 @@ export class Encyclopedia {
   publish(slug, article) {
     const [last] = this.sql.exec('SELECT seed FROM revisions WHERE slug=? AND seed IS NOT NULL ORDER BY version DESC LIMIT 1', slug);
     const seed = json(article);
-    if (!last) return this.append(slug, 1, 'original', article, null, seed);
-    if (last.seed === seed) return;
+    if (last?.seed === seed) return;
     const head = this.latest(slug);
-    const updated = merge(JSON.parse(last.seed), JSON.parse(head.article), article);
+    if (!head) return this.append(slug, 1, 'original', article, null, seed);
+    // A first print approval can follow many reader edits. Keep the public
+    // head and its version chain, including edits since the approved snapshot.
+    const live = JSON.parse(head.article);
+    const updated = last ? merge(JSON.parse(last.seed), live, article) : live;
     this.append(slug, head.version + 1, 'repository', updated, null, seed);
   }
 
@@ -201,7 +204,7 @@ export class Encyclopedia {
   // revision establishes both the permanent URL and the creation order.
   slugs(through = Number.MAX_SAFE_INTEGER) {
     const entries = this.sql.exec('SELECT slug FROM revisions WHERE version=1 AND seed IS NULL AND id<=? ORDER BY id', through);
-    return [...Object.keys(family), ...Array.from(entries, row => row.slug)];
+    return [...new Set([...Object.keys(family), ...Array.from(entries, row => row.slug)])];
   }
 
   read(slug) {

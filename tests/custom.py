@@ -151,7 +151,7 @@ class Editions(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lulu.geometry(n, binding, (850, 1000))
         self.assertEqual((lulu.WIDTH, lulu.HEIGHT), (432, 648))
-        self.assertEqual(lulu.geometry(46, "hardcover")["width"], 14*72)
+        self.assertEqual(lulu.geometry(lulu.MIN_PAGES["hardcover"], "hardcover")["width"], 14*72)
         self.assertEqual(lulu.spine(444, "paperback"), 1.06)
         for n, width in [(24,.25),(84,.25),(85,.5),(141,.625),(444,1.25),(800,2.125)]:
             self.assertEqual(lulu.spine(n, "hardcover"), width)
@@ -173,33 +173,32 @@ class Editions(unittest.TestCase):
             self.assertEqual(" ".join(page.get_text().split()), note)
             self.assertFalse(page.get_links())
 
-    @unittest.skipUnless(RENDER, "pass --render for the temporary mixed-species proof")
     def test_mixed_species_proof(self):
+        # Use the same approved category map as the order page. The albums
+        # for Bucky and Caroline both use the underlying wiki kind "animal".
+        catalog = custom.load(custom.BUILD/"approved.json")
+        categories = ("The Russell Dynasty", "Humans", "Pigs", "Horses", "Other Animals")
+        by_category = {}
+        for subject in catalog["subjects"]:
+            by_category.setdefault(subject["category"], subject["id"])
+        selected = [by_category[k] for k in categories if k in by_category]
+        raw = {**ONLY_ARTICLES, "encyclopedia":selected}
+        config = custom.validate(raw, self.family, self.covers)
+        pages = self.pages(raw)
+        articles = [p["slug"] for p in pages if p["kind"] == "article"]
+        self.assertCountEqual(articles, selected)
+        if not RENDER:
+            return
         with tempfile.TemporaryDirectory() as folder:
-            build = Path(folder)
-            wiki = build/"wiki"
-            wiki.mkdir()
-            for name in ("globe.png", "petie.png", "petie.tex", "petie.print.json",
-                         "helen.png", "helen.tex", "helen.print.json"):
-                (wiki/name).symlink_to(custom.BUILD/"wiki"/name)
-            family = {**self.family}
-            for slug in ("horse", "pig"):
-                family[slug] = dict(kind=slug, name=slug.title())
-                with pdf.open() as sample:
-                    page = sample.new_page(width=360, height=480)
-                    page.insert_text((12,50), family[slug]["name"], fontsize=28)
-                    page.get_pixmap(dpi=324).save(wiki/(slug+".png"))
-                (wiki/(slug+".tex")).write_text("")
-                (wiki/(slug+".print.json")).write_text('{"articleBottom":0.9}')
-            raw = {**ONLY_ARTICLES, "encyclopedia":["petie","horse","pig","helen"]}
-            config = custom.validate(raw, family, self.covers)
-            pages = self.pages(raw, family)
+            proof = Path(folder)/"interior.pdf"
             with pdf.open(custom.MASTER) as source, layout.render(
-                    source, pages, family, config, "2026-12-21", build) as doc:
-                self.assertEqual(len(doc), 8)
-                lulu.flatten(doc, build/"interior.pdf", lulu.BLEED)
-                lulu.preflight(build/"interior.pdf", len(pages), lulu.WIDTH+2*lulu.BLEED,
-                               lulu.HEIGHT+2*lulu.BLEED)
+                    source, pages, self.family, config, "2026-12-21", custom.BUILD) as doc:
+                for page, item in zip(doc, pages):
+                    if item["kind"] == "article":
+                        self.assertIn("history.dog/wiki/"+item["slug"], page.get_text())
+                        self.assertEqual(len(page.get_image_info()), 1)
+                lulu.flatten(doc, proof, lulu.BLEED)
+                lulu.preflight(proof, len(pages), lulu.WIDTH+2*lulu.BLEED, lulu.HEIGHT+2*lulu.BLEED)
 
     @unittest.skipUnless(RENDER, "pass --render to exercise the full PDF compositor")
     def test_print_files(self):

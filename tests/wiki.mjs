@@ -112,6 +112,30 @@ test('New entries can be edited and restored without reviving unlinked portraits
   assert.deepEqual((await read(path)).article.portrait, items.at(-1).article.portrait);
 });
 
+test('Print approval preserves an existing reader URL, subsequent edits and revision history', async t => {
+  const {read, request, deploy} = fixture(t);
+  const {slug} = await (await request('/identify', {file:foal, name:'Valley'})).json();
+  const draft = await read('/'+slug);
+  const approved = structuredClone(draft.article);
+  delete approved.identified;
+  draft.article.lead = 'A correction after approval.';
+  assert.equal((await request('/'+slug, draft)).status, 201);
+  seed[slug] = approved;
+  try {
+    deploy();
+    deploy();
+    const publicHead = await read('/'+slug);
+    assert.equal(publicHead.version, 3);
+    assert.equal(publicHead.article.lead, draft.article.lead);
+    assert.deepEqual(publicHead.article.identified, [foal]);
+    assert.deepEqual((await read('/'+slug+'/history')).items.map(v=>v.kind), ['repository','edit','identify']);
+    const exported = await read(exportPath,exportHeaders);
+    assert.equal(exported.slugs.filter(x=>x===slug).length, 1);
+  } finally {
+    delete seed[slug];
+  }
+});
+
 test('Names resolve to existing subjects, and colliding slugs and exports remain distinct', async t => {
   const {read, request} = fixture(t);
   const create = name => request('/identify', {file:foal, name});

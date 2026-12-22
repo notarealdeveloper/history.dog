@@ -100,13 +100,22 @@ with the selected paper, binding and page count stops the build.
 
 ## Update the archive
 
-`make wiki-export` saves a working snapshot. Review it with
-`make print-review` and approve a change with
-`make approve-article SLUG=petie REVISION=123`, substituting the reviewed
-ID. Inspect the resulting diff. New subjects use the existing
-[family.json](family.json) format. Set `"print": false` to withhold an
-article or list its ID in [publication.json](publication.json) under
-`exclude`. The next build includes approved subjects automatically.
+`make wiki-export` saves a working snapshot. `make print-review` refreshes it
+and displays changes since the last approval. A new reader article appears
+as a proposed addition with its permanent `entry-…` ID. Review the text,
+the named photographs and whether the information is suitable for print.
+Use `make approve-article SLUG=entry-fawn REVISION=123` with the exact slug
+and revision ID shown in the diff. This prepares the reviewed version in
+[family.json](family.json). Inspect `git diff` before publishing.
+
+Reader-created animal albums must have a photograph already present in
+Unidentified Animals. The first identified photograph becomes the portrait.
+Additional photographs retain their archive captions. Entries with missing
+artwork or unknown sources stay out of print. New albums start in Other
+Animals. Set their slug under `categories` in
+[publication.json](publication.json) to choose Horses, Pigs or another
+category. Use `"print": false` on an article or list its ID under `exclude`
+to withhold it. The next build includes approved subjects automatically.
 
 Run `make book-pdf` after changing the source or the artwork. Its TeX
 labels define the chapter boundaries. The same Chromium captures used by
@@ -129,5 +138,5 @@ build/pdf-env/bin/python3 -B tests/custom.py --render
 
 The short tests check every combination of content switches, page order,
 eligibility, personalization and product geometry. The render run also
-checks generated PDFs, including temporary animal fixtures. Neither test
+checks generated PDFs, including mixed-species albums. Neither test
 uses Lulu or Stripe credentials.
