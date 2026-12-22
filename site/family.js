@@ -769,37 +769,10 @@ const family = {
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dog-at-door.webp\" alt=\"Unidentified Dog #1, the tan and white dog with upright ears.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
-  "rope-holder": {
-    "kind": "human",
-    "name": "Unidentified Human #7",
-    "role": "[[Name]] holding the rope in the wagon.",
-    "portrait": [
-      "field-rope",
-      0,
-      0,
-      1
-    ],
-    "gallery": [
-      {
-        "file": "field-wagon.webp",
-        "label": "In the wagon",
-        "caption": "[[Name]] on the left, with [[Human #8]] in red shorts."
-      }
-    ],
-    "lead": "While it is not an official policy of the team at history.dog to make articles for humans, we have included articles for a select group of humans, due to their proximity and importance to the dogs of the Russel Dynasty and allied breeds and species.",
-    "facts": {},
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "reference": "Human #7",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-rope.webp\" alt=\"Unidentified Human #7 holding the rope in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
-    "sources": []
-  },
   "wagon-rider": {
     "kind": "human",
     "name": "Unidentified Human #8",
-    "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+    "role": "[[Name]] in the wagon.",
     "portrait": [
       "field-wagon",
       0,
@@ -813,7 +786,7 @@ const family = {
       "lead": []
     },
     "reference": "Human #8",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-wagon.webp\" alt=\"Unidentified Human #8, in red shorts, across from Unidentified Human #7 in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-wagon.webp\" alt=\"Unidentified Human #8 in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "unidentified": {
@@ -855,6 +828,7 @@ const family = {
       },
       {
         "file": "field-rope.webp",
+        "queue": false,
         "label": "Rope",
         "caption": "A child holding a rope in a field."
       },

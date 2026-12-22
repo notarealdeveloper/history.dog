@@ -1223,6 +1223,28 @@ async function redirected(page, from, to) {
   assert.equal(response.headers.get('Location'), origin + '/wiki/' + to);
 }
 
+test('Retiring the duplicate wagon entry preserves the rider, numbering and old bookmarks', async t => {
+  const {read, request, page, publish, deploy} = fixture(t);
+  const slug = 'wagon-rider';
+  assert.equal(seed[slug].reference, 'Human #8');
+  assert.equal(seed[slug].portrait[0], 'field-wagon');
+  // Simulate the previous edition and a reader's identification before the update.
+  publish('rope-holder', {...seed[slug], name:'Unidentified Human #7', reference:'Human #7'});
+  publish(slug, {...seed[slug], role:'[[Name]] across from [[Human #7]].'});
+  const draft = await read('/' + slug);
+  draft.article.name = 'Jason Wilkes';
+  assert.equal((await request('/' + slug, draft)).status, 201);
+  deploy();
+  const {family, paths} = await read();
+  assert.ok(!Object.hasOwn(family, 'rope-holder'));
+  assert.equal((await request('/rope-holder')).status, 404);
+  assert.deepEqual(family[slug], {...seed[slug], name:'Jason Wilkes'});
+  assert.equal(family[slug].role, '[[Name]] in the wagon.');
+  assert.equal(paths[slug], 'jason-wilkes');
+  for (const old of ['rope-holder.html', 'unidentified-human-7', 'unidentified-human-8'])
+    await redirected(page, old, 'jason-wilkes');
+});
+
 test('A caption reference survives a rename, a new edition and restoration of an older article', async t => {
   const {read, request, page, publish, deploy} = fixture(t);
   const {paths} = await read();

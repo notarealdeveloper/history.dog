@@ -31,7 +31,12 @@ def identify(family):
         elif kind == "animal":
             species = subject["facts"].get("Species")
         if species:
-            counts[species] += 1
+            # Leave a gap when an earlier sitter has been removed. Published
+            # numbers are used in reader captions as well as in old URLs.
+            number = subject.pop("number", counts[species] + 1)
+            if type(number) is not int or number <= counts[species]:
+                raise ValueError(f"Out-of-order {species} number for {slug}")
+            counts[species] = number
             subject["reference"] = f"{species} #{counts[species]}"
             if not subject.get("name", "").strip():
                 subject["name"] = "Unidentified " + subject["reference"]

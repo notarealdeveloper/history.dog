@@ -233,12 +233,16 @@ function editPhoto(figure, file) {
   figure.append(actions);
 }
 
+// Keep old links and tags on retired crops without putting them back in
+// the identification queue when the last article using them is removed.
+const offQueue = new Set(family.unidentified.gallery.filter(photo => photo.queue === false).map(photo => photo.file));
+
 // A saved deep link can still open one assigned photo for corrections.
 function displayUploads() {
   const album = document.querySelector('article .snapshot-album');
   const selected = new URLSearchParams(location.search).get('photo');
   const single = photoIndex.has(selected) || uploads.has(selected);
-  const files = single ? [selected] : [...uploads, ...photoIndex.keys()];
+  const files = single ? [selected] : [...uploads, ...photoIndex.keys()].filter(file => !offQueue.has(file));
   // Keep a focused photo during selection, including on refresh.
   for (const figure of album.querySelectorAll('figure')) {
     if (!files.includes(figure.id) || (!single && photoSubjects(figure.id).length &&

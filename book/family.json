@@ -630,28 +630,11 @@
       "lead": []
     }
   },
-  "rope-holder": {
-    "kind": "human",
-    "name": "",
-    "role": "[[Name]] holding the rope in the wagon.",
-    "portrait": [
-      "field-rope",
-      0,
-      0,
-      1
-    ],
-    "gallery": [
-      {
-        "file": "field-wagon.webp",
-        "label": "In the wagon",
-        "caption": "[[Name]] on the left, with [[Human #8]] in red shorts."
-      }
-    ]
-  },
   "wagon-rider": {
     "kind": "human",
+    "number": 8,
     "name": "",
-    "role": "[[Name]], in red shorts, across from [[Human #7]] in the wagon.",
+    "role": "[[Name]] in the wagon.",
     "portrait": [
       "field-wagon",
       0,
@@ -698,6 +681,7 @@
       },
       {
         "file": "field-rope.webp",
+        "queue": false,
         "label": "Rope",
         "caption": "A child holding a rope in a field."
       },

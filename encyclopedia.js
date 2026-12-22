@@ -272,11 +272,15 @@ export class Encyclopedia {
     // keeps every old link working after a cold start, an export or a restore.
     // Reserve the original static and reader IDs before allocating public URLs.
     this.aliases = new Map(this.slugs().map(slug => [slug, slug]));
+    // Both bookmarks for the retired wagon entry follow the surviving
+    // article's current name. Its old revisions stay in the archive.
+    this.aliases.set('rope-holder', 'wagon-rider');
+    this.aliases.set('unidentified-human-7', 'wagon-rider');
     this.paths = Object.create(null);
     const names = this.sql.exec(`SELECT slug, json_extract(article,'$.name') AS name,
       json_extract(seed,'$.name') AS published FROM revisions ORDER BY id`);
     for (const {slug, name, published} of names) {
-      if (this.aliases.has(slug)) this.recordName(slug, name, published);
+      if (this.aliases.get(slug) === slug) this.recordName(slug, name, published);
     }
   }
 
