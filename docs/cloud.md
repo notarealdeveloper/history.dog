@@ -1,4 +1,4 @@
-# Optional Cloudflare press
+# Cloudflare press
 
 The website can display the configurator and privately published sample
 proofs before the cloud press is active. There is no local customer queue.
@@ -74,26 +74,51 @@ actual storage. Pausing checkout still allows previews.
    Workers Scripts Write, Workers Containers Write and Workers R2 Storage
    Write. Allow Zone Read for domain lookup and Workers Routes Write for
    route management on history.dog. Keep billing access separate.
-2. Pause checkouts and drain the render queue. Stop the local fallback
-   publisher with `make stop-publisher` if installed. Set the GitHub Actions
-   repository variable `HISTORY_DOG_PRESS` to `cloud` before switching.
-   The workflow then requires a Docker-capable release and deploys the
-   full image when GitHub deployment credentials are present. If using
-   local Wrangler login alone, publish with `make cloud-deploy` each time.
-   Keep these bindings on every subsequent deploy. Running the base
-   `make deploy` would remove the paid bindings.
-3. Run the local build steps above for the release commit. Check that the
-   generated file keeps the intended ordering mode. From a signed-in shell
-   run the following, skipping bucket creation if it already exists.
+2. Pause sandbox checkout and wait for any queued or building proofs to finish.
+   Set the repository variable `HISTORY_DOG_PRESS=cloud` and stop the earlier
+   local publisher with `make stop-publisher` before the first cloud deployment.
+   Keep the variable set on future releases. An ordinary Worker-only deployment
+   would drop the R2 and printer bindings.
+3. In a clean checkout, use a Wrangler profile with the permissions above.
+   Check the bucket before creating it. Keep it private.
 
 ```sh
-export CLOUDFLARE_AUTH_PROFILE=history-dog
-npx --yes wrangler@4.176.0 r2 bucket create history-dog-private
+npx --yes wrangler@4.176.0 r2 bucket info history-dog-private
+# Only if the bucket is absent
+# npx --yes wrangler@4.176.0 r2 bucket create history-dog-private
 make cloud-deploy
 make check
+make orders
 ```
 
-4. Verify the admin view reports Cloudflare rendering and R2. Generate a
-   sample proof on the public site. Check an existing private receipt and
-   the test order flow in [the provider guide](providers.md). Keep all payment
-   settings in sandbox until the owner approves going live.
+4. Confirm the admin view reports Cloudflare rendering and R2. A Worker
+   upload can finish before its container. Wait for Wrangler to finish,
+   generate a proof at [history.dog/order](https://history.dog/order) and
+   check a previous receipt before resuming sandbox checkout. Follow the
+   [provider guide](providers.md) before any change to live payments.
+
+## Automatic publishing
+
+The **Publish history.dog** workflow uses the reviewed GitHub secrets for
+direct deployment when both are set. Otherwise GitHub builds and tests the
+printer, extracts its prepared manuscript and bundles it with the Worker
+and public site. Only the contents of `site/` are served as public files.
+
+On the signed-in Linux publishing computer with Docker and Wrangler, run
+`make install-cloud-publisher` after reviewing the checkout. This builds
+the trusted runtime base once. The default Wrangler profile needs access to
+Containers and R2. To use another profile set `CLOUDFLARE_AUTH_PROFILE` when
+installing. The timer checks for a successful build of the latest master
+commit every minute. The publisher checks GitHub's artifact digest, compares
+the release config to its installed copy, and uses the local
+`deploy/press.Dockerfile` to copy the new book files. It executes no
+downloaded build scripts on the publishing computer. Customer jobs always
+run on Cloudflare, even with the publishing computer offline.
+
+For site-only changes the publisher skips container rollout when its last
+verified print revision matches both the incoming book and the live catalog.
+A new manuscript or renderer triggers a full image publication. If an upload
+fails, the timer retries. Inspect the log with
+`journalctl --user -u history-dog-publish.service -n 40`. Reinstall after
+reviewing changes to the publisher, runtime base or cloud configuration.
+Run `make test-publisher` to check the publication rules without deploying.

@@ -44,14 +44,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
-          if [ "$PRESS" = cloud ] && [ "$READY" != true ]; then
-            echo 'The active press needs a Docker-capable release. Skipping the Worker-only publisher.'
-            exit 1
-          fi
           echo "ready=$READY" >> "$GITHUB_OUTPUT"
       - name: Bundle the Worker and public assets for the local publisher
         if: steps.setup.outputs.ready != 'true'
-        run: make publisher-bundle
+        run: |
+          if [ "$PRESS" = cloud ]; then
+            make cloud-publisher-bundle
+          else
+            make publisher-bundle
+          fi
       - name: Queue the edition for the local publisher
         if: steps.setup.outputs.ready != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

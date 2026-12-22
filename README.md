@@ -170,10 +170,10 @@ npx --yes wrangler@4.176.0 secret put WIKI_PASSWORD
 ```
 
 Change `WIKI_AUTH_ENABLED` in [wrangler.jsonc](wrangler.jsonc) from
-`"false"` to `"true"` and run `CLOUDFLARE_AUTH_PROFILE=history-dog make deploy`.
+`"false"` to `"true"` and run `make cloud-deploy`.
 Saves and restores then require the shared login. Set the switch back to
 `"false"` and deploy to reopen editing. Keep the switch in sync on master
-and run `make install-publisher` on the publishing machine after changing
+and run `make install-cloud-publisher` on the publishing machine after changing
 the configuration. Never put credentials in that file.
 
 ### Export encyclopedia revisions
@@ -353,14 +353,14 @@ runs [Publish history.dog](https://github.com/notarealdeveloper/history.dog/acti
 It rebuilds the reader, runs the tests and includes the committed
 `history-dog.pdf`. For book changes run `make edition` and commit that PDF.
 
-The current publisher uses the existing Wrangler login. GitHub prepares a
-seven-day artifact with the bundled Worker, site and configuration. On the
-signed-in Linux computer, `make install-publisher` installs a user timer that
-checks for a successful build of the latest master commit every minute.
-It checks the artifact against GitHub’s digest and the locally reviewed
-wrangler.jsonc, publishes with the `history-dog` Wrangler profile and compares
-each public file over HTTPS. It runs no downloaded build scripts. Changes to
-wrangler.jsonc need review and a fresh `make install-publisher`.
+The cloud edition uses `HISTORY_DOG_PRESS=cloud` on GitHub. On the
+publishing machine use `make install-cloud-publisher` with Docker and a
+Wrangler login that can deploy Containers and R2. GitHub builds the book
+and website. The timer checks the latest successful master build, validates
+the configuration and artifact digest, publishes and verifies the public
+files. Customer books are always generated on Cloudflare. See the
+[cloud release guide](docs/cloud.md) for the first deployment, credentials
+and how to inspect or update the publisher.
 
 Inspect the last result with
 `journalctl --user -u history-dog-publish.service -n 30`.
@@ -376,7 +376,7 @@ the editor’s signed-in gh session.
 
 ## Manual publishing
 
-From the checked-out edition, run `make deploy` with Node.js, npm and
+For the cloud edition run `make cloud-deploy` with Docker, Node.js, npm and
 Wrangler access to history.dog. This publishes the Worker, committed site
 and root reading copy. Keep authentication and account selection outside
 the checkout. Run `make check` to compare the live files with this edition.

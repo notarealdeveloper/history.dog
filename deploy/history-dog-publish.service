@@ -4,9 +4,10 @@ Description=Publish the latest successful history.dog build from GitHub
 [Service]
 Type=oneshot
 UMask=0077
-TimeoutStartSec=7min
+TimeoutStartSec=35min
 WorkingDirectory=%h/.local/share/history-dog-publish
-Environment=CLOUDFLARE_AUTH_PROFILE=history-dog GH_PROMPT_DISABLED=1 npm_config_offline=true
+EnvironmentFile=%h/.local/share/history-dog-publish/profile
+Environment=GH_PROMPT_DISABLED=1 npm_config_offline=true
 Environment=WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true
 UnsetEnvironment=GH_TOKEN GITHUB_TOKEN GH_DEBUG CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
 ExecStart=/usr/bin/env python3 -I -u publish.py

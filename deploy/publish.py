@@ -2,24 +2,31 @@
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
 import shlex
+import shutil
+import stat
 import subprocess
 import tempfile
 import time
+from urllib.parse import quote
 import zipfile
 
 REPO = "notarealdeveloper/history.dog"
 LIMIT = 128 * 1024 * 1024
+CLOUD_LIMIT = 420 * 1024 * 1024
 STATE = Path("publication")
 CONFIG = Path("wrangler.jsonc")
+PRESS = Path("press-revision")
 
 
-def github(path):
-    return subprocess.check_output(["gh", "api", "--hostname", "github.com", f"repos/{REPO}/{path}"])
+def github(path, output=None):
+    command = ["gh", "api", "--hostname", "github.com", f"repos/{REPO}/{path}"]
+    if output is None:
+        return subprocess.check_output(command)
+    subprocess.run(command, stdout=output, check=True)
 
 
 def master():
@@ -44,38 +51,92 @@ def queued(sha):
                  if a["name"] == name and not a["expired"]), None)
 
 
+def release_path(entry, cloud):
+    # Validate the original spelling before pathlib can normalize it.
+    name = entry.orig_filename.removesuffix("/")
+    parts = name.split("/")
+    roots = {"site", "press"} if cloud else {"site"}
+    top_file = name in {"worker.js", CONFIG.name} and not entry.is_dir()
+    kind = stat.S_IFMT(entry.external_attr >> 16)
+    if (kind not in (0, stat.S_IFDIR if entry.is_dir() else stat.S_IFREG)
+            or any(not part or not part.isprintable() or part.startswith(".")
+                   or part != part.strip() or "\\" in part or ":" in part for part in parts)
+            or not (top_file or (parts[0] in roots and (len(parts) > 1 or entry.is_dir())))):
+        raise ValueError(f"Unexpected release path {name!r}")
+    return name
+
+
 def unpack(artifact, stage):
-    if artifact["size_in_bytes"] > LIMIT:
+    # The installed config determines which release is acceptable. A downloaded
+    # archive cannot enable Docker or supply a Dockerfile on this computer.
+    config = CONFIG.read_bytes()
+    cloud = bool(json.loads(config).get("containers"))
+    limit = CLOUD_LIMIT if cloud else LIMIT
+    if artifact["size_in_bytes"] > limit:
         raise ValueError("Oversize release")
-    data = github(f"actions/artifacts/{artifact['id']}/zip")
-    if len(data) > LIMIT or "sha256:" + hashlib.sha256(data).hexdigest() != artifact["digest"]:
-        raise ValueError("Release does not match GitHub's digest")
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if sum(f.file_size for f in archive.infolist()) > LIMIT:
-            raise ValueError("Oversize release contents")
-        for entry in archive.infolist():
-            if entry.is_dir():
-                continue
-            name = entry.filename
-            if name not in {"worker.js", CONFIG.name} and not re.fullmatch(
-                    r"site/(?:[A-Za-z0-9][\w.-]*/)*[A-Za-z0-9][\w.-]*", name, re.ASCII):
-                raise ValueError(f"Unexpected release path {name!r}")
-            # Only create new regular files. Never restore modes or links.
-            path = stage / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("xb") as out:
-                out.write(archive.read(entry))
-    if (stage / CONFIG).read_bytes() != CONFIG.read_bytes():
-        raise ValueError("Review the changed wrangler.jsonc and rerun make install-publisher")
-    for name in ("worker.js", "site/index.html", "site/history-dog.pdf"):
-        if not (stage / name).stat().st_size:
-            raise ValueError(f"Empty file {name}")
+    with tempfile.TemporaryFile() as data:
+        github(f"actions/artifacts/{artifact['id']}/zip", output=data)
+        if data.tell() > limit:
+            raise ValueError("Oversize release download")
+        data.seek(0)
+        digest = hashlib.sha256()
+        while chunk := data.read(1024 * 1024):
+            digest.update(chunk)
+        if "sha256:" + digest.hexdigest() != artifact["digest"]:
+            raise ValueError("Release does not match GitHub's digest")
+        with zipfile.ZipFile(data) as archive:
+            if sum(f.file_size for f in archive.infolist()) > limit:
+                raise ValueError("Oversize release contents")
+            seen = set()
+            for entry in archive.infolist():
+                name = release_path(entry, cloud)
+                if name in seen:
+                    raise ValueError(f"Duplicate release path {name!r}")
+                seen.add(name)
+                if entry.is_dir():
+                    continue
+                # Only create new regular files. Never restore modes or links.
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(entry) as source, path.open("xb") as out:
+                    shutil.copyfileobj(source, out)
+
+    if not (stage / CONFIG).is_file() or (stage / CONFIG).stat().st_size != len(config) or (stage / CONFIG).read_bytes() != config:
+        raise ValueError("Review the changed wrangler.jsonc and reinstall the publisher")
+    required = ["worker.js", "site/index.html", "site/history-dog.pdf"]
+    if cloud:
+        required.extend(["press/build/approved.json", "press/build/history-dog.pdf",
+                         "press/orders/renderer.py", "press/book/custom.py"])
+    for name in required:
+        if not (stage / name).is_file() or not (stage / name).stat().st_size:
+            raise ValueError(f"Missing or empty file {name}")
+    if cloud:
+        approved = stage / "press/build/approved.json"
+        if approved.stat().st_size > LIMIT:
+            raise ValueError("Oversize approved catalog")
+        revision = json.loads(approved.read_bytes()).get("revision")
+        if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{64}", revision):
+            raise ValueError("Invalid approved revision")
+        shutil.copyfile("Dockerfile", stage / "Dockerfile")
+        return revision
 
 
-def verify(site):
+def press_matches(revision):
+    result = subprocess.run(["curl", "-fsS", "--max-time", "30", "--max-filesize", str(LIMIT),
+                             "https://history.dog/api/order/catalog"], stdout=subprocess.PIPE)
+    if result.returncode:
+        return False
+    try:
+        catalog = json.loads(result.stdout)
+    except ValueError:
+        return False
+    return isinstance(catalog, dict) and catalog.get("generating") is True and catalog.get("revision") == revision
+
+
+def verify(site, revision=None):
     def matches(path):
         name = path.relative_to(site).as_posix()
-        url = "https://history.dog/" + ("" if name == "index.html" else name)
+        url = "https://history.dog/" + ("" if name == "index.html" else quote(name))
         result = subprocess.run(["curl", "-fsSL", "--proto", "=https", "--max-time", "30",
                                  "--max-filesize", str(LIMIT), url], stdout=subprocess.PIPE)
         return result.returncode == 0 and result.stdout == path.read_bytes()
@@ -86,9 +147,13 @@ def verify(site):
         for delay in (0, 10, 20, 30):
             time.sleep(delay)
             pending = [p for p, ok in zip(pending, pool.map(matches, pending)) if not ok]
-            if not pending:
+            if not pending and (not revision or press_matches(revision)):
                 print(f"Verified all {len(files)} files at https://history.dog/")
+                if revision:
+                    print(f"Cloud generation enabled for {revision}")
                 return
+    if not pending:
+        raise RuntimeError("Cloud generation or approved revision does not match the release")
     raise RuntimeError(f"Live files differ, starting with {pending[0].relative_to(site)}")
 
 
@@ -102,7 +167,7 @@ def main():
         return
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
-        unpack(artifact, stage)
+        revision = unpack(artifact, stage)
         if master() != sha or (queued(sha) or {}).get("id") != artifact["id"]:
             return
         if state != f"deployed {sha}":
@@ -112,10 +177,19 @@ def main():
             # Wrangler's module scan picks up the HTML and fonts a second time.
             (stage / "compiled").mkdir()
             (stage / "worker.js").rename(stage / "compiled/worker.js")
-            subprocess.run([*wrangler, "deploy", "compiled/worker.js", "--no-bundle", "--message", f"master {sha}"],
-                           cwd=stage, check=True)
+            command = [*wrangler, "deploy", "compiled/worker.js", "--no-bundle",
+                       "--config", CONFIG.name, "--message", f"master {sha}"]
+            # A website-only change can use the already deployed printer. Never
+            # infer a successful container upload from a Worker revision alone.
+            if revision and PRESS.is_file() and PRESS.read_text().strip() == revision and press_matches(revision):
+                command.extend(["--containers-rollout", "none"])
+            else:
+                PRESS.unlink(missing_ok=True)
+            subprocess.run(command, cwd=stage, check=True)
             STATE.write_text(f"deployed {sha}")
-        verify(stage / "site")
+        verify(stage / "site", revision)
+        if revision:
+            PRESS.write_text(revision)
         STATE.write_text(f"verified {sha}")
 
 

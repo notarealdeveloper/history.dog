@@ -52,6 +52,11 @@ Push releases to master. The GitHub workflow prepares the site and committed
 PDF for the signed-in publisher or deploys directly when configured. Keep
 local publishing and inbox services independent of the working tree. Reinstall
 a service from reviewed source after changing its code or binding configuration.
+Keep HISTORY_DOG_PRESS=cloud on GitHub. Use make cloud-deploy for manual
+releases and make install-cloud-publisher for the signed-in publisher.
+The Worker-only targets would drop the press and R2 bindings. GitHub builds
+the book. The publisher uses only its installed Dockerfile to package files.
+Verify the cloud book by generating an actual proof after the first deployment.
 Check the actual deployment and public files after every release.
 
 Keep Petie’s complete signed portrait in his article and its printed screenshot.
@@ -192,7 +197,7 @@ Keep the original family reference photos outside the public checkout.
 Run make archive to refresh the generated site/stories.js, site/family.js,
 site/plates/album.jpg, site/edit-catalog.json and site/wiki/ files. Commit those with their sources.
 Use make edition to test and refresh the reading copy before publishing. Use make preview
-for local testing, make deploy for Cloudflare and make check for comparisons
+for local testing, make cloud-deploy for Cloudflare and make check for comparisons
 over public HTTPS. Attach history-dog.pdf to the matching GitHub release.
 
 ## Custom editions
