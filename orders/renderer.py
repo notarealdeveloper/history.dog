@@ -76,12 +76,13 @@ class Press(BaseHTTPRequestHandler):
             return self.send_error(404)
         path=Path(self.server.last.name)/FILES[name]
         if not path.is_file(): return self.send_error(404)
+        # Keep the file for a proxy retry. The next build removes the private
+        # directory before rendering another customer's edition.
         with path.open('rb') as file:
             self.send_response(200)
             self.send_header('Content-Length',str(path.stat().st_size))
             self.end_headers()
             shutil.copyfileobj(file,self.wfile)
-        path.unlink()
 
 if __name__=='__main__':
     os.umask(0o077)

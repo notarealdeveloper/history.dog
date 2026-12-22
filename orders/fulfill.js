@@ -61,6 +61,9 @@ export class Fulfillment {
     requireThat(['width','height'].every(axis=>Math.abs(dims[axis]-o.cover[axis])<0.5),422,
       'The printer requires a different cover size. Please regenerate the proof.');
     if(!o.validation || o.mode!==mode(this.env)) {
+      // Lulu must be able to fetch these files before validation completes.
+      // Persist no stale approval or price when changing provider accounts.
+      for(const key of ['validation','options','quotedAt','quote','email','address']) delete o[key];
       o.mode=mode(this.env);
       o.printKey=secret(); o.printUntil=Date.now()+7*day;
       this.store.save(o);

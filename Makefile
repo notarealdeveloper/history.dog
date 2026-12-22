@@ -110,12 +110,15 @@ include deploy/inbox.mk
 configure-inbox:
 	python3 -I deploy/configure_inbox.py $(WRANGLER)
 
-.PHONY: order-sandbox order-provision stripe-test
+.PHONY: order-sandbox order-live order-provision stripe-test
 stripe-test:
 	@python3 -I orders/setup.py stripe-test $(WRANGLER)
 
 order-sandbox:
 	@python3 -I orders/setup.py sandbox $(WRANGLER)
+
+order-live:
+	@python3 -I orders/setup.py live $(WRANGLER)
 
 order-provision:
 	@python3 -I orders/setup.py provision $(WRANGLER)

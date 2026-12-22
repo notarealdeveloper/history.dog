@@ -295,7 +295,11 @@ export function showEdition(order,catalog,api){
   if(order.config) receipt(order,catalog);
   const open=catalog.ordering && ['sandbox','live'].includes(catalog.mode);
   const resume=$('#resume');
-  resume.hidden=!open || order.status!=='checkout';
+  const previous=order.status==='checkout' && order.mode && order.mode!==catalog.mode;
+  resume.hidden=!open || order.status!=='checkout' || !!previous;
+  if(previous) $('#progress').textContent=order.mode==='sandbox'?
+    'This test checkout has closed. Choose Make another book to place a new order.':
+    'Checkout is temporarily unavailable. Please return later or contact the archive.';
   if(!resume.hidden) {
     resume.textContent=catalog.mode==='sandbox'?'Resume test checkout':'Resume Stripe checkout';
     resume.disabled=false;

@@ -1,6 +1,6 @@
 """Interactive provisioning. Keys never go in a checkout or a process argument."""
 from pathlib import Path
-from getpass import getpass
+from getpass import getpass, GetPassWarning
 from http.client import HTTPSConnection
 from urllib.parse import urlencode
 import re
@@ -9,11 +9,14 @@ import os
 import secrets
 import subprocess
 import sys
+import warnings
 
-def stripe_webhook(key):
-    """Register this sandbox once. Stripe returns the signing secret at creation."""
-    if not key.startswith(('rk_test_', 'sk_test_')):
-        raise SystemExit('This operation requires a Stripe test key.')
+def stripe_webhook(key, *, live=False):
+    """Register a single endpoint in the selected Stripe account."""
+    profile = 'live' if live else 'sandbox'
+    prefix = 'live' if live else 'test'
+    if not key.startswith((f'rk_{prefix}_', f'sk_{prefix}_')):
+        raise SystemExit(f'This operation requires a Stripe {prefix} key.')
     url='https://history.dog/api/order/stripe'
     version='2026-12-16.endive'
     events=['checkout.session.completed','checkout.session.async_payment_succeeded']
@@ -23,23 +26,23 @@ def stripe_webhook(key):
         path='/v1/webhook_endpoints'
         if payload:
             headers.update({'Content-Type':'application/x-www-form-urlencoded',
-                            'Idempotency-Key':'history.dog/sandbox-endpoint/v1'})
+                            'Idempotency-Key':f'history.dog/{profile}-endpoint/v1'})
         try:
             connection.request('POST' if payload else 'GET',path if payload else path+'?limit=100',
                                urlencode(payload,doseq=True) if payload else None,headers)
             response=connection.getresponse()
             if response.status!=200:
-                raise SystemExit(f'Stripe returned HTTP {response.status}. Check the test webhook permissions.')
+                raise SystemExit(f'Stripe returned HTTP {response.status}. Check the webhook permissions.')
             return json.load(response)
         finally:
             connection.close()
     page=stripe()
     if page.get('has_more') or any(row['url']==url for row in page['data']):
-        raise SystemExit('Check the existing Stripe destination and use make order-sandbox with its signing secret.')
+        raise SystemExit(f'Check existing Stripe destinations. Use make order-{profile} with the correct signing secret.')
     webhook=stripe({'url':url,'enabled_events[]':events,'api_version':version,
-                    'description':'history.dog sandbox orders'})
-    if webhook['livemode'] is not False or webhook['url']!=url or set(webhook['enabled_events'])!=set(events):
-        raise SystemExit('Review the test endpoint in Stripe before continuing.')
+                    'description':f'history.dog {profile} orders'})
+    if webhook['livemode'] is not live or webhook['url']!=url or set(webhook['enabled_events'])!=set(events):
+        raise SystemExit(f'Review the {profile} endpoint in Stripe before continuing.')
     return webhook['secret']
 
 
@@ -71,6 +74,35 @@ elif command == 'stripe-test':
         key=getpass('Stripe test secret key: ').strip()
     values['STRIPE_SECRET_KEY']=key
     values['STRIPE_WEBHOOK_SECRET']=stripe_webhook(key)
+elif command == 'live':
+    if not sys.stdin.isatty():
+        raise SystemExit('Run make order-live in a private terminal.')
+    warnings.simplefilter('error', GetPassWarning)
+    print('Stage five production credentials in Cloudflare. Checkout settings stay unchanged.')
+    print('https://developers.lulu.com/user-profile/api-keys')
+    values['LIVE_LULU_CLIENT_KEY'] = getpass('Lulu production client key: ').strip()
+    values['LIVE_LULU_CLIENT_SECRET'] = getpass('Lulu production client secret: ').strip()
+    email = getpass('Print notification email: ').strip()
+    if not all(values.values()) or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+        raise SystemExit('Enter both Lulu credentials and a valid notification email.')
+    values['LIVE_LULU_CONTACT_EMAIL'] = email
+    print('https://dashboard.stripe.com/apikeys')
+    key = getpass('Stripe live secret key: ').strip()
+    if not key.startswith(('sk_live_', 'rk_live_')) or len(key) <= 8:
+        raise SystemExit('Only a Stripe live key is accepted.')
+    values['LIVE_STRIPE_SECRET_KEY'] = key
+    print('Live Stripe destination https://history.dog/api/order/stripe')
+    print('Events checkout.session.completed and checkout.session.async_payment_succeeded')
+    choice = input('Press Enter to reuse the existing endpoint or type CREATE to register it: ').strip()
+    if choice == 'CREATE':
+        hook = stripe_webhook(key, live=True)
+    elif not choice:
+        hook = getpass('Stripe live endpoint signing secret: ').strip()
+    else:
+        raise SystemExit('Cancelled. No changes.')
+    if not hook.startswith('whsec_') or len(hook) <= 6:
+        raise SystemExit('Missing webhook signing secret.')
+    values['LIVE_STRIPE_WEBHOOK_SECRET'] = hook
 elif command == 'sandbox':
     print('Use the sandbox only. Press Enter to skip an entire provider.')
     print('https://developers.sandbox.lulu.com/user-profile/api-keys')
@@ -92,7 +124,7 @@ elif command == 'sandbox':
         values['STRIPE_WEBHOOK_SECRET'] = hook
     if not values: raise SystemExit('No changes.')
 else:
-    raise SystemExit('Use provision, stripe-test or sandbox')
+    raise SystemExit('Use provision, stripe-test, sandbox or live')
 if not all(values.values()): raise SystemExit('Missing value. Nothing changed.')
 subprocess.run([*wrangler,'secret','bulk','--name','history-dog'], input=json.dumps(values),
                check=True,text=True)

@@ -209,6 +209,14 @@ try {
       await wait('#payment-error');
     });
     assert.deepEqual(posts.at(-1).input,{});
+    order.mode='sandbox';
+    catalog.mode='live';
+    await visit('?test=closed-checkout#order='+token);
+    await run(async ({$,check,wait})=>{
+      await wait('#progress');
+      check($('#resume').hidden,'Old sandbox order offers live checkout');
+      check($('#progress').textContent.includes('test checkout has closed'),'Missing checkout notice');
+    });
     Object.assign(order,{mode:'sandbox',status:'shipped',tracking:[{id:'TEST',url:'https://example.test/track'}],
       totalCents:3069,delivery:'January 8'});
     await visit('?test=sent#order='+token);

@@ -43,8 +43,27 @@ export function mode(env) {
   if (env.ORDER_MODE === 'live' && env.LIVE_ORDERS === 'approved') return 'live';
   return env.ORDER_MODE === 'sandbox' ? 'sandbox' : 'proof';
 }
-export const available = env => mode(env)!=='proof' &&
- ['STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','LULU_CLIENT_KEY','LULU_CLIENT_SECRET','LULU_CONTACT_EMAIL'].every(name=>!!env[name]);
+const providers = ['STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','LULU_CLIENT_KEY',
+  'LULU_CLIENT_SECRET','LULU_CONTACT_EMAIL'];
+
+// Worker secrets survive subsequent releases. Keep the local publisher and a
+// newly provisioned cloud press in sandbox until both live switches are set.
+export function orderEnvironment(bindings) {
+  const env = {...bindings, ORDER_MODE:bindings.ORDER_MODE ?? bindings.DEFAULT_ORDER_MODE};
+  for (const name of providers) {
+    if (env.ORDER_MODE==='live') env[name]=bindings['LIVE_'+name];
+    delete env['LIVE_'+name];
+  }
+  return env;
+}
+
+export function available(env) {
+  const shop=mode(env);
+  if(shop==='proof' || !providers.every(name=>!!env[name])) return false;
+  const prefix=shop==='live'?'live':'test';
+  return new RegExp('^(sk|rk)_'+prefix+'_').test(env.STRIPE_SECRET_KEY)
+    && env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_');
+}
 
 export function publicCatalog(env,paused) {
   return {...snapshot, products, mode:mode(env), ordering:!paused && available(env), generating:!!env.PRESS,

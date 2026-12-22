@@ -1,4 +1,4 @@
-import {available, configuration, day, id, mode, publicCatalog, requireThat, secret, snapshot, today} from './config.js';
+import {available, configuration, day, id, mode, orderEnvironment, publicCatalog, requireThat, secret, snapshot, today} from './config.js';
 import {defaultPolicy, pricing, product} from './commerce.js';
 import {Files,files} from './files.js';
 import {Fulfillment} from './fulfill.js';
@@ -47,7 +47,7 @@ function receipt(o) {
 // The browser has no direct access to the records, renderer, or object store.
 export class Orders {
   constructor(ctx,env) {
-    this.ctx=ctx; this.env=env; this.sql=ctx.storage.sql;
+    this.ctx=ctx; this.env=orderEnvironment(env); this.sql=ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, token TEXT UNIQUE, request TEXT UNIQUE, download TEXT UNIQUE, record TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)');
     this.files=new Files(this.sql,env.BOOKS);
@@ -167,7 +167,7 @@ export class Orders {
       return json({revision:snapshot.revision,mode:mode(this.env),ordering:available(this.env),...this.settings(),
         renderer:this.env.PRESS?'Cloudflare':'private proofs only',storage:this.env.BOOKS?'R2':'SQLite',
         databaseBytes:this.sql.databaseSize,
-        orders:this.rows('ORDER BY rowid DESC').map(o=>({id:o.id,number:o.number,status:o.status,production:o.production,
+        orders:this.rows('ORDER BY rowid DESC').map(o=>({id:o.id,number:o.number,status:o.status,mode:o.mode,production:o.production,
           created:o.created,expires:o.expires,pages:o.pages,bytes:Object.values(o.sizes||{}).reduce((s,n)=>s+n,0),
           support:!!o.support,job:o.jobId,totalCents:o.quote?.totalCents}))});
     }
@@ -256,7 +256,7 @@ export class Orders {
       } else if(['queued','building'].includes(o.status) &&
         (o.config.revision!==snapshot.revision || (o.attempts>=2 && o.started<Date.now()-10*minute))) {
         o.status='failed';o.message='This snapshot is unavailable. Please generate a fresh proof.';this.save(o);
-      } else if(o.paymentIntent && (o.status==='paid' || (
+      } else if(o.paymentIntent && o.mode===mode(this.env) && (o.status==='paid' || (
         o.status==='printing' || (o.status==='shipped' && o.production!=='DELIVERED')
       ) && (!o.pollAt || o.pollAt<Date.now()))) {
         try {await this.fulfill.exclusive(o,()=>this.fulfill.process(o));}

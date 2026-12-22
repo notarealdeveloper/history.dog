@@ -43,6 +43,39 @@ existing destination, creates only the two test event subscriptions above
 and stores the signing secret and key in Cloudflare. It never creates a
 payment. To reuse an existing webhook, use `make order-sandbox` instead.
 
+## Stage production credentials
+
+On the signed-in deployment computer, run `make order-live` in a private
+terminal. Use Lulu's production API client key and secret, the email for
+printer notices and a live Stripe key with checkout and refund permissions.
+Enter the values at the hidden prompts. Keep them out of chat and Git.
+
+For an existing **live** Stripe webhook, press Enter and supply its signing
+secret. Use the same URL and two snapshot events listed above. To create a
+new live endpoint, type `CREATE` at the prompt. This option also requires
+permission to read and create Stripe webhook endpoints. If Stripe already
+has a matching destination, check it and rerun with its signing secret.
+
+The command stores `LIVE_LULU_CLIENT_KEY`, `LIVE_LULU_CLIENT_SECRET`,
+`LIVE_LULU_CONTACT_EMAIL`, `LIVE_STRIPE_SECRET_KEY` and
+`LIVE_STRIPE_WEBHOOK_SECRET` as Worker secrets. The sandbox credentials,
+checkout mode, approval and pause settings stay unchanged. Stage these
+before switching modes. For an already live shop, this replaces the active
+credentials, so coordinate any rotation with existing orders.
+
+## Switching an active cloud press
+
+The cloud configuration uses `DEFAULT_ORDER_MODE=sandbox` on first deploy.
+In the history-dog Worker, add `ORDER_MODE=live` and `LIVE_ORDERS=approved`
+as **secrets** only after the production account is activated, the provider
+credentials are staged, and pricing and sales are approved. Deploy them together.
+Subsequent cloud releases preserve these settings. The public catalog should
+report `generating: true` and `mode: live`. With checkout paused, confirm
+the mode and selected pricing in the order admin before resuming. Check for
+`ordering: true` after resuming. Keep the same account selected while any
+real payment, refund or print job is outstanding. Use `pause` to stop new
+orders while allowing existing payments to finish.
+
 ## Paper and costs
 
 The [Lulu catalog](https://assets.lulu.com/media/specs/lulu-print-api-spec-sheet.xlsx)

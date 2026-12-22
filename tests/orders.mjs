@@ -8,7 +8,7 @@ import {Fulfillment} from '../orders/fulfill.js';
 
 const host='https://history.dog';
 const sample={ORDER_ADMIN:'editor',ORDER_BUILDER:'proof',ORDER_MODE:'sandbox'};
-const sandbox={...sample,STRIPE_SECRET_KEY:'fixture',STRIPE_WEBHOOK_SECRET:'event',
+const sandbox={...sample,STRIPE_SECRET_KEY:'sk_test_fixture',STRIPE_WEBHOOK_SECRET:'whsec_fixture',
   LULU_CLIENT_KEY:'client',LULU_CLIENT_SECRET:'secret',LULU_CONTACT_EMAIL:'editor@example.com'};
 
 function shop(env={...sample,PRESS:{}}) {
@@ -155,4 +155,65 @@ test('reconciliation uses the job the alarm submitted while the editor request w
   await orders.admin(request,['reconcile',o.id]);
   assert.equal(prints,1);
   assert.equal(orders.byId(o.id).production,'IN_PRODUCTION');
+});
+
+test('A failed switch from simulated to live pricing leaves no usable old validation or quote', async()=>{
+  const {orders}=shop({...sandbox});
+  await orders.create({});
+  const o=orders.rows()[0];
+  Object.assign(o,{printable:true,status:'ready',pages:38,cover:{width:960,height:700}});
+  const quote={id:'MAIL',totalCents:1234,bookCents:900,taxCents:34,shippingCents:300,currency:'USD'};
+  let checks=0;
+  const f=orders.fulfill=new Fulfillment(orders,{
+    product:()=>{},coverDimensions:async()=>o.cover,validateFiles:async(e)=>{
+      checks++;
+      if (e.ORDER_MODE==='live') throw Error('Missing live validation');
+      return {interior:101,cover:102};
+    },
+    quote:async()=>({options:[quote]}),
+    checkout:async()=>{throw Error('unexpected checkout');}
+  });
+  const destination={address:{name:'Customer'},email:'reader@example.com'};
+  await f.quote(o,destination);
+  assert.equal(orders.byId(o.id).mode,'sandbox');
+  Object.assign(orders.env,{ORDER_MODE:'live',LIVE_ORDERS:'approved'});
+  await assert.rejects(()=>f.quote(orders.byId(o.id),destination),/Missing live validation/);
+  await assert.rejects(()=>f.quote(orders.byId(o.id),destination),/Missing live validation/);
+  assert.equal(checks,3);
+  await assert.rejects(()=>f.checkout(orders.byId(o.id),{option:'MAIL'}),/Request a shipping quote/);
+});
+
+test('An old account receipt retains its own status when the active account changes',async()=>{
+  const {orders,call}=shop({...sandbox});
+  await orders.create({});
+  const o=orders.rows()[0];
+  Object.assign(o,{mode:'sandbox',status:'shipped',production:'SHIPPED',paymentIntent:'pi_test',
+    jobId:1,message:'On the way',pollAt:1});
+  orders.save(o);
+  Object.assign(orders.env,{ORDER_MODE:'live',LIVE_ORDERS:'approved'});
+  await orders.alarm();
+  assert.deepEqual(orders.byId(o.id),o);
+  const admin=await call('admin/orders',null,{Authorization:'Bearer editor'});
+  assert.equal((await admin.json()).orders[0].mode,'sandbox');
+});
+
+test('Cloud releases retain the selected mode and never fall back to sandbox provider credentials',async()=>{
+  const base={...sandbox,ORDER_MODE:undefined,DEFAULT_ORDER_MODE:'sandbox',PRESS:{},BOOKS:{}};
+  const live={LIVE_STRIPE_SECRET_KEY:'sk_live_fixture',LIVE_STRIPE_WEBHOOK_SECRET:'whsec_production',
+    LIVE_LULU_CLIENT_KEY:'live-client',LIVE_LULU_CLIENT_SECRET:'live-secret',LIVE_LULU_CONTACT_EMAIL:'production@example.com'};
+  const staged={...base,...live};
+  const active={...staged,ORDER_MODE:'live',LIVE_ORDERS:'approved'};
+  for(const [bindings,mode,ordering] of [[staged,'sandbox',true],
+    [{...active,LIVE_ORDERS:undefined},'proof',false],
+    [{...active,LIVE_STRIPE_SECRET_KEY:sandbox.STRIPE_SECRET_KEY},'live',false],
+    [{...active,LIVE_LULU_CLIENT_SECRET:undefined},'live',false],
+    [{...active,LIVE_STRIPE_WEBHOOK_SECRET:'invalid'},'live',false],
+    [active,'live',true]]) {
+    const {orders,call}=shop(bindings);
+    const catalog=await (await call('catalog')).json();
+    assert.deepEqual([catalog.mode,catalog.ordering,catalog.generating],[mode,ordering,true]);
+    assert.equal(orders.fulfill.env.LULU_CLIENT_KEY,mode==='sandbox'?'client':'live-client');
+    assert.equal(orders.fulfill.env.LIVE_STRIPE_SECRET_KEY,undefined);
+    assert.equal(JSON.stringify(catalog).includes('live-client'),false);
+  }
 });

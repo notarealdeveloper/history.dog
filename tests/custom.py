@@ -1,4 +1,5 @@
 """Run python3 -B tests/custom.py [--render] after make book-pdf."""
+from io import BytesIO
 from itertools import product
 import json
 from pathlib import Path
@@ -6,15 +7,17 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"book"))
+sys.path.insert(0, str(ROOT))
 
 import custom
 import lulu
 import print_layout as layout
 import pymupdf as pdf
+from orders.renderer import Press
 
 RENDER = "--render" in sys.argv
 if RENDER:
@@ -36,6 +39,20 @@ class Editions(unittest.TestCase):
             family = self.family
         cfg = custom.validate(raw, family, self.covers)
         return custom.plan(cfg, family, self.labels, self.toc)
+
+    def test_press_file_retry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            request = Mock(path="/file/edition/cover")
+            request.server.job = "edition"
+            request.server.last.name = folder
+            (Path(folder)/"cover.pdf").write_bytes(b"cover data")
+            for _ in range(2):
+                request.wfile = BytesIO()
+                Press.do_GET(request)
+                self.assertEqual(request.wfile.getvalue(), b"cover data")
+            request.server.job = "next-edition"
+            Press.do_GET(request)
+            request.send_error.assert_called_once_with(404)
 
     def test_examples(self):
         for file in (ROOT/"examples").glob("*.json"):
