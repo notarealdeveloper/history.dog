@@ -15,8 +15,8 @@ wiki-export:
 deploy: archive web-book
 	$(WRANGLER) deploy
 
-check: web-book
-	@set -e; cd site; for file in index.html order.html print/*.pdf print/manifest.json *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
+check: archive web-book
+	@set -e; cd site; for file in index.html order.html *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
@@ -27,17 +27,22 @@ check: web-book
 	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki/papers/story/call/history | \
 		python3 -c 'import json,sys; h=json.load(sys.stdin); assert h["version"] == h["items"][0]["version"] >= 1'
 	@echo "Verified live family papers history"
-	@curl --fail --silent --show-error --retry 2 https://history.dog/api/wiki/orders | \
-		python3 -c 'import json,sys; assert json.load(sys.stdin)["edition"] == json.load(open("site/print/manifest.json"))["version"]'
-	@echo "Verified live print catalog"
+	@curl --fail --silent --show-error --retry 2 https://history.dog/api/order/catalog | \
+		python3 -c 'import json,sys; remote=json.load(sys.stdin); assert all(remote[k]==v for k,v in json.load(open("build/approved.json")).items())'
+	@echo "Verified printable subjects, covers and frozen revision"
 
 .PHONY: db
 db:
 	@printf '%s\n' '{"version":1,"kind":"website","title":"From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive","path":"site/index.html","url":"https://history.dog/"}'
 
 .PHONY: book book-pdf
+ifeq ($(strip $(CONFIG)),)
 book: book-pdf
 	@$(OPEN) build/history-dog.pdf >/dev/null &
+else
+book: preview-book
+	@$(OPEN) "$(OUTPUT)/reading.pdf" >/dev/null &
+endif
 
 book-pdf: screenshots
 	latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
@@ -55,9 +60,11 @@ archive:
 	python3 -B book/web.py
 	python3 -B book/encyclopedia.py
 	python3 -B book/edit_catalog.py
+	python3 -B orders/catalog.py
 
 .PHONY: test
-test: book-pdf test-orders
+test: book-pdf $(PDF_PYTHON)
+	$(PDF_PYTHON) -B tests/custom.py
 	python3 -B book/check.py
 	node --check site/archive.js
 	node --check site/wiki.js
@@ -66,7 +73,16 @@ test: book-pdf test-orders
 	node --check site/wiki-read.js
 	node --check site/family.js
 	node --check site/stories.js
-	node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs
+	$(MAKE) test-worker
+
+PDF_PYTHON ?= build/pdf-env/bin/python3
+build/pdf-env/bin/python3: build/pdf-env/.ready
+build/pdf-env/.ready:
+	@if command -v uv >/dev/null; then \
+		uv venv --allow-existing --python "$$(command -v python3)" build/pdf-env && \
+		uv pip install --python build/pdf-env/bin/python3 PyMuPDF==1.26.7; \
+	else python3 -m venv build/pdf-env && build/pdf-env/bin/python3 -m pip install PyMuPDF==1.26.7; fi
+	touch $@
 
 .PHONY: web-book edition print
 web-book:
@@ -74,31 +90,12 @@ web-book:
 
 # Preserve the press original under build/. Keep the reading copy under the
 # Workers asset size limit, with its bookmarks and internal links intact.
-edition: test
-	python3 -B book/reading.py build/history-dog.pdf build/reading.pdf
+edition: test $(PDF_PYTHON)
+	$(PDF_PYTHON) -B book/reading.py build/history-dog.pdf build/reading.pdf
 	cp build/reading.pdf history-dog.pdf
-	$(MAKE) lulu
 
-.PHONY: lulu test-orders test-lulu configure-print
-lulu:
-	python3 -B book/lulu.py history-dog.pdf site/print
-	node --test tests/print-assets.mjs
-
-test-orders:
-	node --check site/order.js
-	node --test tests/orders.mjs
-	python3 -B deploy/test_orders.py
-
-test-lulu:
-	python3 -B -m unittest discover -s tests -p test_lulu.py
-	node --test tests/print-assets.mjs
-
-PRINT_MODE ?= sandbox
-configure-print:
-	CLOUDFLARE_AUTH_PROFILE=history-dog python3 -I deploy/configure_print.py $(PRINT_MODE) $(WRANGLER)
-
-print: book-pdf
-	python3 -B book/letter.py build/history-dog.pdf build/history-dog-letter.pdf
+print: book-pdf $(PDF_PYTHON)
+	$(PDF_PYTHON) -B book/letter.py build/history-dog.pdf build/history-dog-letter.pdf
 
 .PHONY: connect
 connect:
@@ -110,3 +107,54 @@ include deploy/inbox.mk
 .PHONY: configure-inbox
 configure-inbox:
 	python3 -I deploy/configure_inbox.py $(WRANGLER)
+
+.PHONY: order-sandbox order-provision
+order-sandbox:
+	@python3 -I orders/setup.py sandbox $(WRANGLER)
+
+order-provision:
+	@python3 -I orders/setup.py provision $(WRANGLER)
+
+OUTPUT ?= build/custom
+export CONFIG OUTPUT SLUG REVISION
+.PHONY: preview-book validate-book lulu print-review approve-article
+lulu: CONFIG = examples/complete.json
+preview-book validate-book lulu: book-pdf $(PDF_PYTHON)
+	@test -n "$$CONFIG" || { echo "Pass CONFIG=examples/luna.json"; exit 1; }
+	$(PDF_PYTHON) -B book/custom.py $(patsubst %-book,%,$@) --prepared --config "$$CONFIG" --output "$$OUTPUT"
+
+print-review: wiki-export
+	python3 -B orders/catalog.py review
+
+approve-article:
+	python3 -B orders/catalog.py approve "$$SLUG" "$$REVISION"
+
+
+.PHONY: orders test-worker test-orders
+orders:
+	@python3 -I orders/admin.py
+
+test-worker: archive
+	node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs tests/order-plan.mjs tests/orders.mjs tests/commerce.mjs
+
+# Keep the earlier public target names, pointed at the configurable press.
+.PHONY: test-lulu configure-print
+test-lulu: book-pdf $(PDF_PYTHON)
+	$(PDF_PYTHON) -B tests/custom.py --render
+
+configure-print: order-sandbox
+
+test-orders: book-pdf $(PDF_PYTHON) test-worker
+	$(PDF_PYTHON) -B tests/custom.py
+	node tests/order-browser.mjs
+
+.PHONY: sample-proof cloud-preview
+sample-proof: archive
+	@test -n "$$CONFIG" || { echo "Pass CONFIG=examples/luna.json"; exit 1; }
+	docker build -t history-dog-printer:proof .
+	python3 -B orders/sample.py "$$CONFIG"
+
+cloud-preview: archive web-book
+	npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @cloudflare/containers@0.3.7
+	python3 -B orders/cloud.py
+	$(WRANGLER) dev --local --config wrangler.cloud.jsonc --ip 127.0.0.1 --port $(PORT) --infer-origin-from-routes=false

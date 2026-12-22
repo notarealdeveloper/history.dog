@@ -370,3 +370,17 @@ summary{color:var(--accent);cursor:pointer}
  .paper-reader .d-top{padding-block:.6rem;margin-bottom:.35rem}
 }
 #biographies,#results,#inside a[href^="wiki/"]{overflow-wrap:anywhere}
+
+/* Keep the book beside the featured story, including on small phones. */
+.intro .actions{gap:12px}
+.order-book{display:inline-flex;align-items:center;justify-content:center;gap:.35em;background:#143b32;color:#fcf7eb;border-radius:4px;padding:0 18px;min-height:48px;font-weight:700}
+.order-book:hover{background:#255848;color:white}
+.order-book .ico{width:1em}
+@media(max-width:840px){
+ .order-book,.actions .read{padding-inline:12px;font-size:.92rem;min-height:46px}
+ .intro .actions{gap:9px}
+}
+@media(max-width:380px){
+ .actions .read .ico,.order-book .ico{display:none}
+ .order-book,.actions .read{padding-inline:.65em}
+}

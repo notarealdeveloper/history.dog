@@ -1,0 +1,16 @@
+{
+  "narrative": true,
+  "photographs": true,
+  "diaries": true,
+  "comics": true,
+  "encyclopedia": ["petie", "yogi", "helen"],
+  "recipient": "For Luna,",
+  "dedication": "So that you may know your ancestors.",
+  "inscription": "With love, from your family in Waxhaw",
+  "subtitle": "Luna’s family album",
+  "cover": "original",
+  "binding": "hardcover",
+  "color": "premium",
+  "finish": "matte",
+  "quantity": 2
+}

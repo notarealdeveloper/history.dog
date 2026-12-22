@@ -1,0 +1,87 @@
+"""Read and manage private history.dog orders. No credentials in arguments or redirects."""
+import argparse
+from http.client import HTTPSConnection
+import json
+import os
+from pathlib import Path
+import shutil
+
+os.umask(0o077)
+root = Path(__file__).resolve().parents[1]
+private = Path.home()/'.config/history.dog'
+
+def request(path, body=None, *, role='admin', lease=None, destination=None):
+    connection = HTTPSConnection('history.dog', timeout=180)
+    headers = {}
+    if role:
+        headers['Authorization'] = 'Bearer '+(private/('order-'+role)).read_text().strip()
+    if lease:
+        headers['X-Build-Lease'] = lease
+    method = 'GET'
+    if hasattr(body,'fileno'):
+        headers['Content-Length'] = str(os.fstat(body.fileno()).st_size)
+        headers['Content-Type'] = 'application/octet-stream'
+        method = 'PUT'
+    elif body is not None:
+        headers['Content-Type'] = 'application/json'
+        body = json.dumps(body)
+        method = 'POST'
+    try:
+        connection.request(method,'/api/order/'+path,body,headers)
+        response = connection.getresponse()
+        if response.status not in (200,201,202):
+            reason = 'Check the connection and order settings'
+            if 'application/json' in response.getheader('Content-Type',''):
+                reason = json.load(response).get('error',reason)
+            raise SystemExit(f'Order service HTTP {response.status}. {reason}')
+        if destination:
+            if response.getheader('Content-Type') != 'application/pdf':
+                raise SystemExit('Expected a PDF')
+            with destination.open('xb') as out:
+                shutil.copyfileobj(response,out)
+            print(destination)
+        else:
+            return json.load(response)
+    finally:
+        connection.close()
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action')
+    for command in ['list','pause','resume']:
+        commands.add_parser(command)
+    commands.add_parser('pricing').add_argument('file',type=Path)
+    for command in ['detail','download','reconcile','refund','validate']:
+        commands.add_parser(command).add_argument('number', help='HD-… order number')
+    args = parser.parse_args()
+    shop = request('admin/orders')
+    action = args.action
+    if action in (None,'list'):
+        return shop
+    if action in ('pause','resume','pricing'):
+        paused = shop['paused'] if action=='pricing' else action=='pause'
+        policy = json.loads(args.file.read_text()) if action=='pricing' else shop['policy']
+        return request('admin/settings',dict(policy=policy,paused=paused))
+    matching = [o for o in shop['orders'] if o['number']==args.number]
+    if len(matching)!=1:
+        raise SystemExit('Choose one order number from make orders')
+    order_id = matching[0]['id']
+    if action in ('reconcile','refund','validate'):
+        if action=='refund' and input('Re-enter the order number to issue a refund: ') != args.number:
+            raise SystemExit('Cancelled')
+        data = request(f'admin/{action}/{order_id}',{'confirm':args.number})
+    else:
+        data = request('admin/detail/'+order_id)
+    if action=='download':
+        if not data.get('files'): raise SystemExit('Files are not ready yet')
+        directory = root/'build'/'orders'/args.number
+        directory.mkdir(parents=True,exist_ok=True)
+        for name in ('reading','cover','interior'):
+            request(data['token']+'/'+name+'.pdf',role=None,destination=directory/(name+'.pdf'))
+        return
+    return {k:v for k,v in data.items() if k not in ('token','files')}
+
+if __name__=='__main__':
+    info = main()
+    if info is not None:
+        print(json.dumps(info,indent=2,ensure_ascii=False))

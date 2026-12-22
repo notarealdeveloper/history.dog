@@ -1,201 +1,435 @@
-'use strict';
+import {sections, printChoices, personal, money, plan, sharedURL, startingChoices} from './order-plan.js';
+import {showEdition, clearEdition} from './order-proof.js';
 
-const byId = id => document.getElementById(id);
-const choose = byId('choose'), delivery = byId('delivery'), review = byId('review');
-const next = byId('continue'), submit = byId('request'), error = byId('error');
-const variants = ['dynasty', 'dogs', 'animals', 'all'];
-const titles = ['The dynasty', 'The dynasty and other dogs', 'The dynasty and Helen Mahan', 'All ten biographies'];
-let catalog, manifest, quote, timer;
+const $ = selector=>document.querySelector(selector);
+const form = $('#book-form');
+const title = document.title;
+const groupNav = $('#groups');
+const search = $('#name-search');
+const controls = form.elements;
+const selected = new Set();
+const groups = [];
+const attempts = new Map();
+const names = {paperback:'Paperback',hardcover:'Hardcover',premium:'Premium',standard:'Standard',matte:'Matte',glossy:'Glossy'};
+let catalog, active, generating=false, lastEntries=[];
+let timer, routeId=0;
+const check = (selector,value)=>$(selector).checked=value;
 
-function selection() {
-  return Number(byId('dogs').checked) + 2 * Number(byId('animals').checked);
-}
-
-function formatEdition() {
-  const selected = selection();
-  const variant = variants[selected];
-  const print = !catalog || catalog.edition === manifest?.version ? manifest?.variants?.[variant] : null;
-  const count = catalog?.variants?.[variant]?.page_count ?? print?.page_count;
-  byId('proof').hidden = !/^[a-z]+-[a-f0-9]{12}\.pdf$/.test(print?.interior);
-  if (!byId('proof').hidden) byId('proof').href = 'print/' + print.interior;
-  byId('pages').textContent = Number.isInteger(count) ? count + ' pages' : '';
-  byId('selection').textContent = titles[selected];
-}
-
-async function api(path = '', body) {
-  let response, data;
-  try {
-    response = await fetch('/api/wiki/orders' + path, {
-      cache:'no-store', redirect:'error', signal:AbortSignal.timeout(40000),
-      ...(body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {})
-    });
-    data = await response.json();
-  } catch {
-    throw Error('The archive didn’t respond. Check your connection and try again.');
+async function api(path, data) {
+  const options = {cache:'no-store',redirect:'error'};
+  if (data !== undefined) {
+    options.method='POST';
+    options.headers={'Content-Type':'application/json'};
+    options.body=JSON.stringify(data);
   }
-  if (!response.ok || data.error) throw Error(data.error || 'Please try again.');
-  return data;
+  const result = await fetch('/api/order/'+path, options).catch(()=>null);
+  if (!result) throw Error('The archive did not respond. Check your connection and try again.');
+  const body=await result.json().catch(()=>null);
+  if (!result.ok || !body) throw Error(body?.error || 'The book service is unavailable. Please try again later.');
+  return body;
 }
 
-async function load() {
-  byId('retry').hidden = next.hidden = true;
-  const status = byId('availability');
-  status.textContent = 'Checking print availability…';
-  try {
-    catalog = await api();
-    formatEdition();
-    const sandbox = catalog.mode === 'sandbox';
-    if ((!sandbox && catalog.mode !== 'live') || !catalog.edition) {
-      status.textContent = 'Print requests are closed for now. You can still read the complete book using the PDF above.';
-      return;
+function element(tag, text, className) {
+  const node=document.createElement(tag);
+  if (text) node.textContent=text;
+  if (className) node.className=className;
+  return node;
+}
+function radio(name, value, title, art) {
+  const label=element('label');
+  const button=element('input');
+  button.type='radio';
+  button.name=name;
+  button.value=value;
+  label.append(button);
+  if (art) {
+    const image=element('img');
+    image.src=art;
+    image.alt='';
+    label.append(image);
+  }
+  label.append(title);
+  return label;
+}
+function populateProducts(state) {
+  // Narrow the choices in binding, color, finish order so a discontinued
+  // combination can never be offered just because both parts still exist.
+  let matching=catalog.products;
+  for(const key of printChoices){
+    const options=[...new Set(matching.map(item=>item[key]))];
+    const current=options.includes(state[key]) ? state[key] : options[0];
+    const list=$('#'+key);
+    if (list.dataset.options!==options.join()) {
+      list.dataset.options=options.join();
+      list.replaceChildren(...options.map(value=>radio(key,value,names[value] || value)));
     }
-    byId('sandbox').hidden = !sandbox;
-    submit.textContent = sandbox ? 'Send test request' : 'Request approval';
-    byId('approval').hidden = sandbox;
-    next.hidden = false;
-    status.textContent = sandbox ? '' : 'The archive owner approves each request. No payment is taken here.';
-  } catch (e) {
-    status.textContent = e.message;
-    byId('retry').hidden = false;
+    check('input[name="'+key+'"][value="'+CSS.escape(current)+'"]',true);
+    matching=matching.filter(item=>item[key]===current);
+  }
+}
+function pick(ids, value) {
+  for (const id of ids) {
+    if(value) selected.add(id); else selected.delete(id);
+  }
+  refresh();
+}
+
+function subjectRow(person) {
+  const row=element('div',null,'subject');
+  const label=element('label');
+  const box=element('input');
+  box.type='checkbox';
+  box.setAttribute('aria-label','Include '+person.name);
+  box.addEventListener('change',()=>pick([person.id],box.checked));
+  label.append(box);
+  const link=element('a');
+  link.href='/wiki/'+encodeURIComponent(person.id);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  const portrait=element('span',null,'likeness');
+  portrait.setAttribute('aria-hidden','true');
+  // Only the bundled portrait template, never a wiki edit or personal text.
+  if (person.thumbnail?.startsWith('<span')) portrait.innerHTML=person.thumbnail;
+  else {
+    const image=element('img');
+    image.alt='';
+    image.src=person.thumbnail || '/terrier.svg';
+    portrait.append(image);
+  }
+  link.append(portrait,person.name);
+  row.append(label,link);
+  return {row,box,person};
+}
+function category(title, people) {
+  const group=element('details');
+  const summary=element('summary',title);
+  const tally=element('small');
+  summary.append(tally);
+  const buttons=element('div',null,'group-actions');
+  const rows=people.map(subjectRow);
+  for (const value of [true,false]) {
+    const button=element('button', value?'Select All':'Select None');
+    button.type='button';
+    button.setAttribute('aria-label',button.textContent+' in '+title);
+    button.onclick=()=>pick(rows.filter(({row})=>!row.hidden).map(({person})=>person.id),value);
+    buttons.append(button);
+  }
+  group.open=true;
+  group.append(summary,buttons,...rows.map(({row})=>row));
+  groupNav.append(group);
+  groups.push({group,tally,rows});
+}
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+function filter() {
+  const term=normalize(search.value);
+  let shown=0;
+  for(const record of groups) {
+    const {group,rows}=record;
+    for (const {row,person} of rows) {
+      row.hidden=!!term && !normalize(person.name+' '+person.id).includes(term);
+      if (!row.hidden) shown++;
+    }
+    group.hidden=rows.every(({row})=>row.hidden);
+    if (term) {
+      record.previous ??= group.open;
+      group.open=true;
+    } else if (record.previous !== undefined) {
+      group.open=record.previous;
+      delete record.previous;
+    }
+  }
+  $('#matches').textContent = !term ? 'All entries' : shown ? shown+' matching '+(shown===1?'entry':'entries') : 'No matching names';
+  for(const button of form.querySelectorAll('[data-subjects]')) {
+    button.disabled=!shown;
+    button.textContent=button.dataset.subjects==='all' ? (term?'Select Matches':'Select All') : (term?'Clear Matches':'Select None');
+  }
+}
+function availability() {
+  const offline=catalog.generating===false;
+  $('#generate').hidden=offline;
+  $('#press').hidden=!offline;
+  $('#original').hidden=!offline;
+  $('#availability').textContent=offline ?
+    'Custom proofs and printing are paused. You can still choose the contents and share your selection.' :
+    !catalog.ordering ? 'Free PDF proofs only. Printed orders are paused.' :
+    catalog.mode==='sandbox' ? 'Test checkout only. No real books will ship.' : 'Check a free proof before you pay.';
+}
+async function checkPress(event) {
+  const button=$('#press');
+  if(button.hidden || button.disabled || $('#customize').hidden || document.hidden)return;
+  button.disabled=true;
+  button.textContent='Checking…';
+  try {
+    const next=await api('catalog');
+    if(next.revision!==catalog.revision) {
+      const config=current();
+      catalog=next;
+      groups.length=0;
+      for(const el of [groupNav,$('#covers'),controls.quantity])el.replaceChildren();
+      init();
+      loadConfig(config);
+    }else{
+      catalog=next;
+      availability();
+    }
+    if(!button.hidden && event.type==='click')$('#availability').scrollIntoView({block:'center'});
+  }catch(e){
+    $('#availability').textContent=e.message;
+  }finally{
+    button.disabled=false;
+    button.textContent='Check press status';
+  }
+}
+$('#press').onclick=checkPress;
+document.addEventListener('visibilitychange',checkPress);
+
+function init() {
+  const byCategory=new Map();
+  for(const person of catalog.subjects){
+    if(!byCategory.has(person.category)) byCategory.set(person.category,[]);
+    byCategory.get(person.category).push(person);
+  }
+  for(const [title,people] of byCategory) category(title,people);
+  for(const {id,name,src} of catalog.covers) $('#covers').append(radio('cover',id,name,src));
+  for(let i=1;i<=25;i++) controls.quantity.add(new Option(i,i));
+  availability();
+  if(catalog.contact && /^(mailto:|https:\/\/)/.test(catalog.contact)){
+    $('#contact').href=catalog.contact;
+    $('#contact').hidden=false;
+    $('#contact').textContent='Site feedback';
   }
 }
 
-function show(section) {
-  error.textContent = '';
-  for (const panel of document.querySelectorAll('.steps section')) panel.hidden = panel !== section;
-  const focus = section.querySelector('h2') || byId('dogs');
-  focus.focus({preventScroll:true});
-  section.scrollIntoView({block:'nearest'});
+function loadConfig(state) {
+  selected.clear();
+  for(const id of state.encyclopedia) if(catalog.subjects.some(s=>s.id===id)) selected.add(id);
+  for(const key of sections) controls[key].checked=state[key];
+  for(const key of personal) controls[key].value=state[key] || '';
+  controls.quantity.value=state.quantity;
+  const cover=catalog.covers.find(c=>c.id===state.cover) || catalog.covers[0];
+  check('input[name=cover][value="'+CSS.escape(cover.id)+'"]',true);
+  populateProducts(state);
+  search.value='';
+  lastEntries=[];
+  filter();
+  refresh();
 }
 
-function changeDetails() {
-  clearTimeout(timer);
-  quote = null;
-  show(delivery);
+function current() {
+  const state={revision:catalog.revision, quantity:Number(controls.quantity.value)};
+  for(const key of sections) state[key]=controls[key].checked;
+  for(const key of personal) state[key]=controls[key].value.trim();
+  for(const key of ['cover',...printChoices]) state[key]=controls[key].value;
+  state.encyclopedia=catalog.subjects.filter(s=>selected.has(s.id)).map(s=>s.id);
+  return state;
 }
 
-function expire() {
-  if (!quote) return;
-  const remaining = Date.parse(quote.expires) - Date.now();
-  if (remaining > 0) {
-    timer = setTimeout(expire, Math.min(remaining, 2147483647));
+function refresh() {
+  const state=current();
+  const {pages,toc,product,cost}=plan(state,catalog,stories);
+  controls.encyclopedia.checked=selected.size>0;
+  $('#tally').textContent=selected.size+' / '+catalog.subjects.length;
+  for (const {tally,rows} of groups) {
+    let checked=0;
+    for (const {box,person} of rows) {
+      box.checked=selected.has(person.id);
+      if(box.checked) checked++;
+    }
+    tally.textContent=checked+' / '+rows.length;
+  }
+  const cover=catalog.covers.find(c=>c.id===state.cover);
+  if ($('#jacket').getAttribute('src')!==cover.src) $('#jacket').src=cover.src;
+  $('#jacket-subtitle').textContent=state.subtitle;
+  const costText=Number.isFinite(cost) ? money(cost) : '—';
+  $('#price').textContent=costText;
+  $('#length').textContent=pages;
+  $('#count').textContent=selected.size;
+  $('#format').textContent=names[state.binding]+' · '+names[state.color]+' color · '+names[state.finish];
+  $('#price-note').textContent='For '+state.quantity+(state.quantity===1?' copy':' copies')+', before fees, shipping and tax.';
+  $('#condensed').replaceChildren(element('b',pages+' pages'),costText==='—'?'':costText+' est.');
+  $('#bottom-summary').textContent=pages ? 'About '+pages+' pages · '+costText+' estimated printing for '+state.quantity+(state.quantity===1?' copy':' copies')+'. Fees, tax and shipping are extra.' : '';
+  $('#size-note').textContent=!pages ? 'Choose at least one section or biography.' :
+    pages<product.minPages || pages>product.maxPages ?
+      'A PDF is available. This binding needs '+product.minPages+'–'+product.maxPages+' pages to print.' : '';
+  $('#generate').disabled=generating || !pages;
+  $('#show-contents').disabled=!pages;
+  $('#toc .contents').replaceChildren(...toc.map(item=>{
+    const li=element('li');
+    li.append(element('span',item.title),element('span',item.page));
+    return li;
+  }));
+  $('#build-error').hidden=true;
+}
+
+function copyDialog(url,privateLink) {
+  $('#share-title').textContent=privateLink?'Private link':'Share these choices';
+  $('#privacy').textContent=privateLink ?
+    'Anyone with this link can see your personalized book and order details. Keep it private.' :
+    'The link includes your selections, cover, printing options and quantity. Your personal words and address stay private.';
+  $('#link').value=url;
+  $('#copied').textContent='';
+  $('#share-link').showModal();
+}
+$('#copy').onclick=async ()=>{
+  try {
+    await navigator.clipboard.writeText($('#link').value);
+    $('#copied').textContent='Link copied.';
+  } catch {
+    $('#link').select();
+    $('#copied').textContent='Copy the selected link.';
+  }
+};
+for(const button of document.querySelectorAll('[data-close]')) button.onclick=()=>button.closest('dialog').close();
+$('#share').onclick=()=>copyDialog(sharedURL(current(),location.origin),false);
+$('#private-link').onclick=()=>copyDialog(location.href,true);
+$('#show-contents').onclick=()=>$('#toc').showModal();
+$('#retry').onclick=()=>location.reload();
+$('#reset').onclick=()=>{
+  if(personal.some(key=>controls[key].value) && !confirm('Reset the whole book and clear your personal words?')) return;
+  loadConfig(startingChoices(catalog));
+  history.replaceState(null,'','/order');
+};
+form.querySelectorAll('[data-every]').forEach(button=>button.onclick=()=>{
+  const all=button.dataset.every==='all';
+  for(const key of sections)controls[key].checked=all;
+  lastEntries=[];
+  pick(catalog.subjects.map(s=>s.id),all);
+});
+form.querySelectorAll('[data-subjects]').forEach(button=>button.onclick=()=>{
+  pick(groups.flatMap(g=>g.rows).filter(({row})=>!row.hidden).map(({person})=>person.id),button.dataset.subjects==='all');
+});
+search.oninput=filter;
+form.addEventListener('keydown',event=>{
+  if (event.key==='Enter' && event.target.tagName==='INPUT') event.preventDefault();
+});
+form.oninput=event=>{
+  const key=event.target.name;
+  if(!key) return;
+  if(key==='encyclopedia'){
+    if(!controls.encyclopedia.checked){
+      lastEntries=[...selected];
+      selected.clear();
+    }else{
+      const ids = lastEntries.length?lastEntries:catalog.subjects.map(s=>s.id);
+      for (const id of ids) selected.add(id);
+    }
+  }
+  if(printChoices.includes(key)) populateProducts(current());
+  refresh();
+};
+
+function screen(which) {
+  for(const id of ['customize','edition','offline','loading']) $('#'+id).hidden=id!==which;
+}
+function error(error) {
+  $('#problem').textContent=error.message;
+  screen('offline');
+}
+async function attempt(config,reset=false) {
+  // Only the digest and a random retry identifier are retained per tab.
+  const bytes=new TextEncoder().encode(JSON.stringify(config,Object.keys(config).sort()));
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const key='edition-'+hash;
+  if(reset) {
+    attempts.delete(key);
+    try { sessionStorage.removeItem(key); } catch {}
     return;
   }
-  submit.disabled = true;
-  byId('edit').textContent = 'Return to delivery';
-  byId('until').textContent = 'This quote has expired. Return to delivery for a new quote.';
+  try {
+    const previous=sessionStorage.getItem(key);
+    if(previous) return previous;
+  } catch {}
+  const requestId=attempts.get(key) || crypto.randomUUID();
+  attempts.set(key,requestId);
+  try { sessionStorage.setItem(key,requestId); } catch {}
+  return requestId;
 }
-
-function showQuote(data, order) {
-  const amount = Number(data.total);
-  if (!data.id || !data.currency || data.total == null || !Number.isFinite(amount) || amount < 0 ||
-      !Number.isFinite(Date.parse(data.expires))) throw Error('Please request a new quote.');
-  const {quantity, shipping_address:a} = order;
-  const shipping = delivery.querySelector('select').selectedOptions[0].textContent;
-  byId('edition').textContent = [titles[selection()], byId('pages').textContent,
-    quantity + (quantity === 1 ? ' copy' : ' copies')].filter(Boolean).join(' · ');
-  byId('recipient').textContent = [shipping, a.name, a.street1, a.street2,
-    [a.city, a.state_code, a.postcode, a.country_code].filter(Boolean).join(' '), a.email, a.phone_number]
-    .filter(Boolean).join('\n');
-  byId('price').textContent = new Intl.NumberFormat(undefined, {
-    style:'currency', currency:data.currency, currencyDisplay:'code'
-  }).format(amount);
-  byId('until').textContent = 'Quote valid until ' + new Date(data.expires).toLocaleString() + '.';
-  quote = {id:data.id, expires:data.expires};
-  submit.disabled = false;
-  byId('edit').textContent = 'Edit details';
-  show(review);
-  expire();
-}
-
-async function getQuote(event) {
+form.onsubmit=async event=>{
   event.preventDefault();
-  const form = event.currentTarget;
-  const {quantity, shipping_option, ...shipping_address} = Object.fromEntries(new FormData(form));
-  for (const key of Object.keys(shipping_address)) {
-    shipping_address[key] = shipping_address[key].trim();
-    if (key.endsWith('_code')) shipping_address[key] = shipping_address[key].toUpperCase();
-  }
-  const order = {
-    edition:catalog.edition, variant:variants[selection()], quantity:Number(quantity), shipping_address, shipping_option
-  };
-  const button = form.querySelector('[type=submit]');
-  error.textContent = '';
-  form.querySelector('fieldset').disabled = true;
-  button.textContent = 'Getting quote…';
+  if(generating || catalog.generating===false || $('#generate').disabled) return;
+  const config=current();
+  generating=true;
+  $('#generate').disabled=true;
+  $('#build-error').hidden=true;
+  $('#generate span').textContent='Preparing your book…';
+  form.inert=true;
   try {
-    const data = await api('/quote', order);
-    if (form.isConnected) showQuote(data, order);
-  } catch (e) {
-    error.textContent = e.message;
+    const requestId=await attempt(config);
+    const result=await api('preview',{...config,requestId});
+    if(!result.token) throw Error('We could not start this edition. Please try again.');
+    history.pushState(null,'','/order#order='+encodeURIComponent(result.token));
+    await route(result);
+  } catch(e) {
+    $('#build-error').textContent=e.message;
+    $('#build-error').hidden=false;
+    $('#build-error').scrollIntoView({block:'center'});
   } finally {
-    form.querySelector('fieldset').disabled = false;
-    button.textContent = 'Get quote';
+    form.inert=false;
+    generating=false;
+    $('#generate span').textContent='Generate My Book';
+    $('#generate').disabled=false;
   }
-}
-
-function clearDetails() {
-  clearTimeout(timer);
-  quote = null;
-  delivery.querySelector('form')?.remove();
-  byId('recipient').textContent = '';
-  error.textContent = '';
-}
-
-async function request() {
-  if (!quote || submit.disabled) return;
-  if (Date.parse(quote.expires) <= Date.now()) return expire();
-  clearTimeout(timer);
-  submit.disabled = byId('edit').disabled = true;
-  error.textContent = '';
-  const label = submit.textContent;
-  submit.textContent = 'Sending…';
-  try {
-    const result = await api('/request', {id:quote.id});
-    if (!result.id || result.status !== 'requested') throw Error('The archive couldn’t confirm the request.');
-    clearDetails();
-    byId('reference').textContent = result.id;
-    byId('outcome').textContent = catalog.mode === 'sandbox'
-      ? 'The test request is complete. No book will be printed.'
-      : 'The archive owner will review your request before printing. No payment has been taken.';
-    show(byId('done'));
-  } catch (e) {
-    error.textContent = e.message;
-    submit.disabled = false;
-    expire();
-  } finally {
-    byId('edit').disabled = false;
-    submit.textContent = label;
-  }
-}
-
-next.onclick = () => {
-  if (next.hidden) return;
-  if (!delivery.querySelector('form')) {
-    delivery.append(byId('address').content.cloneNode(true));
-    const form = delivery.querySelector('form');
-    form.onsubmit = getQuote;
-    const country = form.elements.country_code;
-    const state = form.elements.state_code;
-    country.oninput = () => { state.required = ['US','CA','MX','AU'].includes(country.value.toUpperCase()); };
-    country.oninput();
-    byId('back').onclick = () => show(choose);
-  }
-  show(delivery);
 };
-byId('dogs').onchange = byId('animals').onchange = formatEdition;
-byId('edit').onclick = changeDetails;
-byId('retry').onclick = load;
-submit.onclick = request;
-window.addEventListener('pagehide', clearDetails);
-window.addEventListener('pageshow', event => {
-  if (event.persisted) {
-    show(choose);
-    load();
+async function back() {
+  // An explicit new book after a completed purchase may repeat the same
+  // configuration. Retries and returns to a pending checkout keep its ID.
+  if(active?.config && ['paid','printing','shipped','refunded'].includes(active.status))
+    await attempt(active.config,true);
+  history.replaceState(null,'','/order');
+  route();
+}
+$('#change').onclick=back;
+$('#refresh').onclick=()=>route();
+async function route(initial) {
+  const seq=++routeId;
+  clearTimeout(timer);
+  clearEdition();
+  const token=new URLSearchParams(location.hash.slice(1)).get('order');
+  if(!token){
+    if(active?.config && catalog) loadConfig(active.config);
+    active=null;
+    document.title=title;
+    screen('customize');
+    $('#heading').focus({preventScroll:true});
+    window.scrollTo(0,0);
+    return;
   }
-});
-// The reading copy remains available even if a print proof isn't ready.
-fetch('print/manifest.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null)
-  .then(data => { manifest = data; formatEdition(); }).catch(() => {});
-formatEdition();
-load();
+  if(!/^[a-zA-Z0-9_-]{16,200}$/.test(token)) return error(Error('That private order link is incomplete.'));
+  screen('loading');
+  async function update() {
+    try {
+      const info=initial || await api(token);
+      initial=null;
+      if(seq!==routeId) return;
+      if(!active || active.token!==token || active.status!==info.status || active.message!==info.message || $('#edition').hidden) {
+        active={...info,token};
+        const first=$('#edition').hidden;
+        screen('edition');
+        showEdition(active,catalog,api);
+        if(first) {
+          $('#edition-title').focus({preventScroll:true});
+          window.scrollTo(0,0);
+        }
+      }
+      if(['building','queued','checkout','paid','printing'].includes(info.status))
+        timer=setTimeout(update, ['queued','building'].includes(info.status)?3500:30000);
+    } catch(e) {
+      if(seq===routeId) error(e);
+    }
+  }
+  await update();
+}
+async function start() {
+  try {
+    catalog=await api('catalog');
+    if(!catalog.covers.length || !catalog.products.length) throw Error('The archive is preparing the next edition. Please try again later.');
+    init();
+    loadConfig(startingChoices(catalog,new URLSearchParams(location.search)));
+    window.addEventListener('hashchange',()=>route());
+    window.addEventListener('pageshow',event=>{
+      if (event.persisted && location.hash.includes('order=')) route();
+    });
+    await route();
+  } catch(e) {error(e);}
+}
+start();

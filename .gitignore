@@ -10,3 +10,5 @@ node_modules/
 
 /build/
 /site/history-dog.pdf
+
+/wrangler.cloud.jsonc

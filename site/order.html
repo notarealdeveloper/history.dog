@@ -3,116 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Russell Dynasty · Print edition — History.dog</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f2e7">
-<link rel="icon" href="terrier.svg" type="image/svg+xml">
-<link rel="stylesheet" href="archive.css">
-<link rel="stylesheet" href="order.css">
-<script src="order.js" defer></script>
+<title>Order a Book · The Russell Dynasty · history.dog</title>
+<meta name="description" content="Choose stories, portraits and family biographies for your own edition of The Russell Dynasty.">
+<link rel="icon" href="/terrier.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/archive.css">
+<link rel="stylesheet" href="/order.css">
+<script src="/stories.js"></script>
+<script type="module" src="/order.js"></script>
 </head>
 <body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="chain" viewBox="0 0 24 24"><path d="M10 7 12 5a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H3m7-7-7 7 7 7"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4.7v14Q8 17 12 20q4-3 10-1.3v-14Q16 3 12 6Zm0 0v14"/></symbol>
+</svg>
 <header class="mast wrap">
-  <a class="brand" href="index.html" aria-label="History.dog home"><img src="terrier.svg" alt="">history<span>.</span>dog</a>
-  <a class="pdf" href="history-dog.pdf">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4.7v14Q8 17 12 20q4-3 10-1.3v-14Q16 3 12 6Zm0 0v14"/></svg>
-    Read the PDF
-  </a>
+ <a class="brand" href="/" aria-label="History.dog home"><img src="/terrier.svg" alt="">history<span>.</span>dog</a>
+ <a class="archive-link" href="/"><svg class="ico" aria-hidden="true"><use href="#back"/></svg>Back to the archive</a>
 </header>
 <main class="wrap">
-  <div class="preview">
-    <a class="cover" href="history-dog.pdf" aria-label="Read The Russell Dynasty (PDF)">
-      <span>Waxhaw, North Carolina</span>
-      <strong>The Russell <i>Dynasty</i></strong>
-      <img src="plates/petie.webp" width="1254" height="1254" alt="Signed portrait of Petie Mahan Clegg in his campaign hat and monocle">
-      <small>From The Hancock Mahan Clegg<br>Myles Wilkes Tillotson</small>
-      <span>Family Archive</span>
-    </a>
+ <p id="loading" role="status">Opening the family archive…</p>
+ <noscript>Turn on JavaScript to choose the contents of your book. You can also <a class="text-link" href="/history-dog.pdf">read the family edition</a>.</noscript>
+ <div id="offline" hidden>
+   <h1>Order a Book</h1><p id="problem" role="alert"></p>
+   <button type="button" class="primary" id="retry">Try again</button>
+   <a class="text-link" href="/history-dog.pdf">Read the family edition</a>
+ </div>
+
+ <section id="customize" hidden aria-labelledby="heading">
+  <div class="lead">
+   <div class="eyebrow">The Russell Dynasty</div>
+   <h1 id="heading" tabindex="-1">Order a Book</h1>
+   <p>Make a family edition of your own. Choose who goes in, put a favorite face on the cover and write a few words for the reader.</p>
+   <p class="notice" role="status" id="availability"></p>
+   <a id="original" class="text-link" href="/history-dog.pdf" target="_blank" rel="noopener" hidden>Read the family edition (PDF)</a>
   </div>
-  <div class="heading">
-    <p class="eyebrow">Print edition</p>
-    <h1>The Russell <i>Dynasty</i></h1>
-    <p class="format">6 × 9 in · Full color · Paperback<span id="pages" aria-live="polite"></span></p>
-  </div>
-  <div class="steps">
-    <p id="sandbox" hidden><strong>Test edition</strong> · Use fictitious delivery details only. Lulu won’t print or ship a book.</p>
-    <section id="choose">
-      <p class="intro-copy">Every copy includes the family album, all four eras, Archie Comics and the seven biographies of the Russell Dynasty.</p>
-      <fieldset>
-        <legend>The Encyclopedia</legend>
-        <p class="note">Choose the additional articles. All the stories stay in the book.</p>
-        <label class="choice">
-          <input type="checkbox" id="dogs" checked>
-          <span>Dogs outside the dynasty<small>Piper and Captain Buddy Tillotson</small></span>
-        </label>
-        <label class="choice">
-          <input type="checkbox" id="animals" checked>
-          <span>Other important animals<small>Horses, pigs and humans are eligible. So far, only Helen Mahan has made the cut.</small></span>
-        </label>
-      </fieldset>
-      <div class="selection">
-        <div><p id="selection" aria-live="polite"></p>
-          <a id="proof" href="history-dog.pdf" hidden>Preview these pages (PDF)</a>
-        </div>
-        <button type="button" class="read" id="continue" hidden>Continue to delivery <span aria-hidden="true">→</span></button>
+  <aside class="summary" aria-label="Your edition">
+    <div class="counter">
+     <div class="binding" aria-hidden="true">
+      <div class="cloth">
+       <div>Waxhaw, North Carolina</div>
+       <div class="jacket-title">The Russell <i>Dynasty</i></div>
+       <div id="jacket-subtitle"></div>
+       <img id="jacket" alt="">
+       <div class="imprint">From The Hancock Mahan Clegg<br>Myles Wilkes Tillotson<br><b>Family Archive</b></div>
       </div>
-      <p id="availability" class="note" role="status">Print requests require a connection to the archive.</p>
-      <button type="button" id="retry" class="plain" hidden>Check again</button>
-      <noscript>Enable JavaScript to configure a print copy.</noscript>
-    </section>
-    <section id="delivery" hidden>
-      <h2 tabindex="-1">Delivery</h2>
-      <p class="note">Lulu uses these details to quote printing and delivery. The archive keeps unsubmitted quotes for 30 minutes and requests for 30 days. Delivery is unavailable in Brazil, Chile and Mexico.</p>
-    </section>
-    <section id="review" hidden>
-      <h2 tabindex="-1">Review your request</h2>
-      <dl>
-        <dt>Edition</dt><dd id="edition"></dd>
-        <dt>Delivery</dt><dd id="recipient"></dd>
-        <dt>Lulu quote</dt><dd id="price"></dd>
-      </dl>
-      <p id="until" class="note"></p>
-      <p class="intro-copy" id="approval">The archive owner must approve your request before printing. You won’t be charged here.</p>
-      <div class="buttons">
-        <button type="button" class="plain" id="edit">Edit details</button>
-        <button type="button" class="read" id="request">Request approval</button>
+     </div>
+     <div class="totals">
+      <p class="eyebrow">Your edition</p>
+      <p id="format"></p>
+      <div class="figures" aria-live="polite" aria-atomic="true">
+       <div><strong id="length"></strong><span>Est. pages</span></div>
+       <div><strong id="count"></strong><span>Profiles</span></div>
+       <div><strong id="price"></strong><span>Est. printing</span></div>
       </div>
-    </section>
-    <section id="done" hidden>
-      <h2 tabindex="-1">Request received</h2>
-      <p class="intro-copy" id="outcome"></p>
-      <p class="note">Keep this reference for your records.</p>
-      <p id="reference"></p>
-      <a class="plain" href="index.html">Return to the archive →</a>
-    </section>
-    <p id="error" role="alert"></p>
-  </div>
-</main>
-<footer class="wrap"><a href="index.html">From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</a></footer>
-<template id="address">
-  <form method="post" autocomplete="off">
-    <fieldset>
-      <div class="fields">
-        <label>Copies<input type="number" name="quantity" min="1" max="20" value="1" required></label>
-        <label>Shipping method<select name="shipping_option">
-          <option value="MAIL">Mail</option><option value="GROUND">Ground</option>
-          <option value="EXPEDITED">Expedited</option><option value="EXPRESS">Express</option>
-        </select></label>
-        <label class="full">Full name<input name="name" maxlength="35" required></label>
-        <label class="full">Street address<input name="street1" maxlength="30" required></label>
-        <label class="full">Apartment, suite or unit (optional)<input name="street2" maxlength="30"></label>
-        <label>City<input name="city" maxlength="30" required></label>
-        <label>State or province code<input name="state_code" maxlength="3" pattern="[A-Za-z]{2,3}" placeholder="NC" autocapitalize="characters"></label>
-        <label>Postal code<input name="postcode" maxlength="64" required></label>
-        <label>Country code<input name="country_code" value="US" maxlength="2" pattern="[A-Za-z]{2}" title="Two-letter country code, e.g. US, CA or GB" autocapitalize="characters" required></label>
-        <label>Phone<input name="phone_number" type="tel" maxlength="20" pattern="\+?[0-9\s.\-\/\(\)]{8,20}" title="Use 8 to 20 characters, including the area code." required></label>
-        <label>Email<input name="email" type="email" maxlength="254" pattern=".+@.+[.].+" required></label>
-      </div>
-      <div class="buttons">
-        <button type="button" class="plain" id="back">Back to edition</button>
-        <button type="submit" class="read">Get quote</button>
-      </div>
-    </fieldset>
+      <p class="fine" id="price-note"></p>
+      <button class="text-link" id="show-contents" type="button"><svg class="ico" aria-hidden="true"><use href="#book"/></svg>Table of contents</button>
+     </div>
+    </div>
+    <div class="generate">
+     <span id="condensed" aria-hidden="true"></span>
+     <button type="submit" class="primary" id="generate" form="book-form"><span>Generate My Book</span> <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+     <button id="press" class="primary" type="button" hidden>Check press status</button>
+    </div>
+    <p class="notice" id="size-note" role="status"></p>
+    <p class="alert" id="build-error" role="alert" hidden></p>
+    <button class="text-link" type="button" id="share"><svg class="ico" aria-hidden="true"><use href="#chain"/></svg>Share these choices</button>
+  </aside>
+  <form id="book-form" autocomplete="off">
+   <div class="section">
+    <div class="bar"><h2>Contents</h2><span class="divider"></span><button type="button" class="text-link" id="reset">Reset to Defaults</button></div>
+    <div class="group-actions">
+     <button type="button" data-every="all">Select All</button>
+     <button type="button" data-every="none">Select None</button>
+    </div>
+    <div id="sections">
+     <label><input type="checkbox" name="narrative" checked><span>The historical narrative</span></label>
+     <label><input type="checkbox" name="photographs" checked><span>Photographs and illustrations</span></label>
+     <label><input type="checkbox" name="diaries" checked><span>Diaries and personal correspondence</span></label>
+     <label><input type="checkbox" name="comics" checked><span>Archie’s comics</span></label>
+     <label><input type="checkbox" name="encyclopedia" checked><span>The encyclopedia</span><span id="tally"></span></label>
+    </div>
+   </div>
+   <div class="section" id="subjects">
+    <div class="bar"><h2>Who’s in the book?</h2><span class="divider"></span></div>
+    <p>Choose individual entries for the encyclopedia. Open a name or portrait to read the article in a new tab.</p>
+    <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input type="search" id="name-search" aria-label="Search by name" placeholder="Search by name" maxlength="100"></label>
+    <div class="byline">
+     <span id="matches" role="status"></span>
+     <div class="group-actions">
+      <button type="button" data-subjects="all">Select All</button>
+      <button type="button" data-subjects="none">Select None</button>
+     </div>
+    </div>
+    <div id="groups"></div>
+   </div>
+   <div class="section">
+    <div class="bar"><h2>Cover photograph</h2><span class="divider"></span></div>
+    <div id="covers" role="radiogroup" aria-label="Cover photograph"></div>
+   </div>
+   <div class="section">
+    <div class="bar"><h2>Personal touches</h2><span class="divider"></span></div>
+    <p>All four are optional. Your words stay out of shared selections.</p>
+    <label>Subtitle<input name="subtitle" maxlength="100" placeholder="The Christmas edition"></label>
+    <label>Recipient’s name<input name="recipient" maxlength="80" placeholder="Luna"></label>
+    <label>Dedication<textarea rows="4" name="dedication" maxlength="480" placeholder="For Luna,&#10;So that you may know your ancestors."></textarea></label>
+    <label>Short inscription<textarea rows="2" name="inscription" maxlength="200" placeholder="With love, always."></textarea></label>
+   </div>
+   <div class="section">
+    <div class="bar"><h2>Printing</h2><span class="divider"></span></div>
+    <p>A5 &nbsp;·&nbsp; 5.83 × 8.27 inches</p>
+    <fieldset><legend>Binding</legend><div class="choices" id="binding"></div></fieldset>
+    <fieldset><legend>Color</legend><div class="choices" id="color"></div></fieldset>
+    <fieldset><legend>Cover finish</legend><div class="choices" id="finish"></div></fieldset>
+    <label class="quantity">Number of copies <select name="quantity"></select></label>
+    <p id="bottom-summary" class="notice"></p>
+   </div>
   </form>
-</template>
+ </section>
+
+ <section id="edition" hidden aria-labelledby="edition-title">
+  <div class="byline">
+    <button type="button" id="change" class="text-link"><svg class="ico" aria-hidden="true"><use href="#back"/></svg>Change choices</button>
+    <button type="button" id="private-link" class="text-link">Private link</button>
+  </div>
+  <div class="eyebrow" id="order-number"></div>
+  <h1 id="edition-title" tabindex="-1"></h1>
+  <p id="progress" role="status"></p>
+  <progress id="working" aria-label="Preparing your book"></progress>
+  <button id="refresh" class="text-link" type="button">Refresh status</button>
+  <div class="proof">
+   <div id="reader" hidden>
+    <div class="byline">
+     <button type="button" class="secondary" id="wrap">See cover &amp; spine</button>
+     <a class="text-link" id="pdf" download="The Russell Dynasty.pdf">Download PDF</a>
+    </div>
+    <div class="canvas"><img id="page" alt=""></div>
+    <div class="controls" aria-label="Turn pages">
+     <button id="previous" class="secondary" type="button" aria-label="Previous page"><svg class="ico" aria-hidden="true"><use href="#back"/></svg></button>
+     <select id="page-number" aria-label="Go to page"></select>
+     <button id="next" class="secondary" type="button" aria-label="Next page"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+     <button type="button" id="zoom" class="secondary">Zoom in</button>
+    </div>
+    <details class="directory"><summary>Table of contents</summary><ol class="contents"></ol></details>
+   </div>
+   <div class="details">
+    <div id="receipt"></div>
+    <details class="directory" id="specifics"><summary>Book details</summary><div id="configuration"></div></details>
+    <p class="notice" id="constraints"></p>
+    <form id="shipping" hidden>
+     <h2>Delivery</h2>
+     <p id="shipping-note"></p>
+     <label>Full name<input autocomplete="shipping name" name="name" required maxlength="35"></label>
+     <label>Email<input type="email" autocomplete="email" name="email" required maxlength="200"></label>
+     <label>Phone<input type="tel" autocomplete="shipping tel" name="phone_number" required minlength="8" maxlength="20"></label>
+     <label>Street address<input autocomplete="shipping address-line1" name="street1" required maxlength="30"></label>
+     <label>Apartment, suite or unit (optional)<input autocomplete="shipping address-line2" name="street2" maxlength="30"></label>
+     <label>Town or city<input autocomplete="shipping address-level2" name="city" required maxlength="30"></label>
+     <label>State or province code<input autocomplete="shipping address-level1" name="state_code" maxlength="3" placeholder="NC"></label>
+     <label>Postal code<input autocomplete="shipping postal-code" name="postcode" maxlength="64" required></label>
+     <label>Country<select name="country_code" autocomplete="shipping country" required></select></label>
+     <button type="submit" class="primary">Get shipping options</button>
+    </form>
+    <form id="payment" hidden>
+     <fieldset><legend>Shipping options</legend><div id="rates"></div></fieldset>
+     <dl id="amounts"></dl>
+     <label class="approval"><input type="checkbox" required> I’ve checked the exact proof and approve this edition for printing.</label>
+     <button type="submit" class="primary">Continue to Stripe</button>
+    </form>
+    <button class="primary" type="button" id="resume" hidden>Resume Stripe checkout</button>
+    <p id="payment-error" class="alert" role="alert" hidden></p>
+    <details id="help" class="directory" hidden>
+     <summary>Ask about this order</summary>
+     <form id="support">
+      <label>Private message to the archive<textarea name="message" required maxlength="500" rows="4"></textarea></label>
+      <p>If you haven’t checked out, include your email so we can reply. Leave out payment details.</p>
+      <button class="secondary" type="submit">Send message</button>
+      <p id="help-result" role="status"></p>
+     </form>
+    </details>
+   </div>
+  </div>
+ </section>
+</main>
+<footer class="wrap">
+ <a class="text-link" href="/" aria-label="Return to history.dog">history.dog</a>
+ <span>From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive</span>
+ <a id="contact" class="text-link" hidden>Order help</a>
+</footer>
+<dialog id="toc" aria-labelledby="toc-title">
+ <div class="bar"><h2 id="toc-title">Table of contents</h2><button class="secondary" type="button" data-close>Close</button></div>
+ <p>This short list groups related stories and estimates page numbers. Your finished proof includes the full table of contents.</p>
+ <ol class="contents"></ol>
+</dialog>
+<dialog id="share-link" aria-labelledby="share-title">
+ <div class="bar"><h2 id="share-title"></h2><button class="secondary" type="button" data-close>Close</button></div>
+ <p id="privacy"></p>
+ <input id="link" aria-label="Link" readonly>
+ <button class="primary" id="copy" type="button">Copy link</button>
+ <p id="copied" role="status"></p>
+</dialog>
 </body>
 </html>

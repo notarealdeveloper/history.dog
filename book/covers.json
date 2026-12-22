@@ -1,0 +1,8 @@
+{
+  "original": {"name":"Petie Mahan Clegg","file":"include/sepia-portrait-of-petie-mahan-clegg-1.png","src":"/plates/petie.webp"},
+  "charles": {"name":"Charles before the war","file":"include/charlie-before-the-war.png","src":"/plates/charlie-before-the-war.png"},
+  "mickey": {"name":"Micky in 1923","file":"include/mickeys-1923-jazz-age-portrait.png","src":"/plates/mickeys-1923-jazz-age-portrait.png"},
+  "garden": {"name":"Yogi and Whiskers","file":"include/yogi-whiskers-garden.png","src":"/plates/yogi-whiskers-garden.png"},
+  "jack": {"name":"Jack Hancock Mahan","file":"include/jack-portrait.png","src":"/plates/jack-portrait.png"},
+  "archie": {"name":"Archie Hancock Mahan","file":"include/archie-portrait.png","src":"/plates/archie-portrait.png"}
+}

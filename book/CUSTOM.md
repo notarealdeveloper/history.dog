@@ -1,0 +1,132 @@
+# Print a family edition
+
+Use the [book build tools](../README.md#build-the-book). Make creates a
+private Python environment under `build/pdf-env/` with PyMuPDF 1.26.7 on
+the first run. To reuse an environment, set `PDF_PYTHON=/path/to/python3`.
+
+```sh
+make book CONFIG=examples/luna.json
+make preview-book CONFIG=examples/luna-complete.json OUTPUT=build/complete
+make validate-book CONFIG=examples/luna.json
+make lulu CONFIG=examples/album.json OUTPUT=build/garden
+```
+
+`make book` without a configuration still opens the original LuaLaTeX book.
+With a configuration it opens the personalized reading copy. The other
+commands run headlessly. They create files locally and never submit an
+order or collect payment.
+
+## Choose the contents
+
+Start with [Luna’s selection](../examples/luna.json) for a book about Petie,
+Yogi and Helen Mahan, or [Luna’s complete edition](../examples/luna-complete.json)
+for the same gift with every approved article. [The album](../examples/album.json)
+uses a different cover and omits the encyclopedia. [The encyclopedia](../examples/encyclopedia.json)
+and [Petie alone](../examples/petie.json) demonstrate shorter reading copies.
+
+Each configuration is one UTF-8 JSON object. All fields are optional.
+An [empty object](../examples/complete.json) includes the whole approved archive.
+For a book of just the articles on Petie and Yogi, save this as `build/pair.json`
+after the first build and run `make preview-book CONFIG=build/pair.json`.
+
+```json
+{
+  "narrative": false,
+  "photographs": false,
+  "diaries": false,
+  "comics": false,
+  "encyclopedia": ["petie", "yogi"]
+}
+```
+
+| Field | Accepted values | Default |
+| --- | --- | --- |
+| `narrative` | Boolean. Stories on the facing pages | `true` |
+| `photographs` | Boolean. Frontispiece, six sittings, photographs and their captions | `true` |
+| `diaries` | Boolean. Diaries and complete letters, with introductory portraits when photographs are enabled | `true` |
+| `comics` | Boolean. Archie’s introduction and strips | `true` |
+| `encyclopedia` | List of approved subject IDs. Use `[]` to omit the section | All approved articles |
+| `recipient` | Plain text up to 80 characters, such as “For Luna,” | Empty |
+| `dedication` | Plain text up to 480 characters, with `\n` for line breaks | Empty |
+| `inscription` | Plain text up to 200 characters | Empty |
+| `subtitle` | Plain text up to 100 characters on the front cover and title page | Empty |
+| `cover` | An ID from [covers.json](covers.json) | `original` |
+| `binding` | `hardcover` or `paperback` | `hardcover` |
+| `color` | `standard` or `premium` | `premium` |
+| `finish` | `matte` or `glossy` | `matte` |
+| `quantity` | Integer from 1 to 25. Each PDF represents a single copy | `1` |
+| `revision` | Optional exact snapshot ID from `build/approved.json` | Current snapshot |
+
+Keep at least one section or article. Articles appear once in archive order,
+regardless of list order. Images within an article or a comic stay with it.
+The dedication leaf appears when any of the recipient, dedication or
+inscription fields has text. Line breaks count against the limits. The
+compositor fits the text to its frame and rejects excessive lines. Personal
+text is drawn directly into the PDF. TeX and the browser handle the
+reviewed manuscript before the customer text reaches the compositor.
+
+## Inspect the files
+
+The default destination is `build/custom/`. Use a separate `OUTPUT` for
+each proof you want to keep. Keep this directory outside `site/` and Git.
+
+| File | Purpose |
+| --- | --- |
+| `reading.pdf` | A5 reading copy with bookmarks, contents, selectable manuscript text and links |
+| `interior.pdf` | Single pages for the printer with bleed and no interactive objects |
+| `cover.pdf` | One wraparound sheet with back, spine and front |
+| `manifest.json` | Snapshot, date, page count, one-based contents, geometry in points, SHA-256 digests and local preflight results |
+
+Both `make book CONFIG=...` and `make preview-book` allow a short proof.
+`make validate-book` and `make lulu` fail for lengths outside the product
+limits. All four check paper sizes, image resolution and navigation. Local
+preflight covers file geometry. Lulu's own validation and a physical proof
+are still needed before production.
+
+The original pages keep their proportions within A5 (5.83 × 8.27 inches).
+The press files use a single flattened RGB image at 360 ppi per page.
+Each interior page includes 0.125 inches of bleed on every edge. The
+reading copy keeps the original type and lighter images. The selected
+80 lb white coated stock supports 24–800 pages for casewrap and
+32–800 for paperback. Short selections stay short. Where a final verso
+is needed, the archive mark and edition date close the volume.
+
+See the [Lulu Book Creation Guide](https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf)
+and [hardcover casewrap instructions](https://help.lulu.com/en/support/solutions/articles/64000308572-creating-your-hardcover-casewrap-cover).
+For authoritative Lulu sizing, pass both `--cover-width` and
+`--cover-height` in points to `book/custom.py`. A result inconsistent
+with the selected paper, binding and page count stops the build.
+
+## Update the archive
+
+`make wiki-export` saves a working snapshot. Review it with
+`make print-review` and approve a change with
+`make approve-article SLUG=petie REVISION=123`, substituting the reviewed
+ID. Inspect the resulting diff. New subjects use the existing
+[family.json](family.json) format. Set `"print": false` to withhold an
+article or list its ID in [publication.json](publication.json) under
+`exclude`. The next build includes approved subjects automatically.
+
+Run `make book-pdf` after changing the source or the artwork. Its TeX
+labels define the chapter boundaries. The same Chromium captures used by
+the original book provide the approved articles. The compositor replaces
+the onward link with navigation for the selected entries, rebuilds the
+index, running titles and folios, and sends references to omitted articles
+to the public archive. Inspect `build/approved.json` to find subject IDs,
+available covers and the current snapshot.
+
+To compose many selections from one unchanged press master, use the
+prepared command after the first Make build. It accepts an explicit
+edition date and writes into the specified directory.
+
+```sh
+build/pdf-env/bin/python3 -B book/custom.py preview --prepared \
+  --config examples/luna.json --output build/luna --date 2026-12-21
+build/pdf-env/bin/python3 -B tests/custom.py
+build/pdf-env/bin/python3 -B tests/custom.py --render
+```
+
+The short tests check every combination of content switches, page order,
+eligibility, personalization and product geometry. The render run also
+checks generated PDFs, including temporary animal fixtures. Neither test
+uses Lulu or Stripe credentials.

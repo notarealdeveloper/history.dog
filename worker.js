@@ -1,6 +1,7 @@
+import {orderRoute} from './orders/worker.js';
+export {Orders} from './orders/worker.js';
 import {authEnabled, Encyclopedia} from './encyclopedia.js';
 export {Encyclopedia};
-import {orders, Orders} from './orders.js';
 import {Papers} from './papers.js';
 import {proposal} from './site/edit-request.js';
 
@@ -72,25 +73,13 @@ async function wiki(request, url, env) {
 // The named inbox and its existing records remain available to the relay.
 export class Suggestions {
   constructor(ctx, env) {
-    this.ctx = ctx;
-    this.env = env;
     this.papers = new Papers(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS edits (id TEXT PRIMARY KEY, record TEXT, public INTEGER, issue INTEGER)');
   }
 
-  async alarm() {
-    this.orders ??= new Orders(this.ctx, this.env);
-    await this.orders.expire();
-  }
-
   async fetch(request) {
-    const url = new URL(request.url);
-    if (url.hostname === 'orders') {
-      this.orders ??= new Orders(this.ctx, this.env);
-      return this.orders.fetch(request);
-    }
-    const path = url.pathname;
+    const path = new URL(request.url).pathname;
     if (path === '/api/wiki/papers' || path.startsWith('/api/wiki/papers/')) return this.papers.fetch(request);
     if (path === '/save') {
       const record = await request.json();
@@ -113,8 +102,7 @@ export class Suggestions {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/wiki/orders' || url.pathname.startsWith('/api/wiki/orders/'))
-      return orders(request, url, env, readInput);
+    if (url.pathname.startsWith('/api/order/')) return orderRoute(request,env);
     if (url.pathname === '/api/wiki' || url.pathname.startsWith('/api/wiki/')) return wiki(request, url, env);
     if (url.pathname !== '/api/edits') return env.ASSETS.fetch(request);
     if (url.origin !== origin) return reply(403, {error:'Open history.dog to send a suggestion.'});

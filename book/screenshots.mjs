@@ -18,7 +18,9 @@ async function measure() {
     ({x,y,width,height}) => ({href:link.getAttribute('href'),x,y,width,height})));
   const references = [...document.querySelectorAll('.references a')].map(
     link => link.hash.replace(/^#(?:story\/)?/,''));
-  return {references,title:document.querySelector('h1').textContent, text:document.body.innerText,
+  // A custom edition supplies its own navigation after the approved article.
+  const articleBottom = document.querySelector('.onward').getBoundingClientRect().top;
+  return {references,articleBottom,title:document.querySelector('h1').textContent, text:document.body.innerText,
     width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,links};
 }
 
@@ -94,7 +96,9 @@ async function capture(tab, receive) {
     await loaded;
   }
   // Lay out the comic at the original print's native pixel size.
-  for (const id of JSON.parse(readFileSync('build/comic-layouts.json', 'utf8'))) {
+  // The deployed press uses the exact reviewed PNG already in the snapshot.
+  const layouts=process.env.ARCHIVE_COMMITTED_COMICS==='1'?[]:JSON.parse(readFileSync('build/comic-layouts.json', 'utf8'));
+  for (const id of layouts) {
     await tab('Emulation.setDeviceMetricsOverride',{width:640,height:480,deviceScaleFactor:1,mobile:false});
     await openPage('build/'+id+'.html');
     const {result,exceptionDetails} = await tab('Runtime.evaluate',{
@@ -126,6 +130,7 @@ async function capture(tab, receive) {
     const file = join(output,slug);
     const png = Buffer.from(data,'base64');
     save(file+'.png',png);
+    save(file+'.print.json',JSON.stringify({articleBottom:page.articleBottom/page.height}));
     save(file+'.tex',printLinks(page));
     save(file+'.txt',page.text);
     console.log(slug+' · '+width+' × '+page.height+' at '+scale+'×');
