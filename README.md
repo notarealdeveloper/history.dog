@@ -426,11 +426,16 @@ Use `make stop-publisher` to disable the timer. If the computer was offline
 for more than seven days, run **Publish history.dog** again on master.
 Run `make test-publisher test-inbox` for the offline checks.
 
-For direct deployment from GitHub without the signed-in computer, the optional
-`make connect` uses the repository’s Actions secrets and verifies a live
-deployment. The workflow deploys
-directly and produces no local publishing artifact. Issue posting still uses
-the editor’s signed-in gh session.
+Run `make connect` once in a terminal with Python 3, Node 24 and the GitHub
+CLI signed in as `notarealdeveloper`. If the repository already has a
+Cloudflare deployment token this only starts and checks a direct release.
+Otherwise sign in through your usual browser. The setup checks the active
+history.dog zone and existing history-dog Worker, then creates an account
+token for Workers scripts, Containers, R2 and the zone's routes and lookup.
+GitHub CLI stores the deployment token and account ID in repository Actions
+secrets. The temporary CLI profile is removed. After successful verification,
+pushes to master deploy without a local machine. The old timer has no bundle
+to collect and can be disabled with `make stop-publisher`.
 
 ## Manual publishing
 
