@@ -102,8 +102,10 @@ in order of first mention. Title the section “The Encyclopedia”.
 On the homepage, follow The Encyclopedia with The Humancyclopedia (Non-dogs).
 Route people there by `kind: human`. Keep dogs in The Encyclopedia. Put the
 other animals in Live Stock Photos, immediately
-before Archie Comics. Show names alone for photo albums until someone writes a
-summary. Preserve the dogs' short biographies and keep captions with their photos.
+before Archie Comics. Show humans by name alone on the website. Omit human
+summaries and photo captions from listings, articles, search and edit fields.
+Preserve image descriptions, revision history, tagging, rotation and the
+printed manuscript. Keep summaries and captions for dogs and other animals.
 
 An empty name in book/family.json is intentional. Number the human sitters and
 each other species independently in manuscript order, counting named entries too.

@@ -63,6 +63,10 @@ await withTab(async (tab, receive) => {
     return data;
   }, {name});
   await visit('/wiki/' + path);
+  await run(async ({find, check, all}) => {
+    await find('#photograph img');
+    check(!all('article figcaption:not([hidden])').length, 'New human pages should have no visible captions');
+  });
   await run(({button}) => button('Tag spots'));
   for (const [i, point] of points.entries()) {
     const tap = await run(async ({find, point}) => {

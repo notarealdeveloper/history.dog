@@ -173,7 +173,9 @@ await withTab(async (tab, receive) => {
         seen.add(index);
         check(subjects[file].length === tags.length && tags.every(key => subjects[file].includes(ids[key])),
           'Incorrect published tags on photo ' + (index + 1));
-        const links = [...image.closest('figure').querySelectorAll('figcaption a')];
+        const caption = image.closest('figure').querySelector('figcaption');
+        check(caption.checkVisibility() === (page !== 'helen'), 'Only the human album should hide captions');
+        const links = [...caption.querySelectorAll('a')];
         const others = tags.filter(key => key !== page);
         check(links.length === others.length && others.every(key => links.some(link =>
           link.pathname === paths[key] && link.textContent === labels[key])),

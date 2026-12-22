@@ -33,6 +33,7 @@ function wikiCaption(subject, text = subject.role) {
 }
 
 function wikiText(subject) {
+  if (subject.kind === 'human') return subject.name;
   const text = [subject.summary, subject.role, ...Object.entries(subject.facts).flat(), subject.lead,
     ...Object.entries(subject.sections).flat(), ...Object.values(subject.captions || {})].join(' ');
   return subject.name + ' ' + wikiCaption(subject, text);
@@ -67,7 +68,7 @@ function wikiNames(root) {
       // Only the homepage's original signed portraits have a printed biography.
       // Editing their photo captions must never rewrite that text.
       const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
-      link.querySelector('small').textContent = wikiCaption(dog, dog.summary || bio || '');
+      link.querySelector('small').textContent = dog.kind === 'human' ? '' : wikiCaption(dog, dog.summary || bio || '');
       describePortrait(link, role);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
