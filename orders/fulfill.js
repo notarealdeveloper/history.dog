@@ -105,7 +105,7 @@ export class Fulfillment {
   }
   async paid(request) {
     const event=await this.api.verifyWebhook(this.env,request);
-    if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return;
+    if(!vendor.paymentEvents.includes(event.type))return;
     const s=event.data.object;
     if(s.payment_status!=='paid')return;
     const o=this.store.byId(s.metadata?.orderId);

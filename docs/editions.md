@@ -90,3 +90,10 @@ Check the mode, prices and approvals. Run
 catalog reports `live` and `ordering: true`. Pause to stop new orders
 while letting paid jobs finish. Keep the current mode until all related
 payments, printing and refunds are settled.
+
+Run `ORDER_SHOP=ld python3 -I orders/admin.py webhook` to check the
+Stripe account used by LD. Expect one enabled destination and
+`subscribed: true` for both checkout events. The read-only check needs
+webhook read access. For a restricted key without that permission, check
+the same destination in Stripe Workbench. A paid event is still needed
+to verify delivery and the signing secret.

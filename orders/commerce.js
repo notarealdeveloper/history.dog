@@ -323,11 +323,30 @@ function stripeKey(env) {
   return env.STRIPE_SECRET_KEY;
 }
 
+const stripeVersion = '2026-12-16.endive';
+export const paymentEvents = ['checkout.session.completed','checkout.session.async_payment_succeeded'];
+
+// Check the same account used for checkout. Report only the shared endpoint,
+// never other destinations or their metadata. No signing secret is returned.
+export async function webhookStatus(env) {
+  const destination = 'https://history.dog/api/order/stripe';
+  const page = await request('https://api.stripe.com/v1/webhook_endpoints?limit=100',{
+    method:'GET', headers:{Authorization:'Bearer ' + stripeKey(env),'Stripe-Version':stripeVersion}
+  },'Stripe');
+  if (!Array.isArray(page.data) || page.has_more)
+    fail(502,'Check the full list of destinations in Stripe.');
+  const matching = page.data.filter(row=>row.url===destination && row.livemode===live(env));
+  const active = matching.filter(row=>row.status==='enabled' && Array.isArray(row.enabled_events));
+  const subscribed = active.some(row=>paymentEvents.every(name=>
+    row.enabled_events.includes('*') || row.enabled_events.includes(name)));
+  return {mode:env.ORDER_MODE,destination,enabled:active.length,subscribed,events:paymentEvents};
+}
+
 function stripe(env,path,key,fields) {
   return request('https://api.stripe.com/v1/' + path,{
     method:'POST', body:new URLSearchParams(fields).toString(),
     headers:{Authorization:'Bearer ' + stripeKey(env), 'Idempotency-Key':'history.dog/' + key,
-      'Stripe-Version':'2026-12-16.endive','Content-Type':'application/x-www-form-urlencoded'}
+      'Stripe-Version':stripeVersion,'Content-Type':'application/x-www-form-urlencoded'}
   },'Stripe');
 }
 

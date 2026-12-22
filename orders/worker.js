@@ -1,6 +1,6 @@
 import * as editions from './editions.js';
 import {available, configuration, day, id, mode, orderEnvironment, publicCatalog, requireThat, secret, snapshot, today} from './config.js';
-import {defaultPolicy, pricing, product} from './commerce.js';
+import {defaultPolicy, pricing, product, webhookStatus} from './commerce.js';
 import {Files,files} from './files.js';
 import {Fulfillment} from './fulfill.js';
 
@@ -216,6 +216,7 @@ export class Orders {
   }
   async admin(request,[action,key]) {
     checkKey(request,this.env.ORDER_ADMIN);
+    if(action==='webhook' && request.method==='GET')return json(await webhookStatus(this.env));
     if(this.ld && action==='preflight' && request.method==='POST') {
       return json(await editions.preflight(this,key));
     }

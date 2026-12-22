@@ -55,6 +55,7 @@ def main():
     commands = parser.add_subparsers(dest='action')
     for command in ['list','pause','resume']:
         commands.add_parser(command)
+    commands.add_parser('webhook', help='Check the Stripe account for the shared payment event subscription.')
     commands.add_parser('pricing').add_argument('file',type=Path)
     for command in ['detail','reconcile','refund'] + ([] if shop_name=='ld' else ['download','validate']):
         commands.add_parser(command).add_argument('number', help='Receipt number')
@@ -63,6 +64,8 @@ def main():
         for action in ('approve','preflight'):
             commands.add_parser(action).add_argument('book', choices=json.loads((root/'orders/editions.json').read_text()).keys())
     args = parser.parse_args()
+    if args.action=='webhook':
+        return request('admin/webhook')
     if args.action in ('approve','preflight'):
         return request(f'admin/{args.action}/{args.book}',{})
     shop = request('admin/orders')

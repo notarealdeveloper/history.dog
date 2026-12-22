@@ -524,3 +524,35 @@ test('LD checks staged production Lulu files privately without Stripe or approvi
     {book:'genesis',sku:books.genesis.sku},books.genesis.pages),/not connected/);
   await assert.rejects(orders.fulfill.api.status(orders.preflight,123),/paused/);
 });
+
+test('only the editor can check Stripe subscriptions on the account selected for LD',async t=>{
+  const env={...sandbox,LD_ORDER_MODE:'live',LD_LIVE_ORDERS:'approved',LIVE_STRIPE_SECRET_KEY:'rk_live_fixture'};
+  const db=new DatabaseSync(':memory:');
+  const sql={exec:(q,...args)=>db.prepare(q).all(...args)};
+  env.ORDERS={idFromName:k=>k,getByName:()=>orders};
+  const orders=new Orders({id:{equals:k=>k==='ld-books'},storage:{sql}},env);
+  const inspect=(headers={Authorization:'Bearer editor'})=>orderRoute(
+    new Request(host+'/api/order/ld/admin/webhook',{headers}),env);
+  const destination=host+'/api/order/stripe';
+  const events=['checkout.session.completed','checkout.session.async_payment_succeeded'];
+  const row={url:destination,livemode:true,status:'enabled',enabled_events:events,description:'private'};
+  let page={data:[{...row,url:host+'/other'},{...row,livemode:false},{...row,status:'disabled'}],has_more:false};
+  const api=t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://api.stripe.com/v1/webhook_endpoints?limit=100');
+    assert.equal(options.method,'GET');
+    assert.equal(options.headers.Authorization,'Bearer rk_live_fixture');
+    return Response.json(page);
+  });
+  assert.equal((await inspect({})).status,403);
+  assert.equal(api.mock.callCount(),0);
+  const expected={mode:'live',destination,enabled:0,subscribed:false,events};
+  assert.deepEqual(await (await inspect()).json(),expected);
+  for (const enabled_events of [[events[0]],[events[1]],events,['*']]) {
+    page.data=[{...row,enabled_events}];
+    assert.deepEqual(await (await inspect()).json(),{...expected,enabled:1,
+      subscribed:enabled_events===events || enabled_events.includes('*')});
+  }
+  page.has_more=true;
+  assert.equal((await inspect()).status,502);
+  assert.equal(orders.rows().length,0);
+});
