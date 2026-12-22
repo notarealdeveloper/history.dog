@@ -30,7 +30,8 @@
       ],
       "Portraits": [
         "album",
-        "comics"
+        "comics/safe-deposit",
+        "comics/small-change"
       ],
       "Personal Life": []
     },
@@ -89,7 +90,7 @@
       "Portraits and depictions": [
         "album",
         "silent",
-        "comics"
+        "comics/safe-deposit"
       ]
     }
   },
@@ -121,7 +122,7 @@
       ],
       "Portrayals": [
         "album",
-        "comics"
+        "comics/the-long-way"
       ]
     }
   },
@@ -157,7 +158,7 @@
         "mick"
       ],
       "In popular culture": [
-        "comics"
+        "comics/the-long-way"
       ]
     }
   },
@@ -191,7 +192,7 @@
       ],
       "Later depictions": [
         "call",
-        "comics"
+        "comics/fluff-dry"
       ],
       "Family photographs": [
         "album",
@@ -234,7 +235,7 @@
       "Post-war years": [
         "album",
         "postwar",
-        "comics"
+        "comics/supper-time"
       ],
       "Quotations": [
         "postwar"
@@ -268,7 +269,7 @@
       ],
       "Operation Retriever": [
         "call",
-        "comics"
+        "comics/fluff-dry"
       ],
       "Post-war years": [
         "postwar"
@@ -321,14 +322,18 @@
     "references": {
       "lead": [
         "album",
-        "millenials"
+        "millenials",
+        "comics"
       ],
       "Archie Comics": [
-        "comics"
+        "comics/safe-deposit",
+        "comics/small-change",
+        "comics/the-long-way"
       ],
       "Adaptations of Operation Retriever": [
         "call",
-        "comics"
+        "comics/supper-time",
+        "comics/fluff-dry"
       ],
       "Other drawings": [
         "millenials"

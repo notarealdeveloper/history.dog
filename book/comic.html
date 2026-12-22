@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$title — $series — history.dog</title>
+<meta name="description" content="$alt">
+<link rel="canonical" href="https://history.dog/comics/$id">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://history.dog/comics/$id">
+<meta property="og:title" content="$title — $series">
+<meta property="og:description" content="$alt">
+<meta property="og:image" content="https://history.dog/comics/$id.png">
+<meta property="og:image:alt" content="$alt">
+<link rel="icon" href="../terrier.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../archive.css">
+<link rel="stylesheet" href="../comic.css">
+<script type="module" src="../accessibility.js"></script>
+<script defer src="../comic.js"></script>
+</head>
+<body>
+<header class="mast wrap">
+  <a class="brand" href="../index.html" aria-label="History.dog home"><img src="../terrier.svg" alt="">history<span>.</span>dog</a>
+  <a href="../index.html#comics" aria-label="Read all $series">Read all</a>
+  <div class="utilities"></div>
+</header>
+<main class="comic-page">
+  <header>
+    <p class="issue">$series · $number / $count</p>
+    <h1>$title</h1>
+    <button type="button" id="copy" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m10.4 13.6 3.2-3.2M8 9 5 12a5 5 0 0 0 7 7l3-3m-6-8 3-3a5 5 0 0 1 7 7l-3 3"/></svg>
+      <span aria-live="polite">Copy link</span>
+    </button>
+    <input type="url" aria-label="Link to $title" readonly hidden>
+  </header>
+  <a href="$id.png" target="_blank" rel="noopener" title="Open full-size comic in a new tab">
+    <img src="$id.png" alt="$alt"$size>
+  </a>
+  <details>
+    <summary>Read the dialogue</summary>
+    <p data-index="$index">$dialogue</p>
+  </details>
+  <nav aria-label="$series">
+    $previous
+    $following
+  </nav>
+</main>
+</body>
+</html>

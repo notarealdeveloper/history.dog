@@ -125,14 +125,25 @@ def portrait(dog, stories):
     return photo
 
 
+def comic_sources(stories):
+    """Cite a strip by its stable slug without adding it to the chapter list."""
+    series = stories["comics"]
+    return {
+        "comics/" + page["id"]: dict(title=page["title"], section=series["title"],
+                                     href=f'../comics/{page["id"]}.html')
+        for page in series["pages"]
+    }
+
+
 def source_ids(dog, stories):
     """List the papers cited by this article once each, in order of first citation."""
     refs = dog["references"]
     if set(refs) != {"lead", *dog["sections"]}:
         raise ValueError(f"Missing or outdated citations for {dog['name']}")
     cited = dict.fromkeys(key for section in ("lead", *dog["sections"]) for key in refs[section])
-    if (not cited and not has_album(dog)) or cited.keys() - stories.keys():
-        raise ValueError(f"Check sources for {dog['name']}: {cited.keys() - stories.keys()}")
+    missing = cited.keys() - stories.keys() - comic_sources(stories).keys()
+    if (not cited and not has_album(dog)) or missing:
+        raise ValueError(f"Check sources for {dog['name']}: {missing}")
     return list(cited)
 
 
@@ -267,8 +278,8 @@ def page(title, body, family, *, slug=None, printing=False):
 '''
 
 
-def article_links(family, current):
-    """Link the first mention of each relative. Leave the breed name alone."""
+def article_links(family, current, comics=()):
+    """Link the first mention of each relative or work. Leave the breed name alone."""
     links = {"The Russell Dynasty": "index.html", "Operation Retriever": "../index.html#story/call",
              "Archie Comics": "../index.html#comics", "Silent Generation": "../index.html#story/silent",
              "Greatest Generation": "../index.html#story/greatest"}
@@ -283,8 +294,10 @@ def article_links(family, current):
         aliases.extend(dog["facts"].get("Also known as", "").split(", "))
         for alias in filter(None, aliases):
             links[escape(alias, quote=False)] = key + ".html"
+    for comic in comics:
+        links[escape(comic["title"], quote=False)] = comic["href"]
     options = "|".join(map(re.escape, sorted(links, key=len, reverse=True)))
-    pattern = re.compile(r"\b(?:Jack Russells?|" + options + r")\b")
+    pattern = re.compile(r"\b(?:Jack Russells?|" + options + r")(?!\w)")
     seen = set()
 
     def link(text):
@@ -323,7 +336,9 @@ def photographs(dog, family, portrait_html=None):
 
 def web_article(dog, image, stories, following, family):
     name = escape(dog["name"], quote=False)
-    link = article_links(family, dog["name"])
+    comics = comic_sources(stories)
+    sources = {**stories, **comics}
+    link = article_links(family, dog["name"], comics.values())
     references = dog.get("references", {})
     numbers = {key: i for i, key in enumerate(dog["sources"], 1)}
     onward = f'<nav class="onward"><a href="index.html">The Russell Dynasty</a>{following}</nav>'
@@ -337,14 +352,15 @@ def web_article(dog, image, stories, following, family):
             chunks.append(space_sentences(html))
         for key in references.get(label, []):
             number = numbers[key]
-            title = escape(stories[key]["title"])
+            title = escape(sources[key]["title"])
             chunks[-1] += f'<sup><a href="#cite-{number}" title="{title}">[{number}]</a></sup>'
         return "\n\n".join(f"<p>{chunk}</p>" for chunk in chunks)
 
     def source(key):
-        story = stories[key]
+        story = sources[key]
         route = ("story/" if "caption" in story else "") + key
-        return (f'<li id="cite-{numbers[key]}"><a href="../index.html#{route}">'
+        href = story.get("href", "../index.html#" + route)
+        return (f'<li id="cite-{numbers[key]}"><a href="{href}">'
                 f'{escape(story["title"])}</a>, <i>{escape(story["section"])}</i>.</li>')
 
     lead = "" if dog.get("kind") == "human" else paragraphs("lead", dog["lead"])

@@ -73,7 +73,7 @@ def validate(raw, family, covers):
 
 def press_labels(aux):
     """Read page boundaries from TeX instead of maintaining page numbers here."""
-    pattern = r"\\newlabel\{((?:paper|dog):[a-z0-9-]+)\}\{\{[^}]*\}\{(\d+)\}"
+    pattern = r"\\newlabel\{((?:paper|comic|dog):[a-z0-9-]+)\}\{\{[^}]*\}\{(\d+)\}"
     labels = re.findall(pattern, aux)
     if not labels or len(set(k for k, _ in labels)) != len(labels):
         raise ValueError("Rebuild the press master with make book-pdf")
@@ -115,7 +115,8 @@ def plan(config, family, labels, toc):
                 elif story.get("era") and story["section"] != story["era"]:
                     page["title"] = books[slug]["title"]
             elif "pages" in story:
-                page.update(title=chapters[n], child=True)
+                strip = story["pages"][n - first - 1]
+                page.update(title=chapters[n], child=True, key="comic:"+strip["id"])
             pages.append(page)
     selected = config["encyclopedia"]
     for start in range(0, len(selected), PER_INDEX):

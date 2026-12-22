@@ -1,0 +1,35 @@
+.mast{height:clamp(4rem,7vw,5rem);gap:clamp(.5rem,3vw,2rem)}
+.mast .utilities{padding-left:clamp(.25rem,2vw,1.5rem);margin:0}
+.utilities:empty{display:none}
+.mast a:not(.brand),#copy:not([hidden]){display:flex;align-items:center;gap:.4em;min-height:44px;color:var(--accent)}
+.mast a:not(.brand):hover,#copy:hover,summary:hover,nav a:hover span{text-decoration:underline;text-underline-offset:.2em}
+.comic-page{width:min(93%,clamp(35rem,70vh,44rem));margin:clamp(1rem,3vh,2rem) auto 3rem}
+main header{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:1em}
+.issue,nav a{color:var(--accent);font:.81rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1.08;margin:.12em 0 0;text-wrap:balance}
+#copy{grid-area:1/2/3/3;justify-self:end}
+input{grid-column:1/-1;width:100%;padding:.4rem .6rem;margin-top:1rem}
+summary{width:fit-content;min-height:44px;padding:.5rem 0}
+details p{font:1.08rem/1.85 var(--body);margin:.5rem 0 1rem;white-space:pre-line;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:1em;border-top:1px solid var(--line);margin-top:.35rem}
+nav a{padding:1rem 0}
+nav a[rel=next]{grid-column:2;text-align:right}
+nav span{display:block;text-transform:none;letter-spacing:-.025em;font:1.35rem/1.2 var(--title);color:var(--ink);margin-top:.28em;text-wrap:balance}
+@media(max-width:600px){
+ .mast{width:93%}
+ .mast .brand{font-size:clamp(1rem,6vw,1.65rem)}
+ .comic-page{margin-top:.45rem}
+ main header{column-gap:.35rem}
+ #copy{grid-row:1}
+ .issue{font-size:.75rem;letter-spacing:.035em;text-wrap:balance}
+ h1{grid-column:1/-1;font-size:clamp(1.8rem,8vw,2.4rem);margin:0}
+}
+@media(max-width:380px){
+ [data-accessible] .issue{letter-spacing:0;word-spacing:-.2em}
+ [data-accessible] #copy .ico{display:none}
+}
+@media print{
+ .mast,main header,nav,details{display:none}
+ .comic-page{margin:0;width:auto}
+ .comic-page img{width:auto;max-height:95vh;margin:auto;box-shadow:none}
+}

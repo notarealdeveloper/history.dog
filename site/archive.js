@@ -82,7 +82,7 @@ for(const [key,subject] of Object.entries(family)){
 }
 document.querySelectorAll('.biographies').forEach(wikiNames);
 const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
- Object.values(dog.references).some(sources=>sources.includes(id)));
+ Object.values(dog.references).some(sources=>sources.some(key=>key===id || (id==='comics' && key.startsWith('comics/')))));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
 const wikiLink = ([key])=>'<a href="wiki/'+wikiHref(key)+'"></a>';
@@ -110,6 +110,7 @@ $('#total').textContent=String(items.length).padStart(2,'0');
 
 // The shelf and the reader follow the same page order as the book.
 const comicPages=stories.comics?.pages || [];
+const comicHref=page=>'comics/'+page.id+'.html';
 if(comicPages.length){
  $('#comic-title').textContent=stories.comics.title;
  const introduction=$('#comic-shelf .comic-introduction');
@@ -117,7 +118,7 @@ if(comicPages.length){
  const grid=$('.comic-grid');
  for(const page of comicPages){
   const link=document.createElement('a');
-  link.href='#comics/'+page.id;
+  link.href=comicHref(page);
   const image=document.createElement('img');
   image.loading='lazy';image.alt='';image.src='comics/'+page.id+'.png';
   if(page.aspectRatio)image.style.aspectRatio=page.aspectRatio;
@@ -218,6 +219,12 @@ function openPanel(kind,id){
  }
  info.classList.toggle('paper-reader',kind==='story' && id!=='comics');
  inside.innerHTML=content;
+ if(id==='comics')inside.querySelectorAll('.comic-page h3').forEach((heading,i)=>{
+  const link=document.createElement('a');
+  link.href=comicHref(comicPages[i]);
+  link.append(...heading.childNodes);
+  heading.append(link);
+ });
  inside.dataset.page=kind==='story'?'story/'+id:kind;
  // Keep an edit control beside Close even while reading a long story.
  const edit=inside.querySelector('[data-edit]');
@@ -241,6 +248,10 @@ function runSearch(){
  const matches=text=>words.every(w=>normalize(text).includes(w));
  const named=dog=>matches([dog.name,dog.facts['Also known as']].join(' '));
  let results='';
+ if(words[0])for(const page of comicPages){
+  if(matches(page.title))results+='<a class="result" href="'+comicHref(page)+'">'+icon('book')+
+   '<span><strong>'+page.title+'</strong><small>Archie Comics</small></span></a>';
+ }
  for(const [key,dog] of Object.entries(encyclopedia).sort(([,a],[,b])=>named(b)-named(a))){
   if(matches(wikiText(dog)))results+='<a class="result" href="wiki/'+wikiHref(key)+'"><span><strong></strong><small></small></span></a>';
  }
@@ -261,21 +272,22 @@ function route(){
  if (location.hash==='#millennials' || location.hash==='#generation/millennials')
   history.replaceState(null,'',location.hash.replace('millennials','millenials'));
  const hash=location.hash.slice(1);
- const page=comicPages.findIndex(entry=>hash==='comics/'+entry.id);
+ const page=comicPages.find(entry=>hash==='comics/'+entry.id);
+ if(page){location.replace(comicHref(page));return}
  const key=hash.replace(/^story\//,'');
  const parent=papers.find(([,paper])=>Object.hasOwn(paper.continuations||{},key));
- const id=page>=0?'comics':parent?.[0]||key;
+ const id=parent?.[0]||key;
  if(id==='biography'){location.replace('wiki/petie.html');return}
  if(hash==='about'){openPanel('about');return}
  if(hash==='find'){openPanel('find');return}
- if(page>=0 || (Object.hasOwn(stories,id) && qid()<0)){
+ if(Object.hasOwn(stories,id) && qid()<0){
   const paper=stories[id];
   const index=openers.findIndex(([,entry])=>entry.era===paper.era);
   if(index>=0)select(index,false);
   openPanel('story',id);
-  if(page>=0 || parent){
-   const section=parent?inside.querySelector('[data-plate="'+key+'"]'):inside.querySelectorAll('.comic-page')[page];
-   (parent?section:section.querySelector('a,button')).focus({preventScroll:true});
+  if(parent){
+   const section=inside.querySelector('[data-plate="'+key+'"]');
+   section.focus({preventScroll:true});
    section.scrollIntoView({block:'start'});
    // The introduction may wrap differently once the italic font loads.
    const position=info.scrollTop;

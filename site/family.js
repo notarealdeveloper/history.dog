@@ -31,7 +31,8 @@ const family = {
       ],
       "Portraits": [
         "album",
-        "comics"
+        "comics/safe-deposit",
+        "comics/small-change"
       ],
       "Personal Life": []
     },
@@ -66,7 +67,8 @@ const family = {
     "sources": [
       "petie",
       "album",
-      "comics"
+      "comics/safe-deposit",
+      "comics/small-change"
     ]
   },
   "charles": {
@@ -96,7 +98,7 @@ const family = {
       "Portraits and depictions": [
         "album",
         "silent",
-        "comics"
+        "comics/safe-deposit"
       ]
     },
     "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:40\"></span><span class=\"nameplate\" style=\"--left:77\"></span></span>",
@@ -104,7 +106,7 @@ const family = {
       "silent",
       "charles",
       "album",
-      "comics"
+      "comics/safe-deposit"
     ]
   },
   "mickey": {
@@ -135,7 +137,7 @@ const family = {
       ],
       "Portrayals": [
         "album",
-        "comics"
+        "comics/the-long-way"
       ]
     },
     "thumbnail": "<span class=\"portrait-card\" role=\"img\" aria-label=\"Fallen hero\"><span class=\"print\" style=\"--left:776\"></span><span class=\"nameplate\" style=\"--left:795\"></span></span>",
@@ -145,7 +147,7 @@ const family = {
       "mick",
       "piper",
       "album",
-      "comics"
+      "comics/the-long-way"
     ]
   },
   "piper": {
@@ -180,7 +182,7 @@ const family = {
         "mick"
       ],
       "In popular culture": [
-        "comics"
+        "comics/the-long-way"
       ]
     },
     "thumbnail": "<span class=\"crop\"><img src=\"plates/piper-charcoal.webp\" alt=\"Correspondent of Michael “Micky” Clegg Wilkes\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
@@ -188,7 +190,7 @@ const family = {
       "mickey",
       "piper",
       "mick",
-      "comics"
+      "comics/the-long-way"
     ]
   },
   "whiskers": {
@@ -221,7 +223,7 @@ const family = {
       ],
       "Later depictions": [
         "call",
-        "comics"
+        "comics/fluff-dry"
       ],
       "Family photographs": [
         "album",
@@ -235,7 +237,7 @@ const family = {
     "sources": [
       "greatest",
       "call",
-      "comics",
+      "comics/fluff-dry",
       "album",
       "postwar"
     ]
@@ -272,7 +274,7 @@ const family = {
       "Post-war years": [
         "album",
         "postwar",
-        "comics"
+        "comics/supper-time"
       ],
       "Quotations": [
         "postwar"
@@ -285,7 +287,7 @@ const family = {
       "call",
       "album",
       "postwar",
-      "comics"
+      "comics/supper-time"
     ]
   },
   "buddy": {
@@ -314,7 +316,7 @@ const family = {
       ],
       "Operation Retriever": [
         "call",
-        "comics"
+        "comics/fluff-dry"
       ],
       "Post-war years": [
         "postwar"
@@ -324,7 +326,7 @@ const family = {
     "sources": [
       "greatest",
       "call",
-      "comics",
+      "comics/fluff-dry",
       "postwar"
     ]
   },
@@ -381,14 +383,18 @@ const family = {
     "references": {
       "lead": [
         "album",
-        "millenials"
+        "millenials",
+        "comics"
       ],
       "Archie Comics": [
-        "comics"
+        "comics/safe-deposit",
+        "comics/small-change",
+        "comics/the-long-way"
       ],
       "Adaptations of Operation Retriever": [
         "call",
-        "comics"
+        "comics/supper-time",
+        "comics/fluff-dry"
       ],
       "Other drawings": [
         "millenials"
@@ -399,7 +405,12 @@ const family = {
       "album",
       "millenials",
       "comics",
-      "call"
+      "comics/safe-deposit",
+      "comics/small-change",
+      "comics/the-long-way",
+      "call",
+      "comics/supper-time",
+      "comics/fluff-dry"
     ]
   },
   "helen": {

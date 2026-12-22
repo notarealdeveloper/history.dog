@@ -94,12 +94,18 @@ function node(tag, text = '') {
 // generated page supplies destinations. Reader text never becomes markup.
 const crossReferences = new Map(Array.from(document.querySelectorAll('article p a:not([href^="#"])'),
   link => [link.textContent, link.getAttribute('href')]));
+const comicSources = new Map();
+for (const page of stories.comics.pages) {
+  const key = 'comics/' + page.id, href = '../' + key + '.html';
+  comicSources.set(key, {title:page.title, section:stories.comics.title, href});
+  crossReferences.set(page.title, href);
+}
 const escapePattern = text => text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
 const labels = [...crossReferences.keys()].sort((a,b) => b.length - a.length).map(escapePattern);
 const referencePattern = /\[\[[^\]\r\n]+\]\]/.source;
 const tokens = new RegExp('(' + referencePattern +
   '|\\bJack Russells?\\b|\\bSt\\. |\\[citation needed\\]|(?<=[.!?][”’"]?) (?=[A-Z“])' +
-  (labels.length ? '|\\b(?:' + labels.join('|') + ')\\b' : '') + ')');
+  (labels.length ? '|\\b(?:' + labels.join('|') + ')(?!\\w)' : '') + ')');
 
 function articleLink(key, text) {
   const link = node('a', text);
@@ -424,13 +430,13 @@ function renderArticle(slug, dog) {
       article.append(p);
     }
     for (const key of dog.references[label] || []) {
-      if (!Object.hasOwn(stories, key)) continue;
-      const story = stories[key];
+      const story = comicSources.get(key) || (Object.hasOwn(stories, key) && stories[key]);
+      if (!story) continue;
       if (!sources.has(key)) {
         sources.set(key, sources.size + 1);
         const entry = node('li'), link = node('a',story.title);
         entry.id = 'cite-' + sources.get(key);
-        link.href = '../index.html#' + (story.caption ? 'story/' : '') + key;
+        link.href = story.href || '../index.html#' + (story.caption ? 'story/' : '') + key;
         entry.append(link, ', ', node('i',story.section), '.');
         references.append(entry);
       }

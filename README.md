@@ -303,7 +303,11 @@ description and dialogue. Separate turns with `\par`. To show the first
 row of a longer strip, give `\Comic[height/width]` the visible height
 from the top and the full image width in pixels. The same order
 sets the printed pages, thumbnails and web reader. Each filename gives
-the comic its own link, such as [The Long Way Home](https://history.dog/#comics/the-long-way).
+the comic its own page, such as [The Long Way Home](https://history.dog/comics/the-long-way).
+The previous `#comics/the-long-way` bookmark opens that same page.
+In [book/family.json](book/family.json), cite a strip with a key like
+`comics/the-long-way`. Use `comics` for a reference to the entire series.
+Run `make archive` to regenerate both the strip pages and the wiki links.
 
 [The Long Way Home](book/the-long-way.html) combines the original top
 row with a close-up of Piper, a redaction and an editorial footnote.
@@ -353,7 +357,8 @@ Use `make wiki-preview` with local storage, then run
 `node tests/papers-browser.mjs` and `node tests/wiki-browser.mjs` to exercise
 both editors on a phone-sized screen. Both tests save and restore a local
 draft. Run `node --test tests/papers.mjs` for the offline tests after
-`make archive`.
+`make archive`. Run `node tests/comics-browser.mjs` against the same preview
+to check strip navigation, sharing and wiki references.
 
 ### Legacy suggestion inbox
 

@@ -1,8 +1,10 @@
 """Run python3 -B tests/custom.py [--render] after make book-pdf."""
+from collections import Counter
 from io import BytesIO
 from itertools import product
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -122,6 +124,23 @@ class Editions(unittest.TestCase):
         spread = [p for p in pages if p.get("slug") == "postwar"]
         self.assertEqual([p["running"] for p in spread], ["The Greatest Generation", "The Post War Years"])
         self.assertTrue({"paper:call","paper:sea","paper:rescue"} <= {part.get("key") for part in pages})
+
+    def test_article_destinations(self):
+        # Each screenshot rectangle must lead to its own source, including
+        # individual strips, even when a dedication shifts the page numbers.
+        planned = {p["key"]: p["src"] for p in self.pages({"dedication":"For Luna"})
+                   if p["kind"] == "paper" and "key" in p}
+        with pdf.open(custom.MASTER) as doc:
+            for slug in self.family:
+                links = (custom.BUILD/"wiki"/f"{slug}.tex").read_text()
+                targets = re.findall(r"\{((?:paper|comic|dog):[^}]+)\}", links)
+                page = doc[self.labels["dog:"+slug]-1]
+                actual = Counter(link.get("page") for link in page.get_links())
+                expected = Counter(self.labels[key]-1 for key in targets)
+                self.assertFalse(expected - actual, slug)
+                for key in targets:
+                    if key.startswith("comic:"):
+                        self.assertEqual(planned[key], self.labels[key])
 
     def test_default_matches_approved_named_articles(self):
         catalog = custom.load(custom.BUILD/"approved.json")

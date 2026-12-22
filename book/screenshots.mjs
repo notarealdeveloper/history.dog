@@ -19,7 +19,7 @@ async function measure() {
   const links = [...document.links].filter(link => !link.closest('details:not([open])')).flatMap(link => [...link.getClientRects()].map(
     ({x,y,width,height}) => ({href:link.getAttribute('href'),x,y,width,height})));
   const references = [...document.querySelectorAll('.references a')].map(
-    link => link.hash.replace(/^#(?:story\/)?/,''));
+    link => link.getAttribute('href'));
   // A custom edition supplies its own navigation after the approved article.
   const articleBottom = document.querySelector('.onward').getBoundingClientRect().top;
   return {references,articleBottom,title:document.querySelector('h1').textContent, text:document.body.innerText,
@@ -74,12 +74,16 @@ async function checkGenerations() {
 function printLinks(page) {
   const result = [];
   for (const {href,x,y,width,height} of page.links) {
-    const story = href.match(/^\.\.\/index\.html#(?:story\/)?([a-z-]+)$/)?.[1];
     const citation = href.match(/^#cite-(\d+)$/)?.[1];
+    // A superscript and its entry in References open the same printed page.
+    const source = citation ? page.references[Number(citation)-1] : href;
+    const story = source.match(/^\.\.\/index\.html#(?:story\/)?([a-z-]+)$/)?.[1];
+    const comic = source.match(/^\.\.\/comics\/([a-z0-9-]+)\.html$/)?.[1];
     const dog = href.match(/^([a-z-]+)\.html$/)?.[1];
     let target;
     if (story && story !== 'find') target = 'paper:'+story;
-    else if (citation) target = 'paper:'+page.references[Number(citation)-1];
+    else if (comic) target = 'comic:'+comic;
+    else if (citation) throw Error('Missing print source: '+source);
     else if (dog === 'index') target = 'paper:encyclopedia';
     else if (dog && family.has(dog)) target = 'dog:'+dog;
     else if (dog) throw Error('Missing print article: '+dog);

@@ -235,11 +235,19 @@ assert comic[16:20] == source[16:20] and comic[20:24] > source[20:24]
 assert "Petie tiptoes away with the steak." in strips["safe-deposit"]
 assert re.findall("“([^”]+)”", strips["small-change"]) == ["Just a ten?", "How do you mean?", "Ten is balls."]
 assert len(comics) + 1 == labels["encyclopedia"] - labels["comics"]
+assert re.findall(r"\\newlabel\{comic:([^}]+)\}", aux) == comic_ids
+assert re.findall(r"https://history\.dog/comics/(\S+)", urls) == comic_ids
 for index, comic in enumerate(comics, start=1):
     key = comic["id"]
+    standalone = (site / "comics" / f"{key}.html").read_text()
+    assert f'<link rel="canonical" href="https://history.dog/comics/{key}">' in standalone
+    assert f'<h1>{escape(comic["title"])}</h1>' in standalone
+    assert f'<img src="{key}.png" alt="{escape(comic["alt"])}"' in standalone
+    dialogue = re.search(r"<p>(.*)</p>", strips[key])[1]
+    assert f'<p data-index="{index}">{dialogue}</p>' in standalone
     assert f'alt="{escape(comic["alt"])}"' in strips[key], key
-    assert destinations[f"comic.{key}.2"] == labels["comics"] + index
-    assert f"https://history.dog/#comics/{key}" in urls
+    target = re.search(r"\\newlabel\{comic:" + key + r"\}\{\{\}\{\d+\}\{\}\{(.*?)\}", aux)[1]
+    assert destinations[target] == destinations[f"comic.{key}.2"] == labels["comics"] + index, key
     image = site / "comics" / f"{key}.png"
     if "aspectRatio" not in comic:
         with image.open("rb") as png:
@@ -411,9 +419,24 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     references = re.search(r'<ol class="references">(.*?)</ol>', html)[1]
     sources = list(dict.fromkeys(source for refs in dog["references"].values() for source in refs))
     assert source_ids(dog, stories) == sources
-    assert re.findall(r'index.html#(?:story/)?([a-z-]+)"', references) == sources, slug
-    for source in sources:
-        assert source in labels and f"{{paper:{source}}}" in links, (slug, source)
+    hrefs = re.findall(r'href="([^"]+)"', references)
+    assert len(hrefs) == len(sources), slug
+    article = html.split('<main id="article">', 1)[1].split('</main>', 1)[0]
+    for number, (source, href) in enumerate(zip(sources, hrefs), 1):
+        if source.startswith("comics/"):
+            key = source.removeprefix("comics/")
+            assert key in comic_ids and href == f"../comics/{key}.html", (slug, source)
+            target = f"comic:{key}"
+        else:
+            assert source in labels, (slug, source)
+            route = ("story/" if "caption" in stories[source] else "") + source
+            assert href == f"../index.html#{route}", (slug, source)
+            target = f"paper:{source}"
+        # Each inline title, reference and superscript gets at least one
+        # rectangle. A link that wraps across lines can cover several.
+        direct = article.count(f'href="{href}"')
+        citations = article.count(f'href="#cite-{number}"')
+        assert links.count(f"{{{target}}}") >= direct + citations, (slug, source)
 assert encyclopedia + len(family) == len(pages)-2
 assert len(set(article_tops.values())) == 1 and 0 < article_tops["jack"] < page_height / 16, article_tops
 ends = bookends()

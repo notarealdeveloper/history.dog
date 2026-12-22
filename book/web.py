@@ -146,6 +146,15 @@ def album(source):
                      "replacements": replacements, "html": html}
 
 
+def comic_size(path):
+    # The first render of a typeset strip precedes the creation of its PNG.
+    if not path.exists():
+        return ""
+    with path.open("rb") as png:
+        width, height = struct.unpack(">II", png.read(24)[16:])
+    return f' width="{width}" height="{height}"'
+
+
 def comics(source):
     title, introduction = re.match(r"\\Comics\{([^}]+)\}\s*\{([^}]+)\}", source).groups()
     pages = []
@@ -177,11 +186,7 @@ def comics(source):
         else:
             # Reserve the full page, including any footnote, before a deep
             # link scrolls past it. A new layout gets its first PNG in Chrome.
-            source = ROOT / "site" / path
-            if source.exists():
-                with source.open("rb") as png:
-                    width, height = struct.unpack(">II", png.read(24)[16:])
-                image += f' width="{width}" height="{height}"'
+            image += comic_size(ROOT / "site" / path)
             art = f'<a href="{path}" target="_blank" rel="noopener">{image}></a>'
         pages.append(page)
         html += (
@@ -189,6 +194,31 @@ def comics(source):
             f'<details><summary>Read the dialogue</summary><p>{inline(dialogue)}</p></details></section>'
         )
     return "comics", {"title": plain(title), "introduction": plain(introduction), "pages": pages, "html": html}
+
+
+def comic_pages(story):
+    """Publish each strip using the same passages and order as the series editor."""
+    template = Template((ROOT / "book/comic.html").read_text(encoding="utf-8"))
+    pages = story["pages"]
+    dialogues = re.findall(r"<p>(.*?)</p>", story["html"], re.S)
+
+    def link(index, rel, label):
+        if not 0 <= index < len(pages):
+            return ""
+        page = pages[index]
+        return (f'<a rel="{rel}" href="{page["id"]}.html">{label}'
+                f'<span>{escape(page["title"])}</span></a>')
+
+    # Entry zero in story/comics is the series introduction.
+    for index, (page, dialogue) in enumerate(zip(pages, dialogues, strict=True), 1):
+        stem = ROOT / "site/comics" / page["id"]
+        yield stem.with_suffix(".html"), template.substitute(
+            id=page["id"], title=escape(page["title"]), series=escape(story["title"]),
+            alt=escape(page["alt"]), size=comic_size(stem.with_suffix(".png")),
+            dialogue=dialogue, index=index, number=f"{index:02d}", count=f"{len(pages):02d}",
+            previous=link(index - 2, "prev", "← Previous"),
+            following=link(index, "next", "Next →"),
+        )
 
 
 def papers(source, owner=None):
@@ -309,6 +339,8 @@ def main():
             layouts.append(page["id"])
             write(build / (page["id"] + ".html"), layout)
     write(build / "comic-layouts.json", json.dumps(layouts) + "\n")
+    for path, html in comic_pages(stories["comics"]):
+        write(path, html)
     ends = bookends()
     copyfile(ROOT / "include" / ends["portrait"], ROOT / "site/plates" / ends["portrait"])
     data = json.dumps(stories, ensure_ascii=False, indent=2)

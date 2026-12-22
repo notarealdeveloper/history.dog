@@ -16,7 +16,7 @@ deploy: archive web-book
 	$(WRANGLER) deploy
 
 check: archive web-book
-	@set -e; cd site; for file in index.html order.html *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png wiki/*.html; do \
+	@set -e; cd site; for file in index.html order.html *.json *.pdf *.js *.css *.svg plates/* fonts/* comics/*.png comics/*.html wiki/*.html; do \
 		path=$$file; if [ "$$file" = index.html ]; then path=; fi; \
 		curl --location --fail --silent --show-error --retry 2 "https://history.dog/$$path" | cmp - "$$file"; \
 		echo "Verified $$file"; \
@@ -67,6 +67,7 @@ test: book-pdf $(PDF_PYTHON)
 	$(PDF_PYTHON) -B tests/custom.py
 	python3 -B book/check.py
 	node --check site/archive.js
+	node --check site/comic.js
 	node --check site/wiki.js
 	node --check site/edit.js
 	node --check site/wiki-edit.js
