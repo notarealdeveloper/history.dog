@@ -3,7 +3,7 @@
 https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf
 https://help.lulu.com/en/support/solutions/articles/64000308572
 """
-from math import ceil, isfinite
+from math import ceil, floor, isfinite
 from pathlib import Path
 
 import pymupdf as pdf
@@ -48,6 +48,12 @@ def geometry(count, binding, dimensions=None):
     panel = WIDTH + (BLEED if case else 0)
     spine_pt = spine(count, binding) * INCH
     w, h = 2 * (panel + wrap) + spine_pt, HEIGHT + 2 * (BLEED if case else 0) + 2 * wrap
+    # Lulu returns whole points for the finished paperback sheet. Keep
+    # panel and bleed sizes fixed and absorb the sub-point delta at the spine.
+    if not case:
+        rounded = floor(w+.5)
+        spine_pt += rounded-w
+        w = rounded
     if dimensions:
         # Only a matching Lulu cover-dimensions response may override rounding.
         dw, dh = dimensions

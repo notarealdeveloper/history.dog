@@ -34,7 +34,7 @@ const order = {id,config,pages,files,address,email,quote:selected,
 globalThis.fetch = () => {throw Error('External network is disabled in tests');};
 function providers(t, route) {
   return t.mock.method(globalThis,'fetch',async (url,options) => {
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     if (url.startsWith('https://api.stripe.com/v1/')) {
       assert.equal(options.headers.Authorization,'Bearer ' + env.STRIPE_SECRET_KEY);
       return Response.json(route(new URL(url).pathname,options.body,options));

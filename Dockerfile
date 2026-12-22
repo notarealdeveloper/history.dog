@@ -17,9 +17,14 @@ ENV CHROME=/usr/local/bin/chrome-press
 COPY . .
 RUN --network=none ARCHIVE_COMMITTED_COMICS=1 make book-pdf && kpsewhich EBGaramond-Regular.otf
 
+# A restrictive umask on a publisher must not lock the unprivileged
+# renderer out of the reviewed manuscript. Only build inputs are copied.
+RUN chmod -R u=rwX,go=rX /archive
+
 FROM base AS renderer
 COPY --from=press /archive /archive
 RUN kpsewhich EBGaramond-Regular.otf && kpsewhich texgyreheros-bold.otf
 USER 65534:65534
+RUN --network=none python3 -B -c 'import runpy; runpy.run_path("orders/renderer.py")' && test -r build/history-dog.pdf
 EXPOSE 8080
 CMD ["python3", "-B", "orders/renderer.py", "serve"]

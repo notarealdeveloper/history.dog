@@ -41,7 +41,9 @@ function live(env) {
 // Do not echo provider responses. They may contain addresses, signed file
 // URLs or other personal data. An indeterminate POST must be reconciled.
 async function request(url, options, service) {
-  const response = await fetch(url, {...options, redirect:'error', signal:AbortSignal.timeout(15000)})
+  // Workers accepts manual redirects. A 3xx is rejected below without
+  // forwarding credentials or replaying a provider operation elsewhere.
+  const response = await fetch(url, {...options, redirect:'manual', signal:AbortSignal.timeout(15000)})
     .catch(() => fail(502, service + ' did not confirm the request.'));
   if (response.status === 429) fail(503, service + ' is busy. Please wait a minute before trying again.');
   if (response.status === 400 && url.endsWith('/print-job-cost-calculations/'))
