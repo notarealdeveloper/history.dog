@@ -463,4 +463,17 @@ test('The press waits for a cold container before sending a build exactly once',
   press.ctx.container.running=true;
   await press.fetch(build());
   assert.deepEqual(calls,['GET','POST']);
+  calls.length=0;
+  press.destroy=async()=>{calls.push('retire')};
+  press.forward=async request=>{calls.push(request.method);return new Response('stale',{status:409})};
+  await press.fetch(new Request('http://container/file/test/cover'));
+  assert.deepEqual(calls,['GET']);
+  const stale=await press.fetch(build());
+  assert.equal(stale.status,409);
+  assert.equal(stale.body,null);
+  assert.deepEqual(calls,['GET','POST','retire']);
+  press.destroy=async()=>{throw Error('already stopped')};
+  assert.equal((await press.fetch(build())).status,409);
+  press.forward=async()=>new Response('manifest');
+  assert.equal(await (await press.fetch(build())).text(),'manifest');
 });

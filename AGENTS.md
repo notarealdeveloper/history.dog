@@ -212,6 +212,9 @@ Use make print-review to review public wiki edits and approve selected
 revisions before rebuilding. Run make test-orders and make test-lulu.
 Use make cloud-preview for a Docker and R2 simulation. Preserve the snapshot
 and exact print files used by each preview through fulfillment.
+Keep the receipt and its selected revision when the renderer refuses work
+before starting. Retire the old process on a revision mismatch so the next
+attempt can use the new image. Never replay a build on an ambiguous response.
 
 Default to the 6 × 9 inch US Trade hardcover in premium color with a
 matte finish. Keep the reading edition at 6 × 8 inches.

@@ -12,8 +12,8 @@ export class BookPress extends Container {
   async fetch(request) {
     // A cold instance can take longer than the SDK's default eight seconds.
     // Wait before forwarding any build data. Never resubmit an uncertain POST.
-    if (request.method === 'POST' && new URL(request.url).pathname === '/build' &&
-        (!this.ctx.container.running || (await this.getState()).status !== 'healthy')) {
+    const building = request.method === 'POST' && new URL(request.url).pathname === '/build';
+    if (building && (!this.ctx.container.running || (await this.getState()).status !== 'healthy')) {
       try {
         await this.startAndWaitForPorts({
           ports: this.defaultPort,
@@ -29,6 +29,14 @@ export class BookPress extends Container {
     const headers = new Headers(request.headers);
     headers.set('Connection', 'close');
     const response = await super.fetch(new Request(request, {headers}));
+    // The queue runs one build at a time. The renderer
+    // refuses a different revision before touching the job. Retire the stale
+    // process now, or each retry resets its two-minute idle timer.
+    if (building && response.status === 409) {
+      await response.arrayBuffer().catch(() => {});
+      try { await this.destroy(); } catch { /* The process may already be gone. */ }
+      return new Response(null, {status:409});
+    }
     // The SDK reports a lost connection as 500. Only retry a file read,
     // before any bytes have reached storage. Never repeat the build POST.
     if (request.method !== 'GET' || response.status !== 500) return response;
