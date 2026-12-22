@@ -70,11 +70,10 @@ await withTab(async (tab, receive) => {
     notice('This page could use more information.');
     (await wait('.edit-life')).click();
     const date = await wait('[name=birth-date]');
-    for (const event of ['birth','death']) {
-      for (const detail of ['date','time','place']) {
-        const field = $('[name=' + event + '-' + detail + ']');
-        check(field?.checkVisibility() && !field.required && !field.value, 'Expected optional ' + event + ' ' + detail);
-      }
+    check(!$('[name=birth-time]'), 'Unexpected birth time field');
+    for (const key of ['birth-date','birth-place','death-date','death-time','death-place']) {
+      const field = $('[name=' + key + ']');
+      check(field?.checkVisibility() && !field.required && !field.value, 'Expected optional ' + key);
     }
     check(!$('[name=caption], [name=role]'), 'Human caption field appeared in the editor');
     check($('.same-place').disabled, 'Cannot copy an empty birthplace');
@@ -128,13 +127,14 @@ await withTab(async (tab, receive) => {
     check(!$('[name=lead]').value && !$('[name=lead]').required, 'Stub introduction should be optional');
     notice(null);
     fill(name, 'Bramble');
-    fill($('[name=birth-time]'), '3 pm');
+    check(!$('[name=birth-time]'), 'Unexpected birth time field');
+    fill($('[name=birth-date]'), '1995');
     fill($('[name=death-time]'), 'Noon');
     $('.inline-actions [type=submit]').click();
   }));
   await load(() => run(async ({$, wait, check, fill, notice}) => {
     notice('This page could use more information.');
-    check($('.life-facts').innerText.includes('3 pm') && $('.life-facts').innerText.includes('Noon'), 'Times need no date');
+    check($('.life-facts').innerText.includes('1995') && $('.life-facts').innerText.includes('Noon'), 'Birth date or death time missing');
     $('.edit-life').click();
     await wait('[name=birth-place]');
     check(document.activeElement === $('[name=birth-date]'), 'Details edit should focus Born');

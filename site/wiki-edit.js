@@ -158,6 +158,11 @@ function editFacts(panel, facts = {}) {
     const event = id === 'birth' ? 'Birth' : 'Death';
     for (const [index, part] of ['Date', 'Time', 'Place'].entries()) {
       const key = keys[index];
+      if (key === 'Birth time') {
+        // Preserve older entries without turning them into editable custom facts.
+        inputs.set(key, null);
+        continue;
+      }
       const row = add(group, 'label');
       add(row, 'span', part);
       // A custom fact saved before these fields existed can span lines.
@@ -187,7 +192,7 @@ function editFacts(panel, facts = {}) {
   return () => {
     const values = rows();
     for (const [key, input] of inputs) {
-      const value = input.value === input.defaultValue ? facts[key] : input.value.trim();
+      const value = !input || input.value === input.defaultValue ? facts[key] : input.value.trim();
       if (value) values[key] = value;
     }
     // Avoid a revision just for reordering previously entered facts.
