@@ -40,6 +40,11 @@ async function inspect() {
       if (slug.startsWith('entry-')) check(card.querySelector('img').src.includes('/api/wiki/photos/'), 'Broken relative thumbnail');
     }
   }
+  const rider = document.querySelector('#human-biographies [data-wiki-key="wagon-rider"]');
+  check(rider?.checkVisibility() && rider.querySelector('img')?.src.endsWith('/field-rope.webp'),
+    'Missing solo portrait for the wagon rider');
+  check(!document.querySelector('.directory [src*="field-wagon.webp"], .directory [href*="field-wagon.webp"]'),
+    'Retired wide photograph still listed');
   const keys = [...document.querySelectorAll('.directory .result:not([hidden], [data-group-photo])')].map(card => card.dataset.wikiKey);
   check(new Set(keys).size === keys.length && keys.length === Object.keys(encyclopedia).length - galleryOnly.size - 1,
     'Missing or duplicated cards after refresh');

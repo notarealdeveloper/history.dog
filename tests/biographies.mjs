@@ -25,6 +25,7 @@ async function inspect() {
     const cards=Array.from(section.querySelectorAll('nav a:not([hidden], [data-group-photo])'));
     const expected=Object.entries(encyclopedia).filter(([key,subject])=>{
       if (subject.kind==='unidentified' || galleryOnly.has(key)) return false;
+      if ((originalPhoto(subject) || !Object.hasOwn(family,key)) && !linkedPhoto(subject)) return false;
       if (subject.kind==='human') return section===people;
       if (['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie'].includes(key) ||
           subject.kind==='russell') return section===dogs;

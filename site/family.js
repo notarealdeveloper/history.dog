@@ -780,7 +780,7 @@ const family = {
     "name": "Unidentified Human #8",
     "role": "[[Name]] in the wagon.",
     "portrait": [
-      "field-wagon",
+      "field-rope",
       0,
       0,
       1
@@ -792,7 +792,7 @@ const family = {
       "lead": []
     },
     "reference": "Human #8",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-wagon.webp\" alt=\"Unidentified Human #8 in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/field-rope.webp\" alt=\"Unidentified Human #8 in the wagon.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "unidentified": {
@@ -831,17 +831,6 @@ const family = {
         "file": "dog-at-door.webp",
         "label": "Dog",
         "caption": "A tan and white dog with upright ears."
-      },
-      {
-        "file": "field-rope.webp",
-        "queue": false,
-        "label": "Rope",
-        "caption": "A child holding a rope in a field."
-      },
-      {
-        "file": "field-wagon.webp",
-        "label": "Wider view",
-        "caption": "A wider view of the ride through the field."
       }
     ],
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",

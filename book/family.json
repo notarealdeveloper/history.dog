@@ -636,7 +636,7 @@
     "name": "",
     "role": "[[Name]] in the wagon.",
     "portrait": [
-      "field-wagon",
+      "field-rope",
       0,
       0,
       1
@@ -678,17 +678,6 @@
         "file": "dog-at-door.webp",
         "label": "Dog",
         "caption": "A tan and white dog with upright ears."
-      },
-      {
-        "file": "field-rope.webp",
-        "queue": false,
-        "label": "Rope",
-        "caption": "A child holding a rope in a field."
-      },
-      {
-        "file": "field-wagon.webp",
-        "label": "Wider view",
-        "caption": "A wider view of the ride through the field."
       }
     ]
   }

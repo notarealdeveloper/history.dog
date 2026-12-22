@@ -67,7 +67,12 @@ function merge(old, live, next) {
     else delete article.summary;
   }
   if (next.captions) article.captions = captions(next.captions, live.captions, old.captions);
-  if (live.identified) article.identified = live.identified;
+  // A reader-linked photo can become the permanent portrait in a new
+  // edition. Don't leave a second, removable link to the same photograph.
+  if (live.identified) {
+    const originals = photoFiles(next);
+    linkPhotos(article, live.identified.filter(file => !originals.has(file)), false);
+  }
   const human = next.kind === 'human';
   for (const key of human ? ['facts'] : ['facts', 'sections']) {
     const fields = {...next[key]};

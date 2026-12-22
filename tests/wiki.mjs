@@ -1363,15 +1363,20 @@ test('Retiring the duplicate wagon entry preserves the rider, numbering and old 
   const {read, request, page, publish, deploy} = fixture(t);
   const slug = 'wagon-rider';
   assert.equal(seed[slug].reference, 'Human #8');
-  assert.equal(seed[slug].portrait[0], 'field-wagon');
+  assert.equal(seed[slug].portrait[0], 'field-rope');
   // Simulate the previous edition and a reader's identification before the update.
   publish('rope-holder', {...seed[slug], name:'Unidentified Human #7', reference:'Human #7'});
-  publish(slug, {...seed[slug], role:'[[Name]] across from [[Human #7]].'});
+  publish(slug, {...seed[slug], portrait:['field-wagon',0,0,1], role:'[[Name]] across from [[Human #7]].'});
   const draft = await read('/' + slug);
   draft.article.name = 'Jason Wilkes';
   assert.equal((await request('/' + slug, draft)).status, 201);
+  assert.equal((await request('/identify', {files:['field-rope.webp'], slug})).status, 201);
   deploy();
-  const {family, paths} = await read();
+  const {family, paths, spots, groups, identifications} = await read();
+  assert.equal(identifications['field-rope.webp'], undefined);
+  assert.equal(spots['field-wagon.webp'], undefined);
+  assert.equal(groups['field-wagon.webp'], undefined);
+  assert.equal((await request('/identify', {files:['field-wagon.webp'], slug})).status, 400);
   assert.ok(!Object.hasOwn(family, 'rope-holder'));
   assert.equal((await request('/rope-holder')).status, 404);
   assert.deepEqual(family[slug], {...seed[slug], name:'Jason Wilkes'});
@@ -1563,8 +1568,8 @@ test('Group ranking uses the last section, while names can wait for their own pa
 test('Reviewed group dots survive edits and removals across deployments without reviving group articles', async t => {
   const {read, request, deploy, db, page} = fixture(t);
   const before = await read();
-  assert.equal(Object.keys(before.groups).length, 10);
-  assert.equal(Object.values(before.spots).flatMap(s => s.points).length, 22);
+  assert.equal(Object.keys(before.groups).length, 9);
+  assert.equal(Object.values(before.spots).flatMap(s => s.points).length, 20);
   assert.ok(before.galleryOnly.includes('chestnut'));
   assert.ok(!before.galleryOnly.includes('bucky'));
   for (const [file, group] of Object.entries(before.groups)) {

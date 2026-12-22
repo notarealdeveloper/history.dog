@@ -60,8 +60,8 @@ async function inspect({file, slug, mode}) {
     const links = document.querySelectorAll('a' + group);
     check(links.length === Number(mode === 'open'), 'Unexpected number of group cards');
     const profile = document.querySelector('a[data-wiki-key="' + slug + '"] strong');
-    check(profile?.textContent === 'Dana Test' && !profile.closest('a').querySelector('img'),
-      'Named profile disappeared or used a group as its portrait');
+    check(profile?.textContent === 'Dana Test' && !profile.checkVisibility() && !profile.closest('a').querySelector('img'),
+      'A group-only profile left a bare link or used the group as its portrait');
     if (mode === 'open') {
       const link = links[0];
       check(link.closest('#human-biographies') && link.querySelector('strong').textContent === 'Unidentified group',

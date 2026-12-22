@@ -87,7 +87,11 @@ function wikiNames(root) {
       (match[3] ? match[2] : pathKeys.get(match[2]));
     if (!slug || !Object.hasOwn(encyclopedia, slug)) continue;
     link.dataset.wikiKey = slug;
-    if (link.closest('.directory, .biographies, .wiki-menu, .onward')) link.hidden = galleryOnly.has(slug);
+    // Photo lists need a portrait. Keep named articles available through
+    // search and navigation while they have only group pictures.
+    if (link.closest('.directory, .biographies'))
+      link.hidden = galleryOnly.has(slug) || !link.querySelector('img, .portrait-card, .signature');
+    else if (link.closest('.wiki-menu, .onward')) link.hidden = galleryOnly.has(slug);
     link.href = (match[1] || '') + wikiHref(slug);
     const dog = encyclopedia[slug];
     const role = wikiCaption(dog);

@@ -37,10 +37,6 @@
     {"x": 0.65, "y": 0.32, "slug": "chestnut"},
     {"x": 0.77, "y": 0.54, "slug": "pasture-handler"}
   ],
-  "field-wagon.webp": [
-    {"x": 0.40, "y": 0.51, "kind": "human"},
-    {"x": 0.86, "y": 0.40, "kind": "human"}
-  ],
   "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": [
     {"x": 0.434, "y": 0.660, "kind": "animal"},
     {"x": 0.301, "y": 0.290, "kind": "human"},
