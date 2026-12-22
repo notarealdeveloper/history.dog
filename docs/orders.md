@@ -4,7 +4,7 @@ Use [the ordering page](https://history.dog/order) to choose a cover, add
 a dedication, see the estimated length and compare bindings. Every book
 includes the complete family papers and the Encyclopedia. All three
 optional groups start selected. Tap a highlighted group to leave out
-profiles of humans, other animals or dogs outside the dynasty. A share
+profiles of humans, other animals or dogs outside the Russell Dynasty. A share
 link copies the group and printing choices without anyone’s inscription,
 destination or private order link.
 

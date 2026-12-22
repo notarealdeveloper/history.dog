@@ -60,7 +60,7 @@ Click a running title to return to the contents.
 [Customize a copy of The Russell Dynasty](https://history.dog/order).
 Every copy includes the stories, photographs, correspondence, comics and
 the Encyclopedia with the full Russell family. The three highlighted
-buttons include humans, other animals and dogs outside the dynasty.
+buttons include humans, other animals and dogs outside the Russell Dynasty.
 Tap a button to omit that group’s profiles, or start with
 [the family edition](https://history.dog/order?omit=humans,otherAnimals,otherDogs).
 Choose a cover and add a dedication before generating a private proof.

@@ -197,7 +197,7 @@ dialog p{margin-block:.7em}
  .figures span{font-size:.93rem}
  .fine{display:none}
  #show-contents{font-size:.93rem}
- #groups button{justify-content:flex-start;flex-basis:100%}
+ #groups button{justify-content:flex-start;flex-basis:100%;text-align:left;text-wrap:balance}
  #covers{grid-template-columns:repeat(2,minmax(0,1fr))}
  .choices label{padding:.65em .5em;gap:.38em;font-size:1rem}
  .choices{gap:.55rem}

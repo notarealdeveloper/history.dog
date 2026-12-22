@@ -96,6 +96,7 @@ try {
         await document.fonts.ready;
         check($('#availability').textContent.includes('paused'),'Proof-only notice missing');
         const buttons=[...document.querySelectorAll('#groups button')];
+        check($('[name=otherDogs]').textContent.includes('Dogs Outside the Russell Dynasty'),'Wrong dog group label');
         const included=()=>buttons.filter(button=>button.getAttribute('aria-pressed')==='true').map(b=>b.name);
         const profiles=()=>subjects.filter(s=>s.group==='core' || included().includes(s.group));
         const checkProfiles=()=>{

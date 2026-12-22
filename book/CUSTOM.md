@@ -46,7 +46,7 @@ To keep just the core encyclopedia articles, use
 | --- | --- | --- |
 | `humans` | Include articles about people | `true` |
 | `otherAnimals` | Include articles about animals other than dogs | `true` |
-| `otherDogs` | Include articles about dogs outside the core family | `true` |
+| `otherDogs` | Include articles about dogs outside the Russell Dynasty | `true` |
 | `recipient` | Plain text up to 80 characters, such as “For Luna,” | Empty |
 | `dedication` | Plain text up to 480 characters, with `\n` for line breaks | Empty |
 | `inscription` | Plain text up to 200 characters | Empty |
