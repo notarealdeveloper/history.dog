@@ -24,15 +24,15 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Build the reader and check suggested edits
+      - name: Build the reader and check edits and print requests
         run: |
-          make archive web-book test-publisher test-inbox
+          make archive web-book test-publisher test-inbox test-orders
           node --check site/archive.js
           node --check site/wiki.js
           node --check site/edit.js
           node --check site/wiki-edit.js
           node --check site/wiki-read.js
-          node --test tests/edits.mjs tests/wiki.mjs
+          node --test tests/edits.mjs tests/wiki.mjs tests/papers.mjs tests/print-assets.mjs
           test "$(head -c 5 site/history-dog.pdf)" = '%PDF-'
           test "$(wc -c < site/history-dog.pdf)" -lt 26214400
       - name: Check publication settings

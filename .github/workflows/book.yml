@@ -1,0 +1,39 @@
+name: Release The Russell Dynasty
+on:
+  push:
+    branches: [master]
+    paths:
+      - history-dog.pdf
+      - .github/workflows/book.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master' && github.repository == 'notarealdeveloper/history.dog'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: /history-dog.pdf
+          sparse-checkout-cone-mode: false
+      - name: Attach the reading copy once per edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f history-dog.pdf && test ! -L history-dog.pdf || exit 1
+          test "$(head -c 5 history-dog.pdf)" = '%PDF-'
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)"
+          tag="book-$(sha256sum history-dog.pdf | cut -c1-12)"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" history-dog.pdf --target "$GITHUB_SHA" \
+              --title "The Russell Dynasty" \
+              --notes "From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"
+          fi
+          gh release download "$tag" --pattern history-dog.pdf --dir "$RUNNER_TEMP"
+          cmp history-dog.pdf "$RUNNER_TEMP/history-dog.pdf"

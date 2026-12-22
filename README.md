@@ -370,6 +370,6 @@ Wrangler access to history.dog. This publishes the Worker, committed site
 and root reading copy. Keep authentication and account selection outside
 the checkout. Run `make check` to compare the live files with this edition.
 
-Use `gh release create TAG history-dog.pdf --target "$(git rev-parse HEAD)" --title "The Russell Dynasty" --notes "From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"`
+The book workflow attaches each new reading copy to a release tagged with its PDF digest. For a manual release, use `gh release create TAG history-dog.pdf --target "$(git rev-parse HEAD)" --title "The Russell Dynasty" --notes "From The Hancock Mahan Clegg Myles Wilkes Tillotson Family Archive"`
 with an unused book tag from the published commit. Attach the same copy
 that readers get at [history.dog/history-dog.pdf](https://history.dog/history-dog.pdf).
