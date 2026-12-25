@@ -1,0 +1,20 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-25T19:03:26.789Z",
+    "points": [],
+    "caption": null
+  },
+  {
+    "version": 2,
+    "created": "2026-12-25T19:04:56.642Z",
+    "points": [
+      {
+        "x": 0.1586,
+        "y": 0.9142,
+        "kind": "dog"
+      }
+    ],
+    "caption": null
+  }
+]

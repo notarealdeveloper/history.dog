@@ -144,6 +144,28 @@
       }
     ]
   },
+  "roxy-at-the-wheel.webp": {
+    "version": 2,
+    "points": [
+      {
+        "x": 0.1586,
+        "y": 0.9142,
+        "kind": "dog"
+      }
+    ]
+  },
+  "roxy-car-restoration.webp": {
+    "version": 1,
+    "points": []
+  },
+  "roxy-eye-of-the-storm.webp": {
+    "version": 2,
+    "points": []
+  },
+  "roxy-fence-jump.webp": {
+    "version": 1,
+    "points": []
+  },
   "upload-4e537ba0-bf56-4da9-a7e0-b230f3a0e23c.jpg": {
     "version": 2,
     "points": [

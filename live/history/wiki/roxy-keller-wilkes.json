@@ -1,0 +1,577 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-25T17:59:11.534Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist, advocate of Big Stick diplomacy, and competitive eater of clothes.",
+      "role": "Roxy in the red car, wearing her balloon cap.",
+      "portrait": [
+        "roxy-balloon-cap",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes was a famed escape artist in the tradition of Harry Houdini. She practiced the art of the prison break even in homes where she lived quite comfortably. What generally lay on the other side of the door was the one thing she wanted. Somebody to play with.",
+      "sections": {
+        "The art of escape": "A comfortable bed and a family she liked presented a difficulty rarely faced by Houdini. Having broken out, Roxy had every reason to break back in. For Roxy the obvious solution was for everybody to come outside and play.",
+        "Big Stick diplomacy": "Like Petie Mahan Clegg, Roxy was an advocate of Big Stick diplomacy. Petie advised young terriers to “speak softly and carry a big stick.” Roxy carried hers over to the nearest human. The next move was theirs.",
+        "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers the appetite. These first two events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-red-car.webp": "The original car photo. Roxy has the cap. Her companion has the sunglasses.",
+        "roxy-at-the-wheel.webp": "Roxy takes the wheel. In this imagined version of the family photo, she gets the sunglasses too."
+      }
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-25T18:18:54.709Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist, advocate of Big Stick diplomacy, and competitive eater of clothes.",
+      "role": "Roxy in the red car, wearing her balloon cap.",
+      "portrait": [
+        "roxy-balloon-cap",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes was a famed escape artist in the tradition of Harry Houdini. She practiced the art of the prison break even in homes where she lived quite comfortably. What generally lay on the other side of the door was the one thing she wanted. Somebody to play with.",
+      "sections": {
+        "The art of escape": "A comfortable bed and a family she liked presented a difficulty rarely faced by Houdini. Having broken out, Roxy had every reason to break back in. For Roxy the obvious solution was for everybody to come outside and play.",
+        "Big Stick diplomacy": "Like Petie Mahan Clegg, Roxy was an advocate of Big Stick diplomacy. Petie advised young terriers to “speak softly and carry a big stick.” Roxy carried hers over to the nearest human. The next move was theirs.",
+        "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers the appetite. These first two events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open.",
+        "The hurricane": "By the family’s reckoning, Roxy ate about fourteen baby squirrels during one hurricane."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-red-car.webp": "The original car photo. Roxy has the cap. Her companion has the sunglasses.",
+        "roxy-at-the-wheel.webp": "Roxy takes the wheel. In this imagined version of the family photo, she gets the sunglasses too."
+      }
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-25T18:26:31.443Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "The family counts Roxy and Petie Mahan Clegg among its advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.”",
+        "Feats of strength": "Roxy ate human garments, including whole tube socks. The family compares them to the socks worn with a Coldwell Banker youth soccer uniform, long enough to reach a tall man’s knee. Roxy swallowed socks of that length and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence. The second fence is across the street.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a long green soccer sock.",
+        "roxy-soccer-socks.webp": "Roxy beside the remaining sock and a youth soccer uniform.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-25T18:36:21.780Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "The family counts Roxy and Petie Mahan Clegg among its advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.”",
+        "Feats of strength": "Roxy’s owners played for the Coca-Cola team in a children’s soccer league and wore red uniforms. Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence. The second fence is across the street.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 5,
+    "created": "2026-12-25T18:43:06.785Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.”",
+        "Feats of strength": "Roxy’s owners played for the Coca-Cola team in a children’s soccer league and wore red uniforms. Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence. The second fence is across the street.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 6,
+    "created": "2026-12-25T19:01:10.633Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy’s owners played for the Coca-Cola team in a children’s soccer league and wore red uniforms. Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence. The second fence is across the street.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-25T19:01:29.218Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence. The second fence is across the street.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 8,
+    "created": "2026-12-25T19:01:44.498Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 9,
+    "created": "2026-12-25T19:02:02.241Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp).",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 10,
+    "created": "2026-12-25T19:02:25.697Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      }
+    }
+  },
+  {
+    "version": 11,
+    "created": "2026-12-25T19:03:26.789Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with Jeff Keller, considerably older than the previous picture, suggesting that this tradition continued for quite some time."
+      }
+    }
+  },
+  {
+    "version": 12,
+    "created": "2026-12-25T19:04:56.642Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of the hurricane.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with Jeff Keller. Historians have argued that Jeff is quite a few years older here than in the previous picture, which would imply that this tradition continued for quite some time."
+      }
+    }
+  },
+  {
+    "version": 13,
+    "created": "2026-12-25T19:05:51.453Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Roxy Keller Wilkes",
+      "summary": "Escape artist and advocate of Big Stick diplomacy.",
+      "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+      "portrait": [
+        "roxy-concert",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+      "sections": {
+        "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+        "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+        "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+        "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+      },
+      "references": {
+        "lead": [],
+        "The art of escape": [],
+        "Big Stick diplomacy": [],
+        "Feats of strength": [],
+        "The hurricane": []
+      },
+      "print": false,
+      "reference": "Dog #2",
+      "captions": {
+        "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+        "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+        "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+        "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of an unknown hurricane somewhere in 2000s era Wilmington, NC.",
+        "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
+        "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with Jeff Keller. Historians have argued that Jeff is quite a few years older here than in the previous picture, which would imply that this tradition continued for quite some time."
+      }
+    }
+  }
+]
