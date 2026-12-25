@@ -684,8 +684,8 @@
   "roxy-keller-wilkes": {
     "kind": "animal",
     "name": "Roxy Keller Wilkes",
-    "summary": "Escape artist, advocate of Big Stick diplomacy, and competitive eater of clothes.",
-    "role": "Roxy at a Scissor Sisters show, as the family imagines her. Camouflage jacket, tartan lapels, lipstick pin.",
+    "summary": "Escape artist and advocate of Big Stick diplomacy.",
+    "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
     "portrait": [
       "roxy-concert",
       0,
@@ -695,52 +695,50 @@
     "facts": {
       "Species": "Dog"
     },
-    "lead": "Roxy Keller Wilkes was a famed escape artist in the tradition of Harry Houdini. She practiced the art of the prison break even in homes where she lived quite comfortably. What generally lay on the other side of the door was the one thing she wanted. Somebody to play with.",
+    "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
     "sections": {
-      "The art of escape": "When Roxy wanted to play, she jumped the electric fence, crossed the street, and jumped the fence on the other side. A comfortable bed and a family she liked presented a difficulty rarely faced by Houdini. Having broken out, Roxy had every reason to break back in.",
-      "Big Stick diplomacy": "Like Petie Mahan Clegg, Roxy was an advocate of Big Stick diplomacy. Petie advised young terriers to “speak softly and carry a big stick.” Roxy carried hers over to the nearest human. The next move was theirs.",
-      "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers her swallowing whole tube socks and living to do it again. To get the scale right, picture the socks from a Coldwell Banker children's-league soccer kit, only long enough to pull up to a tall man's knee. Roxy could put one of those away, heel, toe, and all.",
-      "The hurricane": "In the calm eye of a hurricane, Roxy ate what the family reckons were about fourteen baby squirrels. In the family’s illustrated account the puddle at her feet is still enough to see her reflection. For the wind speed farther out, see the cows.",
-      "Exhibition events": "Two further events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open."
+      "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+      "Big Stick diplomacy": "The family counts Roxy and Petie Mahan Clegg among its advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.”",
+      "Feats of strength": "Roxy ate human garments, including whole tube socks. The family compares them to the socks worn with a Coldwell Banker youth soccer uniform, long enough to reach a tall man’s knee. Roxy swallowed socks of that length and survived.",
+      "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
     },
     "references": {
       "lead": [],
       "The art of escape": [],
       "Big Stick diplomacy": [],
       "Feats of strength": [],
-      "The hurricane": [],
-      "Exhibition events": []
+      "The hurricane": []
     },
     "gallery": [
       {
         "file": "roxy-fence-jump.webp",
         "label": "The fence across the street",
-        "caption": "The first fence in Roxy’s two-fence escape. Her next engagement is just across the street. Family-story illustration."
+        "caption": "Roxy clearing the electric fence. The second fence is across the street."
       },
       {
         "file": "roxy-soccer-feat.webp",
         "label": "The soccer-sock event",
-        "caption": "Roxy mid-sock. The white stripes mark the cuff; the rest is already on its way. An illustration of the family’s account."
+        "caption": "Roxy swallowing a long green soccer sock."
       },
       {
         "file": "roxy-soccer-socks.webp",
         "label": "The surviving sock",
-        "caption": "Roxy and the surviving member of a pair of knee-high soccer socks. The youth-league kit gives the scale. Family-story illustration."
+        "caption": "Roxy beside the remaining sock and a youth soccer uniform."
       },
       {
         "file": "roxy-eye-of-the-storm.webp",
         "label": "In the eye",
-        "caption": "Roxy at lunch in the eye of the hurricane. The family estimate was about fourteen baby squirrels. The cows belong to the illustration."
+        "caption": "Roxy eating baby squirrels during the eye of the hurricane. Illustration based on the family’s account."
       },
       {
         "file": "roxy-car-restoration.webp",
         "label": "Before they traded seats",
-        "caption": "A reconstruction of the family snapshots. Roxy has the cap. Her companion has the sunglasses. [Original car photo](https://history.dog/plates/roxy-red-car.webp) · [Original close-up](https://history.dog/plates/roxy-balloon-cap.webp)"
+        "caption": "Roxy in her balloon cap beside her companion in sunglasses. Restored from the [original car photo](https://history.dog/plates/roxy-red-car.webp) and [close-up](https://history.dog/plates/roxy-balloon-cap.webp)."
       },
       {
         "file": "roxy-at-the-wheel.webp",
         "label": "Roxy takes the wheel",
-        "caption": "Roxy takes the wheel. In this imagined version of the family photo, she gets the sunglasses too."
+        "caption": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
       }
     ],
     "print": false
