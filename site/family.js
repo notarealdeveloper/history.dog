@@ -854,7 +854,7 @@ const family = {
     "sections": {
       "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
       "Big Stick diplomacy": "The family counts Roxy and Petie Mahan Clegg among its advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.”",
-      "Feats of strength": "Roxy ate human garments, including whole tube socks. The family compares them to the socks worn with a Coldwell Banker youth soccer uniform, long enough to reach a tall man’s knee. Roxy swallowed socks of that length and survived.",
+      "Feats of strength": "Roxy’s owners played for the Coca-Cola team in a children’s soccer league and wore red uniforms. Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
       "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
     },
     "references": {
@@ -873,12 +873,12 @@ const family = {
       {
         "file": "roxy-soccer-feat.webp",
         "label": "The soccer-sock event",
-        "caption": "Roxy swallowing a long green soccer sock."
+        "caption": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore."
       },
       {
         "file": "roxy-soccer-socks.webp",
         "label": "The surviving sock",
-        "caption": "Roxy beside the remaining sock and a youth soccer uniform."
+        "caption": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock."
       },
       {
         "file": "roxy-eye-of-the-storm.webp",
