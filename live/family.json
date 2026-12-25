@@ -644,6 +644,45 @@
       "upload-84d857f2-6e0a-4743-8c90-4b97b8e2cfaa.jpg": 90
     }
   },
+  "roxy-keller-wilkes": {
+    "kind": "animal",
+    "name": "Roxy Keller Wilkes",
+    "summary": "Escape artist and advocate of Big Stick diplomacy.",
+    "role": "Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.",
+    "portrait": [
+      "roxy-concert",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Dog"
+    },
+    "lead": "Roxy Keller Wilkes had a reputation in the family as a Houdini-style escape artist. She would break out even when she was perfectly happy at home. She wanted to play.",
+    "sections": {
+      "The art of escape": "Roxy could clear the electric fence around her yard. Once over it, she crossed the street and jumped the fence on the other side.",
+      "Big Stick diplomacy": "History counts Roxy and Petie Mahan Clegg among the advocates of Big Stick diplomacy. Petie’s advice was to “speak softly and carry a big stick.” Roxy continued in this tradition by expanding the policy to even bigger sticks.",
+      "Feats of strength": "Roxy had a taste for human clothing. She swallowed whole tube socks long enough to reach a tall man’s knee and survived.",
+      "The hurricane": "During the eye of a hurricane, Roxy ate about fourteen baby squirrels. The count is the family’s estimate."
+    },
+    "references": {
+      "lead": [],
+      "The art of escape": [],
+      "Big Stick diplomacy": [],
+      "Feats of strength": [],
+      "The hurricane": []
+    },
+    "print": false,
+    "reference": "Dog #2",
+    "captions": {
+      "roxy-fence-jump.webp": "Roxy clearing the electric fence.",
+      "roxy-soccer-feat.webp": "Roxy swallowing a red soccer sock beside the Coca-Cola youth uniform her owners wore.",
+      "roxy-soccer-socks.webp": "Roxy beside a Coldwell Banker youth soccer uniform and the remaining green sock.",
+      "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of an unknown hurricane somewhere in 2000s era Wilmington, NC.",
+      "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
+      "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with Jeff Keller. Historians have argued that Jeff is quite a few years older here than in the previous picture, which would imply that this tradition continued for quite some time."
+    }
+  },
   "entry-unidentified-dog": {
     "kind": "dog",
     "name": "Oscar Clegg Wilkes",
