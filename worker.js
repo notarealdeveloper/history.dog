@@ -134,6 +134,8 @@ export class Suggestions {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if ((url.pathname === '/tetris' || url.pathname === '/tetris/') && ['GET','HEAD'].includes(request.method))
+      return Response.redirect('https://thedynamiclinker.com/yhwh/ios/touchris-2/', 302);
     if (url.pathname.startsWith('/wiki/') && ['GET','HEAD'].includes(request.method))
       return wikiPage(request, url, env);
     if (url.pathname.startsWith('/api/order/')) return orderRoute(request,env);
