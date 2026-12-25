@@ -854,13 +854,15 @@ const family = {
     "sections": {
       "The art of escape": "A comfortable bed and a family she liked presented a difficulty rarely faced by Houdini. Having broken out, Roxy had every reason to break back in. For Roxy the obvious solution was for everybody to come outside and play.",
       "Big Stick diplomacy": "Like Petie Mahan Clegg, Roxy was an advocate of Big Stick diplomacy. Petie advised young terriers to “speak softly and carry a big stick.” Roxy carried hers over to the nearest human. The next move was theirs.",
-      "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers the appetite. These first two events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open."
+      "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers the appetite. These first two events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open.",
+      "The hurricane": "By the family’s reckoning, Roxy ate about fourteen baby squirrels during one hurricane."
     },
     "references": {
       "lead": [],
       "The art of escape": [],
       "Big Stick diplomacy": [],
-      "Feats of strength": []
+      "Feats of strength": [],
+      "The hurricane": []
     },
     "gallery": [
       {
