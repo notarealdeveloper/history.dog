@@ -138,6 +138,10 @@ export default {
       return Response.redirect('https://thedynamiclinker.com/yhwh/ios/touchris-2/', 302);
     if ((url.pathname === '/loom' || url.pathname === '/loom/') && ['GET','HEAD'].includes(request.method))
       return Response.redirect('https://thedynamiclinker.com/yhwh/ios/dos/runtime/?launch=loom', 302);
+    if ((url.pathname === '/roxy' || url.pathname === '/roxy/') && ['GET','HEAD'].includes(request.method)) {
+      url.pathname = '/wiki/roxy-keller-wilkes';
+      return Response.redirect(url.href, 302);
+    }
     if (url.pathname.startsWith('/wiki/') && ['GET','HEAD'].includes(request.method))
       return wikiPage(request, url, env);
     if (url.pathname.startsWith('/api/order/')) return orderRoute(request,env);
