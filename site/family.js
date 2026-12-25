@@ -835,5 +835,48 @@ const family = {
     ],
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
+  },
+  "roxy-keller-wilkes": {
+    "kind": "animal",
+    "name": "Roxy Keller Wilkes",
+    "summary": "Escape artist, advocate of Big Stick diplomacy, and competitive eater of clothes.",
+    "role": "Roxy in the red car, wearing her balloon cap.",
+    "portrait": [
+      "roxy-balloon-cap",
+      0,
+      0,
+      1
+    ],
+    "facts": {
+      "Species": "Dog"
+    },
+    "lead": "Roxy Keller Wilkes was a famed escape artist in the tradition of Harry Houdini. She practiced the art of the prison break even in homes where she lived quite comfortably. What generally lay on the other side of the door was the one thing she wanted. Somebody to play with.",
+    "sections": {
+      "The art of escape": "A comfortable bed and a family she liked presented a difficulty rarely faced by Houdini. Having broken out, Roxy had every reason to break back in. For Roxy the obvious solution was for everybody to come outside and play.",
+      "Big Stick diplomacy": "Like Petie Mahan Clegg, Roxy was an advocate of Big Stick diplomacy. Petie advised young terriers to “speak softly and carry a big stick.” Roxy carried hers over to the nearest human. The next move was theirs.",
+      "Feats of strength": "Roxy also ate people's clothes. How many garments she ate depends on how you count. A pair of socks is one item on a receipt and two opportunities for Roxy.\n\nThe family remembers the appetite. These first two events are offered in the spirit of sporting reconstruction. Anyone who lost clothing to Roxy is invited to correct the record.\n\nThe hamper drag. Roxy got hold of a sock through a hole in a full laundry basket. The sock wouldn't come through. Roxy set off down the hall anyway, taking the basket with her. By the time anyone thought to weigh the load, it was one sock lighter.\n\nThe sleeve relay. In this event a human sat at one end of the couch folding a sweatshirt while Roxy sat at the other end eating the left sleeve. They met at the elbow. The question of whether the human qualified for a team medal remains open."
+    },
+    "references": {
+      "lead": [],
+      "The art of escape": [],
+      "Big Stick diplomacy": [],
+      "Feats of strength": []
+    },
+    "gallery": [
+      {
+        "file": "roxy-red-car.webp",
+        "label": "In the red car",
+        "caption": "The original car photo. Roxy has the cap. Her companion has the sunglasses."
+      },
+      {
+        "file": "roxy-at-the-wheel.webp",
+        "label": "Roxy takes the wheel",
+        "caption": "Roxy takes the wheel. In this imagined version of the family photo, she gets the sunglasses too."
+      }
+    ],
+    "print": false,
+    "reference": "Dog #2",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/roxy-balloon-cap.webp\" alt=\"Roxy in the red car, wearing her balloon cap.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   }
 };
