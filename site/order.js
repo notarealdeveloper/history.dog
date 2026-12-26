@@ -104,7 +104,10 @@ document.addEventListener('visibilitychange',checkPress);
 
 function init() {
   for (const key of groups) {
-    const count=catalog.subjects.filter(subject=>subject.group===key).length;
+    const entries=catalog.subjects.filter(subject=>subject.group===key);
+    const albums=entries.filter(subject=>subject.photoGroup).length;
+    const count=key==='humans' && albums
+      ? (entries.length-albums)+' people + '+albums+(albums===1?' group':' groups') : entries.length;
     controls[key].querySelector('span').textContent='('+count+')';
   }
   for(const {id,name,src} of catalog.covers) $('#covers').append(radio('cover',id,name,src));
@@ -118,7 +121,7 @@ function init() {
 }
 
 function loadConfig(state) {
-  for(const key of groups) controls[key].setAttribute('aria-pressed',String(state[key]!==false));
+  for(const key of groups) controls[key].setAttribute('aria-pressed',String(state[key] ?? catalog.groupDefaults?.[key] ?? true));
   for(const key of personal) controls[key].value=state[key] || '';
   controls.quantity.value=state.quantity;
   const cover=catalog.covers.find(c=>c.id===state.cover) || catalog.covers[0];

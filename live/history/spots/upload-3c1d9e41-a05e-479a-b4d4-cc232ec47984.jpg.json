@@ -1,0 +1,29 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:29:04.373Z",
+    "points": [
+      {
+        "x": 0.36,
+        "y": 0.54,
+        "slug": "entry-campbell-tillotson"
+      },
+      {
+        "x": 0.47,
+        "y": 0.36,
+        "slug": "wagon-rider"
+      },
+      {
+        "x": 0.47,
+        "y": 0.6,
+        "slug": "entry-gage-tillotson"
+      },
+      {
+        "x": 0.54,
+        "y": 0.54,
+        "slug": "entry-nash-tillotson"
+      }
+    ],
+    "caption": "Campbell Tillotson, Jason Wilkes, Gage Tillotson and Nash Tillotson in the garden."
+  }
+]

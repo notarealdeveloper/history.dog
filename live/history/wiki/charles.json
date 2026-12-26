@@ -109,5 +109,48 @@
         ]
       }
     }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-26T19:15:50.082Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "name": "Charles Hancock Mahan",
+      "role": "Fallen hero",
+      "portrait": [
+        "silent",
+        "left"
+      ],
+      "facts": {
+        "Nickname": "Charlie",
+        "Service": "Western Front",
+        "Generation": "The Silent Generation"
+      },
+      "lead": "Charles Hancock Mahan, known as Charlie, was a member of The Russell Dynasty who died tragically young in the Great War. His diary has inspired a generation. He was hunting in the trenches around the same time as Michael “Micky” Clegg Wilkes, though historians don’t believe they ever met.",
+      "sections": {
+        "War diary": "Mahan addressed the only surviving entry to a Dachshund he is said to have mortally wounded on the Western Front. He did not know the man’s name. The entry begins “To the German breed in memoriam.”\n\nMahan never spoke to his family about the encounter.",
+        "Portraits and depictions": "No known pictures of Charles have yet been found. The portrait here is a reconstruction, though the family says they’re pretty sure they have some pictures of him somewhere. The pre-war portrait in the album is also a reconstruction.\n\nIn “Safe Deposit,” Charles entrusts a steak to the banker Petie Mahan Clegg."
+      },
+      "references": {
+        "lead": [
+          "silent"
+        ],
+        "War diary": [
+          "charles"
+        ],
+        "Portraits and depictions": [
+          "album",
+          "silent",
+          "comics/safe-deposit"
+        ]
+      },
+      "identified": [
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
   }
 ]

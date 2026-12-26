@@ -84,5 +84,34 @@
         "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
       }
     }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-26T19:19:28.292Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Bucky",
+      "role": "[[Name]], the white horse.",
+      "portrait": [
+        "bucky",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #1",
+      "captions": {
+        "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
+      }
+    }
   }
 ]

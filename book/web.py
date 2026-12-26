@@ -97,7 +97,8 @@ def paragraphs(body):
             for paragraph in entry[2].split(r"\par"):
                 yield "<p>" + "<br>".join(map(inline, paragraph.split(r"\\"))) + "</p>"
         elif note := re.fullmatch(r"\\Annotation\{(.*)\}", block, re.S):
-            yield f'<p class="source">{inline(note[1])}</p>'
+            lines = "<br>".join(map(inline, note[1].split(r"\\")))
+            yield f'<p class="source">{lines}</p>'
         elif speech := re.fullmatch(r"\\Speech\{(.*)\}", block, re.S):
             yield f"<p>“{inline(speech[1])}”</p>"
         else:

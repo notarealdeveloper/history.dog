@@ -13,7 +13,7 @@ if sys.argv[1] != revision:
 note = "For the family in Waxhaw."
 core = ["petie", "charles", "mickey", "piper", "whiskers", "yogi", "buddy", "jack", "archie"]
 job = dict(id=str(uuid4()), date="2026-12-21", config=dict(
-    revision=revision, dedication=note, humans=False, otherAnimals=False, otherDogs=False,
+    revision=revision, dedication=note, humans=False, otherAnimals=False, otherDogs=False, places=False,
     binding="hardcover", color="premium", finish="matte"))
 with TemporaryDirectory() as tmp:
     folder = Path(tmp)

@@ -8,7 +8,7 @@ from copy import deepcopy
 from html import escape
 from shutil import copyfile
 
-from subjects import POLICY, print_subjects, group
+from subjects import POLICY, print_subjects, group, selected_ids
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
 
@@ -68,14 +68,19 @@ def resolve_family(templates, *, caption_names=None):
     return family
 
 
-def read_family(*, templates=False, printing=False):
+# Rex's original wording supplies the invitation in the reading and print editions.
+CONTRIBUTION_NOTE = ('If you know anything about [[Name]], edit this page and add some stuff. '
+                     "If you're reading this in a physical book, and you're not sure what "
+                     '"edit this page" even means, then go to history.dog in a web browser and edit the page there.')
+
+
+def read_family(*, templates=False):
     family = json.loads((ROOT / "book/family.json").read_text(encoding="utf-8"))
-    # The interactive wiki supplies its own notice. Keep the approved print
-    # manuscript independent of prompts shown to contributors.
+    # Both renderers supply the current invitation without writing it into editable prose.
     prompt = ("If anyone has any information on the history or whereabouts of [[Name]], "
               "please use the Edit button to add the details to this page.")
     for person in family.values():
-        if not printing and person.get("lead") == prompt:
+        if person.get("lead") == prompt:
             person["lead"] = ""
         if person.get("kind") == "human":
             person.update(lead="", facts={}, sections={}, references={"lead": []})
@@ -85,7 +90,7 @@ def read_family(*, templates=False, printing=False):
 
 def read_print_family():
     """Number the complete archive before choosing pages and resolving their text."""
-    templates = read_family(templates=True, printing=True)
+    templates = read_family(templates=True)
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     # A name on an archive photograph need not have a biography in the book.
     # In particular the final picture in Petie's gallery identifies Helen.
@@ -176,6 +181,7 @@ def page(title, body, family, *, slug=None, printing=False):
                                       for key, dog in family.items())
     index = "The Encyclopedia" if printing else "Family index"
     identification = ""
+    notice = ""
     if slug:
         subject = family[slug] if slug != "entry" else {"kind": "animal", "sections": {}}
         actions = (f'<button type="button" data-article="{slug}" hidden>Edit</button> '
@@ -184,6 +190,14 @@ def page(title, body, family, *, slug=None, printing=False):
             actions = ""
             body = '<div id="upload-photos"></div>\n    ' + body
             identification = '\n<script type="module" src="../identify.js"></script>'
+        elif slug != "entry":
+            # Count recorded details, ignoring the default species and photograph labels.
+            prose = [subject.get("summary", ""), subject["lead"], *subject["sections"].values()]
+            details = [*prose, *(v for k, v in subject["facts"].items() if k != "Species")]
+            already_invited = any("physical book" in text and "history.dog" in text for text in prose)
+            if sum(bool(v.strip()) for v in details) < 3 and not already_invited:
+                text = CONTRIBUTION_NOTE.replace("[[Name]]", subject["name"])
+                notice = f'<aside class="biography-notice" role="note"><span>{escape(text, quote=False)}</span></aside>'
         sections = "".join(f'<a href="#{section_id(label)}">{escape(label)}</a>'
                            for label in subject["sections"])
         tab = "Article"
@@ -262,7 +276,7 @@ def page(title, body, family, *, slug=None, printing=False):
         </details>
       </nav>
     </div>
-    <p class="byline">From <a href="../index.html">{ARCHIVE}</a></p>
+    <p class="byline">From <a href="../index.html">{ARCHIVE}</a></p>{notice}
     {body}
   </main>
   <aside class="appearance">
@@ -389,17 +403,21 @@ def web_article(dog, image, stories, following, family):
     if key := dog.get("quotations"):
         sections += "".join(quote_html(*quote) for quote in stories[key]["quotations"])
     facts = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in dog["facts"].items())
+    linked_photos = ""
+    if dog.get("linkedPhotos"):
+        linked_photos = ('<h2>From the family album</h2>' +
+                         photographs(dict(dog, gallery=dog["linkedPhotos"]), family))
     if has_album(dog):
         details = f'<dl class="snapshot-facts">{facts}</dl>' if dog.get("kind") == "animal" else ""
         return f'''<article>{lead}{details}{sections}
-    {photographs(dog, family, image)}</article>
+    {photographs(dog, family, image)}{linked_photos}</article>
     {onward}'''
     return f'''<aside class="infobox" aria-label="{name}">
       <strong>{name}</strong>{image}<div>{escape(dog["role"])}</div>
       <dl>{facts}</dl>
     </aside>
     <article>{lead}
-    {sections}</article>
+    {sections}{linked_photos}</article>
     <h2 id="references">References</h2>
     <ol class="references">{"".join(source(key) for key in dog["sources"])}</ol>
     {onward}'''
@@ -417,6 +435,45 @@ def web_directory(directory):
     return "\n    ".join(parts)
 
 
+def write_article_leaves(wiki, slug, subject):
+    """Set a reviewed long biography on separate leaves at a fixed type size."""
+    name = escape(subject["name"])
+
+    def paragraphs(text):
+        return "".join(f"<p>{escape(p)}</p>" for p in text.split("\n\n"))
+
+    def photograph(filename, caption):
+        if not re.fullmatch(r"[a-z0-9-]+\.webp", filename) or not (ROOT / "site/plates" / filename).is_file():
+            raise ValueError(f"Missing photograph for {name}: {filename}")
+        return (f'<figure><img src="../../site/plates/{filename}" alt="">'
+                f'<figcaption>{escape(caption)}</figcaption></figure>')
+
+    facts = "".join(f'<div class="fact"><dt>{escape(k)}</dt> <dd>{escape(v)}</dd></div>'
+                    for k, v in subject["facts"].items())
+    blocks = {"Introduction": paragraphs(subject["lead"]),
+              "Portrait and facts": '<div class="profile">' +
+              photograph(subject["portrait"][0] + ".webp", subject["role"]) + f"<dl>{facts}</dl></div>"}
+    blocks.update({title: f"<h2>{escape(title)}</h2>{paragraphs(body)}"
+                   for title, body in subject["sections"].items()})
+    blocks.update({p["file"]: photograph(p["file"], p["caption"]) for p in subject["gallery"]})
+    order = [key for leaf in subject["printLeaves"] for key in leaf]
+    if "Contribution note" in order:
+        invite = CONTRIBUTION_NOTE.replace("[[Name]]", subject["name"])
+        blocks["Contribution note"] = f'<aside class="contribution-note">{escape(invite)}</aside>'
+    if len(order) != len(blocks) or set(order) != blocks.keys():
+        raise ValueError(f"Assign every passage and photograph to exactly one print leaf for {name}")
+    sheets = []
+    for number, leaf in enumerate(subject["printLeaves"], 1):
+        head = (f'<header><img src="../../site/globe.svg" alt="">The Encyclopedia</header>'
+                f'<h1>{name}</h1><p class="byline">From {ARCHIVE}</p>') if number == 1 else (
+                f'<header>The Encyclopedia · {name}</header>')
+        layout = "leaf group-feature" if subject.get("groupPhoto") else "leaf"
+        sheets.append(f'<section class="{layout}">' + head + "".join(blocks[k] for k in leaf) + '</section>')
+    write(wiki / f"{slug}.leaves.html", '<!doctype html><html lang="en"><meta charset="utf-8">'
+          f'<title>{name}</title><link rel="stylesheet" href="../../book/article-leaves.css">'
+          '<body>' + "".join(sheets) + '</body></html>')
+
+
 def write_print_articles(stories):
     """Build one set of approved screenshots shared by all editions."""
     wiki = ROOT / "build/wiki"
@@ -428,9 +485,11 @@ def write_print_articles(stories):
         if slug not in family and re.fullmatch("[a-z-]+", slug):
             for suffix in (".html", ".png", ".tex", ".txt", ".print.json"):
                 (wiki / (slug + suffix)).unlink(missing_ok=True)
-    ids = list(family)
+    ids = selected_ids(family, {})
+    next_in_book = dict(zip(ids, ids[1:] + ids[:1]))
     articles = [rf"\Encyclopedia{{{ids[0]}}}"]
-    for slug, next_id in zip(ids, ids[1:] + ids[:1]):
+    for slug in family:
+        next_id = next_in_book.get(slug, ids[0])
         if not re.fullmatch("[a-z-]+", slug):
             raise ValueError(f"Check print article ID for {slug}")
         dog = family[slug]
@@ -444,7 +503,14 @@ def write_print_articles(stories):
         body = web_article(dog, photo, stories, following, linked)
         html = page(dog["name"], body, family, slug=slug, printing=True)
         write(wiki / (slug + ".html"), html)
-        articles.append(rf"\Article{{{slug}}}{{{tex(dog['name'])}}}")
+        if dog.get("printLeaves"):
+            write_article_leaves(wiki, slug, dog)
+        if slug in next_in_book:
+            command = r"\Article"
+            count = ""
+            if leaves := dog.get("printLeaves"):
+                command, count = r"\LongArticle", "{" + str(len(leaves)) + "}"
+            articles.append(rf"{command}{{{slug}}}{{{tex(dog['name'])}}}{count}")
     write(ROOT / "build/encyclopedia.tex", "\n".join(articles) + "\n")
 
 
@@ -501,7 +567,8 @@ def main():
             seed[slug]["captions"] = {photo["file"]: photo["caption"] for photo in photos}
     write(ROOT / "build/wiki-seed.json", json.dumps(seed, ensure_ascii=False))
     data = json.dumps(templates, indent=2, ensure_ascii=False)
-    write(ROOT / "site/family.js", f"// Generated from book/family.json.\nconst family = {data};\n")
+    write(ROOT / "site/family.js", "// Generated from the encyclopedia manuscript.\n"
+          f"const contributionNote = {json.dumps(CONTRIBUTION_NOTE)};\nconst family = {data};\n")
     write_print_articles(stories)
 
 

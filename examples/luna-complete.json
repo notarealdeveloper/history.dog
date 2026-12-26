@@ -10,5 +10,6 @@
   "binding": "hardcover",
   "color": "premium",
   "finish": "matte",
-  "quantity": 2
+  "quantity": 2,
+  "places": true
 }

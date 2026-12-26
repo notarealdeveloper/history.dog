@@ -1,0 +1,43 @@
+{
+  "hanson": {
+    "kind": "human",
+    "name": "Hanson",
+    "groupPhoto": "upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg",
+    "portrait": [
+      "hanson-family-photograph",
+      0,
+      0,
+      1
+    ],
+    "role": "A famous sibling trio. The family photograph believed to be an early depiction of Isaac, Taylor, and Zac Hanson.",
+    "lead": "",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "gallery": [
+      {
+        "file": "hanson-mmmbop.webp",
+        "upload": "upload-dc50543f-264f-4e97-8a6e-68446d59d86e.jpg",
+        "caption": "Undeniably the same group, seen here in the video for their breakout hit “MMMBop”."
+      },
+      {
+        "file": "hanson-tour-bus.webp",
+        "upload": "upload-5c847836-ea3d-4b57-89ca-1ebdf0f0ba50.jpg",
+        "caption": "Zac Hanson swings from the overhead rail. Scholars believe that during these years Zac often used the pseudonym Cynthia Clegg, presumably in an attempt to deflect media attention and escape, however briefly, the burdens of fame."
+      }
+    ],
+    "printLeaves": [
+      [
+        "Introduction",
+        "Portrait and facts",
+        "Contribution note"
+      ],
+      [
+        "hanson-mmmbop.webp",
+        "hanson-tour-bus.webp"
+      ]
+    ]
+  }
+}

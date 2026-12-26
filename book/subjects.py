@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import re
 
-GROUPS = ("humans", "otherAnimals", "otherDogs")
+GROUP_DEFAULTS = {"humans": True, "otherAnimals": True, "otherDogs": True, "places": True}
+GROUPS = tuple(GROUP_DEFAULTS)
 POLICY = Path(__file__).with_name("publication.json")
 # Stable article IDs keep the dynasty together even when a breed or title changes.
 CORE = frozenset(("petie", "charles", "mickey", "piper", "whiskers",
@@ -51,11 +52,20 @@ def print_subjects(family, policy=None):
     if policy is None:
         policy = json.loads(POLICY.read_text(encoding="utf-8"))
     albums = policy.get("printOnly", {})
+    if policy.get("groupAlbums"):
+        groups = json.loads(POLICY.with_name(policy["groupAlbums"]).read_text(encoding="utf-8"))
+        if groups.keys() & albums.keys():
+            raise ValueError("An album appears twice in the publication policy.")
+        albums = {**albums, **groups}
     if albums.keys() & family.keys():
         raise ValueError("A print album now has a manuscript article. Merge the two before publication.")
-    return eligible({**family, **albums}, policy)
+    reviewed = eligible({**family, **albums}, policy)
+    for slug, photographs in policy.get("linkedPhotos", {}).items():
+        # These are the approved equivalents of photos linked to a live profile.
+        reviewed[slug]["linkedPhotos"] = photographs
+    return reviewed
 
 
 def selected_ids(family, config):
-    omitted = {key for key in GROUPS if config.get(key) is False}
+    omitted = {key for key in GROUPS if config.get(key, GROUP_DEFAULTS[key]) is False}
     return [slug for slug, article in eligible(family).items() if group(slug, article) not in omitted]

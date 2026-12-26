@@ -18,9 +18,13 @@ def compact_images(doc, *, quality=82):
     images = {image[0]:image for page in doc for image in page.get_images(full=True)}
     for ref, image in images.items():
         panorama = image[2:4] == (7524, 1254)
-        if image[5] != 'DeviceRGB' or (image[8] != 'FlateDecode' and not panorama):
+        if image[5] not in ('DeviceRGB', 'ICCBased') or (image[8] != 'FlateDecode' and not panorama):
             continue
         bitmap = pdf.Pixmap(doc, ref)
+        # Chrome embeds RGB photographs with an ICC profile on native article pages.
+        # Keep that profile on the PDF image and skip other color spaces.
+        if image[5] == 'ICCBased' and not bitmap.colorspace.name.startswith('ICCBased(RGB,'):
+            continue
         if panorama:
             bitmap.shrink(1)
         encoded = bitmap.tobytes('jpeg', jpg_quality=quality)
@@ -33,10 +37,32 @@ def compact_images(doc, *, quality=82):
         doc.xref_set_key(ref, 'DecodeParms', 'null')
 
 
+def link_publications(doc, family):
+    """Keep the approved bibliography links live when article leaves become PDF forms."""
+    headings = {title: number - 1 for _, title, number in doc.get_toc()}
+    for article in family.values():
+        start = headings.get(article["name"])
+        if start is None or not article.get("publicationLinks"):
+            continue
+        for label, uri in article["publicationLinks"].items():
+            if not uri.startswith("https://"):
+                raise ValueError("Publication links must use HTTPS")
+            found = False
+            for n in range(start, start + len(article["printLeaves"])):
+                page = doc[n]
+                for rect in page.search_for(label):
+                    page.insert_link({"kind": pdf.LINK_URI, "from": rect, "uri": uri})
+                    found = True
+            if not found:
+                raise ValueError("Publication link label missing in " + article["name"] + ": " + label)
+
+
 def prepare(source, output):
     if source.resolve() == output.resolve():
         raise ValueError('Keep the press original separate.')
+    from encyclopedia import read_print_family
     with pdf.open(source) as doc:
+        link_publications(doc, read_print_family())
         original = structure(doc)
         # Keep the public download compact without resampling article text.
         compact_images(doc, quality=76)

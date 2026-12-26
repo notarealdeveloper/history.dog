@@ -1,0 +1,88 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:27:35.133Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Mark Tillotson",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+      ]
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-26T19:28:38.284Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Mark Tillotson",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+        "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg"
+      ]
+    }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-26T19:28:50.947Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Mark Tillotson",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+        "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg",
+        "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg"
+      ]
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-26T19:29:35.041Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Mark Tillotson",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+        "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg",
+        "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+        "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
+      ]
+    }
+  }
+]

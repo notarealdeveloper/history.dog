@@ -29,7 +29,13 @@ async function exercise(run, arg) {
   const notice = expected => {
     const boxes = all('.biography-notice').filter(el => el.checkVisibility());
     check(boxes.length === (expected ? 1 : 0), 'Unexpected number of banners');
-    if (expected) check(boxes[0].textContent.replace(/\s+/g, ' ').trim() === expected, boxes[0].textContent);
+    if (expected) {
+      const prefix = expected === true ? '' : expected + ' ';
+      const name = $('h1').textContent;
+      const invitation = 'If you know anything about ' + name + ', edit this page and add some stuff. ' +
+        `If you're reading this in a physical book, and you're not sure what "edit this page" even means, then go to history.dog in a web browser and edit the page there.`;
+      check(boxes[0].textContent.replace(/\s+/g, ' ').trim() === prefix + invitation, boxes[0].textContent);
+    }
     check(!$('#article').innerText.includes('If anyone has any information'), 'Old request is still visible');
   };
   const fits = () => check(document.documentElement.scrollWidth <= document.documentElement.clientWidth, 'Horizontal overflow');
@@ -51,7 +57,7 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   };
   await size(320);
-  for (const [slug, type] of [['petie',null], ['caroline','animal'], ['dog-at-door','dog'], ['ron','human']]) {
+  for (const [slug, type] of [['petie',null], ['caroline','animal'], ['dog-at-door',null], ['ron','human']]) {
     await visit(slug);
     await run(({notice}, type) => {
       notice(type && 'This page is about an unknown ' + type + '. If you know who this is, please use the Edit button to add their name.');
@@ -67,7 +73,7 @@ await withTab(async (tab, receive) => {
   }));
   await load(() => run(async ({$, all, wait, check, fill, notice, fits}) => {
     check($('h1').textContent === 'Ron Test', 'Name missing');
-    notice('This page could use more information.');
+    notice(true);
     (await wait('.edit-life')).click();
     const date = await wait('[name=birth-date]');
     check(!$('[name=birth-time]'), 'Unexpected birth time field');
@@ -124,10 +130,10 @@ await withTab(async (tab, receive) => {
     }, width);
   }
 
-  // The numbered dog starts with a species and a manuscript caption.
+  // The numbered horse starts with a species and a manuscript caption.
   // Neither should count toward the three contributions.
   await size(390);
-  await visit('dog-at-door');
+  await visit('horse-by-fence');
   await load(() => run(async ({$, wait, fill, check, notice}) => {
     (await wait('.biography-notice button')).click();
     const name = await wait('h1 [name=name]');
@@ -141,7 +147,7 @@ await withTab(async (tab, receive) => {
     $('.inline-actions [type=submit]').click();
   }));
   await load(() => run(async ({$, wait, check, fill, notice}) => {
-    notice('This page could use more information.');
+    notice(true);
     check($('.life-facts').innerText.includes('1995') && $('.life-facts').innerText.includes('Noon'), 'Birth date or death time missing');
     $('.edit-life').click();
     await wait('[name=birth-place]');

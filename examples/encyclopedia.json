@@ -2,5 +2,6 @@
   "humans": false,
   "otherAnimals": false,
   "otherDogs": true,
-  "subtitle": "The dogs of the family"
+  "subtitle": "The dogs of the family",
+  "places": false
 }

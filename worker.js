@@ -4,6 +4,7 @@ export {Orders} from './orders/worker.js';
 import {authEnabled, Encyclopedia} from './encyclopedia.js';
 export {Encyclopedia};
 import {Papers} from './papers.js';
+import groupAlbums from './book/group-albums.json' with {type:'json'};
 import {proposal} from './site/edit-request.js';
 
 const origin = 'https://history.dog';
@@ -49,6 +50,13 @@ async function wikiPage(request, url, env) {
   const match = url.pathname.match(/^\/wiki\/([a-z0-9-]+)(?:\.html|\/)?$/i);
   if (!match || !env.WIKI) return env.ASSETS.fetch(request);
   let segment = match[1].toLowerCase();
+  if (Object.hasOwn(groupAlbums, segment)) {
+    const file = groupAlbums[segment].groupPhoto;
+    url.pathname = '/wiki/unidentified';
+    url.searchParams.set('photo', file);
+    url.hash = file;
+    return Response.redirect(url.href, 302);
+  }
   if (segment === 'entry') {
     const id = url.searchParams.get('id');
     if (!/^entry-[a-z-]+$/.test(id)) return env.ASSETS.fetch(request);

@@ -132,7 +132,7 @@ order-provision:
 OUTPUT ?= build/custom
 export CONFIG OUTPUT SLUG REVISION
 .PHONY: preview-book validate-book lulu print-review approve-article
-lulu: CONFIG = examples/complete.json
+lulu: CONFIG = examples/default.json
 preview-book validate-book lulu: book-pdf $(PDF_PYTHON)
 	@test -n "$$CONFIG" || { echo "Pass CONFIG=examples/luna.json"; exit 1; }
 	$(PDF_PYTHON) -B book/custom.py $(patsubst %-book,%,$@) --prepared --config "$$CONFIG" --output "$$OUTPUT"

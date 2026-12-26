@@ -1,4 +1,5 @@
-// Generated from book/family.json.
+// Generated from the encyclopedia manuscript.
+const contributionNote = "If you know anything about [[Name]], edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.";
 const family = {
   "petie": {
     "name": "Petie Mahan Clegg",
@@ -374,7 +375,7 @@ const family = {
       "Occupation": "Cartoonist",
       "Known for": "Archie Comics"
     },
-    "lead": "Archie Hancock Mahan was a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
+    "lead": "Archie Hancock Mahan is a Jack Russell Terrier and cartoonist. He made his name drawing his relatives in Archie Comics. He never served in the military.",
     "sections": {
       "Archie Comics": "Petie Mahan Clegg presides over a bank in the first two strips. His customers include Charles Hancock Mahan, who deposits a steak, and Captain Buddy Tillotson, who deposits a tennis ball.\n\nThe courting days of Piper and Mickey supplied the material for “The Long Way Home.”",
       "Adaptations of Operation Retriever": "“Supper Time!” and “Fluff Dry!” concern the rescue of Whiskers Hancock Mahan. The first deals with the means of locating the airman, the second with the difficulty of establishing when he was dry.",
@@ -427,7 +428,7 @@ const family = {
       {
         "file": "helen-hats.webp",
         "label": "Hats",
-        "caption": "[[Name]] and Unknown Person."
+        "caption": "Helen Mahan and Ron Mahan"
       }
     ],
     "lead": "",
@@ -504,6 +505,11 @@ const family = {
         "file": "caroline-asleep.webp",
         "label": "Asleep",
         "caption": "[[Pig #1]] asleep on [[Name]]’s chest."
+      },
+      {
+        "file": "helen-hats.webp",
+        "label": "Hats",
+        "caption": "Helen Mahan and Ron Mahan"
       }
     ],
     "lead": "",
@@ -588,7 +594,7 @@ const family = {
   "dan": {
     "kind": "human",
     "name": "Unidentified Human #5",
-    "role": "[[Name]] riding [[Horse #1]] bareback.",
+    "role": "Daniel Myles and Bucky the Horse. Daniel rides bareback.",
     "portrait": [
       "dan-bucky",
       0,
@@ -605,6 +611,11 @@ const family = {
         "file": "dan-stripes.webp",
         "label": "Stripes",
         "caption": "[[Name]] carrying a striped frame."
+      },
+      {
+        "file": "pasture-horses.webp",
+        "label": "In the pasture",
+        "caption": "Daniel Myles and Unidentified Horses"
       }
     ],
     "lead": "",
@@ -614,12 +625,12 @@ const family = {
       "lead": []
     },
     "reference": "Human #5",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dan-bucky.webp\" alt=\"Unidentified Human #5 riding Unidentified Horse #1 bareback.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dan-bucky.webp\" alt=\"Daniel Myles and Bucky the Horse. Daniel rides bareback.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "bucky": {
     "kind": "animal",
-    "name": "Unidentified Horse #1",
+    "name": "Bucky",
     "role": "[[Name]], the white horse.",
     "portrait": [
       "bucky",
@@ -639,11 +650,11 @@ const family = {
       {
         "file": "dan-bucky.webp",
         "label": "In the barn",
-        "caption": "[[Name]] with [[Human #5]] in the barn."
+        "caption": "Daniel Myles and Bucky the Horse"
       }
     ],
     "reference": "Horse #1",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Unidentified Horse #1, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Bucky, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "pasture-handler": {
@@ -755,7 +766,7 @@ const family = {
   },
   "dog-at-door": {
     "kind": "animal",
-    "name": "Unidentified Dog #1",
+    "name": "Rex Hancock Mahan",
     "role": "[[Name]], the tan and white dog with upright ears.",
     "portrait": [
       "dog-at-door",
@@ -766,13 +777,13 @@ const family = {
     "facts": {
       "Species": "Dog"
     },
-    "lead": "",
+    "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.",
     "sections": {},
     "references": {
       "lead": []
     },
     "reference": "Dog #1",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dog-at-door.webp\" alt=\"Unidentified Dog #1, the tan and white dog with upright ears.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/dog-at-door.webp\" alt=\"Rex Hancock Mahan, the tan and white dog with upright ears.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "wagon-rider": {
@@ -917,7 +928,6 @@ const family = {
     "references": {
       "lead": []
     },
-    "print": false,
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/briarwood-farm.webp\" alt=\"This is believed to be a recent photograph of Briarwood Farm.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   }

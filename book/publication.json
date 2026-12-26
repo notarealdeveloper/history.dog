@@ -1,9 +1,11 @@
 {
   "printNames": {
+    "helen": "Helen Mahan",
     "caroline": "Caroline",
     "ron": "Ron Mahan",
     "christopher": "Christopher Myles",
-    "dan": "Dan Myles",
+    "abbey": "Abbey Myles",
+    "dan": "Daniel Myles",
     "wagon-rider": "Jason Wilkes"
   },
   "captionNames": {
@@ -16,11 +18,20 @@
       "kind": "animal",
       "name": "Oscar Clegg Wilkes",
       "role": "Oscar in the woods.",
-      "portrait": ["oscar-in-the-woods", 0, 0, 1],
-      "facts": {"Species": "Dog"},
+      "portrait": [
+        "oscar-in-the-woods",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
       "lead": "",
       "sections": {},
-      "references": {"lead": []},
+      "references": {
+        "lead": []
+      },
       "gallery": [
         {
           "file": "oscar-at-christmas.webp",
@@ -28,8 +39,459 @@
           "caption": "Oscar in a green bow beside the Christmas tree."
         }
       ]
+    },
+    "entry-cynthia-clegg": {
+      "kind": "human",
+      "name": "Cynthia Clegg",
+      "role": "Mostly Identified Group. Cynthia Clegg is pictured in the family wagon.",
+      "portrait": [
+        "cynthia-clegg-family-wagon",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    },
+    "entry-simba-kottapalli": {
+      "kind": "animal",
+      "name": "Simba Kottapalli",
+      "summary": "The Little Lion of the Kottapalli household",
+      "printLeaves": [
+        [
+          "Introduction",
+          "Portrait and facts"
+        ],
+        [
+          "Accession to the household",
+          "The Great Biscotti Heist",
+          "Culinary diplomacy"
+        ],
+        [
+          "The balcony years",
+          "The lion of the household",
+          "simba-the-little-lion.webp"
+        ],
+        [
+          "A small but hardy breed",
+          "simba-pom-pom.webp"
+        ]
+      ],
+      "role": "His Floofiness, the Little Lion of the Kottapalli household. See also Ramya Kottapalli (history.dog/wiki/ramya-kottapalli).",
+      "portrait": [
+        "simba-state-portrait",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog",
+        "Breed": "Mini Pomeranian",
+        "Color": "Brown",
+        "Coat": "Smooth, exceptionally fluffy",
+        "Distinction": "Gourmand and balcony observer",
+        "Status": "Reigning; very much loved",
+        "Born": "Circa January 2012 (exact date unknown)",
+        "Birthplace": "Hyderabad, India.",
+        "Died": "Don't talk like that, Simba's gonna live forever."
+      },
+      "lead": "Simba Kottapalli is a mini Pomeranian, celebrated gourmand, accomplished observer of human affairs and reigning sovereign of the Kottapalli household. Though not a member of the Russell Dynasty, Kottapalli is widely regarded within his own family as a lion of considerable distinction, despite standing rather close to the ground. His interests include the Italian culinary arts, the redistribution of baked goods and the preservation of a good vantage point.\n\nPomeranians come from Pomerania, which sounds like a totally made up place but it's apparently real. I think it's somewhere between Poland and Germany, a border where nothing historically interesting has ever happened at all.",
+      "sections": {
+        "Accession to the household": "In March of 2012, at approximately two months of age, Simba was received into the Kottapalli household. This date has been observed as his birthday ever since, the day of his actual birth having eluded the family archivists. His brown, exceptionally fluffy coat gave him an unmistakably leonine appearance, a distinction he has maintained with admirable consistency.",
+        "The Great Biscotti Heist": "At a gathering of the Kottapallis, biscotti had been laid out on the coffee table for visiting guests. Simba, apparently having identified a flaw in the security arrangements, rose onto his hind legs, placed his front paws upon the table, seized a biscotti and made off with it. Witnesses recall a particularly sneaky expression on his face. The incident remains one of the most daring acquisitions in the history of the household.",
+        "Culinary diplomacy": "Kottapalli is known to have an unusually cosmopolitan palate, with a particular interest in pizza, pasta, exotic delicacies and Ramya’s homemade banana bread. No member of the household extends a more enthusiastic welcome to the pizza delivery man.\n\nHis approach to mealtimes is remarkably strategic. Even when Ramya and both her parents are eating the same food, he petitions her mother, having correctly identified her as the family member most likely to share. He is, however, deeply suspicious when she feeds Ramya instead. The precise rules governing the distribution of maternal affection remain a matter of dispute.",
+        "The balcony years": "During the family’s residence in a home with a lower-floor balcony, Simba would occupy a chair for hours at a time, surveying the people passing below. Whether this constituted a formal system of civic surveillance or merely an excellent way to spend an afternoon is uncertain. The family records that he took great pleasure in watching the world go by.",
+        "The lion of the household": "“Everything the light touches will be yours.”\n\nFamily mythology depicts Simba receiving this solemn instruction from a Pomeranian of truly lion-like proportions. His territorial claims appear to have extended at least as far as every sunlit patch of floor, the balcony chair and any coffee table within paw’s reach.",
+        "A small but hardy breed": "“Pomeranians are a small but hardy breed.” Few have done more to illustrate this maxim than Simba Kottapalli. More than fourteen years after his arrival, he remains remarkably active, energetic and affectionate, with a spirit quite disproportionate to his stature. To the Kottapallis, he is their tiny floofer, their little lion, and an immeasurably cherished member of the family.\n\nThe maxim comes from Pom Pom in Bluey, in the episode “See Saw” (Season 2, Episode 27). It has since acquired the status of a family motto, appearing on a pair of matching T-shirts.\n\nWithin the Kottapalli household, Simba is thought to have supplied the voice of Pom Pom in Bluey. The family points to the authority with which she pronounces on the hardiness of Pomeranians."
+      },
+      "references": {
+        "lead": [],
+        "Accession to the household": [],
+        "The Great Biscotti Heist": [],
+        "Culinary diplomacy": [],
+        "The balcony years": [],
+        "The lion of the household": [],
+        "A small but hardy breed": []
+      },
+      "gallery": [
+        {
+          "file": "simba-the-little-lion.webp",
+          "label": "The little lion",
+          "caption": "“Everything the light touches will be yours.”"
+        },
+        {
+          "file": "simba-pom-pom.webp",
+          "label": "A small but hardy breed",
+          "caption": "“Pomeranians are a small but hardy breed.”\n\n-Pom Pom, a cartoon Pomeranian who rose to prominence in children's media through his (her?) highly quotable catch phrases and bravery in seesaw related contexts."
+        }
+      ],
+      "publicationLinks": {
+        "Ramya Kottapalli": "https://history.dog/wiki/ramya-kottapalli"
+      }
+    },
+    "entry-meimei-wilkes": {
+      "kind": "human",
+      "name": "Meimei Wilkes",
+      "role": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway.",
+      "portrait": [
+        "baby-hayes-family",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    },
+    "entry-ramya-kottapalli": {
+      "kind": "human",
+      "name": "Ramya Kottapalli",
+      "role": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway.",
+      "portrait": [
+        "baby-hayes-family",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    },
+    "entry-baby-hayes-tillotson": {
+      "kind": "human",
+      "name": "Baby Hayes Tillotson",
+      "role": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway.",
+      "portrait": [
+        "baby-hayes-family",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    },
+    "entry-nash-tillotson": {
+      "kind": "human",
+      "name": "Nash Tillotson",
+      "role": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway.",
+      "portrait": [
+        "baby-hayes-family",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "gallery": [
+        {
+          "file": "family-at-the-lockers.webp",
+          "label": "At the lockers",
+          "caption": "Mark Tillotson with Jason Wilkes, Gage Tillotson, Campbell Tillotson and Nash Tillotson in front of a row of lockers."
+        },
+        {
+          "file": "family-in-the-garden.webp",
+          "label": "In the garden",
+          "caption": "Campbell Tillotson, Jason Wilkes, Gage Tillotson and Nash Tillotson in the garden."
+        }
+      ]
+    },
+    "entry-mark-tillotson": {
+      "kind": "human",
+      "name": "Mark Tillotson",
+      "role": "Mark Tillotson and Susie Tillotson cut the cake.",
+      "portrait": [
+        "mark-and-susie-cake",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {
+        "Unidentified Chicken": "Unidentified Chicken is pictured in the arms of Mark Tillotson. The archive attributes one scholarly publication to the bird. It appeared under the name Doug Zongker.\n\nSelected publication: Chicken Chicken Chicken: Chicken Chicken. Doug Zongker. https://isotropic.org/papers/chicken.pdf"
+      },
+      "references": {
+        "lead": [],
+        "Unidentified Chicken": []
+      },
+      "gallery": [
+        {
+          "file": "baby-hayes-family.webp",
+          "label": "Baby Hayes and family",
+          "caption": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway."
+        },
+        {
+          "file": "family-at-the-lockers.webp",
+          "label": "At the lockers",
+          "caption": "Mark Tillotson with Jason Wilkes, Gage Tillotson, Campbell Tillotson and Nash Tillotson in front of a row of lockers."
+        },
+        {
+          "file": "mark-and-chicken.webp",
+          "label": "Mark and the chicken",
+          "caption": "Mark Tillotson holds Unidentified Chicken aloft."
+        }
+      ],
+      "printLeaves": [
+        [
+          "Introduction",
+          "Portrait and facts"
+        ],
+        [
+          "baby-hayes-family.webp",
+          "family-at-the-lockers.webp"
+        ],
+        [
+          "mark-and-chicken.webp",
+          "Unidentified Chicken"
+        ]
+      ],
+      "publicationLinks": {
+        "https://isotropic.org/papers/chicken.pdf": "https://isotropic.org/papers/chicken.pdf"
+      }
+    },
+    "entry-susie-tillotson": {
+      "kind": "human",
+      "name": "Susie Tillotson",
+      "role": "Mark Tillotson and Susie Tillotson cut the cake.",
+      "portrait": [
+        "mark-and-susie-cake",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    },
+    "entry-gage-tillotson": {
+      "kind": "human",
+      "name": "Gage Tillotson",
+      "role": "Mark Tillotson with Jason Wilkes, Gage Tillotson, Campbell Tillotson and Nash Tillotson in front of a row of lockers.",
+      "portrait": [
+        "family-at-the-lockers",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "gallery": [
+        {
+          "file": "family-in-the-garden.webp",
+          "label": "In the garden",
+          "caption": "Campbell Tillotson, Jason Wilkes, Gage Tillotson and Nash Tillotson in the garden."
+        },
+        {
+          "file": "baby-hayes-family.webp",
+          "label": "Baby Hayes and family",
+          "caption": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway."
+        }
+      ]
+    },
+    "entry-campbell-tillotson": {
+      "kind": "human",
+      "name": "Campbell Tillotson",
+      "role": "Mark Tillotson with Jason Wilkes, Gage Tillotson, Campbell Tillotson and Nash Tillotson in front of a row of lockers.",
+      "portrait": [
+        "family-at-the-lockers",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "gallery": [
+        {
+          "file": "family-in-the-garden.webp",
+          "label": "In the garden",
+          "caption": "Campbell Tillotson, Jason Wilkes, Gage Tillotson and Nash Tillotson in the garden."
+        }
+      ]
+    },
+    "entry-james-clegg": {
+      "kind": "human",
+      "name": "James Clegg",
+      "role": "James Clegg plays the banjo.",
+      "portrait": [
+        "james-clegg-banjo",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Full name": "James S. “Jim” Clegg",
+        "Dates": "1933–2024",
+        "Bodega Marine Laboratory": "Director, University of California, Davis, 1985–1998."
+      },
+      "lead": "An internationally renowned cell biologist, Clegg studied the dynamics of water inside living cells and the ways brine shrimp (Artemia) and other extremophiles survive drought, heat and lack of oxygen. In one experiment, at least 60 percent of the brine shrimp embryos survived four years without oxygen.",
+      "sections": {
+        "Selected publications": "1982. Cellular responses to extreme water loss: The water-replacement hypothesis. doi.org/10.1016/0011-2240(82)90159-6\n\n1984. Properties and metabolism of the aqueous cytoplasm and its boundaries. pubmed.ncbi.nlm.nih.gov/6364846\n\n1997. Embryos of Artemia franciscana survive four years of continuous anoxia: the case for complete metabolic rate depression. pubmed.ncbi.nlm.nih.gov/9318130\n\n2001. Cryptobiosis—a peculiar state of biological organization. pubmed.ncbi.nlm.nih.gov/11290443",
+        "Biography": "Jim Clegg at UC Davis. marinescience.ucdavis.edu/people/jim-clegg"
+      },
+      "references": {
+        "lead": [],
+        "Selected publications": [],
+        "Biography": []
+      },
+      "gallery": [],
+      "printLeaves": [
+        [
+          "Introduction",
+          "Portrait and facts"
+        ],
+        [
+          "Selected publications",
+          "Biography"
+        ]
+      ],
+      "publicationLinks": {
+        "doi.org/10.1016/0011-2240(82)90159-6": "https://doi.org/10.1016/0011-2240(82)90159-6",
+        "pubmed.ncbi.nlm.nih.gov/6364846": "https://pubmed.ncbi.nlm.nih.gov/6364846",
+        "pubmed.ncbi.nlm.nih.gov/9318130": "https://pubmed.ncbi.nlm.nih.gov/9318130",
+        "pubmed.ncbi.nlm.nih.gov/11290443": "https://pubmed.ncbi.nlm.nih.gov/11290443",
+        "marinescience.ucdavis.edu/people/jim-clegg": "https://marinescience.ucdavis.edu/people/jim-clegg"
+      }
+    },
+    "entry-luna-wilkes": {
+      "kind": "human",
+      "name": "Luna Wilkes",
+      "role": "Luna Wilkes stands to the left of the tent decorated with Christmas lights.",
+      "portrait": [
+        "luna-at-the-tent",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "gallery": [
+        {
+          "file": "baby-hayes-family.webp",
+          "label": "Baby Hayes and family",
+          "caption": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway."
+        }
+      ]
+    },
+    "entry-turducken": {
+      "kind": "animal",
+      "name": "Turducken",
+      "facts": {},
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "role": "This is believed to be a picture of Turducken around Christmas 2026.",
+      "portrait": [
+        "turducken-christmas",
+        0,
+        0,
+        1
+      ]
     }
   },
+  "groupAlbums": "group-albums.json",
   "exclude": [],
-  "approvals": {}
+  "approvals": {},
+  "linkedPhotos": {
+    "petie": [
+      {
+        "file": "puppy-locket.webp",
+        "label": "The locket",
+        "caption": "Petie in the locket photograph."
+      },
+      {
+        "file": "cynthia-clegg-family-wagon.webp",
+        "label": "The family wagon",
+        "caption": "Mostly Identified Group"
+      }
+    ],
+    "charles": [
+      {
+        "file": "cynthia-clegg-family-wagon.webp",
+        "label": "The family wagon",
+        "caption": "Mostly Identified Group"
+      }
+    ],
+    "whiskers": [
+      {
+        "file": "cynthia-clegg-family-wagon.webp",
+        "label": "The family wagon",
+        "caption": "Mostly Identified Group"
+      }
+    ],
+    "yogi": [
+      {
+        "file": "yogi-and-buddy-sofa.webp",
+        "label": "On the sofa",
+        "caption": "Yogi Clegg Wilkes looks down from the back of the sofa while a young Captain Buddy Tillotson rests below."
+      }
+    ],
+    "buddy": [
+      {
+        "file": "yogi-and-buddy-sofa.webp",
+        "label": "On the sofa",
+        "caption": "Yogi Clegg Wilkes looks down from the back of the sofa while a young Captain Buddy Tillotson rests below."
+      }
+    ],
+    "helen": [
+      {
+        "file": "cynthia-clegg-family-wagon.webp",
+        "label": "The family wagon",
+        "caption": "Mostly Identified Group"
+      }
+    ],
+    "abbey": [
+      {
+        "file": "cynthia-clegg-family-wagon.webp",
+        "label": "The family wagon",
+        "caption": "Mostly Identified Group"
+      }
+    ],
+    "wagon-rider": [
+      {
+        "file": "family-at-the-lockers.webp",
+        "label": "At the lockers",
+        "caption": "Mark Tillotson with Jason Wilkes, Gage Tillotson, Campbell Tillotson and Nash Tillotson in front of a row of lockers."
+      },
+      {
+        "file": "family-in-the-garden.webp",
+        "label": "In the garden",
+        "caption": "Campbell Tillotson, Jason Wilkes, Gage Tillotson and Nash Tillotson in the garden."
+      }
+    ]
+  }
 }

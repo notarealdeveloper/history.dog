@@ -59,10 +59,10 @@ Click a running title to return to the contents.
 
 [Customize a copy of The Russell Dynasty](https://history.dog/order).
 Every copy includes the stories, photographs, correspondence, comics and
-the Encyclopedia with the full Russell family. The three highlighted
-buttons include humans, other animals and dogs outside the Russell Dynasty.
+the Encyclopedia with the full Russell family. The four highlighted
+buttons include humans, other animals, dogs outside the Russell Dynasty and places.
 Tap a button to omit that group’s profiles, or start with
-[the family edition](https://history.dog/order?omit=humans,otherAnimals,otherDogs).
+[the family edition](https://history.dog/order?omit=humans,otherAnimals,otherDogs,places).
 Choose a cover and add a dedication before generating a private proof.
 
 - [Build an edition from JSON](book/CUSTOM.md) with `make book CONFIG=examples/luna.json`.

@@ -26,7 +26,7 @@ function shop(env={...sample,PRESS:{}}) {
 
 test('a request freezes its approved selection, has a private receipt and survives a retry',async()=>{
   const {orders,call}=shop();
-  const body={humans:false,otherAnimals:false,otherDogs:false,requestId:crypto.randomUUID(),dedication:'<p>family</p>'};
+  const body={humans:false,otherAnimals:false,otherDogs:false,places:false,requestId:crypto.randomUUID(),dedication:'<p>family</p>'};
   const receipt=await (await call('preview',body)).json();
   assert.deepEqual(receipt.config.encyclopedia,['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie']);
   assert.equal(receipt.config.revision,snapshot.revision);
@@ -35,7 +35,7 @@ test('a request freezes its approved selection, has a private receipt and surviv
   assert.equal((await call('preview',{...body,dedication:'changed'})).status,409);
   assert.notEqual((await (await call('preview',{...body,requestId:crypto.randomUUID()})).json()).token,receipt.token);
   assert.equal((await call('preview',{revision:'stale'})).status,409);
-  for (const body of [{humans:'false'},{otherDogs:null},{otherAnimals:0}])
+  for (const body of [{humans:'false'},{otherDogs:null},{otherAnimals:0},{places:0}])
     assert.equal((await call('preview',body)).status,400);
   assert.equal((await call('preview',body,{Origin:'https://example.com'})).status,403);
   assert.equal((await call(receipt.number)).status,404);

@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 book = ROOT / 'book'
 sys.path.insert(0, str(book))
-from subjects import group, print_subjects
+from subjects import GROUP_DEFAULTS, group, print_subjects
 
 publication = book / 'publication.json'
 family_path = book / 'family.json'
@@ -36,8 +36,14 @@ def print_revision(root):
 
 def catalog():
     family, policy = read(family_path), read(publication)
-    subjects = [dict(id=slug, name=article['name'], group=group(slug, article))
-                for slug, article in print_subjects(family, policy).items()]
+    subjects = []
+    for slug, article in print_subjects(family, policy).items():
+        subject = dict(id=slug, name=article['name'], group=group(slug, article))
+        if article.get('groupPhoto'):
+            subject['photoGroup'] = True
+        if article.get('printLeaves'):
+            subject['pages'] = len(article['printLeaves'])
+        subjects.append(subject)
     covers = []
     for key, cover in read(book/'covers.json').items():
         source = (ROOT/cover['file']).resolve()
@@ -45,7 +51,7 @@ def catalog():
             raise ValueError(f'Check cover artwork for {key}')
         covers.append(dict(id=key, name=cover['name'], src=cover['src']))
     # Bind each build to the reviewed files, never to an unversioned live wiki.
-    dump(ROOT/'build/approved.json', dict(revision=print_revision(ROOT), subjects=subjects,covers=covers))
+    dump(ROOT/'build/approved.json', dict(revision=print_revision(ROOT), subjects=subjects, covers=covers, groupDefaults=GROUP_DEFAULTS))
 
 def reader_entry(key, article, family):
     """Convert a named animal using only photographs already in the archive."""

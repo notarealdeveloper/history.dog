@@ -300,12 +300,12 @@ await withTab(async (tab, receive) => {
     fill(await wait('.photo-caption'), caption);
     check([...document.querySelectorAll('.snapshot-album figure')].every(photo => photo.querySelectorAll('.spot-open').length === 1),
       'Missing or repeated photo editor');
-    fill(input, '  hOrSe  ');
+    fill(input, '  bUcKy  ');
     const choice = await wait('.photo-links [role=option]');
-    check(choice.textContent === 'Link Unidentified Horse #1', 'Expected a suggestion for an existing article');
+    check(choice.textContent === 'Link Bucky', 'Expected a suggestion for an existing article');
     fits();
     choice.click();
-    await wait('.photo-links .identified a[href="unidentified-horse-1"]');
+    await wait('.photo-links .identified a[href="bucky.html"]');
     await savePhoto();
     const label = await wait('.snapshot-album figcaption');
     check(label.querySelector('a[href="https://example.org/watch?v=1&t=2"]')?.textContent === 'here' &&
@@ -341,7 +341,7 @@ await withTab(async (tab, receive) => {
   await visit(pasture);
   await load(() => run(async ({wait, editPhoto}) => {
     await editPhoto();
-    (await wait('.photo-links .identified a[href="unidentified-horse-1"]')).click();
+    (await wait('.photo-links .identified a[href="bucky.html"]')).click();
   }));
   await run(async ({$,wait,check}) => {
     await wait('#linked-photos img[src$="pasture-horses.webp"]');
@@ -350,12 +350,12 @@ await withTab(async (tab, receive) => {
   await visit(pasture);
   await confirm(true, async ({wait, editPhoto, savePhoto}) => {
     await editPhoto();
-    (await wait('.photo-links [aria-label="Unlink Unidentified Horse #1"]')).click();
+    (await wait('.photo-links [aria-label="Unlink Bucky"]')).click();
     await savePhoto();
   });
   await load(() => run(async ({$, check, word, editPhoto}) => {
     await editPhoto();
-    check(!$('.photo-links .identified a[href="unidentified-horse-1"]'), 'Unlink failed');
+    check(!$('.photo-links .identified a[href="bucky.html"]'), 'Unlink failed');
     const page = [...document.querySelectorAll('.photo-links .identified a')].find(a => a.textContent === word);
     check(page, 'Unlink removed the other subject');
     page.click();
@@ -396,9 +396,9 @@ await withTab(async (tab, receive) => {
     await wait('.upload-publish:not(:disabled)');
     const [existing, create, blank] = document.querySelectorAll('.upload-preview [role=combobox]');
     check(!blank.value, 'Unidentified upload needs a blank name option');
-    fill(existing, 'Horse');
+    fill(existing, 'Bucky');
     const choice = await wait('.upload-preview [role=option]');
-    check(choice.textContent === 'Link Unidentified Horse #1', 'Missing existing-page suggestion on upload');
+    check(choice.textContent === 'Link Bucky', 'Missing existing-page suggestion on upload');
     choice.click();
     fill(create, newName);
     fits();

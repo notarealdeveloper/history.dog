@@ -51,5 +51,48 @@
       }
     ],
     "caption": null
+  },
+  {
+    "version": 3,
+    "created": "2026-12-26T19:15:50.082Z",
+    "points": [
+      {
+        "x": 0.434,
+        "y": 0.66,
+        "kind": "animal",
+        "label": "Unidentified Horse"
+      },
+      {
+        "x": 0.301,
+        "y": 0.29,
+        "slug": "helen"
+      },
+      {
+        "x": 0.38,
+        "y": 0.265,
+        "slug": "charles"
+      },
+      {
+        "x": 0.333,
+        "y": 0.176,
+        "slug": "abbey"
+      },
+      {
+        "x": 0.3665,
+        "y": 0.12,
+        "slug": "petie"
+      },
+      {
+        "x": 0.3287,
+        "y": 0.093,
+        "slug": "entry-cynthia-clegg"
+      },
+      {
+        "x": 0.393,
+        "y": 0.197,
+        "slug": "whiskers"
+      }
+    ],
+    "caption": null
   }
 ]

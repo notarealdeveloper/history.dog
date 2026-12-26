@@ -168,5 +168,37 @@
       },
       "summary": "Danial on Buckey"
     }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-26T19:19:22.295Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Daniel Myles",
+      "role": "[[Name]] riding [[Horse #1]] bareback.",
+      "portrait": [
+        "dan-bucky",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #5",
+      "captions": {
+        "dan-rope.webp": "[[Name]] with a rope among the trees.",
+        "dan-stripes.webp": "[[Name]] carrying a striped frame."
+      },
+      "summary": "Danial on Buckey",
+      "identified": [
+        "pasture-horses.webp"
+      ]
+    }
   }
 ]

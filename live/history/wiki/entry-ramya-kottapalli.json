@@ -1,0 +1,22 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:27:35.133Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Ramya Kottapalli",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+      ]
+    }
+  }
+]

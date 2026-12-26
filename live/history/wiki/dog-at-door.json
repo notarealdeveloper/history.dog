@@ -50,5 +50,135 @@
       },
       "reference": "Dog #1"
     }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-25T23:29:54.641Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Dog #1",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "It's Rex. We just left him as unidentified. If you're reading this, add his name and some stories yo c'mon whatchu doin.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-26T18:54:59.960Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Rex",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, go to history.dog and edit this page.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  },
+  {
+    "version": 5,
+    "created": "2026-12-26T18:56:02.051Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Rex",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  },
+  {
+    "version": 6,
+    "created": "2026-12-26T18:56:32.140Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Rex Mahan",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-26T18:56:42.285Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Rex Hancock Mahan",
+      "role": "[[Name]], the tan and white dog with upright ears.",
+      "portrait": [
+        "dog-at-door",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Dog"
+      },
+      "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Dog #1"
+    }
   }
 ]

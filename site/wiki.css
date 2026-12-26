@@ -231,6 +231,12 @@ article blockquote p,article blockquote cite{font:inherit}
 .snapshot-album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;clear:both;margin:1.1em 0 1.5em}
 .snapshot-album:has(>figure:only-child){display:block;max-width:34rem;margin-inline:auto}
 .snapshot-album:empty,.snapshot-facts:empty{display:none}
+.lead-portrait{margin:1em 0}
+.lead-portrait figure{margin:0;min-width:0}
+.lead-portrait figure>a,.lead-portrait img{display:block;width:100%;height:auto}
+.lead-portrait figcaption{font-size:.825em;text-align:center}
+.snapshot-album[data-group-album]>figure:first-child{grid-column:1/-1;max-width:34rem;justify-self:center}
+@media(min-width:641px){#article .snapshot-album[data-group-album]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .snapshot-facts{display:grid;grid-template-columns:max-content 1fr;gap:.25em 1em}
 .snapshot-facts dt{font-weight:700;max-width:10em}
 .snapshot-facts dd{margin:0}
@@ -343,4 +349,4 @@ article blockquote p,article blockquote cite{font:inherit}
  #article .infobox:has(.life-header,.life-fields) :is(.crop,.signature,.portrait-card){margin:.5em auto}
  .biography-notice{padding:.65em .7em;gap:.65em}
 }
-@media print{.biography-notice,.edit-life{display:none}}
+@media print{.edit-life{display:none}}

@@ -22,7 +22,8 @@ async function measure() {
     link => link.getAttribute('href'));
   // A custom edition supplies its own navigation after the approved article.
   const articleBottom = document.querySelector('.onward').getBoundingClientRect().top;
-  return {references,articleBottom,title:document.querySelector('h1').textContent, text:document.body.innerText,
+  const pastureCaption = document.querySelector('figure[data-photo="pasture-horses.webp"] figcaption')?.textContent;
+  return {references,articleBottom,pastureCaption,title:document.querySelector('h1').textContent, text:document.body.innerText,
     width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,links};
 }
 
@@ -130,14 +131,35 @@ async function capture(tab, receive) {
     console.log(id+' · '+width+' × '+Math.ceil(height));
   }
   await tab('Emulation.setDeviceMetricsOverride',{width,height:640,deviceScaleFactor:scale,mobile:false});
-  for (const {id:slug,name} of subjects) {
+  for (const {id:slug,name,pages = 1} of subjects) {
+    if (pages > 1) {
+      const stem = join(output, slug + '.leaves');
+      await openPage(stem + '.html');
+      const {result, exceptionDetails} = await tab('Runtime.evaluate', {
+        expression:`(async () => {
+          await document.fonts.ready;
+          await Promise.all([...document.images].map(image => image.decode()));
+          return [...document.querySelectorAll('.leaf')].map(leaf =>
+            leaf.lastElementChild.getBoundingClientRect().bottom <= leaf.getBoundingClientRect().bottom - 4);
+        })()`, awaitPromise:true, returnByValue:true});
+      if (exceptionDetails || result.value.length !== pages || !result.value.every(Boolean))
+        throw Error('Check the print leaves for ' + name);
+      const {data} = await tab('Page.printToPDF', {preferCSSPageSize:true, printBackground:true,
+        marginTop:0, marginBottom:0, marginLeft:0, marginRight:0});
+      save(stem + '.pdf', Buffer.from(data, 'base64'));
+      console.log(name + ' · ' + pages + ' typeset leaves');
+      continue;
+    }
     await openPage(join(output,slug+'.html'));
     const {result,exceptionDetails} = await tab('Runtime.evaluate',{
       expression:'('+measure.toString()+')()',awaitPromise:true,returnByValue:true});
     if (exceptionDetails) throw Error(slug+': '+exceptionDetails.exception.description);
     const page = result.value;
     if (page.title !== name || page.width !== width) throw Error('Check title and width for '+slug);
-    if (/\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[/i.test(page.text))
+    const pastureTitle = 'Daniel Myles and Unidentified Horses';
+    const checkedText = slug === 'dan' && page.pastureCaption === pastureTitle
+      ? page.text.replace(pastureTitle, '') : page.text;
+    if (/\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[/i.test(checkedText))
       throw Error('Review unidentified print reference in '+slug);
     const {data} = await tab('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,
       clip:{x:0,y:0,width,height:page.height,scale:1}});

@@ -1,0 +1,22 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:28:38.284Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Susie Tillotson",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg"
+      ]
+    }
+  }
+]

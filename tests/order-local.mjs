@@ -23,7 +23,7 @@ await withTab(async(tab,receive)=>{
       await new Promise(requestAnimationFrame);
     }
     const buttons=document.querySelectorAll('#groups button[aria-pressed=true]');
-    if(buttons.length!==3)throw Error('Expected all three groups selected');
+    if(buttons.length!==4)throw Error('Expected all four groups selected');
     for(const button of buttons)button.click();
     if(!$('#toc').textContent.includes('Captain Buddy Tillotson'))throw Error('Core profile missing');
     const field=$('[name=dedication]');
@@ -58,7 +58,7 @@ await withTab(async(tab,receive)=>{
   const core=catalog.subjects.filter(s=>s.group==='core').map(s=>s.id);
   assert.deepEqual(receipt.config.encyclopedia,core);
   assert.ok(core.includes('buddy') && core.includes('petie'));
-  assert.deepEqual([receipt.config.humans,receipt.config.otherAnimals,receipt.config.otherDogs],[false,false,false]);
+  assert.deepEqual([receipt.config.humans,receipt.config.otherAnimals,receipt.config.otherDogs,receipt.config.places],[false,false,false,false]);
   console.log(receipt.pages+' pages. Printable '+receipt.printable+'. '+(receipt.issues||[]).join(' '));
   for(const file of ['reading','interior','cover']){
     const response=await fetch(path+'/'+file+'.pdf',{redirect:'error'});

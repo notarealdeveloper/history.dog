@@ -5,7 +5,7 @@
   ],
   "helen-hats.webp": [
     {"x": 0.37, "y": 0.61, "slug": "helen"},
-    {"x": 0.65, "y": 0.53, "kind": "human"}
+    {"x": 0.65, "y": 0.53, "slug": "ron"}
   ],
   "ron-caroline.webp": [
     {"x": 0.23, "y": 0.41, "slug": "ron"},
@@ -30,7 +30,7 @@
   "pasture-horses.webp": [
     {"x": 0.24, "y": 0.55, "slug": "foal"},
     {"x": 0.45, "y": 0.47, "slug": "chestnut"},
-    {"x": 0.79, "y": 0.37, "slug": "pasture-handler"}
+    {"x": 0.79, "y": 0.37, "slug": "dan"}
   ],
   "foal.webp": [
     {"x": 0.36, "y": 0.49, "slug": "foal"},

@@ -15,7 +15,7 @@ export function configuration(raw) {
   requireThat(!raw.revision || raw.revision === snapshot.revision,409,'The archive has a new edition. Please refresh the page.');
   const config = {revision:snapshot.revision};
   for (const key of groups) {
-    config[key] = Object.hasOwn(raw,key) ? raw[key] : true;
+    config[key] = Object.hasOwn(raw,key) ? raw[key] : snapshot.groupDefaults[key];
     requireThat(typeof config[key] === 'boolean',400,'Check your selection.');
   }
   // A frozen list travels with the receipt. Only the server can choose its IDs.

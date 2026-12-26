@@ -6,5 +6,6 @@
   "cover": "garden",
   "binding": "paperback",
   "color": "standard",
-  "finish": "glossy"
+  "finish": "glossy",
+  "places": false
 }

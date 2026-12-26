@@ -11,14 +11,26 @@ const defaults=startingChoices(catalog);
 const origin='https://history.dog';
 const estimate=overrides=>plan({...defaults,...overrides},catalog,stories);
 
-test('web and server defaults agree, including every approved entry',()=>{
+test('web and server defaults include the full approved roster',()=>{
   const {encyclopedia,...choices}=configuration({});
   assert.deepEqual(defaults,choices);
-  assert.deepEqual(encyclopedia,catalog.subjects.map(s=>s.id));
-  assert.ok(groups.every(key=>defaults[key]===true));
+  const selected=catalog.subjects;
+  assert.deepEqual(encyclopedia,selected.map(s=>s.id));
+  assert.deepEqual(groups.map(key=>defaults[key]),[true,true,true,true]);
+  for (const id of ['helen','ron','christopher','abbey','dan','wagon-rider','entry-cynthia-clegg',
+                    'dog-at-door','oscar-clegg-wilkes','entry-simba-kottapalli','hanson','bucky','caroline','entry-luna-wilkes','entry-turducken','briarwood-farm'])
+    assert.ok(encyclopedia.includes(id),id);
+  assert.ok(!encyclopedia.includes('roxy-keller-wilkes'));
+  const dogsAndHumans=configuration({otherAnimals:false}).encyclopedia;
+  assert.ok(!dogsAndHumans.includes('bucky') && !dogsAndHumans.includes('caroline'));
+  const simba = selected.find(s=>s.id==='entry-simba-kottapalli');
+  assert.equal(simba.pages,4);
+  const contents = estimate().toc;
+  const position = contents.findIndex(s=>s.title===simba.name);
+  assert.equal(contents[position+1].page - contents[position].page,simba.pages);
   assert.ok(catalog.subjects.every(s=>s.name && !/unidentified|unnamed|#\d/i.test(s.name)));
   assert.equal(estimate().product.sku, '0600X0900.FC.PRE.CW.080CW444.MXX');
-  assert.deepEqual(estimate().toc.slice(-catalog.subjects.length).map(t=>t.title),catalog.subjects.map(s=>s.name));
+  assert.deepEqual(estimate().toc.slice(-selected.length).map(t=>t.title),selected.map(s=>s.name));
   const short=new URL('/order?include=petie,yogi,helen',origin);
   assert.deepEqual(startingChoices(catalog,short.searchParams),defaults);
 });
@@ -28,7 +40,7 @@ test('obsolete fields and share parameters cannot remove the manuscript or injec
     comics:false,core:false};
   assert.deepEqual(configuration(stale),configuration({}));
   assert.deepEqual(estimate(stale).toc,estimate().toc);
-  const query=new URLSearchParams('omit=core,humans,otherAnimals,otherDogs&sections=&include=helen');
+  const query=new URLSearchParams('omit=core,humans,otherAnimals,otherDogs,places&sections=&include=helen');
   const minimal=startingChoices(catalog,query);
   assert.deepEqual(configuration(minimal).encyclopedia,
     ['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie']);
@@ -68,7 +80,7 @@ test('optional groups handle new subjects and a second index page',()=>{
   const subjects=[...core,...['humans','otherAnimals','otherDogs','otherDogs'].map((group,i)=>
     ({id:'new-'+i,name:'New '+i,group}))];
   const expanded={...catalog,subjects,products:catalog.products.slice(-1)};
-  const state=startingChoices(expanded,new URLSearchParams('sections=&finish=invalid&quantity=999'));
+  const state=startingChoices(expanded,new URLSearchParams('omit=&finish=invalid&quantity=999'));
   assert.equal(state.finish,expanded.products[0].finish);
   assert.equal(state.quantity,1);
   const {pages,toc}=plan(state,expanded,stories);

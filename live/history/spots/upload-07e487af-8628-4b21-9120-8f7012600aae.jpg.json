@@ -1,0 +1,26 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:29:26.482Z",
+    "points": [
+      {
+        "x": 0.42,
+        "y": 0.42,
+        "slug": "entry-james-clegg"
+      }
+    ],
+    "caption": "James Clegg plays the banjo."
+  },
+  {
+    "version": 2,
+    "created": "2026-12-26T19:41:12.556Z",
+    "points": [
+      {
+        "x": 0.42,
+        "y": 0.42,
+        "slug": "entry-james-clegg"
+      }
+    ],
+    "caption": "James Clegg plays the banjo. Selected papers by James Clegg: [Water replacement (1982)](https://doi.org/10.1016/0011-2240(82)90159-6), [Water inside cells (1984)](https://pubmed.ncbi.nlm.nih.gov/6364846/), [Four years without oxygen (1997)](https://pubmed.ncbi.nlm.nih.gov/9318130/), [Cryptobiosis (2001)](https://pubmed.ncbi.nlm.nih.gov/11290443/)."
+  }
+]

@@ -15,5 +15,22 @@
       }
     ],
     "caption": null
+  },
+  {
+    "version": 2,
+    "created": "2026-12-26T19:19:18.357Z",
+    "points": [
+      {
+        "x": 0.37,
+        "y": 0.61,
+        "slug": "helen"
+      },
+      {
+        "x": 0.65,
+        "y": 0.53,
+        "slug": "ron"
+      }
+    ],
+    "caption": null
   }
 ]

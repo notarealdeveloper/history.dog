@@ -43,8 +43,12 @@
       "petie-helen.webp": "Petie. Location unknown."
     },
     "identified": [
-      "puppy-locket.webp"
-    ]
+      "puppy-locket.webp",
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+    }
   },
   "charles": {
     "name": "Charles Hancock Mahan",
@@ -75,6 +79,12 @@
         "silent",
         "comics/safe-deposit"
       ]
+    },
+    "identified": [
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
     }
   },
   "mickey": {
@@ -184,6 +194,12 @@
       "St. Christopher medal": [
         "greatest"
       ]
+    },
+    "identified": [
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
     }
   },
   "yogi": {
@@ -224,7 +240,10 @@
         "postwar"
       ],
       "Cryonics rumor": []
-    }
+    },
+    "identified": [
+      "upload-9f3ee1ef-ba8f-4f5b-a020-01c4086e4000.jpg"
+    ]
   },
   "buddy": {
     "name": "Captain Buddy Tillotson",
@@ -257,7 +276,10 @@
       "Post-war years": [
         "postwar"
       ]
-    }
+    },
+    "identified": [
+      "upload-9f3ee1ef-ba8f-4f5b-a020-01c4086e4000.jpg"
+    ]
   },
   "jack": {
     "name": "Jack Hancock Mahan",
@@ -399,7 +421,10 @@
       "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
       "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
     },
-    "summary": "Ron with baby Caroline"
+    "summary": "Ron with baby Caroline",
+    "identified": [
+      "helen-hats.webp"
+    ]
   },
   "christopher": {
     "kind": "human",
@@ -444,6 +469,12 @@
     "captions": {
       "abbey-overalls.webp": "[[Name]] in overalls.",
       "christopher-abbey.webp": "[[Human #3]] and [[Name]], both in blue."
+    },
+    "identified": [
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
     }
   },
   "dan": {
@@ -467,11 +498,14 @@
       "dan-rope.webp": "[[Name]] with a rope among the trees.",
       "dan-stripes.webp": "[[Name]] carrying a striped frame."
     },
-    "summary": "Danial on Buckey"
+    "summary": "Danial on Buckey",
+    "identified": [
+      "pasture-horses.webp"
+    ]
   },
   "bucky": {
     "kind": "animal",
-    "name": "Unidentified Horse #1",
+    "name": "Bucky",
     "role": "[[Name]], the white horse.",
     "portrait": [
       "bucky",
@@ -581,7 +615,7 @@
   },
   "dog-at-door": {
     "kind": "animal",
-    "name": "Unidentified Dog #1",
+    "name": "Rex Hancock Mahan",
     "role": "[[Name]], the tan and white dog with upright ears.",
     "portrait": [
       "dog-at-door",
@@ -592,7 +626,7 @@
     "facts": {
       "Species": "Dog"
     },
-    "lead": "",
+    "lead": "This is Rex. I don't know much about him, except that I think he was a friend of Katie, who was a corgie with one of those corgie type butts. If you know anything about Rex, edit this page and add some stuff. If you're reading this in a physical book, and you're not sure what \"edit this page\" even means, then go to history.dog in a web browser and edit the page there.",
     "sections": {},
     "references": {
       "lead": []
@@ -615,7 +649,11 @@
     "references": {
       "lead": []
     },
-    "reference": "Human #8"
+    "reference": "Human #8",
+    "identified": [
+      "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg"
+    ]
   },
   "unidentified": {
     "kind": "unidentified",
@@ -710,14 +748,16 @@
   "entry-simba-kottapalli": {
     "kind": "dog",
     "name": "Simba Kottapalli",
-    "role": "His Floofiness, the Little Lion of the Kottapalli household.",
+    "role": "His Floofiness, the Little Lion of the Kottapalli household. See also [Ramya Kottapalli](https://history.dog/wiki/ramya-kottapalli).",
     "facts": {
       "Breed": "Mini Pomeranian",
       "Color": "Brown",
       "Coat": "Smooth, exceptionally fluffy",
       "Distinction": "Gourmand and balcony observer",
       "Status": "Reigning; very much loved",
-      "Born": "Circa January 2012 (exact date unknown)"
+      "Born": "Circa January 2012 (exact date unknown)",
+      "Birthplace": "Hyderabad, India.",
+      "Died": "Don't talk like that, Simba's gonna live forever."
     },
     "sections": {
       "Accession to the household": "In March of 2012, at approximately two months of age, Simba was received into the Kottapalli household. This date has been observed as his birthday ever since, the day of his actual birth having eluded the family archivists. His brown, exceptionally fluffy coat gave him an unmistakably leonine appearance, a distinction he has maintained with admirable consistency.",
@@ -725,7 +765,7 @@
       "Culinary diplomacy": "Kottapalli is known to have an unusually cosmopolitan palate, with a particular interest in pizza, pasta, exotic delicacies and Ramya’s homemade banana bread. No member of the household extends a more enthusiastic welcome to the pizza delivery man.\n\nHis approach to mealtimes is remarkably strategic. Even when Ramya and both her parents are eating the same food, he petitions her mother, having correctly identified her as the family member most likely to share. He is, however, deeply suspicious when she feeds Ramya instead. The precise rules governing the distribution of maternal affection remain a matter of dispute.",
       "The balcony years": "During the family’s residence in a home with a lower-floor balcony, Simba would occupy a chair for hours at a time, surveying the people passing below. Whether this constituted a formal system of civic surveillance or merely an excellent way to spend an afternoon is uncertain. The family records that he took great pleasure in watching the world go by.",
       "The lion of the household": "“Everything the light touches will be yours.”\n\nFamily mythology depicts Simba receiving this solemn instruction from a Pomeranian of truly lion-like proportions. His territorial claims appear to have extended at least as far as every sunlit patch of floor, the balcony chair and any coffee table within paw’s reach.",
-      "A small but hardy breed": "“Pomeranians are a small but hardy breed.” Few have done more to illustrate this maxim than Simba Kottapalli. More than fourteen years after his arrival, he remains remarkably active, energetic and affectionate, with a spirit quite disproportionate to his stature. To the Kottapallis, he is their tiny floofer, their little lion, and an immeasurably cherished member of the family.\n\nThe maxim comes from Pom Pom in Bluey, in the episode “See Saw” (Season 2, Episode 27). It has since acquired the status of a family motto, appearing on a pair of matching T-shirts."
+      "A small but hardy breed": "“Pomeranians are a small but hardy breed.” Few have done more to illustrate this maxim than Simba Kottapalli. More than fourteen years after his arrival, he remains remarkably active, energetic and affectionate, with a spirit quite disproportionate to his stature. To the Kottapallis, he is their tiny floofer, their little lion, and an immeasurably cherished member of the family.\n\nThe maxim comes from Pom Pom in Bluey, in the episode “See Saw” (Season 2, Episode 27). It has since acquired the status of a family motto, appearing on a pair of matching T-shirts.\n\nWithin the Kottapalli household, Simba is thought to have supplied the voice of Pom Pom in Bluey. The family points to the authority with which she pronounces on the hardiness of Pomeranians."
     },
     "references": {
       "lead": [],
@@ -736,7 +776,7 @@
       "The lion of the household": [],
       "A small but hardy breed": []
     },
-    "lead": "Simba Kottapalli is a mini Pomeranian, celebrated gourmand, accomplished observer of human affairs and reigning sovereign of the Kottapalli household. Though not a member of the Russell Dynasty, Kottapalli is widely regarded within his own family as a lion of considerable distinction, despite standing rather close to the ground. His interests include the Italian culinary arts, the redistribution of baked goods and the preservation of a good vantage point.",
+    "lead": "Simba Kottapalli is a mini Pomeranian, celebrated gourmand, accomplished observer of human affairs and reigning sovereign of the Kottapalli household. Though not a member of the Russell Dynasty, Kottapalli is widely regarded within his own family as a lion of considerable distinction, despite standing rather close to the ground. His interests include the Italian culinary arts, the redistribution of baked goods and the preservation of a good vantage point.\n\nPomeranians come from Pomerania, which sounds like a totally made up place but it's apparently real. I think it's somewhere between Poland and Germany, a border where nothing historically interesting has ever happened at all.",
     "identified": [
       "upload-8de1787e-314e-4594-a7a5-7730c3c37d67.jpg",
       "upload-4e537ba0-bf56-4da9-a7e0-b230f3a0e23c.jpg",
@@ -749,5 +789,224 @@
       1
     ],
     "summary": "The Little Lion of the Kottapalli household"
+  },
+  "entry-cynthia-clegg": {
+    "kind": "human",
+    "name": "Cynthia Clegg",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+    ],
+    "rotations": {
+      "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+    }
+  },
+  "entry-meimei-wilkes": {
+    "kind": "human",
+    "name": "Meimei Wilkes",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+    ]
+  },
+  "entry-ramya-kottapalli": {
+    "kind": "human",
+    "name": "Ramya Kottapalli",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+    ]
+  },
+  "entry-baby-hayes-tillotson": {
+    "kind": "human",
+    "name": "Baby Hayes Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+    ]
+  },
+  "entry-nash-tillotson": {
+    "kind": "human",
+    "name": "Nash Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+      "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg"
+    ]
+  },
+  "entry-mark-tillotson": {
+    "kind": "human",
+    "name": "Mark Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+      "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg",
+      "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+      "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
+    ]
+  },
+  "entry-susie-tillotson": {
+    "kind": "human",
+    "name": "Susie Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg"
+    ]
+  },
+  "entry-gage-tillotson": {
+    "kind": "human",
+    "name": "Gage Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg",
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+    ]
+  },
+  "entry-campbell-tillotson": {
+    "kind": "human",
+    "name": "Campbell Tillotson",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg"
+    ]
+  },
+  "entry-james-clegg": {
+    "kind": "human",
+    "name": "James Clegg",
+    "role": "James Clegg plays the banjo.",
+    "facts": {
+      "Full name": "James S. “Jim” Clegg",
+      "Dates": "1933–2024",
+      "Research": "An internationally renowned cell biologist, Clegg studied the dynamics of water inside living cells and the ways brine shrimp (Artemia) and other extremophiles survive drought, heat and lack of oxygen. In one experiment, at least 60 percent of the brine shrimp embryos survived four years without oxygen.",
+      "Bodega Marine Laboratory": "Director, University of California, Davis, 1985–1998."
+    },
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-07e487af-8628-4b21-9120-8f7012600aae.jpg"
+    ],
+    "portrait": [
+      "upload-07e487af-8628-4b21-9120-8f7012600aae",
+      0,
+      0,
+      1
+    ]
+  },
+  "entry-unidentified-chicken": {
+    "kind": "animal",
+    "name": "Unidentified Chicken",
+    "role": "Unidentified Chicken, pictured with Mark Tillotson.",
+    "facts": {
+      "Species": "Chicken"
+    },
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "Unidentified Chicken is pictured in the arms of Mark Tillotson. The archive attributes one scholarly publication to the bird. It appeared under the name Doug Zongker.",
+    "identified": [
+      "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
+    ]
+  },
+  "entry-luna-wilkes": {
+    "kind": "human",
+    "name": "Luna Wilkes",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+      "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1.jpg"
+    ],
+    "portrait": [
+      "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1",
+      0,
+      0,
+      1
+    ]
+  },
+  "entry-turducken": {
+    "kind": "animal",
+    "name": "Turducken",
+    "role": "This is believed to be a picture of Turducken around Christmas 2026.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-171fcaf9-84e3-441a-b026-891b67f59bda.jpg"
+    ],
+    "portrait": [
+      "upload-171fcaf9-84e3-441a-b026-891b67f59bda",
+      0,
+      0,
+      1
+    ]
   }
 }

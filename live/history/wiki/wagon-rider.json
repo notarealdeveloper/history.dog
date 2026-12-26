@@ -169,5 +169,60 @@
       },
       "reference": "Human #8"
     }
+  },
+  {
+    "version": 8,
+    "created": "2026-12-26T19:28:50.947Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason Wilkes",
+      "role": "[[Name]] in the wagon.",
+      "portrait": [
+        "field-rope",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8",
+      "identified": [
+        "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg"
+      ]
+    }
+  },
+  {
+    "version": 9,
+    "created": "2026-12-26T19:29:01.243Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Jason Wilkes",
+      "role": "[[Name]] in the wagon.",
+      "portrait": [
+        "field-rope",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #8",
+      "identified": [
+        "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+        "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg"
+      ]
+    }
   }
 ]

@@ -15,9 +15,9 @@ import pymupdf as pdf
 
 import lulu
 from encyclopedia import read_print_family
-from reading import compact_images
+from reading import compact_images, link_publications
 from print_layout import add_covers, render, wraparound
-from subjects import GROUPS, selected_ids
+from subjects import GROUP_DEFAULTS, GROUPS, selected_ids
 from web import read_stories
 
 
@@ -45,7 +45,7 @@ def validate(raw, family, covers):
     allowed = LEGACY | set(GROUPS) | set(PLAIN) | set(OPTIONS) | {"quantity", "cover", "revision"}
     if raw.keys() - allowed:
         raise ValueError("Unknown edition options: " + ", ".join(sorted(raw.keys() - allowed)))
-    config = {key: raw.get(key, True) for key in GROUPS}
+    config = {key: raw.get(key, default) for key, default in GROUP_DEFAULTS.items()}
     if any(type(value) is not bool for value in config.values()):
         raise ValueError("Encyclopedia group choices must be true or false")
     config["encyclopedia"] = selected_ids(family, config)
@@ -125,9 +125,15 @@ def plan(config, family, labels, toc):
             page.update(title="The Encyclopedia", key="paper:encyclopedia")
         pages.append(page)
     for index, slug in enumerate(selected):
-        pages.append({"kind":"article", "slug":slug, "title":family[slug]["name"],
-                      "key":"dog:"+slug, "child":True,
-                      "next":selected[index+1] if index+1 < len(selected) else None})
+        article = {"kind":"article", "slug":slug, "title":family[slug]["name"],
+                   "key":"dog:"+slug, "child":True,
+                   "next":selected[index+1] if index+1 < len(selected) else None}
+        pages.append(article)
+        if leaves := family[slug].get("printLeaves"):
+            article["leaf"] = 1
+            for leaf in range(2, len(leaves) + 1):
+                pages.append({"kind":"article-continuation", "slug":slug,
+                              "leaf":leaf, "next":article["next"]})
     if len(pages) % 2:
         pages.append({"kind":"colophon"})
     return pages
@@ -140,7 +146,7 @@ def compile_book(config, out, date, dimensions):
         raise ValueError("This edition belongs to another printing snapshot")
     config = validate(config, family, covers)
     labels = press_labels((BUILD/"history-dog.aux").read_text(encoding="utf-8"))
-    if [key[4:] for key in labels if key.startswith("dog:")] != list(family):
+    if [key[4:] for key in labels if key.startswith("dog:")] != selected_ids(family, {}):
         raise ValueError("Approved articles have changed. Rebuild the press master.")
     art = (ROOT / covers[config["cover"]]["file"]).resolve()
     if not art.is_relative_to(ROOT) or not art.is_file():
@@ -157,6 +163,7 @@ def compile_book(config, out, date, dimensions):
             lulu.flatten(reading, out/"interior.pdf", lulu.BLEED)
             # Covers belong to the digital book, never the billable page count.
             add_covers(reading, source, config, art, bookmarks)
+            link_publications(reading, family)
             # Six sittings uses the same panorama for four square crops.
             # Recompressing it per placement destroys the later portraits.
             compact_images(reading)

@@ -24,7 +24,8 @@ The core family profiles always appear together in The Encyclopedia.
 Only identified subjects with approved names get an article in print.
 
 Each configuration is one UTF-8 JSON object. All fields are optional.
-An [empty object](../examples/complete.json) includes all three optional groups.
+The [standard edition](../examples/default.json) includes every approved named subject and the Hanson photographs.
+It includes Bucky and Caroline. Roxy’s article stays in the online archive.
 [Luna’s selection](../examples/luna.json) adds humans to the core articles.
 [Her complete edition](../examples/luna-complete.json) includes all groups.
 [The album](../examples/album.json) adds other animals and uses the garden
@@ -32,13 +33,14 @@ cover. [The dogs of the family](../examples/encyclopedia.json) includes
 every named, approved dog.
 
 To keep just the core encyclopedia articles, use
-[`examples/petie.json`](../examples/petie.json) or set all three groups to false.
+[`examples/petie.json`](../examples/petie.json) or set all four groups to false.
 
 ```json
 {
   "humans": false,
   "otherAnimals": false,
-  "otherDogs": false
+  "otherDogs": false,
+  "places": false
 }
 ```
 
@@ -47,6 +49,7 @@ To keep just the core encyclopedia articles, use
 | `humans` | Include articles about people | `true` |
 | `otherAnimals` | Include articles about animals other than dogs | `true` |
 | `otherDogs` | Include articles about dogs outside the Russell Dynasty | `true` |
+| `places` | Include articles about places | `true` |
 | `recipient` | Plain text up to 80 characters, such as “For Luna,” | Empty |
 | `dedication` | Plain text up to 480 characters, with `\n` for line breaks | Empty |
 | `inscription` | Plain text up to 200 characters | Empty |

@@ -258,7 +258,7 @@ def index_page(page, box, ids, family, targets, build):
     list_rows(page, box, 176+size, [(family[s]["name"], targets["dog:"+s]) for s in ids], 22)
 
 
-def article_page(page, box, build, item, family, targets):
+def article_image(page, box, build, item, targets):
     slug = item["slug"]
     stem = build/"wiki"/slug
     end = json.loads(stem.with_suffix(".print.json").read_text())["articleBottom"]
@@ -282,15 +282,28 @@ def article_page(page, box, build, item, family, targets):
         rect = pdf.Rect(x0,y0,x0+float(width)*image.width*scale,y0+float(h)*image.height*scale)
         # Every citation and in-article link must resolve inside this edition.
         link(page, rect, targets[dest])
+
+
+def article_page(page, box, build, item, family, targets):
+    slug = item["slug"]
+    leaf = item.get("leaf")
+    if leaf:
+        with pdf.open(build / "wiki" / (slug + ".leaves.pdf")) as sheets:
+            if len(sheets) != len(family[slug]["printLeaves"]):
+                raise ValueError("Rebuild the print leaves for " + slug)
+            page.show_pdf_page(pdf.Rect(box.x0,65,box.x1,HEIGHT-84), sheets, leaf-1)
+    else:
+        article_image(page, box, build, item, targets)
     next_id = item["next"]
+    continued = leaf and leaf < len(family[slug]["printLeaves"])
     x = (box.x0+box.x1)/2
     rule(page, x, HEIGHT-63, box.width/2, BRASS)
     text(page, box.x0, HEIGHT-46, "history.dog/wiki/"+slug, 9, LABEL, PINE, "left", box.width*.42)
     link(page, pdf.Rect(box.x0,HEIGHT-62,x-14,HEIGHT-36), "https://history.dog/wiki/"+slug)
-    name = family[next_id]["name"] if next_id else "The Encyclopedia"
+    name = "Continued" if continued else family[next_id]["name"] if next_id else "The Encyclopedia"
     text(page, box.x1, HEIGHT-46, name+" →", 10, ITALIC, BLUE, "right", box.width*.55)
     link(page, pdf.Rect(x-12,HEIGHT-62,box.x1,HEIGHT-36),
-         targets["dog:"+next_id if next_id else "paper:encyclopedia"])
+         page.number+2 if continued else targets["dog:"+next_id if next_id else "paper:encyclopedia"])
 
 
 def front(page, box, cfg, kind, date):
@@ -341,7 +354,7 @@ def render(source, pages, family, cfg, date, build):
         elif kind == "index":
             heading(page, box, "The Russell Dynasty", i, targets["contents"])
             index_page(page, box, item["ids"], family, targets, build)
-        elif kind == "article":
+        elif kind in ("article", "article-continuation"):
             heading(page, box, "The Encyclopedia", i, targets["paper:encyclopedia"])
             article_page(page, box, build, item, family, targets)
         else:

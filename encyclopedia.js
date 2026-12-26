@@ -3,6 +3,8 @@ import {jpegHeader, orientImage} from './orientation.js';
 import {cleanJPEG} from './photos.js';
 import {captionParts} from './site/caption-links.js';
 import reviewed from './group-photos.json' with {type:'json'};
+import groupTitles from './group-titles.json' with {type:'json'};
+import groupAlbums from './book/group-albums.json' with {type:'json'};
 import family from './build/wiki-seed.json' with {type:'json'};
 
 const json = JSON.stringify;
@@ -244,6 +246,7 @@ function classifyPhotos({family:articles, spots}) {
       points.every(point => !unknown(articles[point.slug]?.name || point.label)) :
       !reviewedGroup && owners.every(slug => !unknown(articles[slug].name));
     groups[file] = {section:['core','otherDogs','otherAnimals','humans','places'][rank], complete};
+    if (Object.hasOwn(groupTitles, file)) groups[file].title = groupTitles[file];
   }
   for (const [slug, article] of Object.entries(articles)) {
     if (slug === 'unidentified') continue;
@@ -638,7 +641,12 @@ export class Encyclopedia {
       for (const file of article.identified || []) (identifications[file] ??= []).push(slug);
     }
     const spots = this.spots();
-    return {family:articles, identifications, spots, ...classifyPhotos({family:articles, spots}),
+    const relatedPhotos = {};
+    for (const album of Object.values(groupAlbums)) {
+      if (this.uploads.has(album.groupPhoto)) relatedPhotos[album.groupPhoto] =
+        album.gallery.map(photo => photo.upload).filter(file => this.uploads.has(file));
+    }
+    return {family:articles, identifications, spots, relatedPhotos, ...classifyPhotos({family:articles, spots}),
       paths:this.paths, uploads:[...this.uploads.keys()].reverse(),
       rotations:Object.fromEntries(this.angles)};
   }

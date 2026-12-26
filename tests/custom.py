@@ -25,7 +25,7 @@ RENDER = "--render" in sys.argv
 if RENDER:
     sys.argv.remove("--render")
 CORE = ["petie", "charles", "mickey", "piper", "whiskers", "yogi", "buddy", "jack", "archie"]
-CORE_ONLY = dict(humans=False, otherAnimals=False, otherDogs=False)
+CORE_ONLY = dict(humans=False, otherAnimals=False, otherDogs=False, places=False)
 
 
 def combinations():
@@ -74,13 +74,14 @@ class Editions(unittest.TestCase):
         # additions of one species. Preserve the approved manuscript order.
         family = {slug:self.family[slug] for slug in CORE}
         family.update(pony=dict(kind="animal", name="Fawn", facts={"Species":"Horse"}),
+                      farm=dict(kind="place", name="The Family Farm"),
                       blank=dict(kind="human", name="  "),
                       aunt=dict(kind="human", name="Mary"),
                       retriever=dict(kind="animal", name="Rex", facts={"Species":"Dog"}),
                       numbered=dict(kind="animal", name="Unidentified Dog #3", facts={"Species":"Dog"}),
                       pig=dict(kind="animal", name="Penny", facts={"Species":"Pig"}),
                       withheld=dict(kind="animal", name="Jasper", print=False))
-        additions = {"pony":"otherAnimals", "aunt":"humans", "retriever":"otherDogs", "pig":"otherAnimals"}
+        additions = {"pony":"otherAnimals", "farm":"places", "aunt":"humans", "retriever":"otherDogs", "pig":"otherAnimals"}
         for cfg in combinations():
             with self.subTest(**cfg):
                 pages = self.pages(cfg, family)
@@ -113,7 +114,7 @@ class Editions(unittest.TestCase):
                     cfg = custom.validate(dict(legacy, encyclopedia=ids, **groups), self.family, self.covers)
                     expected = dict(dedication="For Luna", binding="paperback", cover="garden", **groups)
                     self.assertEqual(cfg, custom.validate(expected, self.family, self.covers))
-                    self.assertEqual(cfg["encyclopedia"], CORE if groups else list(self.family))
+                    self.assertEqual(cfg["encyclopedia"], CORE if groups else custom.selected_ids(self.family, {}))
 
     def test_contents_follow_the_reader(self):
         pages = self.pages({})
@@ -131,7 +132,9 @@ class Editions(unittest.TestCase):
         planned = {p["key"]: p["src"] for p in self.pages({"dedication":"For Luna"})
                    if p["kind"] == "paper" and "key" in p}
         with pdf.open(custom.MASTER) as doc:
-            for slug in self.family:
+            for slug in custom.selected_ids(self.family, {}):
+                if self.family[slug].get("printLeaves"):
+                    continue  # Native PDF leaves link through the folio and website footer.
                 links = (custom.BUILD/"wiki"/f"{slug}.tex").read_text()
                 targets = re.findall(r"\{((?:paper|comic|dog):[^}]+)\}", links)
                 page = doc[self.labels["dog:"+slug]-1]
@@ -150,7 +153,7 @@ class Editions(unittest.TestCase):
         expected = [(s["id"], s["name"]) for s in catalog["subjects"]]
         articles = [(p["slug"], p["title"]) for p in self.pages({}) if p["kind"] == "article"]
         self.assertEqual(articles, expected)
-        self.assertEqual(articles, [(k, s["name"]) for k,s in self.family.items()])
+        self.assertEqual([slug for slug, _ in articles], custom.selected_ids(self.family, {}))
         self.assertEqual([p["slug"] for p in self.pages(CORE_ONLY) if p["kind"] == "article"], CORE)
         for slug, name in articles:
             self.assertNotEqual(slug, "unidentified")
@@ -165,6 +168,14 @@ class Editions(unittest.TestCase):
         html = (custom.BUILD/"wiki"/(slug+".html")).read_text()
         for photo in ("oscar-in-the-woods.webp", "oscar-at-christmas.webp"):
             self.assertEqual(html.count('src="../plates/'+photo+'"'), 1)
+
+    def test_simba_leaves_stay_with_his_article(self):
+        slug = "entry-simba-kottapalli"
+        for enabled in (True, False):
+            pages = self.pages({"otherDogs": enabled})
+            leaves = [p for p in pages if p.get("slug") == slug]
+            self.assertEqual([p["leaf"] for p in leaves], [1, 2, 3, 4] if enabled else [])
+            self.assertEqual(sum("title" in p for p in leaves), int(enabled))
 
     def test_web_estimates(self):
         # The mobile contents group consecutive spreads within one story.
@@ -236,7 +247,7 @@ class Editions(unittest.TestCase):
     def test_reject_unsafe_or_ambiguous_input(self):
         for raw in ({"dedication":"x"*481}, {"subtitle":7}, {"title":"Hi"}, {"recipient":"x\0"},
                     {"quantity":False}, {"quantity":26}, {"cover":"../../include/x.png"},
-                    {"humans":1}, {"otherAnimals":"yes"}, {"otherDogs":None}):
+                    {"humans":1}, {"otherAnimals":"yes"}, {"otherDogs":None}, {"places":0}):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 self.pages(raw)
 
@@ -283,9 +294,10 @@ class Editions(unittest.TestCase):
                             portraits = p.get_image_info()
                             self.assertEqual(len(portraits), 3)
                             self.assertTrue(all(im["height"] >= 400 for im in portraits))
-                        if part["kind"] == "article":
+                        if part["kind"] in ("article", "article-continuation"):
                             self.assertIn("history.dog/wiki/"+part["slug"], p.get_text())
-                            self.assertEqual(len(p.get_image_info()), 1)
+                            if "leaf" not in part:
+                                self.assertEqual(len(p.get_image_info()), 1)
                         pixels = p.get_pixmap(matrix=pdf.Matrix(.18,.18),colorspace=pdf.csGRAY)
                         self.assertGreater(max(pixels.samples) - min(pixels.samples), 15)
                     if raw.get("dedication"):

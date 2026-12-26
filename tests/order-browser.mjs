@@ -89,7 +89,7 @@ try {
       posts=[];
       Object.assign(catalog,{ordering:false,mode:'proof',generating:true});
       await tab('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
-      const shared=new URL(sharedURL({...startingChoices(catalog),humans:false,otherDogs:false},origin));
+      const shared=new URL(sharedURL({...startingChoices(catalog),humans:false,otherAnimals:true,otherDogs:false,places:false},origin));
       await visit(shared.search);
       await run(async ({$,click,check,wait,fill,fits,subjects})=>{
         await wait('#customize');
@@ -108,13 +108,16 @@ try {
           check(!names.some(name=>/^(Unidentified|Unnamed|Unknown)\b/i.test(name)),'Placeholder in book');
         };
         check(included().join()==='otherAnimals','Shared selection did not load');
+        const people = subjects.filter(s=>s.group==='humans' && !s.photoGroup).length;
+        check($('[name=humans]').textContent.includes(people+' people + 1 group'),'Human and group counts differ');
         checkProfiles();
         click('#reset');
-        check(included().join()==='humans,otherAnimals,otherDogs' && buttons.length===3,'Missing default groups');
+        check(included().join()==='humans,otherAnimals,otherDogs,places' && buttons.length===4,'Missing default groups');
         check(!$('#book-form input[type=checkbox], #name-search'),'Individual content controls still offered');
         checkProfiles();
         check($('#generate').getBoundingClientRect().bottom<=innerHeight,'Generate button off screen');
         for(const button of buttons){
+          if (!included().includes(button.name)) button.click();
           const selectedColor=getComputedStyle(button).backgroundColor;
           check(button.type==='button' && button.tabIndex===0 && button.offsetHeight>=44,'Inaccessible group');
           button.click();
@@ -151,7 +154,7 @@ try {
         click('#share');
         const url=new URL($('#link').value);
         check(!url.searchParams.has('include') && !url.searchParams.has('sections') && !url.href.includes('Luna'),'Unsafe link');
-        check(url.searchParams.get('omit')==='humans,otherDogs','Shared groups missing');
+        check(url.searchParams.get('omit')==='humans,otherDogs,places','Shared groups missing');
         check(url.searchParams.get('cover')===$('#covers input:checked').value,'Shared cover missing');
         fits();
         click('#share-link [data-close]');
@@ -189,7 +192,7 @@ try {
       assert.deepEqual(posts.map(p=>p.route),['/api/order/preview',path+'/support']);
       const {input}=posts[0];
       assert.match(input.requestId,/^[a-f0-9-]{36}$/);
-      assert.deepEqual([input.humans,input.otherAnimals,input.otherDogs],[false,true,false]);
+      assert.deepEqual([input.humans,input.otherAnimals,input.otherDogs,input.places],[false,true,false,false]);
       assert.deepEqual([input.binding,input.color,input.finish,input.quantity],['paperback','standard','glossy',2]);
       assert.deepEqual([input.recipient,input.inscription,input.cover],['Luna','For Luna',catalog.covers.at(-1).id]);
       for(const key of ['narrative','photographs','diaries','comics','encyclopedia']) assert.ok(!(key in input));
@@ -228,7 +231,7 @@ try {
     await run(async ({$,check,wait,fill})=>{
       await wait('#press');
       check($('#generate').hidden,'Preview offered while the press is offline');
-      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===3,'Missing default selection');
+      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===4,'Missing default selection');
       fill('input[name=subtitle]','Save these choices');
       $('[name=humans]').focus();
     });
@@ -289,7 +292,7 @@ try {
       check(text.includes('Yogi Clegg Wilkes') && !text.includes('Buddy'),'Old profiles changed');
       click('#change');
       await wait('#customize');
-      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===3,'New edition lacks defaults');
+      check(document.querySelectorAll('#groups button[aria-pressed=true]').length===4,'New edition lacks defaults');
     });
   });
 }finally{server.close();}

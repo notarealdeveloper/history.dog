@@ -271,11 +271,14 @@ function displayUploads() {
   const selected = new URLSearchParams(location.search).get('photo');
   const single = photoIndex.has(selected) || uploads.has(selected);
   if (single && photoGroups[selected]) {
-    const title = photoGroups[selected].complete ? 'Group photograph' : 'Unidentified group';
+    const group = photoGroups[selected];
+    const title = group.title || (group.complete ? 'Group photograph' : 'Unidentified group');
     document.querySelector('#article h1').textContent = title;
     document.title = title + ' — ' + document.querySelector('.wordmark').textContent.trim();
   }
-  const files = single ? [selected] : [...uploads, ...photoIndex.keys()].filter(file => {
+  const members = new Set(Object.values(relatedPhotos).flat());
+  const files = single ? [selected, ...(relatedPhotos[selected] || [])] : [...uploads, ...photoIndex.keys()].filter(file => {
+    if (members.has(file)) return false;
     const group = photoGroups[file];
     if (!group) return !offQueue.has(file) && !photoSubjects(file).length;
     // Name-only tags can finish a photo before it has any profile to host
@@ -288,6 +291,7 @@ function displayUploads() {
   }
   album.id = 'photograph';
   album.toggleAttribute('data-single', single);
+  album.toggleAttribute('data-group-album', single && files.length > 1);
   const added = document.createDocumentFragment();
   for (const file of files) {
     const names = photoSubjects(file).map(key => encyclopedia[key].name);
@@ -305,7 +309,7 @@ function displayUploads() {
     const group = photoGroups[file];
     if (group) figure.dataset.groupPhoto = file;
     else delete figure.dataset.groupPhoto;
-    const title = group && (group.complete ? groupNames(file).join(', ') : 'Unidentified group');
+    const title = group && (group.title || (group.complete ? groupNames(file).join(', ') : 'Unidentified group'));
     renderCaption(caption, sharedCaption(file));
     if (title) caption.prepend(title + (caption.textContent ? ' · ' : ''));
     caption.hidden = !caption.textContent;
@@ -461,6 +465,8 @@ function biographyDetails(slug, subject) {
 function biographyNotice(slug, subject) {
   const unknown = /^(?:unidentified|unnamed|unknown)\b|^[\w -]+#\s*\d+$|^\?+$/i.test(subject.name);
   if (!unknown && biographyDetails(slug, subject) >= 3) return;
+  const prose = [subject.summary || '', subject.lead, ...Object.values(subject.sections)];
+  if (!unknown && prose.some(text => text.includes('physical book') && text.includes('history.dog'))) return;
   const notice = node('aside');
   notice.className = 'biography-notice';
   notice.setAttribute('role', 'note');
@@ -473,8 +479,9 @@ function biographyNotice(slug, subject) {
       editName.onclick = () => editButton.click();
     }
     message.append(node('strong', 'This page is about an unknown ' + kind + '.'), ' If you know who this is, please use the ',
-      editName, ' button to add their name.');
-  } else message.textContent = 'This page could use more information.';
+      editName, ' button to add their name. ');
+  }
+  message.append(contributionNote.replace('[[Name]]', () => subject.name));
   notice.append(message);
   document.querySelector('.byline').after(notice);
 }
@@ -538,7 +545,7 @@ function renderArticle(slug, dog) {
     document.querySelector('.byline').after(summary);
   }
   const article = document.querySelector('article');
-  const gallery = personalGallery(article, slug, dog);
+  let gallery = personalGallery(article, slug, dog);
   if (dog.kind === 'human') {
     if (isEntry) article.querySelector('p[role=status]')?.remove();
     finishGallery(article, gallery, slug, dog);
@@ -606,6 +613,18 @@ function renderArticle(slug, dog) {
   }
   const lead = biographyLead(dog.lead);
   if (lead) paragraphs('lead', lead);
+  // A reader-created dog's biography has no static infobox. Place the main
+  // portrait beside its facts and leave the other photos in Personal Life.
+  const cover = isEntry && dog.kind === 'dog' && lead && gallery?.querySelector('figure#photograph');
+  if (cover) {
+    const frame = node('div');
+    frame.className = 'lead-portrait';
+    frame.dataset.linkedOnly = '';
+    frame.append(cover);
+    article.append(frame);
+    for (const link of document.querySelectorAll('a[href="#photograph"]')) link.textContent = 'Photograph';
+    if (!gallery.childElementCount) gallery = null;
+  }
   for (const [label,text] of Object.entries(dog.sections)) {
     const heading = node('h2',label), link = node('a',label);
     const id = 'section-' + label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

@@ -117,7 +117,7 @@ await withTab(async (tab, receive) => {
         'Each photo needs one removable tag');
       check(tag.querySelector('select').value === 'dog', 'New page type was not shared');
     }
-    choose('Horse', 'Unidentified Horse #1');
+    choose('Bucky', 'Bucky');
     const toggle = (index, pressed) => {
       const button = rows[index].querySelector('button.upload-select');
       check(button?.checkVisibility(), 'Missing photo selection control');
@@ -132,12 +132,12 @@ await withTab(async (tab, receive) => {
     check(!selection.checkVisibility() && !all('.upload-select[aria-pressed=true]').length,
       'Applying a name should close and reset the selection');
 
-    const bucky = () => tags(first).find(tag => tag.textContent.includes('Unidentified Horse #1'));
+    const bucky = () => tags(first).find(tag => tag.textContent.includes('Bucky'));
     check(tags(first).length === 3 && bucky(), 'Missing individual tags');
     bucky().querySelector('button').click();
     check(!bucky() && tags(first).length === 2, 'Removing a tag changed other tags');
-    choose('Horse', 'Unidentified Horse #1');
-    for (const duplicate of ['  UnIDentified Horse #1 ', name.toUpperCase()]) {
+    choose('Bucky', 'Bucky');
+    for (const duplicate of ['  BuCkY ', name.toUpperCase()]) {
       type(duplicate);
       field.form.requestSubmit();
       check(tags(first).length === 3, 'Duplicate tag accepted');
@@ -206,7 +206,7 @@ await withTab(async (tab, receive) => {
         const links = [...caption.querySelectorAll('a')];
         const others = tags.filter(key => key !== page);
         check(links.length === others.length && others.every(key => links.some(link =>
-          link.pathname === paths[key] && link.textContent === labels[key])),
+          link.pathname.replace(/\.html$/, '') === paths[key] && link.textContent === labels[key])),
           'Incorrect caption links on photo ' + (index + 1));
       }
       for (const file of Object.keys(subjects)) {

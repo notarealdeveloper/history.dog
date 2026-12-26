@@ -47,7 +47,7 @@ async function inspect() {
     counts.push(cards.length);
   }
   const groups=[...document.querySelectorAll('.biographies a[data-group-photo]')];
-  const expected=Object.keys(photoGroups).filter(file=>!photoGroups[file].complete);
+  const expected=Object.keys(photoGroups).filter(file=>!photoGroups[file].complete || photoGroups[file].title);
   if (groups.length!==expected.length || expected.some(file=>!groups.some(link=>link.dataset.groupPhoto===file)))
     throw Error('Missing or duplicated group photo');
   if (document.documentElement.scrollWidth>innerWidth) throw Error('Page overflow');

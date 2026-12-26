@@ -116,6 +116,7 @@ let identifications = {};
 let photoSpots = {};
 let photoGroups = {};
 let galleryOnly = new Set();
+let relatedPhotos = {};
 let uploads = new Set();
 let photoRotations = {};
 let wikiOnline = false;
@@ -212,20 +213,23 @@ function groupCards(target, matches, home = false) {
   const lists = {core:'biographies', otherDogs:'dog-biographies',
     otherAnimals:'animal-biographies', humans:'human-biographies', places:'place-biographies'};
   for (const [file, group] of Object.entries(photoGroups)) {
-    if (group.complete) continue;
+    if (group.complete && !group.title) continue;
     const list = document.getElementById(lists[group.section]);
     if (!matches && !list) continue;
     const names = groupNames(file);
-    const title = 'Unidentified group';
+    const title = group.title || 'Unidentified group';
     if (matches && !matches([title, photoSpots[file]?.caption, ...names].join(' '))) continue;
     const homepage = !target && list.classList.contains('biographies');
     const link = document.createElement('a');
     link.dataset.groupPhoto = file;
-    link.href = (home || homepage ? 'wiki/' : '') + editPhotoURL(file, true);
+    const hasAlbum = Boolean(relatedPhotos[file]?.length);
+    link.href = (home || homepage ? 'wiki/' : '') + editPhotoURL(file, !group.title && !hasAlbum);
     if (!homepage) link.className = 'result';
     link.innerHTML = '<span><strong></strong><small></small></span>';
     link.querySelector('strong').textContent = title;
-    link.querySelector('small').textContent = [...names, 'Edit names'].join(' · ');
+    link.querySelector('small').textContent = group.title
+      ? (hasAlbum ? 'View photographs' : names.filter(name => !title.includes(name)).join(' · '))
+      : [...names, 'Edit names'].join(' · ');
     thumbnail(link, file, home || homepage);
     (target || list).append(link);
   }
@@ -273,7 +277,7 @@ function readWiki(render) {
   let revision = 0;
   async function refresh() {
     const current = ++revision;
-    const response = await fetch('/api/wiki', {cache:'no-store'}).catch(() => null);
+    const response = await fetch('/api/wiki?versions=1', {cache:'no-store'}).catch(() => null);
     const data = response?.ok ? await response.json().catch(() => null) : null;
     await links;
     if (current !== revision || document.querySelector('#article.inline-editor')) return;
@@ -289,6 +293,7 @@ function readWiki(render) {
       identifications = data.identifications || {};
       photoSpots = data.spots || {};
       photoGroups = data.groups || {};
+      relatedPhotos = data.relatedPhotos || {};
       galleryOnly = new Set(data.galleryOnly || []);
       uploads = new Set((data.uploads || []).filter(file => /^upload-[a-f0-9-]{36}\.jpg$/.test(file)));
       listNewPages();

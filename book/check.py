@@ -10,7 +10,7 @@ from unicodedata import normalize
 
 from encyclopedia import (ARCHIVE, WORDMARK, has_album, print_subjects, read_family,
                           read_print_family, source_ids, tex)
-from subjects import CORE, PLACEHOLDER, group
+from subjects import CORE, PLACEHOLDER, group, selected_ids
 from web import ROOT, bookends, mounted_portrait, read_stories
 
 
@@ -125,11 +125,13 @@ for key in (*gallery, "charles", *personal, "postwar", "millenials"):
         assert "Kindly strike" not in text and "contributing to a cookbook" not in text
         assert 'Petie “tearing me apart” was entirely metaphorical,' in text
         assert "Union County" in text and "Several of the contributors were surprised it was published uncensored" in text
-        assert '<p>-Catherine (“Cat”), Surname Unknown.</p>' in html
+        assert '<p>-Catherine (“Cat”), Surname Unknown, resident of Union County Cat House.</p>' in html
         assert "as the term is considered derogatory, however accurate it might be in this particular instance." in text
         assert 'P.S. Please refrain from referring to me as “pussy”' in text
         assert paper["caption"].startswith("The first known portrait of Petie Mahan Clegg.")
-        assert "Possibly Waxhaw, NC, or New York, NY, early 1990s." in paper["caption"]
+        assert "Taken some time between the early 1990s and late 2000s." in paper["caption"]
+        assert 'P.P.S. Same goes for “stray.” I have a house. Good day.' in text
+        assert 'Professionally yours,' in text and '-The Editors.' in text
         assert "chasing tail" in paper["caption"] and "big stick diplomacy" in paper["caption"]
     if key == "charles":
         paragraphs = [re.sub("<[^>]+>", "", p) for p in re.findall(r"<p>(.*?)</p>", paper["html"])]
@@ -283,17 +285,20 @@ for slug, following in zip(web_ids, web_ids[1:] + web_ids[:1]):
     for paragraph in [archive[slug]["lead"], *archive[slug]["sections"].values()]:
         assert compact(paragraph) in compact(unescape(re.sub("<[^>]+>", "", article))), slug
 
-family = read_print_family()
-ids = list(family)
+reviewed = read_print_family()
+ids = selected_ids(reviewed, {})
+family = {slug: reviewed[slug] for slug in ids}
 approved = json.loads((ROOT / "build/approved.json").read_text())["subjects"]
-assert [s["id"] for s in approved] == list(print_subjects(directory)) == ids
-assert [s["name"] for s in approved] == [a["name"] for a in family.values()]
+assert [s["id"] for s in approved] == list(print_subjects(directory)) == list(reviewed)
+assert [s["name"] for s in approved] == [a["name"] for a in reviewed.values()]
 assert CORE <= family.keys() and all(not PLACEHOLDER.match(a["name"]) for a in family.values())
 assert {key for key in destinations if key.startswith("wiki.")} == {f"wiki.{slug}.2" for slug in ids}
 assert re.findall(r"\\newlabel\{dog:([^}]+)\}", aux) == ids
 assert re.findall(r"https://history\.dog/wiki/(\S+)", urls) == ids
 assert (ROOT / "build/encyclopedia.tex").read_text().splitlines()[1:] == [
-    rf"\Article{{{slug}}}{{{tex(article['name'])}}}" for slug, article in family.items()]
+    (rf"\LongArticle{{{slug}}}{{{tex(article['name'])}}}{{{len(article['printLeaves'])}}}"
+     if article.get("printLeaves") else rf"\Article{{{slug}}}{{{tex(article['name'])}}}")
+    for slug, article in family.items()]
 following_ids = dict(zip(ids, ids[1:] + ids[:1]))
 assert "Big Stick diplomacy" in family["petie"]["lead"]
 assert family["petie"]["portrait"] == ["petie", 0, 0, 1], "Keep Petie’s full signed portrait in the encyclopedia"
@@ -377,12 +382,32 @@ assert "<h1>The Encyclopedia</h1>" in (site / "wiki/index.html").read_text()
 assert next(iter(family)) == "petie"
 article_tops = {}
 page_width, page_height = map(float, re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", pdf_output("pdfinfo")).groups())
-for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
+next_page = encyclopedia + 1
+for slug, dog in family.items():
+    page = next_page
+    next_page += len(dog.get("printLeaves", [None]))
     assert destinations[f"wiki.{slug}.2"] == page, slug
     target = re.search(r"\\newlabel\{dog:" + slug + r"\}\{\{\}\{\d+\}\{\}\{(.*?)\}", aux)[1]
     assert destinations[target] == page, slug
     assert f"https://history.dog/wiki/{slug}" in urls
     stem = ROOT / "build/wiki" / slug
+    if leaves := dog.get("printLeaves"):
+        # Check the actual paper leaves, including selectable text and each illustration.
+        count = int(re.search(r"Pages:\s+(\d+)", check_output(
+            ["pdfinfo", str(stem.with_suffix(".leaves.pdf"))], text=True))[1])
+        assert count == len(leaves)
+        # Read columns in content order and keep literal URL hyphens across line breaks.
+        native = check_output(["pdftotext", "-raw", "-f", str(page), "-l", str(page + count - 1),
+                               "build/history-dog.pdf", "-"], text=True)
+        written = compact(" ".join(native.split()))
+        for passage in (dog["lead"], *dog["sections"].values(), dog["role"],
+                        *(pic["caption"] for pic in dog.get("gallery", []))):
+            for paragraph in passage.split("\n\n"):
+                assert compact(paragraph) in written, (slug, paragraph)
+        for offset, content in enumerate(leaves):
+            if "Portrait and facts" in content or any(key.endswith(".webp") for key in content):
+                assert page+offset in images, (slug, offset)
+        continue
     assert images[page] == struct.unpack(">II", stem.with_suffix(".png").read_bytes()[16:24])
     # Sample down the middle until the cream paper gives way to the screenshot.
     column = check_output(["pdftoppm", "-singlefile", "-f", str(page), "-r", "72",
@@ -394,7 +419,13 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     html = unescape(stem.with_suffix(".html").read_text())
     assert f'<h1>{dog["name"]}</h1>' in html and dog["name"] in text, slug
     assert "<script" not in html and "Family index" not in text
-    assert not re.search(r"\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[", html+text, re.I), slug
+    checked = html + text
+    if slug == "dan":
+        title = "Daniel Myles and Unidentified Horses"
+        figure = re.search(r'<figure data-photo="pasture-horses\.webp">.*?</figure>', html, re.S)[0]
+        assert f"<figcaption>{title}</figcaption>" in figure and text.count(title) == 1
+        checked = html.replace(figure, figure.replace(title, "")) + text.replace(title, "")
+    assert not re.search(r"\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[", checked, re.I), slug
     # The next article belongs to the full edition. Only the body survives
     # in a custom edition, so every link there must work with all other groups off.
     body, onward = html.split('<nav class="onward">')
@@ -414,12 +445,12 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
     links = stem.with_suffix(".tex").read_text()
     assert set(re.findall(r"\{dog:([^}]+)\}", links)) <= family.keys(), slug
     assert f"{{dog:{following}}}" in links, slug
-    for item in dog.get("gallery", []):
+    for item in [*dog.get("gallery", []), *dog.get("linkedPhotos", [])]:
         assert compact(item["caption"]) in printed
     if dog.get("kind") == "human":
         assert not dog["lead"] and '<main id="article">\n    <h1>' in html, slug
     if has_album(dog):
-        assert html.count("<figure ") == len(dog.get("gallery", [])) + 1
+        assert html.count("<figure ") == len(dog.get("gallery", [])) + len(dog.get("linkedPhotos", [])) + 1
         assert compact(dog["role"]) in printed and 'id="photograph"' in html
         assert 'id="references"' not in html and not source_ids(dog, stories)
         continue
@@ -444,7 +475,7 @@ for page, (slug, dog) in enumerate(family.items(), start=encyclopedia + 1):
         direct = article.count(f'href="{href}"')
         citations = article.count(f'href="#cite-{number}"')
         assert links.count(f"{{{target}}}") >= direct + citations, (slug, source)
-assert encyclopedia + len(family) == len(pages)-2
+assert next_page - 1 == len(pages)-2
 assert len(set(article_tops.values())) == 1 and 0 < article_tops["jack"] < page_height / 16, article_tops
 ends = bookends()
 assert ends["surnames"] == "Differences in surname are due to the common practice among the Russells of adopting a human’s name for “professional reasons.” This accounts for the six surnames adopted by the various members of the family."

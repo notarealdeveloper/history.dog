@@ -1591,8 +1591,10 @@ test('Reviewed group dots survive edits and removals across deployments without 
   const wagon = 'upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg';
   const group = 'upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg';
   const woods = 'upload-fdb4a141-ec5c-4a50-b06a-d19994d6e268.jpg';
+  const stills = ['upload-dc50543f-264f-4e97-8a6e-68446d59d86e.jpg',
+    'upload-5c847836-ea3d-4b57-89ca-1ebdf0f0ba50.jpg'];
   const now = new Date().toISOString();
-  for (const file of [wagon, group, woods])
+  for (const file of [wagon, group, woods, ...stills])
     db.prepare('INSERT INTO photos(file,size) VALUES(?,?)').run(file, 1234);
   const dots = [{kind:'human', x:.2,y:.51},{kind:'human',x:.38,y:.36},{kind:'human',x:.63,y:.53}];
   const insert = db.prepare('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,1,?,?,?)');
@@ -1608,7 +1610,9 @@ test('Reviewed group dots survive edits and removals across deployments without 
   assert.equal(current.groups[woods], undefined);
   assert.deepEqual(current.spots[group], {version:1,points:dots,caption:'Family snapshot'});
   assert.equal(current.family['entry-unidentified-humans'], undefined);
-  assert.deepEqual(current.groups[group], {section:'humans',complete:false});
+  assert.deepEqual(current.groups[group], {section:'humans',complete:false,title:'A famous sibling trio'});
+  assert.deepEqual(current.relatedPhotos[group], stills);
+  assert.equal((await page('hanson')).headers.get('Location'), origin+'/wiki/unidentified?photo='+group+'#'+group);
   assert.equal(current.spots[wagon].version, 2);
   assert.equal(current.spots[wagon].caption, 'On the wagon');
   assert.equal(current.spots[wagon].points.length, 8);
