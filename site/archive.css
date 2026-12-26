@@ -207,6 +207,11 @@ dialog::backdrop{background:#1d160ec2}
 
 /* Correspondence, album and encyclopedia links */
 .gallery,.papers{margin-bottom:3rem}
+.supplementary > header{margin-bottom:1.5rem}
+.supplementary > header h2{font:400 clamp(1.85rem,3vw,2.65rem)/1.2 var(--title);letter-spacing:-.035em}
+.supplementary > header p{margin:.35em 0;color:var(--quiet);font-style:italic}
+.supplementary .bar h3{font:400 clamp(1.25rem,2vw,1.65rem)/1.2 var(--title)}
+.supplementary .papers:last-child{margin-bottom:0}
 .book-link,#inside a:not(.result){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .book-link{display:flex;align-items:center;gap:.5em;font-weight:bold}
 blockquote{text-align:center;margin:2rem auto}

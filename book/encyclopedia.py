@@ -8,6 +8,7 @@ from copy import deepcopy
 from html import escape
 from shutil import copyfile
 
+from supplement import organize, SECTIONS, SUPPLEMENT, SUBTITLE
 from subjects import POLICY, print_subjects, group, selected_ids
 from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, space_sentences, write
 
@@ -96,7 +97,7 @@ def read_print_family():
     # In particular the final picture in Petie's gallery identifies Helen.
     captions = {templates[slug]["reference"].casefold(): name
                 for slug, name in policy.get("captionNames", {}).items()}
-    return resolve_family(print_subjects(templates, policy), caption_names=captions)
+    return organize(resolve_family(print_subjects(templates, policy), caption_names=captions))
 
 
 def tex(text):
@@ -164,8 +165,8 @@ WORDMARK = ("The Dynamic Read-Writable Free", "Encyclopedic Repository",
 DIRECTORY = {
     "core": ("biographies", "The Russell Dynasty"),
     "otherDogs": ("dog-biographies", "Other Dogs"),
+    "humans": ("human-biographies", "The Humancyclopedia"),
     "otherAnimals": ("animal-biographies", "Live Stock Photos"),
-    "humans": ("human-biographies", "Important Humans"),
     "places": ("place-biographies", "Places"),
 }
 
@@ -211,7 +212,8 @@ def page(title, body, family, *, slug=None, printing=False):
         sections += companion
     else:
         actions = ""
-        sections = "".join(f'<a href="#{section_id(label)}">{label}</a>' for _, label in DIRECTORY.values())
+        sections = "".join(('<a href="#supplementary-materials">Supplementary Materials</a>' if key == "humans" else "")
+                           + f'<a href="#{section_id(label)}">{label}</a>' for key, (_, label) in DIRECTORY.items())
         body = f'<nav class="directory-jumps" aria-label="Sections">{sections}</nav>\n    {body}'
         tab, companion = "Family index", '<a href="../index.html#album">Six sittings</a>'
     # Share the local fonts, styles and plates, but never load the web roster
@@ -343,7 +345,7 @@ def photographs(dog, family, portrait_html=None):
         first = {"file": dog["portrait"][0] + ".webp", "caption": dog["role"]}
         photos = [first, *dog.get("gallery", [])]
     else:
-        photos = dog["gallery"]
+        photos = dog.get("gallery", [])
     for i, photo in enumerate(photos):
         filename = photo["file"]
         if not re.fullmatch(r"[a-z0-9-]+\.webp", filename) or not (ROOT / "site/plates" / filename).is_file():
@@ -357,6 +359,14 @@ def photographs(dog, family, portrait_html=None):
                         f'<figcaption>{caption}</figcaption></figure>')
     layout = "snapshot-album" if portrait_html else "personal-gallery"
     return f'<div class="{layout}">' + "\n".join(pictures) + '</div>'
+
+
+def print_references(subject, family):
+    names = subject.get("printPhotoReferences", [])
+    if not names:
+        return ""
+    link = article_links(family, subject["name"])
+    return "<p>Also pictured in the album under " + link(", ".join(names)) + ".</p>"
 
 
 def web_article(dog, image, stories, following, family):
@@ -410,14 +420,14 @@ def web_article(dog, image, stories, following, family):
     if has_album(dog):
         details = f'<dl class="snapshot-facts">{facts}</dl>' if dog.get("kind") == "animal" else ""
         return f'''<article>{lead}{details}{sections}
-    {photographs(dog, family, image)}{linked_photos}</article>
+    {photographs(dog, family, image if dog.get("portrait") else None)}{linked_photos}{print_references(dog, family)}</article>
     {onward}'''
     return f'''<aside class="infobox" aria-label="{name}">
       <strong>{name}</strong>{image}<div>{escape(dog["role"])}</div>
       <dl>{facts}</dl>
     </aside>
     <article>{lead}
-    {sections}{linked_photos}</article>
+    {sections}{linked_photos}{print_references(dog, family)}</article>
     <h2 id="references">References</h2>
     <ol class="references">{"".join(source(key) for key in dog["sources"])}</ol>
     {onward}'''
@@ -430,8 +440,13 @@ def web_directory(directory):
     for key, (list_id, label) in DIRECTORY.items():
         heading = section_id(label)
         cards = "\n".join(directory[key])
-        parts.append(f'<section aria-labelledby="{heading}"><h2 id="{heading}">{label}</h2>\n'
+        if key == "humans":
+            parts.append('<section aria-labelledby="supplementary-materials"><h2 id="supplementary-materials">'
+                         'Supplementary Materials</h2><p class="directory-subtitle">Pictures without dogs</p>')
+        level = "h2" if key in ("core", "otherDogs") else "h3"
+        parts.append(f'<section aria-labelledby="{heading}"><{level} id="{heading}">{label}</{level}>\n'
                      f'<div class="directory" id="{list_id}">{cards}</div></section>')
+    parts.append("</section>")
     return "\n    ".join(parts)
 
 
@@ -488,6 +503,7 @@ def write_print_articles(stories):
     ids = selected_ids(family, {})
     next_in_book = dict(zip(ids, ids[1:] + ids[:1]))
     articles = [rf"\Encyclopedia{{{ids[0]}}}"]
+    previous_section = None
     for slug in family:
         next_id = next_in_book.get(slug, ids[0])
         if not re.fullmatch("[a-z-]+", slug):
@@ -506,6 +522,12 @@ def write_print_articles(stories):
         if dog.get("printLeaves"):
             write_article_leaves(wiki, slug, dog)
         if slug in next_in_book:
+            section = group(slug, dog)
+            if section in SECTIONS and section != previous_section:
+                if previous_section not in SECTIONS:
+                    articles.append(rf"\SupplementTitle{{{SUPPLEMENT}}}{{{SUBTITLE}}}")
+                articles.append(rf"\SupplementSection{{{section}}}{{{SECTIONS[section]}}}")
+            previous_section = section
             command = r"\Article"
             count = ""
             if leaves := dog.get("printLeaves"):

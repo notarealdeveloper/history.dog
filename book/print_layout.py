@@ -349,6 +349,11 @@ def render(source, pages, family, cfg, date, build):
         kind = item["kind"]
         if kind in ("paper", "frontispiece"):
             manuscript(page, box, item, source, i, targets["contents"])
+        elif kind == "divider":
+            text(page, (box.x0+box.x1)/2, HEIGHT*.40, item["title"], 30, BOLD, PINE, limit=box.width)
+            rule(page, (box.x0+box.x1)/2, HEIGHT*.44, box.width*.36)
+            text(page, (box.x0+box.x1)/2, HEIGHT*.49, item["subtitle"], 17, ITALIC, RUST, limit=box.width)
+            link(page, pdf.Rect(box.x0, HEIGHT*.32, box.x1, HEIGHT*.54), targets["contents"])
         elif kind == "contents":
             contents_page(page, box, pages)
         elif kind == "index":

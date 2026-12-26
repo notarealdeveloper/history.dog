@@ -10,6 +10,7 @@ from unicodedata import normalize
 
 from encyclopedia import (ARCHIVE, WORDMARK, has_album, print_subjects, read_family,
                           read_print_family, source_ids, tex)
+from supplement import SECTIONS
 from subjects import CORE, PLACEHOLDER, group, selected_ids
 from web import ROOT, bookends, mounted_portrait, read_stories
 
@@ -264,9 +265,9 @@ seed = json.loads((ROOT / "build/wiki-seed.json").read_text())
 assert list(directory) == list(seed) == list(archive), "Use the archive order on the homepage and wiki"
 web_ids = [slug for slug, article in archive.items() if article.get("kind") != "unidentified"]
 index = (site / "wiki/index.html").read_text()
-sections = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>\s*<div class="directory"[^>]*>(.*?)</div></section>', index, re.S)
-assert [label for _, label, _ in sections] == ["The Russell Dynasty", "Other Dogs", "Live Stock Photos", "Important Humans", "Places"]
-for (anchor, label, cards), category in zip(sections, ("core", "otherDogs", "otherAnimals", "humans", "places")):
+sections = re.findall(r'<h[23] id="([^"]+)">([^<]+)</h[23]>\s*<div class="directory"[^>]*>(.*?)</div></section>', index, re.S)
+assert [label for _, label, _ in sections] == ["The Russell Dynasty", "Other Dogs", "The Humancyclopedia", "Live Stock Photos", "Places"]
+for (anchor, label, cards), category in zip(sections, ("core", "otherDogs", "humans", "otherAnimals", "places")):
     assert f'<a href="#{anchor}">{label}</a>' in index
     assert re.findall(r'<a class="result" href="([a-z-]+)\.html"', cards) == [
         key for key in web_ids if group(key, archive[key]) == category], label
@@ -288,6 +289,24 @@ for slug, following in zip(web_ids, web_ids[1:] + web_ids[:1]):
 reviewed = read_print_family()
 ids = selected_ids(reviewed, {})
 family = {slug: reviewed[slug] for slug in ids}
+# Each dog-free print is mounted once. Some portraits also have archive tags on dog pages.
+supplement_plates = []
+dog_plates = set()
+for slug, subject in family.items():
+    portrait = subject.get("portrait", [])
+    files = [photo["file"] for key in ("gallery","linkedPhotos") for photo in subject.get(key, ())]
+    if len(portrait) == 4:
+        files.append(portrait[0] + ".webp")
+    if group(slug, subject) in SECTIONS:
+        supplement_plates.extend(files)
+    else:
+        dog_plates.update(files)
+assert len(supplement_plates) == len(set(supplement_plates))
+assert not dog_plates.intersection(supplement_plates)
+assert {"pasture-horses.webp","foal.webp"}.isdisjoint(dog_plates | set(supplement_plates))
+assert {"horse-by-fence.webp", "mark-and-chicken.webp", "briarwood-farm.webp",
+        "family-at-the-lockers.webp", "james-clegg-banjo.webp"} <= set(supplement_plates)
+assert {"yogi-and-buddy-sofa.webp","petie-helen.webp","cynthia-clegg-family-wagon.webp"} <= dog_plates
 approved = json.loads((ROOT / "build/approved.json").read_text())["subjects"]
 assert [s["id"] for s in approved] == list(print_subjects(directory)) == list(reviewed)
 assert [s["name"] for s in approved] == [a["name"] for a in reviewed.values()]
@@ -295,7 +314,13 @@ assert CORE <= family.keys() and all(not PLACEHOLDER.match(a["name"]) for a in f
 assert {key for key in destinations if key.startswith("wiki.")} == {f"wiki.{slug}.2" for slug in ids}
 assert re.findall(r"\\newlabel\{dog:([^}]+)\}", aux) == ids
 assert re.findall(r"https://history\.dog/wiki/(\S+)", urls) == ids
-assert (ROOT / "build/encyclopedia.tex").read_text().splitlines()[1:] == [
+generated = (ROOT / "build/encyclopedia.tex").read_text().splitlines()[1:]
+assert [line for line in generated if line.startswith(r"\Supplement")] == [
+    r"\SupplementTitle{Supplementary Materials}{Pictures without dogs}",
+    r"\SupplementSection{humans}{The Humancyclopedia}",
+    r"\SupplementSection{otherAnimals}{Live Stock Photos}",
+    r"\SupplementSection{places}{Places}"]
+assert [line for line in generated if not line.startswith(r"\Supplement")] == [
     (rf"\LongArticle{{{slug}}}{{{tex(article['name'])}}}{{{len(article['printLeaves'])}}}"
      if article.get("printLeaves") else rf"\Article{{{slug}}}{{{tex(article['name'])}}}")
     for slug, article in family.items()]
@@ -383,7 +408,16 @@ assert next(iter(family)) == "petie"
 article_tops = {}
 page_width, page_height = map(float, re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", pdf_output("pdfinfo")).groups())
 next_page = encyclopedia + 1
+previous_group = None
 for slug, dog in family.items():
+    current_group = group(slug, dog)
+    if current_group in ("humans","otherAnimals","places") and current_group != previous_group:
+        if previous_group not in ("humans","otherAnimals","places"):
+            assert "Supplementary Materials" in pages[next_page-1]
+            assert "Pictures without dogs" in pages[next_page-1]
+            next_page += 1
+        next_page += 1
+    previous_group = current_group
     page = next_page
     next_page += len(dog.get("printLeaves", [None]))
     assert destinations[f"wiki.{slug}.2"] == page, slug
@@ -396,14 +430,14 @@ for slug, dog in family.items():
         count = int(re.search(r"Pages:\s+(\d+)", check_output(
             ["pdfinfo", str(stem.with_suffix(".leaves.pdf"))], text=True))[1])
         assert count == len(leaves)
-        # Read columns in content order and keep literal URL hyphens across line breaks.
-        native = check_output(["pdftotext", "-raw", "-f", str(page), "-l", str(page + count - 1),
-                               "build/history-dog.pdf", "-"], text=True)
-        written = compact(" ".join(native.split()))
+        raw = check_output(["pdftotext", "-f", str(page), "-l", str(page+count-1), "-raw",
+                            "build/history-dog.pdf", "-"], text=True)
+        written = compact(raw)
+        unwrapped = re.sub(r"\s+", "", normalize("NFKC", raw).replace("’", "'"))
         for passage in (dog["lead"], *dog["sections"].values(), dog["role"],
                         *(pic["caption"] for pic in dog.get("gallery", []))):
             for paragraph in passage.split("\n\n"):
-                assert compact(paragraph) in written, (slug, paragraph)
+                assert compact(paragraph) in written or compact(paragraph) in unwrapped, (slug, paragraph)
         for offset, content in enumerate(leaves):
             if "Portrait and facts" in content or any(key.endswith(".webp") for key in content):
                 assert page+offset in images, (slug, offset)
@@ -420,11 +454,7 @@ for slug, dog in family.items():
     assert f'<h1>{dog["name"]}</h1>' in html and dog["name"] in text, slug
     assert "<script" not in html and "Family index" not in text
     checked = html + text
-    if slug == "dan":
-        title = "Daniel Myles and Unidentified Horses"
-        figure = re.search(r'<figure data-photo="pasture-horses\.webp">.*?</figure>', html, re.S)[0]
-        assert f"<figcaption>{title}</figcaption>" in figure and text.count(title) == 1
-        checked = html.replace(figure, figure.replace(title, "")) + text.replace(title, "")
+    assert "pasture-horses.webp" not in html and "foal.webp" not in html
     assert not re.search(r"\b(?:unidentified|unnamed|unknown person)\b|\b\w+ #\d+\b|\[\[", checked, re.I), slug
     # The next article belongs to the full edition. Only the body survives
     # in a custom edition, so every link there must work with all other groups off.
@@ -450,8 +480,11 @@ for slug, dog in family.items():
     if dog.get("kind") == "human":
         assert not dog["lead"] and '<main id="article">\n    <h1>' in html, slug
     if has_album(dog):
-        assert html.count("<figure ") == len(dog.get("gallery", [])) + len(dog.get("linkedPhotos", [])) + 1
-        assert compact(dog["role"]) in printed and 'id="photograph"' in html
+        assert html.count("<figure ") == len(dog.get("gallery", [])) + len(dog.get("linkedPhotos", [])) + int("portrait" in dog)
+        if "portrait" in dog:
+            assert compact(dog["role"]) in printed and 'id="photograph"' in html
+        else:
+            assert "Also pictured in the album under" in text
         assert 'id="references"' not in html and not source_ids(dog, stories)
         continue
     references = re.search(r'<ol class="references">(.*?)</ol>', html)[1]

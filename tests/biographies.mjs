@@ -10,23 +10,29 @@ async function inspect() {
   await document.fonts.ready;
   const dogs=document.querySelector('#encyclopedia');
   const otherDogs=dogs.nextElementSibling;
-  const people=otherDogs.nextElementSibling;
+  const supplement=otherDogs.nextElementSibling;
+  if (supplement.querySelector('header h2')?.textContent!=='Supplementary Materials' ||
+      supplement.querySelector('header p')?.textContent!=='Pictures without dogs')
+    throw Error('Check supplementary heading and subtitle');
+  const people=supplement.querySelector('#humancyclopedia');
   const livestock=people.nextElementSibling;
   const places=livestock.nextElementSibling;
   if (otherDogs.querySelector('h2').textContent!=='Dogs Outside the Russell Dynasty' ||
-      people.id!=='humancyclopedia' || places.id!=='places' || places.nextElementSibling.id!=='comic-shelf' ||
-      livestock.querySelector('h2').textContent!=='Live Stock Photos' ||
-      people.querySelector('h2').textContent!=='The Humancyclopedia (Non-dogs)')
+      people.id!=='humancyclopedia' || places.id!=='places' || supplement.nextElementSibling.id!=='comic-shelf' ||
+      livestock.querySelector('h3').textContent!=='Live Stock Photos' ||
+      people.querySelector('h3').textContent!=='The Humancyclopedia')
     throw Error('Check homepage section titles and order');
   const honor=dogs.querySelector('[data-wiki-key="buddy"] small + small');
   if (honor?.textContent!=='Honorary member of Russell Dynasty for valor in battle.')
     throw Error('Check Buddy’s honorary membership');
   const counts=[];
   for (const section of [dogs,otherDogs,people,livestock,places]) {
-    const cards=Array.from(section.querySelectorAll('nav a:not([hidden], [data-group-photo])'));
+    const cards=Array.from(section.querySelectorAll('nav a:not([hidden], [data-group-photo], [data-single-photo])'));
     const expected=Object.entries(encyclopedia).filter(([key,subject])=>{
       if (subject.kind==='unidentified' || galleryOnly.has(key)) return false;
       if ((originalPhoto(subject) || !Object.hasOwn(family,key)) && !linkedPhoto(subject)) return false;
+      const photoSection=photoSections[linkedPhoto(subject)];
+      if (photoSection) return section===({core:dogs,otherDogs,humans:people,places,otherAnimals:livestock})[photoSection];
       if (subject.kind==='place') return section===places;
       if (subject.kind==='human') return section===people;
       if (['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie'].includes(key) ||
@@ -47,9 +53,14 @@ async function inspect() {
     counts.push(cards.length);
   }
   const groups=[...document.querySelectorAll('.biographies a[data-group-photo]')];
-  const expected=Object.keys(photoGroups).filter(file=>!photoGroups[file].complete || photoGroups[file].title);
+  const expected=Object.keys(photoGroups);
   if (groups.length!==expected.length || expected.some(file=>!groups.some(link=>link.dataset.groupPhoto===file)))
     throw Error('Missing or duplicated group photo');
+  for (const link of document.querySelectorAll('.biographies a[data-single-photo], .biographies a[data-group-photo]')) {
+    const file=link.dataset.singlePhoto || link.dataset.groupPhoto;
+    const expected=photoSections[file] || photoGroups[file]?.section;
+    if (link.parentElement.id!==photoLists[expected]) throw Error('Wrong collection for '+file);
+  }
   if (document.documentElement.scrollWidth>innerWidth) throw Error('Page overflow');
   return counts;
 }

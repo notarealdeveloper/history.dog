@@ -17,7 +17,8 @@ import lulu
 from encyclopedia import read_print_family
 from reading import compact_images, link_publications
 from print_layout import add_covers, render, wraparound
-from subjects import GROUP_DEFAULTS, GROUPS, selected_ids
+from supplement import SECTIONS, SUBTITLE, SUPPLEMENT
+from subjects import group as subject_group, GROUP_DEFAULTS, GROUPS, selected_ids
 from web import read_stories
 
 
@@ -73,7 +74,7 @@ def validate(raw, family, covers):
 
 def press_labels(aux):
     """Read page boundaries from TeX instead of maintaining page numbers here."""
-    pattern = r"\\newlabel\{((?:paper|comic|dog):[a-z0-9-]+)\}\{\{[^}]*\}\{(\d+)\}"
+    pattern = r"\\newlabel\{((?:paper|comic|dog|supp):[a-z0-9-]+)\}\{\{[^}]*\}\{(\d+)\}"
     labels = re.findall(pattern, aux)
     if not labels or len(set(k for k, _ in labels)) != len(labels):
         raise ValueError("Rebuild the press master with make book-pdf")
@@ -124,7 +125,15 @@ def plan(config, family, labels, toc):
         if not start:
             page.update(title="The Encyclopedia", key="paper:encyclopedia")
         pages.append(page)
+    previous_group = None
     for index, slug in enumerate(selected):
+        current_group = subject_group(slug, family[slug])
+        if current_group in SECTIONS and current_group != previous_group:
+            if previous_group not in SECTIONS:
+                pages.append({"kind":"divider", "title":SUPPLEMENT, "subtitle":SUBTITLE, "key":"supp:contents"})
+            pages.append({"kind":"divider", "title":SECTIONS[current_group], "subtitle":SUPPLEMENT,
+                          "key":"supp:"+current_group, "child":True})
+        previous_group = current_group
         article = {"kind":"article", "slug":slug, "title":family[slug]["name"],
                    "key":"dog:"+slug, "child":True,
                    "next":selected[index+1] if index+1 < len(selected) else None}

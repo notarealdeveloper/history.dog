@@ -36,7 +36,16 @@ export function plan(config, catalog, papers) {
     }
   }
   add('The Encyclopedia', Math.ceil(subjects.length/12));
-  for (const subject of subjects) add(subject.name, subject.pages ?? 1);
+  const seen = new Set();
+  for (const subject of subjects) {
+    const section = catalog.supplementSections?.[subject.group];
+    if (section && !seen.has(section)) {
+      if (!seen.size) add('Supplementary Materials');
+      add(section);
+      seen.add(section);
+    }
+    add(subject.name, subject.pages ?? 1);
+  }
   pages += pages % 2;
   const product = catalog.products.find(p=>printChoices.every(key=>config[key]===p[key]));
   const cost = product && Math.round((product.baseCents + pages * product.pageCents) * config.quantity);

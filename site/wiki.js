@@ -270,9 +270,10 @@ function displayUploads() {
   const album = document.querySelector('article .snapshot-album');
   const selected = new URLSearchParams(location.search).get('photo');
   const single = photoIndex.has(selected) || uploads.has(selected);
-  if (single && photoGroups[selected]) {
-    const group = photoGroups[selected];
-    const title = group.title || (group.complete ? 'Group photograph' : 'Unidentified group');
+  if (single) {
+    const names = photoSubjects(selected).map(key => encyclopedia[key].name);
+    const title = photoGroups[selected] ? groupTitle(selected) :
+      (names[0] || groupNames(selected)[0] || wikiCaption(encyclopedia.unidentified, sharedCaption(selected)) || 'Photograph');
     document.querySelector('#article h1').textContent = title;
     document.title = title + ' — ' + document.querySelector('.wordmark').textContent.trim();
   }
@@ -309,9 +310,9 @@ function displayUploads() {
     const group = photoGroups[file];
     if (group) figure.dataset.groupPhoto = file;
     else delete figure.dataset.groupPhoto;
-    const title = group && (group.title || (group.complete ? groupNames(file).join(', ') : 'Unidentified group'));
+    const title = group && groupTitle(file);
     renderCaption(caption, sharedCaption(file));
-    if (title) caption.prepend(title + (caption.textContent ? ' · ' : ''));
+    if (title && !single && title !== caption.textContent) caption.prepend(title + (caption.textContent ? ' · ' : ''));
     caption.hidden = !caption.textContent;
     figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
   }

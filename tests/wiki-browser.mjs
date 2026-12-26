@@ -266,12 +266,12 @@ await withTab(async (tab, receive) => {
     receive('Page.javascriptDialogOpening').then(() => tab('Page.handleJavaScriptDialog', {accept})),
     run(action)
   ]);
-  const pasture = '/wiki/unidentified?photo=pasture-horses.webp';
+  const pasture = '/wiki/unidentified?photo=helen-hats.webp';
   const catalog = async () => (await fetch(origin + '/api/wiki', {redirect:'error'})).json();
   await visit('/wiki/unidentified');
   await run(async ({$, wait, check, fill, editPhoto, savePhoto}) => {
     const field = await editPhoto('figure[data-photo="puppy-locket.webp"]');
-    check($('.snapshot-album [data-group-photo="pasture-horses.webp"]'), 'Partially identified group missing from the inbox');
+    check($('.snapshot-album [data-group-photo="helen-hats.webp"]'), 'Partially identified group missing from the inbox');
     fill(await wait('.photo-caption'), 'A <b data-ink>puppy</b> in a locket. [Source](https://example.org/1).');
     fill(field, 'petie');
     (await wait('.photo-links [role=option]')).click();
@@ -329,7 +329,7 @@ await withTab(async (tab, receive) => {
     check($('.photo-links .identified').textContent.includes(word), 'New subject missing');
     button('Cancel');
   });
-  await visit('/wiki/unidentified?photo=foal.webp');
+  await visit('/wiki/unidentified?photo=horse-by-fence.webp');
   await run(async ({check, fill, wait, word, editPhoto, button}) => {
     const input = await editPhoto();
     fill(input, word.toLowerCase());
@@ -344,7 +344,7 @@ await withTab(async (tab, receive) => {
     (await wait('.photo-links .identified a[href="bucky.html"]')).click();
   }));
   await run(async ({$,wait,check}) => {
-    await wait('#linked-photos img[src$="pasture-horses.webp"]');
+    await wait('#linked-photos img[src$="helen-hats.webp"]');
     check($('#section-personal-life').textContent==='Personal Life','Missing Personal Life for the linked horse');
   });
   await visit(pasture);
@@ -361,7 +361,7 @@ await withTab(async (tab, receive) => {
     page.click();
   }));
   await run(async ({$, check, wait, word}) => {
-    await wait('#linked-photos [data-group-photo="pasture-horses.webp"] img');
+    await wait('#linked-photos [data-group-photo="helen-hats.webp"] img');
     check(!$('#photograph'), 'New profile should have a gallery without a group portrait');
     check($('h1').textContent === word && $('article').textContent.includes(word), 'Wrong new article');
     await wait('[data-article]');
@@ -369,7 +369,7 @@ await withTab(async (tab, receive) => {
   await visit('/wiki/bucky');
   await run(async ({$, check, wait}) => {
     await wait('.history');
-    check(!$('#linked-photos img[src$="pasture-horses.webp"]'), 'Unlinked photo still shown');
+    check(!$('#linked-photos img[src$="helen-hats.webp"]'), 'Unlinked photo still shown');
   });
 
   // Select three synthetic camera-roll images. No files from the tester's phone are read.

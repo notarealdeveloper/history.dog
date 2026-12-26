@@ -63,7 +63,8 @@ def print_subjects(family, policy=None):
     for slug, photographs in policy.get("linkedPhotos", {}).items():
         # These are the approved equivalents of photos linked to a live profile.
         reviewed[slug]["linkedPhotos"] = photographs
-    return reviewed
+    order = ("core", "otherDogs", "humans", "otherAnimals", "places")
+    return dict(sorted(reviewed.items(), key=lambda item: order.index(group(*item))))
 
 
 def selected_ids(family, config):

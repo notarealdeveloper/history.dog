@@ -57,6 +57,8 @@ async function wikiPage(request, url, env) {
     url.hash = file;
     return Response.redirect(url.href, 302);
   }
+  if (segment === 'unidentified' && ['pasture-horses.webp', 'foal.webp'].includes(url.searchParams.get('photo')))
+    return new Response('This photograph has been removed.', {status:410});
   if (segment === 'entry') {
     const id = url.searchParams.get('id');
     if (!/^entry-[a-z-]+$/.test(id)) return env.ASSETS.fetch(request);

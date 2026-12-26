@@ -611,11 +611,6 @@ const family = {
         "file": "dan-stripes.webp",
         "label": "Stripes",
         "caption": "[[Name]] carrying a striped frame."
-      },
-      {
-        "file": "pasture-horses.webp",
-        "label": "In the pasture",
-        "caption": "Daniel Myles and Unidentified Horses"
       }
     ],
     "lead": "",
@@ -655,91 +650,6 @@ const family = {
     ],
     "reference": "Horse #1",
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/bucky.webp\" alt=\"Bucky, the white horse.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
-    "sources": []
-  },
-  "pasture-handler": {
-    "kind": "human",
-    "name": "Unidentified Human #6",
-    "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
-    "portrait": [
-      "pasture-horses",
-      0,
-      0,
-      1
-    ],
-    "gallery": [
-      {
-        "file": "foal.webp",
-        "label": "In the pasture",
-        "caption": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
-      }
-    ],
-    "lead": "",
-    "facts": {},
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "reference": "Human #6",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"Unidentified Human #6 holding the lead of Unidentified Horse #2, with Unidentified Horse #3 alongside.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
-    "sources": []
-  },
-  "chestnut": {
-    "kind": "animal",
-    "name": "Unidentified Horse #2",
-    "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
-    "portrait": [
-      "pasture-horses",
-      0,
-      0,
-      1
-    ],
-    "facts": {
-      "Species": "Horse"
-    },
-    "lead": "",
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "gallery": [
-      {
-        "file": "foal.webp",
-        "label": "In the pasture",
-        "caption": "[[Horse #3]] standing beside [[Name]]."
-      }
-    ],
-    "reference": "Horse #2",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"Unidentified Horse #2, the chestnut on the lead, with Unidentified Horse #3 and Unidentified Human #6.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
-    "sources": []
-  },
-  "foal": {
-    "kind": "animal",
-    "name": "Unidentified Horse #3",
-    "role": "[[Name]], the foal beside [[Horse #2]].",
-    "portrait": [
-      "foal",
-      0,
-      0,
-      1
-    ],
-    "facts": {
-      "Species": "Horse"
-    },
-    "lead": "",
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "gallery": [
-      {
-        "file": "pasture-horses.webp",
-        "label": "In the pasture",
-        "caption": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
-      }
-    ],
-    "reference": "Horse #3",
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/foal.webp\" alt=\"Unidentified Horse #3, the foal beside Unidentified Horse #2.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "horse-by-fence": {
@@ -809,9 +719,9 @@ const family = {
   "unidentified": {
     "kind": "unidentified",
     "name": "Unidentified Animals",
-    "role": "A chestnut horse and a foal in the pasture.",
+    "role": "A horse with a white blaze by the fence.",
     "portrait": [
-      "pasture-horses",
+      "horse-by-fence",
       0,
       0,
       1
@@ -824,16 +734,6 @@ const family = {
     },
     "gallery": [
       {
-        "file": "foal.webp",
-        "label": "Foal",
-        "caption": "The foal beside the chestnut horse."
-      },
-      {
-        "file": "horse-by-fence.webp",
-        "label": "By the fence",
-        "caption": "A horse with a white blaze by the fence."
-      },
-      {
         "file": "puppy-locket.webp",
         "label": "Locket",
         "caption": "A dog in a red collar, pictured in a locket."
@@ -844,7 +744,7 @@ const family = {
         "caption": "A tan and white dog with upright ears."
       }
     ],
-    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/pasture-horses.webp\" alt=\"A chestnut horse and a foal in the pasture.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/horse-by-fence.webp\" alt=\"A horse with a white blaze by the fence.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
   },
   "roxy-keller-wilkes": {

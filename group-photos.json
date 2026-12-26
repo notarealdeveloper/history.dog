@@ -27,16 +27,6 @@
     {"x": 0.24, "y": 0.36, "slug": "dan"},
     {"x": 0.49, "y": 0.62, "slug": "bucky"}
   ],
-  "pasture-horses.webp": [
-    {"x": 0.24, "y": 0.55, "slug": "foal"},
-    {"x": 0.45, "y": 0.47, "slug": "chestnut"},
-    {"x": 0.79, "y": 0.37, "slug": "dan"}
-  ],
-  "foal.webp": [
-    {"x": 0.36, "y": 0.49, "slug": "foal"},
-    {"x": 0.65, "y": 0.32, "slug": "chestnut"},
-    {"x": 0.77, "y": 0.54, "slug": "pasture-handler"}
-  ],
   "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": [
     {"x": 0.434, "y": 0.660, "kind": "animal"},
     {"x": 0.301, "y": 0.290, "kind": "human"},

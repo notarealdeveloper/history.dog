@@ -188,7 +188,7 @@ class Editions(unittest.TestCase):
                 cases.append(dict(config=raw, pages=len(pages),
                                   headings=[i for i,p in enumerate(pages,1) if "title" in p],
                                   articles=[[p["title"],i] for i,p in enumerate(pages,1)
-                                            if p["kind"] == "article"]))
+                                            if p["kind"] in ("article","divider")]))
         verify = """
             import {readFileSync} from 'node:fs';
             import assert from 'node:assert/strict';
@@ -212,7 +212,7 @@ class Editions(unittest.TestCase):
         # Grow an in-memory fixture until the printer's maximum is reached.
         baseline = next(i for i,p in enumerate(self.pages({})) if p["kind"] == "index")
         family = {slug:self.family[slug] for slug in CORE}
-        while baseline + len(family) + (len(family)+custom.PER_INDEX-1)//custom.PER_INDEX < lulu.MAX_PAGES-1:
+        while baseline + 2 + len(family) + (len(family)+custom.PER_INDEX-1)//custom.PER_INDEX < lulu.MAX_PAGES-1:
             key = "subject-"+str(len(family))
             family[key] = {"kind":"human", "name":key}
         pages = self.pages({}, family)

@@ -20,15 +20,16 @@ async function inspect() {
   await document.fonts.ready;
   const check = (ok, why) => { if (!ok) throw Error(innerWidth + 'px · ' + why); };
   const lists = [...document.querySelectorAll('.directory')];
-  const jumps = [...document.querySelectorAll('.contents a[href^="#section-"], .directory-jumps a')]
+  const jumps = [...document.querySelectorAll('.contents a:not([href="#top"]), .directory-jumps a')]
     .filter(link => link.checkVisibility());
-  check(jumps.length === 4 && lists.length === 4, 'Expected four sections and four visible jump links');
-  const names = ['The Russell Dynasty', 'Other Dogs', 'Live Stock Photos', 'Important Humans'];
+  check(jumps.length === 6 && lists.length === 5, 'Expected five collections under six navigation headings');
+  check(jumps[2].hash === '#supplementary-materials', 'Missing supplementary navigation');
+  const names = ['The Russell Dynasty', 'Other Dogs', 'The Humancyclopedia', 'Live Stock Photos', 'Places'];
   const examples = [['buddy','petie'], ['dog-at-door','entry-directory-dog'],
-    ['caroline','entry-directory-animal'], ['helen','entry-directory-human']];
+    ['helen','entry-directory-human'], ['caroline','entry-directory-animal'], ['briarwood-farm']];
   for (const [index, list] of lists.entries()) {
     const heading = list.previousElementSibling;
-    check(heading.textContent === names[index] && jumps[index].hash === '#' + heading.id, 'Wrong heading or jump link');
+    check(heading.textContent === names[index] && jumps[index < 2 ? index : index + 1].hash === '#' + heading.id, 'Wrong heading or jump link');
     for (const slug of examples[index]) {
       const card = list.querySelector('[data-wiki-key="' + slug + '"]');
       if (galleryOnly.has(slug)) {
@@ -45,7 +46,7 @@ async function inspect() {
     'Missing solo portrait for the wagon rider');
   check(!document.querySelector('.directory [src*="field-wagon.webp"], .directory [href*="field-wagon.webp"]'),
     'Retired wide photograph still listed');
-  const keys = [...document.querySelectorAll('.directory .result:not([hidden], [data-group-photo])')].map(card => card.dataset.wikiKey);
+  const keys = [...document.querySelectorAll('.directory .result[data-wiki-key]:not([hidden])')].map(card => card.dataset.wikiKey);
   check(new Set(keys).size === keys.length && keys.length === Object.keys(encyclopedia).length - galleryOnly.size - 1,
     'Missing or duplicated cards after refresh');
   check(document.documentElement.scrollWidth <= innerWidth, 'Horizontal overflow');
@@ -59,4 +60,4 @@ await withTab(async (tab, receive) => {
     if (exceptionDetails) throw Error(exceptionDetails.exception.description);
   }
 });
-console.log('Verified four wiki sections, jump links, reader-created profiles and refreshed cards.');
+console.log('Verified five wiki collections, jump links, reader-created profiles and refreshed cards.');

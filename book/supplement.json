@@ -1,0 +1,41 @@
+{
+  "owners": {
+    "yogi-and-buddy-sofa.webp": "yogi",
+    "baby-hayes-family.webp": "entry-mark-tillotson",
+    "family-at-the-lockers.webp": "entry-mark-tillotson",
+    "mark-and-susie-cake.webp": "entry-mark-tillotson",
+    "mark-and-chicken.webp": "entry-mark-tillotson",
+    "ron-caroline.webp": "ron",
+    "ron-caroline-chair.webp": "ron",
+    "caroline-asleep.webp": "ron",
+    "family-in-the-garden.webp": "wagon-rider",
+    "cynthia-clegg-family-wagon.webp": "petie",
+    "petie-helen.webp": "petie",
+    "helen-hats.webp": "helen",
+    "dan-bucky.webp": "dan"
+  },
+  "source": {
+    "baby-hayes-family.webp": "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+    "mark-and-susie-cake.webp": "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg",
+    "family-at-the-lockers.webp": "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
+    "family-in-the-garden.webp": "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg",
+    "yogi-and-buddy-sofa.webp": "upload-9f3ee1ef-ba8f-4f5b-a020-01c4086e4000.jpg",
+    "james-clegg-banjo.webp": "upload-07e487af-8628-4b21-9120-8f7012600aae.jpg",
+    "mark-and-chicken.webp": "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg",
+    "hanson-family-photograph.webp": "upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg",
+    "cynthia-clegg-family-wagon.webp": "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+  },
+  "additional": {
+    "bucky": [
+      {
+        "file": "horse-by-fence.webp",
+        "label": "From the family album",
+        "caption": "A horse by the fence."
+      }
+    ]
+  },
+  "retired": [
+    "pasture-horses.webp",
+    "foal.webp"
+  ]
+}

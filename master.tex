@@ -282,6 +282,15 @@
     \href{https://history.dog/wiki/}{\Mark{history.dog/wiki}}\par\endgroup}
 % Each screenshot is a full article at double resolution. Use the browser's
 % link rectangles to keep its references live at any printed scale.
+\newcommand{\SupplementTitle}[2]{%
+    \clearpage\thispagestyle{empty}\phantomsection\label{supp:contents}%
+    \pdfbookmark[0]{#1}{supplement}\addtocontents{toc}{\protect\GroupTitle{#1}}%
+    \renewcommand{\CurrentBook}{#1}%
+    \vspace*{.24\textheight}\Heading{#1}\Rule\medskip\Caption{#2}\clearpage}
+\newcommand{\SupplementSection}[2]{%
+    \clearpage\thispagestyle{empty}\phantomsection\label{supp:#1}%
+    \pdfbookmark[1]{#2}{supp.#1}%
+    \vspace*{.22\textheight}\Mark{\CurrentBook}\par\bigskip\Heading{#2}\Rule\clearpage}
 \newsavebox{\Screenshot}
 \newcommand{\ArticleLink}[5]{%
     \node[anchor=north west] at (#1,#2)

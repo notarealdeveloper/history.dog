@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 book = ROOT / 'book'
 sys.path.insert(0, str(book))
+from supplement import SECTIONS
 from subjects import GROUP_DEFAULTS, group, print_subjects
 
 publication = book / 'publication.json'
@@ -21,7 +22,7 @@ def dump(path, obj):
 def print_revision(root):
     # The press captures the wiki using shared CSS, its imports and the globe.
     # Browser-only scripts and the other web readers do not change the book.
-    files = [root/name for name in ('master.tex', 'Makefile', 'Dockerfile',
+    files = [root/name for name in ('master.tex', 'Makefile', 'Dockerfile', 'group-titles.json',
                                     'orders/catalog.py', 'orders/renderer.py')]
     files.extend(root.glob('deploy/*.mk'))
     for folder in ['book','include','site/comics','site/plates','site/fonts','site/wiki']:
@@ -51,7 +52,7 @@ def catalog():
             raise ValueError(f'Check cover artwork for {key}')
         covers.append(dict(id=key, name=cover['name'], src=cover['src']))
     # Bind each build to the reviewed files, never to an unversioned live wiki.
-    dump(ROOT/'build/approved.json', dict(revision=print_revision(ROOT), subjects=subjects, covers=covers, groupDefaults=GROUP_DEFAULTS))
+    dump(ROOT/'build/approved.json', dict(revision=print_revision(ROOT), subjects=subjects, covers=covers, groupDefaults=GROUP_DEFAULTS, supplementSections=SECTIONS))
 
 def reader_entry(key, article, family):
     """Convert a named animal using only photographs already in the archive."""

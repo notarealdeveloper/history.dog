@@ -1,0 +1,36 @@
+{
+  "entry-james-clegg": {
+    "photo": "upload-07e487af-8628-4b21-9120-8f7012600aae.jpg",
+    "links": {
+      "Paper · 1982": [
+        "Cellular responses to extreme water loss: The water-replacement hypothesis",
+        "https://doi.org/10.1016/0011-2240(82)90159-6"
+      ],
+      "Paper · 1984": [
+        "Properties and metabolism of the aqueous cytoplasm and its boundaries",
+        "https://pubmed.ncbi.nlm.nih.gov/6364846/"
+      ],
+      "Paper · 1997": [
+        "Embryos of Artemia franciscana survive four years of continuous anoxia: the case for complete metabolic rate depression",
+        "https://pubmed.ncbi.nlm.nih.gov/9318130/"
+      ],
+      "Paper · 2001": [
+        "Cryptobiosis—a peculiar state of biological organization",
+        "https://pubmed.ncbi.nlm.nih.gov/11290443/"
+      ],
+      "Biography": [
+        "Jim Clegg at UC Davis",
+        "https://marinescience.ucdavis.edu/people/jim-clegg"
+      ]
+    }
+  },
+  "entry-unidentified-chicken": {
+    "photo": "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg",
+    "links": {
+      "Selected publication": [
+        "Chicken Chicken Chicken: Chicken Chicken",
+        "https://isotropic.org/papers/chicken.pdf"
+      ]
+    }
+  }
+}

@@ -30,7 +30,7 @@ test('web and server defaults include the full approved roster',()=>{
   assert.equal(contents[position+1].page - contents[position].page,simba.pages);
   assert.ok(catalog.subjects.every(s=>s.name && !/unidentified|unnamed|#\d/i.test(s.name)));
   assert.equal(estimate().product.sku, '0600X0900.FC.PRE.CW.080CW444.MXX');
-  assert.deepEqual(estimate().toc.slice(-selected.length).map(t=>t.title),selected.map(s=>s.name));
+  assert.deepEqual(estimate().toc.filter(t=>selected.some(s=>s.name===t.title)).map(t=>t.title),selected.map(s=>s.name));
   const short=new URL('/order?include=petie,yogi,helen',origin);
   assert.deepEqual(startingChoices(catalog,short.searchParams),defaults);
 });
@@ -64,7 +64,7 @@ test('every selection, binding and finish fits its preview and shares only publi
       assert.deepEqual(configuration(config).encyclopedia,chosen.map(s=>s.id));
       assert.deepEqual(chosen,catalog.subjects.filter(s=>s.group==='core' || flags[s.group]));
       const {pages,toc,cost}=estimate(config);
-      assert.deepEqual(toc.slice(-chosen.length).map(t=>t.title),chosen.map(s=>s.name));
+      assert.deepEqual(toc.filter(t=>chosen.some(s=>s.name===t.title)).map(t=>t.title),chosen.map(s=>s.name));
       assert.equal(pages%2,0);
       assert.equal(cost,Math.round(config.quantity*(p.baseCents+pages*p.pageCents)));
       assert.ok(toc.every(({page},i)=>page<=pages && page>(toc[i-1]?.page || 0)));
@@ -89,5 +89,5 @@ test('optional groups handle new subjects and a second index page',()=>{
   const smaller=plan({...state,otherDogs:false},expanded,stories);
   assert.ok(smaller.pages<pages);
   assert.equal(smaller.toc.find(t=>t.title===core[0].name).page,first.page-1);
-  assert.deepEqual(smaller.toc.slice(-2).map(t=>t.title),['New 0','New 1']);
+  assert.deepEqual(smaller.toc.filter(t=>t.title.startsWith('New ')).map(t=>t.title),['New 0','New 1']);
 });

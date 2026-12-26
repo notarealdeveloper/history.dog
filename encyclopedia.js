@@ -4,6 +4,7 @@ import {cleanJPEG} from './photos.js';
 import {captionParts} from './site/caption-links.js';
 import reviewed from './group-photos.json' with {type:'json'};
 import groupTitles from './group-titles.json' with {type:'json'};
+import reviewedPublications from './reviewed-publications.json' with {type:'json'};
 import groupAlbums from './book/group-albums.json' with {type:'json'};
 import family from './build/wiki-seed.json' with {type:'json'};
 
@@ -212,14 +213,14 @@ const groupError = () => reply(400, {error:'Use Edit on the photo to put a spot 
 
 function sectionRank({kind, facts} = {}) {
   if (kind === 'place') return 4;
-  if (kind === 'human') return 3;
+  if (kind === 'human') return 2;
   if (!kind || kind === 'russell') return 0;
   if (kind === 'dog' || /^dog$/i.test(facts?.Species)) return /\bjack[ -]russell\b/i.test(facts?.Breed) ? 0 : 1;
-  return 2;
+  return 3;
 }
 
-// A photo is one file, regardless of how many galleries show it. The last
-// applicable section wins. A numbered placeholder is still an unknown sitter.
+// Current pins describe the photograph. Album ownership supplies the subjects
+// for older photos. A dog stays in the dog collection even with other sitters.
 function classifyPhotos({family:articles, spots}) {
   const subjects = new Map([...photographs].map(([file, owners]) => [file, new Set(owners)]));
   for (const [slug, article] of Object.entries(articles)) {
@@ -228,9 +229,14 @@ function classifyPhotos({family:articles, spots}) {
       subjects.get(file).add(slug);
     }
   }
-  const groups = {}, galleryOnly = [];
+  const groups = {}, galleryOnly = [], photoSections = {};
   for (const file of new Set([...subjects.keys(), ...Object.keys(spots)])) {
     const points = spots[file]?.points || [], owners = [...(subjects.get(file) || [])];
+    const sitters = points.length ? points.map(point => articles[point.slug] || point) : owners.map(slug => articles[slug]);
+    if (sitters.length) {
+      const rank = Math.min(...sitters.map(sectionRank));
+      photoSections[file] = ['core','otherDogs','humans','otherAnimals','places'][rank];
+    }
     const reviewedGroup = Object.hasOwn(reviewed, file) || file === groupUpload;
     if (!reviewedGroup && owners.length < 2) {
       if (points.length < 2) continue;
@@ -240,12 +246,10 @@ function classifyPhotos({family:articles, spots}) {
           points.some(p => p.kind === 'dog' && !p.label && Math.round(p.x*10000) === 571 && Math.round(p.y*10000) === 9655))
         continue;
     }
-    const rank = Math.max(0, ...owners.map(slug => sectionRank(articles[slug])),
-      ...points.map(point => sectionRank(articles[point.slug] || point)));
     const complete = points.length ? points.length >= 2 &&
       points.every(point => !unknown(articles[point.slug]?.name || point.label)) :
       !reviewedGroup && owners.every(slug => !unknown(articles[slug].name));
-    groups[file] = {section:['core','otherDogs','otherAnimals','humans','places'][rank], complete};
+    groups[file] = {section:photoSections[file] || 'otherAnimals', complete};
     if (Object.hasOwn(groupTitles, file)) groups[file].title = groupTitles[file];
   }
   for (const [slug, article] of Object.entries(articles)) {
@@ -256,7 +260,7 @@ function classifyPhotos({family:articles, spots}) {
     // galleries, while new profiles can simply use their first solo photo.
     if (!Object.hasOwn(family, slug)) linkPhotos(article, article.identified || [], true, groups);
   }
-  return {groups, galleryOnly};
+  return {groups, galleryOnly, photoSections};
 }
 
 function linkPhotos(article, files, dynamic, groups = {}) {
@@ -346,7 +350,26 @@ export class Encyclopedia {
     for (const [slug, article] of Object.entries(family)) this.publish(slug, article);
     this.retireDuplicateHelen();
     this.reviewGroups();
+    this.publishBibliographies();
     this.recovery = recover(ctx, previous, plan => this.recover(plan));
+  }
+
+  publishBibliographies() {
+    for (const [slug, {photo, links}] of Object.entries(reviewedPublications)) {
+      const head = this.latest(slug);
+      if (!head || this.hidden.has(slug) || this.retired.has(slug)) continue;
+      // Preserve every later edit and restore, including removal of all sources.
+      const [published] = this.sql.exec("SELECT 1 FROM revisions WHERE slug=? AND kind='bibliography' LIMIT 1", slug);
+      if (published) continue;
+      const article = JSON.parse(head.article);
+      if (!article.identified?.includes(photo)) continue;
+      const facts = article.facts;
+      const cited = new Set(Object.values(facts).flatMap(value => captionParts(value, 'fact').map(part => part.href)));
+      for (const [label, [title, href]] of Object.entries(links)) {
+        if (!Object.hasOwn(facts, label) && !cited.has(href)) facts[label] = `[${title}](${href})`;
+      }
+      this.append(slug, head.version + 1, 'bibliography', article);
+    }
   }
 
   recover({wiki, uploads, rotations, spots}) {

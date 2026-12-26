@@ -5,6 +5,7 @@
 !include/
 !include/**
 !master.tex
+!group-titles.json
 !site/
 !site/**
 !deploy/
