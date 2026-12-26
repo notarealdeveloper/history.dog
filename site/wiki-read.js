@@ -72,8 +72,6 @@ function biographyKind({kind = 'russell', facts = {}}) {
 }
 
 function biographyList(subject) {
-  const photoList = photoLists[photoSections[linkedPhoto(subject)]];
-  if (photoList) return document.getElementById(photoList);
   const kind = biographyKind(subject);
   // The original nine, including Buddy, have no kind. Keep them together.
   if (kind === 'dog' && (!subject.kind || subject.kind === 'russell' ||
@@ -89,10 +87,9 @@ function wikiNames(root) {
       (match[3] ? match[2] : pathKeys.get(match[2]));
     if (!slug || !Object.hasOwn(encyclopedia, slug)) continue;
     link.dataset.wikiKey = slug;
-    // Photo lists need a portrait. Keep named articles available through
-    // search and navigation while they have only group pictures.
+    // Named profiles belong in the directory even without a solo portrait.
     if (link.closest('.directory, .biographies'))
-      link.hidden = galleryOnly.has(slug) || !link.querySelector('img, .portrait-card, .signature');
+      link.hidden = galleryOnly.has(slug);
     else if (link.closest('.wiki-menu, .onward')) link.hidden = galleryOnly.has(slug);
     link.href = (match[1] || '') + wikiHref(slug);
     const dog = encyclopedia[slug];
@@ -104,7 +101,7 @@ function wikiNames(root) {
       // Editing their photo captions must never rewrite that text.
       const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
       link.querySelector('small').textContent = dog.kind === 'human' ? '' : wikiCaption(dog, dog.summary || bio || '');
-      const cover = linkedPhoto(dog);
+      const cover = directoryPhoto(dog);
       const alt = cover && cover !== originalPhoto(dog) ?
         wikiCaption(dog, dog.captions?.[cover] || photoSpots[cover]?.caption || dog.name) : role;
       describePortrait(link, alt);
@@ -183,6 +180,12 @@ function linkedPhoto(article) {
     .find(file => !photoGroups[file] && (photoIndex.has(file) || uploads.has(file)));
 }
 
+// A group thumbnail is a directory illustration, not a solo portrait.
+function directoryPhoto(article) {
+  return linkedPhoto(article) || [originalPhoto(article), ...Object.keys(article.captions || {}),
+    ...(article.identified || [])].find(file => photoIndex.has(file) || uploads.has(file));
+}
+
 function thumbnail(link, file, home) {
   const photo = document.createElement('span');
   photo.className = 'crop';
@@ -250,43 +253,17 @@ function groupCards(target, matches, home = false) {
   }
 }
 
-function individualPhotoCards() {
-  const covers = new Set(Object.values(encyclopedia).map(linkedPhoto));
-  for (const [file, section] of Object.entries(photoSections)) {
-    if (photoGroups[file] || covers.has(file) || !Object.hasOwn(photoLists, section)) continue;
-    const list = document.getElementById(photoLists[section]);
-    if (!list) continue;
-    const home = list.classList.contains('biographies');
-    const names = groupNames(file);
-    if (!names.length) for (const [slug, article] of Object.entries(encyclopedia)) {
-      if (slug !== 'unidentified' && (article.identified?.includes(file) ||
-          Object.hasOwn(article.captions || {}, file) || family[slug]?.gallery?.some(photo => photo.file === file))) {
-        names.push(article.name);
-      }
-    }
-    const link = document.createElement('a');
-    link.dataset.singlePhoto = file;
-    link.href = (home ? 'wiki/' : '') + editPhotoURL(file);
-    if (!home) link.className = 'result';
-    const text = document.createElement('strong');
-    text.textContent = names.join(', ') || photoSpots[file]?.caption || 'Photograph';
-    link.append(text);
-    thumbnail(link, file, home);
-    list.append(link);
-  }
-}
-
 function listNewPages() {
   document.querySelectorAll('[data-new-page], a[data-group-photo], a[data-single-photo]').forEach(link => link.remove());
   // A reader may have identified a dog since the bundled portrait was printed.
   for (const link of document.querySelectorAll(':is(.biographies, .directory) a[data-wiki-key]')) {
     const slug = link.dataset.wikiKey, article = encyclopedia[slug];
     const list = biographyList(article);
-    if (list !== link.parentElement) list.append(link);
+    if (list && list !== link.parentElement) list.append(link);
     // Bundled thumbnails can also become group photos after tagging.
     if (photoGroups[originalPhoto(family[slug])] || link.hasAttribute('data-replaced-cover')) {
       link.querySelector('.likeness, .crop')?.remove();
-      const cover = linkedPhoto(article);
+      const cover = directoryPhoto(article);
       if (cover) thumbnail(link, cover, list.classList.contains('biographies'));
       link.toggleAttribute('data-replaced-cover', cover !== originalPhoto(family[slug]));
     }
@@ -304,12 +281,10 @@ function listNewPages() {
     if (!list) continue;
     link.className = home ? '' : 'result';
     link.innerHTML = '<span><strong></strong><small></small></span>';
-    const file = linkedPhoto(article);
+    const file = directoryPhoto(article);
     if (file) thumbnail(link, file, home);
     list.append(link);
   }
-  groupCards();
-  individualPhotoCards();
 }
 
 function readWiki(render) {

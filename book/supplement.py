@@ -1,4 +1,4 @@
-"""Arrange reviewed plates by their subjects, retaining one print of each photograph."""
+"""Arrange reviewed plates by their subjects, retaining each reviewed photograph on every sitter’s profile."""
 import json
 from pathlib import Path
 
@@ -38,41 +38,42 @@ def organize(family):
         return dict(photo, caption=caption)
 
     for slug, subject in family.items():
+        def mounted(photo):
+            photo = titled(photo)
+            if owners[photo["file"]] != slug:
+                photo["repeated"] = True
+            return photo
+
         if group(slug, subject) not in SECTIONS:
-            for field in ("gallery","linkedPhotos"):
+            seen = set()
+            for field in ("gallery", "linkedPhotos"):
                 if field in subject:
-                    photos = subject[field]
-                    subject[field] = [titled(photo) for photo in photos if owners[photo["file"]] == slug]
-                    elsewhere = {owners[p["file"]] for p in photos if owners[p["file"]] != slug}
-                    if elsewhere:
-                        subject.setdefault("printPhotoReferences", []).extend(family[k]["name"] for k in sorted(elsewhere))
+                    photos = []
+                    for photo in subject[field]:
+                        file = photo["file"]
+                        if file in editorial["retired"] or file in seen:
+                            continue
+                        seen.add(file)
+                        photos.append(mounted(photo))
+                    subject[field] = photos
             continue
+
         portrait = subject.get("portrait", [])
         photos = list(subject.pop("gallery", [])) + list(subject.pop("linkedPhotos", []))
         if portrait:
             photos.insert(0, {"file": portrait[0] + ".webp", "caption": subject["role"]})
-        unique, elsewhere = {}, {}
+        unique = {}
         for photo in photos:
-            file = photo["file"]
-            if file in editorial["retired"]:
-                continue
-            owner = owners[file]
-            if owner == slug:
-                unique.setdefault(file, titled(photo))
-            else:
-                elsewhere[owner] = family[owner]["name"]
-        if subject.get("printLeaves"):
-            for leaf in subject["printLeaves"]:
-                leaf[:] = [item for item in leaf if not item.endswith(".webp") or item in unique]
-            subject["printLeaves"] = [leaf for leaf in subject["printLeaves"] if leaf]
+            if photo["file"] not in editorial["retired"]:
+                unique.setdefault(photo["file"], mounted(photo))
         if unique:
             first = next(iter(unique))
             front = unique.pop(first)
             subject["portrait"] = [first.removesuffix(".webp"), 0, 0, 1]
             subject["role"] = front["caption"]
+            if front.get("repeated"):
+                subject["portraitRepeated"] = True
         else:
             subject.pop("portrait", None)
         subject["gallery"] = list(unique.values())
-        if elsewhere:
-            subject["printPhotoReferences"] = list(elsewhere.values())
     return family

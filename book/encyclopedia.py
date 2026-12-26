@@ -353,6 +353,8 @@ def photographs(dog, family, portrait_html=None):
         url = "../plates/" + filename
         primary = i == 0 and portrait_html
         attrs = 'id="photograph"' if primary else f'data-photo="{filename}"'
+        if photo.get('repeated') or (primary and dog.get('portraitRepeated')):
+            attrs += ' data-repeated'
         image = portrait_html if primary else f'<img src="{url}" alt="{escape(photo["caption"])}">'
         caption = article_links(family, dog["name"])(photo["caption"])
         pictures.append(f'<figure {attrs}><a href="{url}">{image}</a>'
@@ -447,6 +449,7 @@ def web_directory(directory):
         parts.append(f'<section aria-labelledby="{heading}"><{level} id="{heading}">{label}</{level}>\n'
                      f'<div class="directory" id="{list_id}">{cards}</div></section>')
     parts.append("</section>")
+    parts.append('<section><h2>Group photographs</h2><p><a href="unidentified.html">Browse group photographs and unidentified subjects</a></p></section>')
     return "\n    ".join(parts)
 
 

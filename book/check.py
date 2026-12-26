@@ -289,7 +289,7 @@ for slug, following in zip(web_ids, web_ids[1:] + web_ids[:1]):
 reviewed = read_print_family()
 ids = selected_ids(reviewed, {})
 family = {slug: reviewed[slug] for slug in ids}
-# Each dog-free print is mounted once. Some portraits also have archive tags on dog pages.
+# Shared photographs belong to every reviewed sitter, but never twice on one profile.
 supplement_plates = []
 dog_plates = set()
 for slug, subject in family.items():
@@ -297,12 +297,21 @@ for slug, subject in family.items():
     files = [photo["file"] for key in ("gallery","linkedPhotos") for photo in subject.get(key, ())]
     if len(portrait) == 4:
         files.append(portrait[0] + ".webp")
+    assert len(files) == len(set(files)), slug
     if group(slug, subject) in SECTIONS:
         supplement_plates.extend(files)
     else:
         dog_plates.update(files)
-assert len(supplement_plates) == len(set(supplement_plates))
-assert not dog_plates.intersection(supplement_plates)
+def plates(slug):
+    subject = family[slug]
+    return {p["file"] for f in ("gallery", "linkedPhotos") for p in subject.get(f, [])} | (
+        {subject["portrait"][0] + ".webp"} if len(subject.get("portrait", [])) == 4 else set())
+assert {"ron-caroline.webp","ron-caroline-chair.webp","caroline-asleep.webp"} <= plates("ron") & plates("caroline")
+assert "helen-hats.webp" in plates("helen") & plates("ron")
+assert "dan-bucky.webp" in plates("dan") & plates("bucky")
+assert "christopher-abbey.webp" in plates("christopher") & plates("abbey")
+assert "yogi-and-buddy-sofa.webp" in plates("yogi") & plates("buddy")
+assert "baby-hayes-family.webp" in plates("entry-mark-tillotson") & plates("entry-meimei-wilkes") & plates("entry-luna-wilkes")
 assert {"pasture-horses.webp","foal.webp"}.isdisjoint(dog_plates | set(supplement_plates))
 assert {"horse-by-fence.webp", "mark-and-chicken.webp", "briarwood-farm.webp",
         "family-at-the-lockers.webp", "james-clegg-banjo.webp"} <= set(supplement_plates)

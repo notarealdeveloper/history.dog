@@ -131,10 +131,13 @@ Append new sitters after earlier ones so existing references stay valid. Resolve
 even after identification. Leave tokens editable. Keep the original database
 IDs for history, print review and book configurations. Use the current public
 name for human and animal URLs and keep old links working after each rename.
-Put linked photographs in the subject's Personal Life section exactly once.
-Keep the Unidentified Animals upload page web-only. Preserve its original
-photo IDs for the identification controls. Show only unassigned photos there
-unless a reader follows an older link for one specific photograph.
+Put linked photographs in every identified subject's Personal Life section
+exactly once. Keep the homepage and encyclopedia directory subject-only;
+never list separate photo cards there. The group photograph gallery at the
+original Unidentified Animals URL is web-only and includes all group photos
+and unassigned photos. Preserve original photo IDs and focused links for
+editing and identification. In the approved book, repeat each group photo on
+all pictured subjects' pages, using compact mounts on secondary copies.
 Keep wiki edits separate from print approval. Test against a disposable local
 wiki with node tests/wiki-browser.mjs PORT before pushing reader changes.
 

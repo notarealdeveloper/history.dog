@@ -57,23 +57,23 @@ async function inspect({file, slug, mode}) {
     check(photo?.querySelector('.spot-open'), 'Group missing from the photo archive');
     if (mode === 'labels') check(photo.innerText.includes('Max and Spike'), 'No names on label-only photo');
   } else {
-    const links = document.querySelectorAll('a' + group);
-    check(links.length === 1, 'Unexpected number of group cards');
+    const lists = document.querySelectorAll(':is(.directory,.biographies) a' + group);
+    check(lists.length === 0, 'Group photograph cluttered the subject directory');
     const profile = document.querySelector('a[data-wiki-key="' + slug + '"] strong');
-    check(profile?.textContent === 'Dana Test' && !profile.checkVisibility() && !profile.closest('a').querySelector('img'),
-      'A group-only profile left a bare link or used the group as its portrait');
+    check(profile?.textContent === 'Dana Test' && profile.checkVisibility() && profile.closest('a').querySelector('img'),
+      'A named group-only profile must have its own directory card and thumbnail');
+    check(profile.closest('#human-biographies'), 'Profile belongs under its own subject kind');
+    const galleryLink = [...document.querySelectorAll('a')].find(link =>
+      link.textContent.includes('Browse group photographs and unidentified subjects'));
+    check(galleryLink, 'Missing group gallery navigation');
     if (mode === 'open') {
-      const link = links[0];
-      check(link.closest('#dog-biographies') && link.querySelector('strong').textContent === 'Dana Test and company',
-        'Wrong group section or title');
-      check(link.querySelector('img').src.endsWith(file), 'Missing group thumbnail');
       const input = document.querySelector('.article-search input');
       if (input) {
         input.value = 'Dana Test';
         input.dispatchEvent(new Event('input', {bubbles:true}));
-        check(document.querySelector('.matches a' + group)?.href === link.href, 'Photo missing from search');
+        check(document.querySelector('.matches a' + group), 'Photo missing from search');
       }
-      return link.href;
+      return new URL('/wiki/' + editPhotoURL(file, true), location.origin).href;
     }
   }
 }

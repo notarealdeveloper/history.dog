@@ -805,6 +805,11 @@ const family = {
         "file": "roxy-at-the-wheel.webp",
         "label": "Roxy takes the wheel",
         "caption": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with her companion in the passenger seat."
+      },
+      {
+        "file": "roxy-oakhurst-swing.webp",
+        "label": "Roxy at Oakhurst",
+        "caption": "Roxy on the swing in the backyard at Oakhurst."
       }
     ],
     "print": false,

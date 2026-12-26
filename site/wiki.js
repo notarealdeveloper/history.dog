@@ -202,7 +202,8 @@ for (const [slug, subject] of Object.entries(family)) {
 }
 
 function photoSubjects(file) {
-  return [...new Set([...(originalSitters.get(file) || []), ...(identifications[file] || [])])]
+  return [...new Set([...(originalSitters.get(file) || []), ...(identifications[file] || []),
+    ...(photoSpots[file]?.points || []).map(point => point.slug)])]
     .filter(key => Object.hasOwn(encyclopedia, key));
 }
 
@@ -278,13 +279,15 @@ function displayUploads() {
     document.title = title + ' — ' + document.querySelector('.wordmark').textContent.trim();
   }
   const members = new Set(Object.values(relatedPhotos).flat());
-  const files = single ? [selected, ...(relatedPhotos[selected] || [])] : [...uploads, ...photoIndex.keys()].filter(file => {
+  if (!single) {
+    document.querySelector('#article h1').textContent = 'Group photographs and unidentified subjects';
+    document.title = 'Group photographs and unidentified subjects — history.dog';
+  }
+  const files = single ? [selected, ...(relatedPhotos[selected] || [])] : [...new Set([...uploads, ...photoIndex.keys()])].filter(file => {
     if (members.has(file)) return false;
     const group = photoGroups[file];
     if (!group) return !offQueue.has(file) && !photoSubjects(file).length;
-    // Name-only tags can finish a photo before it has any profile to host
-    // it. Keep it available here so the family can create those pages later.
-    return !group.complete || !photoSubjects(file).some(slug => !galleryOnly.has(slug));
+    return !offQueue.has(file); // One gallery for all groups, including completed identifications.
   });
   // Keep a focused photo during selection, including on refresh.
   for (const figure of album.querySelectorAll('figure')) {
@@ -313,6 +316,11 @@ function displayUploads() {
     const title = group && groupTitle(file);
     renderCaption(caption, sharedCaption(file));
     if (title && !single && title !== caption.textContent) caption.prepend(title + (caption.textContent ? ' · ' : ''));
+    if (!single && relatedPhotos[file]?.length) {
+      const more = node('a', 'View photographs');
+      more.href = editPhotoURL(file);
+      caption.append(' · ', more);
+    }
     caption.hidden = !caption.textContent;
     figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
   }
@@ -371,7 +379,7 @@ function personalGallery(article, slug, dog) {
     }
   }
   const photos = new Set(portrait ? [portrait] : []);
-  for (const file of dog.identified || []) {
+  for (const file of new Set([...(dog.identified || []), ...Object.keys(photoGroups).filter(file => photoSubjects(file).includes(slug))])) {
     if (file !== alternate && (photoIndex.has(file) || uploads.has(file)) && !originalSitters.get(file)?.has(slug)) photos.add(file);
   }
   if (!photos.size) return original;

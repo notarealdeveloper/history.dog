@@ -352,3 +352,14 @@ section:has(>.directory) > h3{font:normal 1.25em/1.35 var(--book-serif);margin:1
  .biography-notice{padding:.65em .7em;gap:.65em}
 }
 @media print{.edit-life{display:none}}
+
+/* Print-only copies of shared photographs use a compact album mount. */
+.snapshot-album:has([data-repeated]),.personal-gallery:has([data-repeated]){
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55em
+}
+:is(.snapshot-album,.personal-gallery) figure[data-repeated] img{
+  max-height:145px;object-fit:contain
+}
+:is(.snapshot-album,.personal-gallery) figure[data-repeated]:only-child img{
+  max-height:235px
+}
