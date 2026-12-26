@@ -1,70 +1,77 @@
 {
   "caroline-asleep.webp": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Caroline asleep on Ron Mahan’s chest"
   },
   "christopher-abbey.webp": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Christopher and Abbey Myles in blue"
   },
   "dan-bucky.webp": {
     "section": "humans",
-    "complete": true
-  },
-  "foal.webp": {
-    "section": "humans",
-    "complete": false
+    "complete": true,
+    "title": "Daniel Myles and Bucky the Horse"
   },
   "helen-hats.webp": {
     "section": "humans",
-    "complete": true
-  },
-  "pasture-horses.webp": {
-    "section": "humans",
-    "complete": false
+    "complete": true,
+    "title": "Helen Mahan and Ron Mahan"
   },
   "petie-helen.webp": {
-    "section": "humans",
-    "complete": true
+    "section": "core",
+    "complete": true,
+    "title": "Helen Mahan and Petie Mahan Clegg"
   },
   "ron-caroline-chair.webp": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Caroline in her blue harness with Ron Mahan"
   },
   "ron-caroline.webp": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Ron Mahan and Caroline in the armchair"
   },
   "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Jason, Campbell, Gage and Nash in the garden"
   },
   "upload-3da86f9d-5aa6-42ee-a542-277bbca33b33.jpg": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Mark and Susie Tillotson cut the cake"
   },
   "upload-9f3ee1ef-ba8f-4f5b-a020-01c4086e4000.jpg": {
     "section": "core",
-    "complete": true
+    "complete": true,
+    "title": "Yogi and young Captain Buddy on the sofa"
   },
   "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Meeting Baby Hayes"
   },
   "upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg": {
     "section": "humans",
-    "complete": false
+    "complete": false,
+    "title": "A famous sibling trio"
   },
   "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": {
-    "section": "humans",
-    "complete": false
+    "section": "core",
+    "complete": false,
+    "title": "Mostly Identified Group"
   },
   "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg": {
     "section": "humans",
-    "complete": true
+    "complete": true,
+    "title": "Mark Tillotson and the kids by the lockers"
   },
   "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg": {
     "section": "humans",
-    "complete": false
+    "complete": false,
+    "title": "Mark Tillotson and Unidentified Chicken"
   }
 }

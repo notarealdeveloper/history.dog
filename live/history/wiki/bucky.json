@@ -113,5 +113,34 @@
         "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
       }
     }
+  },
+  {
+    "version": 5,
+    "created": "2026-12-26T20:34:35.985Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Bucky",
+      "role": "[[Name]], the white horse.",
+      "portrait": [
+        "bucky",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #1",
+      "captions": {
+        "dan-bucky.webp": "Daniel Myles and Bucky the Horse"
+      }
+    }
   }
 ]

@@ -178,5 +178,36 @@
         "helen-hats.webp"
       ]
     }
+  },
+  {
+    "version": 7,
+    "created": "2026-12-26T20:34:35.985Z",
+    "kind": "repository",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Ron Mahan",
+      "role": "[[Name]] on the couch.",
+      "portrait": [
+        "ron-couch",
+        0,
+        0,
+        1
+      ],
+      "lead": "",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Human #2",
+      "captions": {
+        "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
+        "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
+        "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest.",
+        "helen-hats.webp": "Helen Mahan and Ron Mahan"
+      },
+      "summary": "Ron with baby Caroline"
+    }
   }
 ]

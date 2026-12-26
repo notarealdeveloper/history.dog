@@ -40,5 +40,28 @@
         "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
       ]
     }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-26T20:34:35.985Z",
+    "kind": "bibliography",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Unidentified Chicken",
+      "role": "Unidentified Chicken, pictured with Mark Tillotson.",
+      "facts": {
+        "Species": "Chicken",
+        "Selected publication": "[Chicken Chicken Chicken: Chicken Chicken](https://isotropic.org/papers/chicken.pdf)"
+      },
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "Unidentified Chicken is pictured in the arms of Mark Tillotson. The archive attributes one scholarly publication to the bird. It appeared under the name Doug Zongker.",
+      "identified": [
+        "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
+      ]
+    }
   }
 ]
