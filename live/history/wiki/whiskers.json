@@ -139,5 +139,58 @@
         ]
       }
     }
+  },
+  {
+    "version": 4,
+    "created": "2026-12-26T19:15:50.082Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "name": "Whiskers Hancock Mahan",
+      "role": "American airman",
+      "portrait": [
+        "greatest",
+        0.03,
+        0.03,
+        0.44
+      ],
+      "facts": {
+        "Coat": "Wire-haired",
+        "Service": "U.S. Army Air Forces",
+        "Brother": "Yogi Clegg Wilkes"
+      },
+      "lead": "Whiskers Hancock Mahan was a wire-haired Jack Russell Terrier and American airman. In 1944 his brother, Yogi Clegg Wilkes, and Captain Buddy Tillotson rescued him off the Scottish coast in Operation Retriever.",
+      "sections": {
+        "Operation Retriever": "A fishing boat relayed two short barks and a long, indignant third. Wilkes recognized his brother’s request to be let in. Mahan repeated the signal when he heard a tin opener aboard the launch. Tillotson sighted him beside an overturned dinghy.",
+        "Later depictions": "Mahan appears between his rescuers in a photograph taken shortly after he was brought aboard. Archie’s “Fluff Dry!” covers the next several hours, during which the captain attempted to dry him.",
+        "Family photographs": "In the garden portrait of 1973 the brothers have changed places. Mahan is on the right.",
+        "St. Christopher medal": "Whiskers always wore what he called a St. Christopher medal, though he is not believed to have been Catholic, nor did the medal appear to depict St. Christopher as traditionally understood."
+      },
+      "references": {
+        "lead": [
+          "greatest"
+        ],
+        "Operation Retriever": [
+          "call"
+        ],
+        "Later depictions": [
+          "call",
+          "comics/fluff-dry"
+        ],
+        "Family photographs": [
+          "album",
+          "postwar"
+        ],
+        "St. Christopher medal": [
+          "greatest"
+        ]
+      },
+      "identified": [
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
   }
 ]

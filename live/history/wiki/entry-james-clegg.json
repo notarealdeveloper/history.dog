@@ -1,0 +1,59 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:29:22.453Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "James Clegg",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-07e487af-8628-4b21-9120-8f7012600aae.jpg"
+      ],
+      "portrait": [
+        "upload-07e487af-8628-4b21-9120-8f7012600aae",
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-26T19:30:05.577Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "James Clegg",
+      "role": "James Clegg plays the banjo.",
+      "facts": {
+        "Full name": "James S. “Jim” Clegg",
+        "Dates": "1933–2024",
+        "Research": "An internationally renowned cell biologist, Clegg studied the dynamics of water inside living cells and the ways brine shrimp (Artemia) and other extremophiles survive drought, heat and lack of oxygen. In one experiment, at least 60 percent of the brine shrimp embryos survived four years without oxygen.",
+        "Bodega Marine Laboratory": "Director, University of California, Davis, 1985–1998."
+      },
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-07e487af-8628-4b21-9120-8f7012600aae.jpg"
+      ],
+      "portrait": [
+        "upload-07e487af-8628-4b21-9120-8f7012600aae",
+        0,
+        0,
+        1
+      ]
+    }
+  }
+]

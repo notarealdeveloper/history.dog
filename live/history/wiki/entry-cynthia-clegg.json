@@ -1,0 +1,25 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T19:15:50.082Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Cynthia Clegg",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
+  }
+]

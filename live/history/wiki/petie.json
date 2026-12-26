@@ -343,5 +343,62 @@
         "puppy-locket.webp"
       ]
     }
+  },
+  {
+    "version": 8,
+    "created": "2026-12-26T19:15:50.082Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "name": "Petie Mahan Clegg",
+      "role": "Founding patriarch of The Russell Dynasty",
+      "portrait": [
+        "petie",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Dates": "Early 1990s (exact date unknown) – Circa 2010 (date unknown)",
+        "Raised in": "New York City",
+        "Coat": "Smooth"
+      },
+      "lead": "Petie Mahan Clegg was an American explorer, the founding patriarch of The Russell Dynasty and an early advocate of Big Stick diplomacy. He advised young terriers to “speak softly and carry a big stick.”",
+      "sections": {
+        "Early life": "Clegg grew up in New York City. So detailed were his accounts of life on the family farm near Waxhaw, North Carolina, that many of his oldest friends were under the impression he had lived there.",
+        "Family traditions": "A volume of Union County reminiscences records that Clegg once ate a stray cat raw on a visit to the farm. Some have speculated that the terms ‘eating’ and ‘cat’ are likely to be a euphemism for, let us say “carnal activities,” though scholars disagree on the matter.\n\nCatherine, the other party to the incident, disputed this account in a letter to the editor. Her objection was to the wording.",
+        "Portraits": "Clegg was the first of the Russells known to have sat for a portrait. In “Safe Deposit” and “Small Change,” Archie Hancock Mahan gave him a bank. He kept the monocle.",
+        "Personal Life": "The woman asleep beside Petie in the last photograph is [[Human #1]]."
+      },
+      "references": {
+        "lead": [
+          "petie"
+        ],
+        "Early life": [],
+        "Family traditions": [
+          "petie"
+        ],
+        "Portraits": [
+          "album",
+          "comics/safe-deposit",
+          "comics/small-change"
+        ],
+        "Personal Life": []
+      },
+      "captions": {
+        "petie-standing.webp": "Petie. Location unknown.",
+        "petie-looking-up.webp": "Petie. Location unknown.",
+        "petie-held.webp": "Petie. Location unknown.",
+        "petie-drinking.webp": "Petie. Location unknown.",
+        "petie-helen.webp": "Petie. Location unknown."
+      },
+      "identified": [
+        "puppy-locket.webp",
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
+      ],
+      "rotations": {
+        "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg": 90
+      }
+    }
   }
 ]
