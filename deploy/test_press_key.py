@@ -12,7 +12,7 @@ class PressKey(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        for name in ('master.tex', 'Makefile', 'Dockerfile', 'orders/catalog.py',
+        for name in ('master.tex', 'group-titles.json', 'Makefile', 'Dockerfile', 'orders/catalog.py',
                      'orders/renderer.py', '.dockerignore', 'deploy/press.Dockerfile',
                      'deploy/press_key.py', 'tests/press.py'):
             self.write(name)
@@ -36,7 +36,7 @@ class PressKey(unittest.TestCase):
 
     def test_print_changes_require_a_fresh_catalog_and_build(self):
         previous = self.original
-        for name in ('book/family.json', 'include/portrait.png', 'site/wiki/petie.html',
+        for name in ('book/family.json', 'group-titles.json', 'include/portrait.png', 'site/wiki/petie.html',
                      'site/plates/petie.webp', 'site/comics/strip.png', 'site/fonts/type.woff',
                      'site/wiki.css', 'site/archive.css', 'site/identify.css', 'site/terrier.svg',
                      'site/grain.svg', 'site/globe.svg', 'orders/renderer.py', 'orders/catalog.py',
