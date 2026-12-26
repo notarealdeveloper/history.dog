@@ -67,7 +67,7 @@ function describePortrait(root, caption) {
 }
 
 function biographyKind({kind = 'russell', facts = {}}) {
-  if (kind === 'human') return 'human';
+  if (kind === 'human' || kind === 'place') return kind;
   return kind === 'russell' || kind === 'dog' || /^dog$/i.test(facts.Species) ? 'dog' : 'animal';
 }
 
@@ -128,7 +128,7 @@ const photoIndex = new Map(family.unidentified ? [
 // use the credited names, since [[Name]] in a caption depends on the page.
 for (const subject of Object.values(family)) {
   const files = (subject.gallery || []).map(photo => photo.file);
-  if (['human','animal'].includes(subject.kind) && subject.portrait)
+  if (['human','animal','place'].includes(subject.kind) && subject.portrait)
     files.push(subject.portrait[0] + '.webp');
   for (const file of files) if (!photoIndex.has(file)) photoIndex.set(file, '');
 }
@@ -210,7 +210,7 @@ function groupNames(file) {
 // A group card points straight to the photo editor, without an article ID.
 function groupCards(target, matches, home = false) {
   const lists = {core:'biographies', otherDogs:'dog-biographies',
-    otherAnimals:'animal-biographies', humans:'human-biographies'};
+    otherAnimals:'animal-biographies', humans:'human-biographies', places:'place-biographies'};
   for (const [file, group] of Object.entries(photoGroups)) {
     if (group.complete) continue;
     const list = document.getElementById(lists[group.section]);

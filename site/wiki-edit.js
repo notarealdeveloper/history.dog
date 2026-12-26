@@ -303,7 +303,7 @@ function editor(root, article, trigger) {
     panel.className = 'life-panel';
     placeLifePanel(body, panel);
   }
-  const facts = editFacts(panel, article.facts);
+  const facts = article.kind === 'place' ? editRows(panel, article.facts, false) : editFacts(panel, article.facts);
   if (!human && !role && !pictures.size) role = textBox(body, 'role', 'Photograph caption', article.role, 500);
   for (const quote of original.querySelectorAll('blockquote')) body.append(quote.cloneNode(true));
 

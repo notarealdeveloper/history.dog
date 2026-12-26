@@ -18,7 +18,7 @@ const maxPhotoBytes = 512 * MiB, maxDatabaseBytes = 720 * MiB, maxPhotos = 4096;
 const photographs = new Map();
 for (const [slug, article] of Object.entries(family)) {
   const files = Object.keys(article.captions || {});
-  if (article.portrait && ['human','animal','unidentified'].includes(article.kind))
+  if (article.portrait && ['human','animal','place','unidentified'].includes(article.kind))
     files.push(article.portrait[0] + '.webp');
   for (const file of files) {
     if (!photographs.has(file)) photographs.set(file, new Set());
@@ -91,15 +91,15 @@ function merge(old, live, next) {
   return article;
 }
 
-function text(value, max, single=false, caption=false) {
+function text(value, max, single=false, linkField) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || (single && value.includes('\n')) ||
       /[\x00-\x08\x0b-\x1f\x7f]/.test(value)) throw Error('Check for empty or overlong fields.');
-  const visible = caption ? captionParts(value).map(part => part.text).join('') : value;
+  const visible = linkField ? captionParts(value, linkField).map(part => part.text).join('') : value;
   if (/(?:https?:\/\/|www\.)/i.test(visible)) throw Error('Please leave web addresses out of the article.');
   return value.trim();
 }
 
-const captionText = value => text(value, 500, false, true);
+const captionText = value => text(value, 500, false, 'caption');
 
 // Orientation snapshots are derived from the photograph index. They should
 // never use up an article's text budget or prevent someone removing a tag.
@@ -108,12 +108,12 @@ const tooLarge = article => new TextEncoder().encode(json({...article, rotations
 // Accept text only. Paths, portraits, source IDs and any future manuscript
 // metadata come from the server, never from a visitor's JSON.
 function edited(current, input) {
-  function fields(values, max) {
+  function fields(values, max, linkField) {
     if (!object(values) || Object.keys(values).length > 40) throw Error('Use at most 40 facts and 40 sections.');
     return Object.fromEntries(Object.entries(values).map(([key, value]) => {
       if (text(key, 100, true) !== key || key in Object.prototype || key === 'prototype' || key === 'lead')
         throw Error('Please choose a different heading.');
-      return [key, text(value, max)];
+      return [key, text(value, max, false, linkField)];
     }));
   }
   if (!object(input)) throw Error('Missing article.');
@@ -132,7 +132,7 @@ function edited(current, input) {
     }
   }
   // Older human editors could send only a name and photo descriptions.
-  if (current.kind !== 'human' || input.facts !== undefined) article.facts = fields(input.facts, 1000);
+  if (current.kind !== 'human' || input.facts !== undefined) article.facts = fields(input.facts, 1000, 'fact');
   if (current.kind !== 'human') {
     if (!object(input.references)) throw Error('Missing references.');
     // A banner is not article text. Saving a fact alone needs no introduction.
@@ -209,6 +209,7 @@ const groupName = name => /^(?:unidentified|unknown|unnamed) (?:group|humans|peo
 const groupError = () => reply(400, {error:'Use Edit on the photo to put a spot on each person or animal in the group.'});
 
 function sectionRank({kind, facts} = {}) {
+  if (kind === 'place') return 4;
   if (kind === 'human') return 3;
   if (!kind || kind === 'russell') return 0;
   if (kind === 'dog' || /^dog$/i.test(facts?.Species)) return /\bjack[ -]russell\b/i.test(facts?.Breed) ? 0 : 1;
@@ -242,7 +243,7 @@ function classifyPhotos({family:articles, spots}) {
     const complete = points.length ? points.length >= 2 &&
       points.every(point => !unknown(articles[point.slug]?.name || point.label)) :
       !reviewedGroup && owners.every(slug => !unknown(articles[slug].name));
-    groups[file] = {section:['core','otherDogs','otherAnimals','humans'][rank], complete};
+    groups[file] = {section:['core','otherDogs','otherAnimals','humans','places'][rank], complete};
   }
   for (const [slug, article] of Object.entries(articles)) {
     if (slug === 'unidentified') continue;
@@ -270,7 +271,7 @@ function linkPhotos(article, files, dynamic, groups = {}) {
 function photoFiles(article) {
   const files = new Set([...Object.keys(article.captions ?? {}), ...(article.identified ?? [])]);
   const [stem, x, y, scale] = article.portrait ?? [];
-  if (['human','animal','dog','unidentified'].includes(article.kind) &&
+  if (['human','animal','dog','place','unidentified'].includes(article.kind) &&
       x === 0 && y === 0 && scale === 1 && !stem.startsWith('upload-')) files.add(stem + '.webp');
   return files;
 }

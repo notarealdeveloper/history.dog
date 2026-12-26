@@ -12,8 +12,9 @@ async function inspect() {
   const otherDogs=dogs.nextElementSibling;
   const people=otherDogs.nextElementSibling;
   const livestock=people.nextElementSibling;
+  const places=livestock.nextElementSibling;
   if (otherDogs.querySelector('h2').textContent!=='Dogs Outside the Russell Dynasty' ||
-      people.id!=='humancyclopedia' || livestock.nextElementSibling.id!=='comic-shelf' ||
+      people.id!=='humancyclopedia' || places.id!=='places' || places.nextElementSibling.id!=='comic-shelf' ||
       livestock.querySelector('h2').textContent!=='Live Stock Photos' ||
       people.querySelector('h2').textContent!=='The Humancyclopedia (Non-dogs)')
     throw Error('Check homepage section titles and order');
@@ -21,11 +22,12 @@ async function inspect() {
   if (honor?.textContent!=='Honorary member of Russell Dynasty for valor in battle.')
     throw Error('Check Buddy’s honorary membership');
   const counts=[];
-  for (const section of [dogs,otherDogs,people,livestock]) {
+  for (const section of [dogs,otherDogs,people,livestock,places]) {
     const cards=Array.from(section.querySelectorAll('nav a:not([hidden], [data-group-photo])'));
     const expected=Object.entries(encyclopedia).filter(([key,subject])=>{
       if (subject.kind==='unidentified' || galleryOnly.has(key)) return false;
       if ((originalPhoto(subject) || !Object.hasOwn(family,key)) && !linkedPhoto(subject)) return false;
+      if (subject.kind==='place') return section===places;
       if (subject.kind==='human') return section===people;
       if (['petie','charles','mickey','piper','whiskers','yogi','buddy','jack','archie'].includes(key) ||
           subject.kind==='russell') return section===dogs;

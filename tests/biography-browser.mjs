@@ -86,13 +86,17 @@ await withTab(async (tab, receive) => {
     check(!death.disabled && !death.readOnly && death.value === 'Worthing, Sussex', 'Death place should be an editable copy');
     fill(death, 'Worthing, England');
     check($('[name=birth-place]').value === 'Worthing, Sussex', 'Editing the copy changed the birthplace');
+    all('button').find(button => button.textContent === 'Add fact').click();
+    fill($('[name=fact-label]'), 'Publications');
+    fill($('[name=fact-value]'), '[Study](https://example.org/issue(1)) with [[Human #1]].');
     fits();
     $('.inline-actions [type=submit]').click();
   }));
 
   const {version,article} = await read();
   assert.equal(version, before.version + 2);
-  assert.deepEqual(article.facts, {Born:'April 1912',Birthplace:'Worthing, Sussex','Place of death':'Worthing, England'});
+  assert.deepEqual(article.facts, {Born:'April 1912',Birthplace:'Worthing, Sussex','Place of death':'Worthing, England',
+    Publications:'[Study](https://example.org/issue(1)) with [[Human #1]].'});
   assert.equal(article.role, before.article.role);
   assert.deepEqual(article.captions, before.article.captions);
   for (const width of [320,390,1366]) {
@@ -102,6 +106,9 @@ await withTab(async (tab, receive) => {
       await window.refreshWiki();
       notice(null);
       const panel = $('.life-panel');
+      const [paper, author] = panel.querySelectorAll('dd a');
+      check(paper.textContent === 'Study' && paper.href === 'https://example.org/issue(1)', 'Publication link missing');
+      check(author.href !== paper.href && author.textContent === 'Unidentified Human #1', 'Family reference missing');
       for (const word of ['Born','April 1912','Worthing, Sussex','Died','Worthing, England'])
         check(panel.innerText.includes(word), 'Missing ' + word);
       const photos = all('article img').filter(img => img.src.includes('/plates/'));

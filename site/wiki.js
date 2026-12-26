@@ -124,9 +124,8 @@ function namePart(slug, subject, token, lead = false) {
   return lead && text === subject.name ? node('b', text) : text;
 }
 
-function renderCaption(caption, raw, appendText = text => caption.append(text)) {
-  caption.replaceChildren();
-  for (const {text, href} of captionParts(raw)) {
+function appendLinks(container, parts, appendText = text => container.append(text)) {
+  for (const {text, href} of parts) {
     if (!href) {
       appendText(text);
       continue;
@@ -134,8 +133,13 @@ function renderCaption(caption, raw, appendText = text => caption.append(text)) 
     const link = node('a', text);
     link.href = href;
     link.rel = 'nofollow ugc noreferrer';
-    caption.append(link);
+    container.append(link);
   }
+}
+
+function renderCaption(caption, raw, appendText) {
+  caption.replaceChildren();
+  appendLinks(caption, captionParts(raw), appendText);
 }
 
 function renderCaptions(slug, dog) {
@@ -477,22 +481,24 @@ function biographyNotice(slug, subject) {
 
 function biographyPanel(article, slug, subject, box) {
   if (subject.kind === 'unidentified' || /^Unidentified (Humans|Dogs|Animals)$/i.test(subject.name)) return;
-  biographyNotice(slug, subject);
+  if (subject.kind === 'place' && !Object.keys(subject.facts).length) return;
+  if (subject.kind !== 'place') biographyNotice(slug, subject);
   const panel = box || node('aside');
   const list = box ? box.querySelector('dl') : node('dl');
   if (!box) {
     panel.className = 'life-panel';
-    panel.setAttribute('aria-label', 'Personal details');
     panel.append(list);
     placeLifePanel(article, panel);
   }
-  const header = node('header', 'Personal details');
+  const title = subject.kind === 'place' ? 'Place details' : 'Personal details';
+  panel.setAttribute('aria-label', title);
+  const header = node('header', title);
   header.className = 'life-header';
   const edit = node('button', 'Edit');
   edit.className = 'edit-life';
   edit.type = 'button';
   edit.hidden = true;
-  edit.setAttribute('aria-label', 'Edit personal details');
+  edit.setAttribute('aria-label', 'Edit ' + title.toLowerCase());
   header.append(edit);
   list.before(header);
   list.className = 'life-facts';
@@ -501,15 +507,17 @@ function biographyPanel(article, slug, subject, box) {
     const value = node('dd');
     for (const line of lines) {
       if (value.childNodes.length) value.append(node('br'));
-      for (const part of line.split(/(\[\[[^\]\r\n]+\]\])/)) {
-        value.append(part.startsWith('[[') ? namePart(slug, subject, part) : part);
-      }
+      appendLinks(value, captionParts(line, 'fact'), text => {
+        for (const part of text.split(/(\[\[[^\]\r\n]+\]\])/)) {
+          value.append(part.startsWith('[[') ? namePart(slug, subject, part) : part);
+        }
+      });
     }
     if (!lines.length) value.append(node('i', 'Not recorded'));
     list.append(node('dt', label), value);
   }
   const facts = {...subject.facts};
-  for (const {label, keys} of lifeEvents) {
+  for (const {label, keys} of subject.kind === 'place' ? [] : lifeEvents) {
     const [date, time, place] = keys.map(key => facts[key]);
     // A combined Dates entry already describes the record in older articles.
     const lines = [[date, time].filter(Boolean).join(', '), place].filter(Boolean);

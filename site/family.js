@@ -900,5 +900,25 @@ const family = {
     "reference": "Dog #2",
     "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/roxy-concert.webp\" alt=\"Concert portrait of Roxy in camouflage and plaid beneath a Scissor Sisters marquee.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
     "sources": []
+  },
+  "briarwood-farm": {
+    "kind": "place",
+    "name": "Briarwood Farm",
+    "role": "This is believed to be a recent photograph of Briarwood Farm.",
+    "portrait": [
+      "briarwood-farm",
+      0,
+      0,
+      1
+    ],
+    "facts": {},
+    "lead": "Briarwood Farm is in Waxhaw, North Carolina.",
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "print": false,
+    "thumbnail": "<span class=\"crop\" data-snapshot><img src=\"plates/briarwood-farm.webp\" alt=\"This is believed to be a recent photograph of Briarwood Farm.\" style=\"width:100.0000%;left:0.0000%;top:0.0000%\"></span>",
+    "sources": []
   }
 };

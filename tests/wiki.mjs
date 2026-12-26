@@ -1215,11 +1215,13 @@ test('Human facts survive a new edition and restore without an introduction', as
   const {read, request, publish} = fixture(t);
   const initial = await read('/helen');
   const save = (version, facts) => request('/helen', {version, article:{...initial.article, facts}});
-  for (const invalid of [{Born:''}, {Born:'https://example.com'}, {constructor:'x'}, {Born:1900}])
+  for (const invalid of [{Born:''}, {Born:'https://example.com'}, {Source:'[Study](http://example.com)'},
+                         {Source:'[Study](https://)'}, {'[Study](https://example.com)':'1900'}, {constructor:'x'}, {Born:1900}])
     assert.equal((await save(1, invalid)).status, 400);
   const birth = {Born:'circa 1900', 'Birth time':'4 pm', Birthplace:'Waxhaw, NC'};
   assert.equal((await save(1, birth)).status, 201);
-  const facts = {...birth, Died:'1980', 'Death time':'10 am', 'Place of death':birth.Birthplace, Occupation:'Writer'};
+  const facts = {...birth, Died:'1980', 'Death time':'10 am', 'Place of death':birth.Birthplace, Occupation:'Writer',
+    Publications:'[Study](https://example.com/issue(1)) with [[Human #2]].'};
   assert.equal((await save(2, facts)).status, 201);
   publish('helen', {...initial.article, facts:{Born:'1901', Residence:'London'}});
   const latest = await read('/helen');

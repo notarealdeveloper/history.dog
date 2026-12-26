@@ -13,7 +13,7 @@ from web import ROOT, bookends, mounted_portrait, quote_html, read_stories, spac
 
 
 def has_album(subject):
-    return subject.get("kind") in ("human", "animal", "unidentified")
+    return subject.get("kind") in ("human", "animal", "unidentified", "place")
 
 
 def identify(family):
@@ -161,6 +161,7 @@ DIRECTORY = {
     "otherDogs": ("dog-biographies", "Other Dogs"),
     "otherAnimals": ("animal-biographies", "Live Stock Photos"),
     "humans": ("human-biographies", "Important Humans"),
+    "places": ("place-biographies", "Places"),
 }
 
 

@@ -20,6 +20,8 @@ def group(slug, article):
     breed = facts.get("Breed", "")
     if slug in CORE or kind == "russell" or re.search(r"\bjack[ -]russell\b", breed, re.I):
         return "core"
+    if kind == "place":
+        return "places"
     if kind == "human" or species == "human":
         return "humans"
     if kind == "dog" or species == "dog":
