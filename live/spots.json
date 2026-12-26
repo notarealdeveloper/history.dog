@@ -44,26 +44,6 @@
       }
     ]
   },
-  "foal.webp": {
-    "version": 1,
-    "points": [
-      {
-        "x": 0.36,
-        "y": 0.49,
-        "kind": "animal"
-      },
-      {
-        "x": 0.65,
-        "y": 0.32,
-        "kind": "animal"
-      },
-      {
-        "x": 0.77,
-        "y": 0.54,
-        "kind": "human"
-      }
-    ]
-  },
   "helen-hats.webp": {
     "version": 2,
     "points": [
@@ -76,26 +56,6 @@
         "x": 0.65,
         "y": 0.53,
         "slug": "ron"
-      }
-    ]
-  },
-  "pasture-horses.webp": {
-    "version": 2,
-    "points": [
-      {
-        "x": 0.24,
-        "y": 0.55,
-        "kind": "animal"
-      },
-      {
-        "x": 0.45,
-        "y": 0.47,
-        "kind": "animal"
-      },
-      {
-        "x": 0.79,
-        "y": 0.37,
-        "slug": "dan"
       }
     ]
   },

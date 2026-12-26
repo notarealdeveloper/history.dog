@@ -1,0 +1,25 @@
+[
+  {
+    "version": 1,
+    "created": "2026-12-26T20:34:35.985Z",
+    "kind": "original",
+    "restored": null,
+    "article": {
+      "kind": "place",
+      "name": "Briarwood Farm",
+      "role": "This is believed to be a recent photograph of Briarwood Farm.",
+      "portrait": [
+        "briarwood-farm",
+        0,
+        0,
+        1
+      ],
+      "facts": {},
+      "lead": "Briarwood Farm is in Waxhaw, North Carolina.",
+      "sections": {},
+      "references": {
+        "lead": []
+      }
+    }
+  }
+]

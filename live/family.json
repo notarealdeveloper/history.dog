@@ -365,7 +365,7 @@
     },
     "reference": "Human #1",
     "captions": {
-      "helen-hats.webp": "[[Name]] and Unknown Person."
+      "helen-hats.webp": "Helen Mahan and Ron Mahan"
     },
     "identified": [
       "upload-d435b9b9-9ee6-47e4-8422-f8deecb4f3cb.jpg"
@@ -419,12 +419,10 @@
     "captions": {
       "ron-caroline.webp": "[[Name]] and [[Pig #1]] in the armchair.",
       "ron-caroline-chair.webp": "[[Pig #1]] in a blue harness, tucked under [[Name]]’s arm.",
-      "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest."
+      "caroline-asleep.webp": "[[Pig #1]] asleep on [[Name]]’s chest.",
+      "helen-hats.webp": "Helen Mahan and Ron Mahan"
     },
-    "summary": "Ron with baby Caroline",
-    "identified": [
-      "helen-hats.webp"
-    ]
+    "summary": "Ron with baby Caroline"
   },
   "christopher": {
     "kind": "human",
@@ -480,7 +478,7 @@
   "dan": {
     "kind": "human",
     "name": "Daniel Myles",
-    "role": "[[Name]] riding [[Horse #1]] bareback.",
+    "role": "Daniel Myles and Bucky the Horse. Daniel rides bareback.",
     "portrait": [
       "dan-bucky",
       0,
@@ -498,10 +496,7 @@
       "dan-rope.webp": "[[Name]] with a rope among the trees.",
       "dan-stripes.webp": "[[Name]] carrying a striped frame."
     },
-    "summary": "Danial on Buckey",
-    "identified": [
-      "pasture-horses.webp"
-    ]
+    "summary": "Danial on Buckey"
   },
   "bucky": {
     "kind": "animal",
@@ -523,74 +518,7 @@
     },
     "reference": "Horse #1",
     "captions": {
-      "dan-bucky.webp": "[[Name]] with [[Human #5]] in the barn."
-    }
-  },
-  "pasture-handler": {
-    "kind": "human",
-    "name": "Unidentified Human #6",
-    "role": "[[Name]] holding the lead of [[Horse #2]], with [[Horse #3]] alongside.",
-    "portrait": [
-      "pasture-horses",
-      0,
-      0,
-      1
-    ],
-    "lead": "",
-    "facts": {},
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "reference": "Human #6",
-    "captions": {
-      "foal.webp": "[[Name]] behind [[Horse #2]] and [[Horse #3]]."
-    }
-  },
-  "chestnut": {
-    "kind": "animal",
-    "name": "Unidentified Horse #2",
-    "role": "[[Name]], the chestnut on the lead, with [[Horse #3]] and [[Human #6]].",
-    "portrait": [
-      "pasture-horses",
-      0,
-      0,
-      1
-    ],
-    "facts": {
-      "Species": "Horse"
-    },
-    "lead": "",
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "reference": "Horse #2",
-    "captions": {
-      "foal.webp": "[[Horse #3]] standing beside [[Name]]."
-    }
-  },
-  "foal": {
-    "kind": "animal",
-    "name": "Unidentified Horse #3",
-    "role": "[[Name]], the foal beside [[Horse #2]].",
-    "portrait": [
-      "foal",
-      0,
-      0,
-      1
-    ],
-    "facts": {
-      "Species": "Horse"
-    },
-    "lead": "",
-    "sections": {},
-    "references": {
-      "lead": []
-    },
-    "reference": "Horse #3",
-    "captions": {
-      "pasture-horses.webp": "[[Name]] on the left, with [[Horse #2]] and [[Human #6]]."
+      "dan-bucky.webp": "Daniel Myles and Bucky the Horse"
     }
   },
   "horse-by-fence": {
@@ -658,9 +586,9 @@
   "unidentified": {
     "kind": "unidentified",
     "name": "Unidentified Animals",
-    "role": "A chestnut horse and a foal in the pasture.",
+    "role": "A horse with a white blaze by the fence.",
     "portrait": [
-      "pasture-horses",
+      "horse-by-fence",
       0,
       0,
       1
@@ -672,8 +600,6 @@
       "lead": []
     },
     "captions": {
-      "foal.webp": "The foal beside the chestnut horse.",
-      "horse-by-fence.webp": "A horse with a white blaze by the fence.",
       "puppy-locket.webp": "A dog in a red collar, pictured in a locket.",
       "dog-at-door.webp": "A tan and white dog with upright ears."
     },
@@ -719,6 +645,23 @@
       "roxy-eye-of-the-storm.webp": "Roxy eating baby squirrels during the eye of an unknown hurricane somewhere in 2000s era Wilmington, NC.",
       "roxy-car-restoration.webp": "Roxy in her balloon cap with Jeff Keller.",
       "roxy-at-the-wheel.webp": "Roxy at the wheel of the red car in her balloon cap and sunglasses, with Jeff Keller. Historians have argued that Jeff is quite a few years older here than in the previous picture, which would imply that this tradition continued for quite some time."
+    }
+  },
+  "briarwood-farm": {
+    "kind": "place",
+    "name": "Briarwood Farm",
+    "role": "This is believed to be a recent photograph of Briarwood Farm.",
+    "portrait": [
+      "briarwood-farm",
+      0,
+      0,
+      1
+    ],
+    "facts": {},
+    "lead": "Briarwood Farm is in Waxhaw, North Carolina.",
+    "sections": {},
+    "references": {
+      "lead": []
     }
   },
   "entry-unidentified-dog": {
@@ -935,7 +878,12 @@
       "Full name": "James S. “Jim” Clegg",
       "Dates": "1933–2024",
       "Research": "An internationally renowned cell biologist, Clegg studied the dynamics of water inside living cells and the ways brine shrimp (Artemia) and other extremophiles survive drought, heat and lack of oxygen. In one experiment, at least 60 percent of the brine shrimp embryos survived four years without oxygen.",
-      "Bodega Marine Laboratory": "Director, University of California, Davis, 1985–1998."
+      "Bodega Marine Laboratory": "Director, University of California, Davis, 1985–1998.",
+      "Paper · 1982": "[Cellular responses to extreme water loss: The water-replacement hypothesis](https://doi.org/10.1016/0011-2240(82)90159-6)",
+      "Paper · 1984": "[Properties and metabolism of the aqueous cytoplasm and its boundaries](https://pubmed.ncbi.nlm.nih.gov/6364846/)",
+      "Paper · 1997": "[Embryos of Artemia franciscana survive four years of continuous anoxia: the case for complete metabolic rate depression](https://pubmed.ncbi.nlm.nih.gov/9318130/)",
+      "Paper · 2001": "[Cryptobiosis—a peculiar state of biological organization](https://pubmed.ncbi.nlm.nih.gov/11290443/)",
+      "Biography": "[Jim Clegg at UC Davis](https://marinescience.ucdavis.edu/people/jim-clegg)"
     },
     "sections": {},
     "references": {
@@ -957,7 +905,8 @@
     "name": "Unidentified Chicken",
     "role": "Unidentified Chicken, pictured with Mark Tillotson.",
     "facts": {
-      "Species": "Chicken"
+      "Species": "Chicken",
+      "Selected publication": "[Chicken Chicken Chicken: Chicken Chicken](https://isotropic.org/papers/chicken.pdf)"
     },
     "sections": {},
     "references": {
