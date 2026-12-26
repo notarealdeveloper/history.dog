@@ -18,5 +18,32 @@
         "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
       ]
     }
+  },
+  {
+    "version": 2,
+    "created": "2026-12-26T19:37:06.362Z",
+    "kind": "identify",
+    "restored": null,
+    "article": {
+      "kind": "human",
+      "name": "Luna Wilkes",
+      "role": "[[Name]]",
+      "facts": {},
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "lead": "",
+      "identified": [
+        "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+        "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1.jpg"
+      ],
+      "portrait": [
+        "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1",
+        0,
+        0,
+        1
+      ]
+    }
   }
 ]

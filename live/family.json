@@ -979,7 +979,34 @@
     },
     "lead": "",
     "identified": [
-      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg",
+      "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1.jpg"
+    ],
+    "portrait": [
+      "upload-0555a0aa-e66b-4dce-ba1b-bc0c6ee8eeb1",
+      0,
+      0,
+      1
+    ]
+  },
+  "entry-turducken": {
+    "kind": "animal",
+    "name": "Turducken",
+    "role": "This is believed to be a picture of Turducken around Christmas 2026.",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-171fcaf9-84e3-441a-b026-891b67f59bda.jpg"
+    ],
+    "portrait": [
+      "upload-171fcaf9-84e3-441a-b026-891b67f59bda",
+      0,
+      0,
+      1
     ]
   }
 }
