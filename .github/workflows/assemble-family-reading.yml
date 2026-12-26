@@ -1,0 +1,22 @@
+name: Assemble reviewed family reading copy
+on:
+  push:
+    branches: [assemble-family-edition-20261226]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Assemble and verify the reviewed PDF
+        run: |
+          set -euo pipefail
+          cat .pdf-transfer/part-* > history-dog.pdf
+          echo '68b8e4126266d3b100a89de3bdc12c63c0651a3fb6222429184076c6f0043338  history-dog.pdf' | sha256sum -c -
+          test "$(git hash-object history-dog.pdf)" = 26cefc6d45bdf31275f5ae9158fb624237ac2f28
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history-dog.pdf
+          git commit -m 'Assemble verified family reading copy'
+          git push origin HEAD:refs/heads/assemble-family-edition-20261226
