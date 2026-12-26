@@ -908,7 +908,8 @@
     "lead": "",
     "identified": [
       "upload-d5686cca-cbf0-43e6-b765-e59efc7fff74.jpg",
-      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg"
+      "upload-3c1d9e41-a05e-479a-b4d4-cc232ec47984.jpg",
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
     ]
   },
   "entry-campbell-tillotson": {
@@ -965,6 +966,20 @@
     "lead": "Unidentified Chicken is pictured in the arms of Mark Tillotson. The archive attributes one scholarly publication to the bird. It appeared under the name Doug Zongker.",
     "identified": [
       "upload-d81059c2-4942-410d-9a4b-968147094f2f.jpg"
+    ]
+  },
+  "entry-luna-wilkes": {
+    "kind": "human",
+    "name": "Luna Wilkes",
+    "role": "[[Name]]",
+    "facts": {},
+    "sections": {},
+    "references": {
+      "lead": []
+    },
+    "lead": "",
+    "identified": [
+      "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg"
     ]
   }
 }

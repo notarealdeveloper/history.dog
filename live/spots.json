@@ -267,7 +267,7 @@
     "caption": "“Pomeranians are a small but hardy breed.”\n\n-Pom Pom, a cartoon Pomeranian who rose to prominence in children's media through his (her?) highly quotable catch phrases and bravery in seesaw related contexts."
   },
   "upload-ba4d266e-213c-4c18-bb39-d3862d35730e.jpg": {
-    "version": 2,
+    "version": 3,
     "points": [
       {
         "x": 0.17,
@@ -297,10 +297,15 @@
       {
         "x": 0.015,
         "y": 0.36,
-        "kind": "human"
+        "slug": "entry-gage-tillotson"
+      },
+      {
+        "x": 0.4,
+        "y": 0.298,
+        "slug": "entry-luna-wilkes"
       }
     ],
-    "caption": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby."
+    "caption": "Nash Tillotson holds Baby Hayes Tillotson. Mei Mei Wilkes and Ramya Kottapalli are on the left, and Mark Tillotson is just behind the baby. Gage Tillotson is seated at the far left. Luna Wilkes is visible through the doorway."
   },
   "upload-bcd00afd-7dbe-4215-87b5-295c34aca78f.jpg": {
     "version": 4,
