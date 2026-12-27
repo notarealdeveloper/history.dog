@@ -136,7 +136,10 @@ exactly once. Keep the homepage and encyclopedia directory subject-only;
 never list separate photo cards there. The group photograph gallery at the
 original Unidentified Animals URL is web-only and includes all group photos
 and unassigned photos. Preserve original photo IDs and focused links for
-editing and identification. In the approved book, repeat each group photo on
+editing and identification. All galleries open in reading mode; Tag opts in
+to multiple selection. Display and edit one canonical caption per photo,
+including across profiles. Use a group title only as a fallback caption;
+keep tags and group navigation separate from the caption. In the approved book, repeat each group photo on
 all pictured subjects' pages, using compact mounts on secondary copies.
 Keep wiki edits separate from print approval. Test against a disposable local
 wiki with node tests/wiki-browser.mjs PORT before pushing reader changes.

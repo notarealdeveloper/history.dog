@@ -71,7 +71,9 @@ async function inspect({file, slug, mode}) {
       if (input) {
         input.value = 'Dana Test';
         input.dispatchEvent(new Event('input', {bubbles:true}));
-        check(document.querySelector('.matches a' + group), 'Photo missing from search');
+        const result = document.querySelector('.matches a' + group);
+        check(result, 'Photo missing from search');
+        check(!new URL(result.href).searchParams.has('edit'), 'Search result opens in edit mode');
       }
       return new URL('/wiki/' + editPhotoURL(file, true), location.origin).href;
     }

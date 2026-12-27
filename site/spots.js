@@ -47,10 +47,10 @@ export function openSpots(file, alt, trigger) {
   const article = document.querySelector('button[data-article]')?.dataset.article;
   const subject = original.has(article) ? article : [...original][0];
   const defaultKind = subject ? kindOf(encyclopedia[subject]) : 'animal';
-  const text = photoText(file, article);
+  const text = photoText(file);
   const shared = text.slug === 'unidentified';
   const human = encyclopedia[article]?.kind === 'human';
-  const originalText = shared ? sharedCaption(file) : text.from;
+  const originalText = text.value;
   let selected = points.length ? 0 : -1, moving = false;
   const dialog = node('dialog');
   dialog.id = 'spot-dialog';
@@ -87,7 +87,7 @@ export function openSpots(file, alt, trigger) {
   const bottom = get('.spot-bottom'), status = get('.spot-bottom [role=status]');
   const header = get('.spot-header'), shortcuts = get('.spot-already');
   const caption = get('.photo-caption');
-  get('.photo-text span').textContent = human ? 'Image description' : shared ? 'Shared caption' : 'Caption';
+  get('.photo-text span').textContent = human ? 'Image description' : 'Caption';
   caption.value = originalText;
   caption.placeholder = human ? 'Describe this photo' : 'Write a caption for this photo';
   caption.required = !shared;
@@ -467,7 +467,7 @@ export function openSpots(file, alt, trigger) {
         status.textContent = 'Keep this page linked to edit its photo description.';
         return;
       }
-      edit.text = {...text, to};
+      edit.text = {slug:text.slug, from:text.from, to};
     }
     if (angle !== originalAngle) edit.rotation = {from:originalAngle, to:angle};
     const add = [...links].filter(([id]) => !original.has(id) && !points.some(p => subjectId(p) === id));

@@ -102,8 +102,7 @@ function wikiNames(root) {
       const bio = link.closest('.biographies') && !dog.kind ? family[slug]?.role : '';
       link.querySelector('small').textContent = dog.kind === 'human' ? '' : wikiCaption(dog, dog.summary || bio || '');
       const cover = directoryPhoto(dog);
-      const alt = cover && cover !== originalPhoto(dog) ?
-        wikiCaption(dog, dog.captions?.[cover] || photoSpots[cover]?.caption || dog.name) : role;
+      const alt = cover ? photoDescription(cover) : role;
       describePortrait(link, alt);
     } else {
       link.textContent = dog.name + (link.closest('.onward') ? ' →' : '');
@@ -171,6 +170,41 @@ function originalPhoto(article) {
   return photoIndex.has(file) ? file : null;
 }
 
+// Every copy of a photograph uses the same caption and the same edit target.
+// Keep legacy original captions and histories intact; the shared photo
+// caption, when present, takes precedence everywhere. Group titles alone
+// are a fallback, never a second caption appended to an existing one.
+function photoText(file) {
+  const stored = photoSpots[file]?.caption;
+  const shared = value => ({slug:'unidentified', from:stored ?? '', value, context:'unidentified'});
+  if (stored !== undefined) return shared(stored);
+  const owners = Object.entries(encyclopedia).filter(([slug]) => slug !== 'unidentified');
+  const original = owners.flatMap(([slug, article]) => {
+    const value = originalPhoto(article) === file ? article.role :
+      (article.captions?.[file] ?? family[slug]?.gallery?.find(photo => photo.file === file)?.caption);
+    return typeof value === 'string' ? [{slug, from:value, value, context:slug}] : [];
+  });
+  if (photoGroups[file]) {
+    const title = groupTitle(file);
+    // Preserve a fuller original description if it already begins with the
+    // reviewed group title (for example, Daniel riding Bucky bareback).
+    const descriptions = original.map(({value, context}) => value.replace(/\[\[[^\[\]]+\]\]/g,
+      token => wikiCaption(encyclopedia[context], token)));
+    const fuller = descriptions.find(value => value.startsWith(title) && value.length > title.length);
+    const names = groupNames(file).filter(name => !/^(?:unknown|unidentified|unnamed)\b/i.test(name));
+    const credited = names.length > 1 && descriptions.find(value => names.every(name => value.includes(name)));
+    const fallback = photoGroups[file].title ? (fuller || credited) : descriptions.find(value => value.trim());
+    return shared(fallback || (title.length <= 500 ? title : 'Group photograph'));
+  }
+  if (original.length) return original[0];
+  return shared(photoIndex.get(file) ?? '');
+}
+
+function photoDescription(file) {
+  const {value, context} = photoText(file);
+  return wikiCaption(encyclopedia[context], value);
+}
+
 // An album's original caption still belongs to its original file. Never
 // promote a group picture to a portrait, even for a one-photo biography.
 function linkedPhoto(article) {
@@ -228,7 +262,7 @@ function groupTitle(file) {
 const photoLists = {core:'biographies', otherDogs:'dog-biographies', humans:'human-biographies',
   otherAnimals:'animal-biographies', places:'place-biographies'};
 
-// Incomplete groups open for identification. Completed photos remain in their collection.
+// Photo search results open in reading mode. Completed photos remain in their collection.
 function groupCards(target, matches, home = false) {
   for (const [file, group] of Object.entries(photoGroups)) {
     const list = document.getElementById(photoLists[group.section]);
@@ -240,7 +274,7 @@ function groupCards(target, matches, home = false) {
     const link = document.createElement('a');
     link.dataset.groupPhoto = file;
     const hasAlbum = Boolean(relatedPhotos[file]?.length);
-    link.href = (home || homepage ? 'wiki/' : '') + editPhotoURL(file, !group.complete && !group.title && !hasAlbum);
+    link.href = (home || homepage ? 'wiki/' : '') + editPhotoURL(file);
     if (!homepage) link.className = 'result';
     link.innerHTML = '<span><strong></strong><small></small></span>';
     link.querySelector('strong').textContent = title;

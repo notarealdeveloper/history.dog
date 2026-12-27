@@ -204,7 +204,8 @@ function editFacts(panel, facts = {}) {
 // Swap only the editable parts. Preserve the original reader nodes and their
 // listeners so Cancel restores the same gallery, navigation and scroll context.
 function editor(root, article, trigger) {
-  const subject = family[edit.dataset.article];
+  const slug = edit.dataset.article;
+  const subject = family[slug];
   const human = article.kind === 'human';
   const original = root.querySelector('article');
   const body = original.cloneNode(false);
@@ -275,12 +276,17 @@ function editor(root, article, trigger) {
     }
     for (const [file, {label, value}] of pictures) {
       const {photo, info} = photoRow(gallery, article, file, label);
+      const canonical = photoText(file);
       if (file === primary) {
         photo.parentElement.id = 'photograph';
         gallery.prepend(photo.parentElement);
       }
       if (photoGroups[file]) photo.parentElement.dataset.groupPhoto = file;
-      if (value === undefined) continue;
+      if (canonical.slug !== slug || value === undefined) {
+        photo.alt = photoDescription(file);
+        if (!human && canonical.value) info.append(document.createTextNode(photo.alt));
+        continue;
+      }
       let input;
       if (!human) {
         input = textBox(info, file === captionFile ? 'role' : 'caption', 'Caption · ' + label, value, 500);

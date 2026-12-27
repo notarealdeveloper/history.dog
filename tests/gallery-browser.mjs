@@ -83,6 +83,10 @@ await withTab(async (tab, receive) => {
         check(tag.offsetHeight >= 44 && tag.offsetHeight === edit.offsetHeight && tag.offsetWidth === edit.offsetWidth,
           'Accessible Tag and Edit should match on mobile');
         tag.click();
+      } else {
+        await wait(() => document.querySelector('.gallery-toggle'), 'Missing gallery Tag control');
+        const tag = document.querySelector('.gallery-toggle');
+        if (tag.getAttribute('aria-pressed') !== 'true') tag.click();
       }
       const clear = document.querySelector('.gallery-selection .upload-clear');
       if (clear?.checkVisibility()) clear.click();
@@ -116,6 +120,7 @@ await withTab(async (tab, receive) => {
 
   await reload();
   await verify(files);
+  await run(() => document.querySelector('.gallery-toggle').click());
   const centers = () => run(async ({check}) => {
     const buttons = [...document.querySelectorAll('figure .upload-select')].slice(0,2);
     check(buttons.length === 2, 'Expected two selectable photos');

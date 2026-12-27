@@ -554,7 +554,7 @@ test('Shared captions survive older spot and unlink requests, cold starts and sn
   assert.deepEqual(items.map(row => row.caption), [null,caption,caption,caption,caption]);
   assert.equal((await request('/identify', {file,version:5,points:[],
     edit:{text:{slug:'unidentified',from:caption,to:''}}})).status, 201);
-  assert.deepEqual((await read()).spots[file], {version:6,points:[]});
+  assert.deepEqual((await read()).spots[file], {version:6,points:[],caption:''});
 });
 
 test('Photo captions store labeled web links without allowing bare URLs or changing spots', async t => {
@@ -764,7 +764,7 @@ test('Public spot history pages cover only current plates and visible uploads', 
     edit:{text:{slug:'unidentified',from:'Family picnic.',to:''}}})).status, 201);
   const {items} = await read(path);
   assert.deepEqual(items.map(({created,...entry}) => entry), [
-    {version:2,points:[],caption:null}, {version:1,points,caption:'Family picnic.'}
+    {version:2,points:[],caption:''}, {version:1,points,caption:'Family picnic.'}
   ]);
   assert.ok(items.every(row => Number.isFinite(Date.parse(row.created))));
   assert.equal((await request(path, {})).status, 405);

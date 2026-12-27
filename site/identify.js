@@ -174,7 +174,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     root.innerHTML = `
       <input type="file" accept="image/*" multiple hidden>
       <button type="button" class="upload-add">Add photos</button>
-      <p>Tap or drag across photos to tag them together, or tag each one separately. Untagged photos go to Unidentified Animals. Everyone can see the photos you publish.</p>
+      <p>After choosing files, tag them together or separately before publishing. Untagged photos go to the group and unidentified photo gallery. Everyone can see the photos you publish.</p>
       <div class="upload-list"></div>
       <button type="button" class="upload-publish" hidden></button>
       <div class="upload-progress" role="status"></div>
@@ -440,8 +440,8 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     return sync;
   }
 
-  // Keep the upload queue and the published album independent. In a named
-  // album leave normal image links alone until the reader chooses Tag.
+  // Keep the upload queue and published albums independent. Leave normal
+  // image links alone until the reader chooses Tag, including the group gallery.
   function galleryTools(album, inbox) {
     const {panel, group, selected, toggleSelection, clearSelection} =
       selectionBar(album, 'gallery-selection', save);
@@ -463,7 +463,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     tools.append(toggle, hint);
     toggle.className = 'gallery-toggle gallery-tag';
     toggle.type = 'button';
-    let active = inbox, busy = false;
+    let active = false, busy = false;
     const items = new Map();
     toggle.onclick = () => {
       active = !active;
@@ -518,12 +518,12 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     function sync(current) {
       album = current;
       const figures = album?.querySelectorAll('figure') || [];
-      if (!inbox && figures.length < 2 && active) {
+      if ((figures.length < 2 || album?.hasAttribute('data-single')) && active) {
         active = false;
         clearSelection();
         resetKind();
       }
-      if (!inbox && figures.length > 1) {
+      if (figures.length > 1 && !album.hasAttribute('data-single')) {
         album.before(tools);
         toggle.textContent = active ? 'Done' : 'Tag';
         toggle.setAttribute('aria-label', active ? 'Done tagging photos' : 'Tag multiple photos');
@@ -567,7 +567,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
           item.link.before(select);
           item.link.className = 'photo-full';
           item.link.textContent = 'Full size';
-          if (!inbox) figure.querySelector('.photo-names').prepend(item.link);
+          figure.querySelector('.photo-names')?.prepend(item.link);
         } else if (!active && item.select) {
           item.select.replaceWith(item.link);
           item.link.className = '';
@@ -602,7 +602,7 @@ import {nameField, tidy, key, findPages, closeNames} from './name-field.js';
     if (!root || !album) return;
     const intro = album.closest('article').querySelector('p');
     if (intro && wikiOnline) intro.textContent = album.hasAttribute('data-single') ? 'Choose Edit to change the photo or its tags.' :
-      album.childElementCount ? 'Tap or drag across photos to tag them together. Choose Edit to work on one photo.' :
+      album.childElementCount ? 'Choose Edit on a photo, or Tag to select several.' :
       'All photographs have been identified.';
     for (const figure of album.querySelectorAll('figure')) editPhoto(figure, figure.id);
   }

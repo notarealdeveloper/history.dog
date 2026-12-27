@@ -295,7 +295,7 @@ function prepareCaption(articles, file, caption, change) {
   try {
     if (slug === 'unidentified') {
       if (from !== (caption || '')) return photoConflict();
-      return {caption:to === '' ? undefined : captionText(to)};
+      return {caption:to === '' ? '' : captionText(to)};
     }
     const article = articles[slug];
     const primary = article.portrait?.[0] === file.replace(/\.(webp|jpg)$/, '') && photoFiles(article).has(file);
@@ -380,7 +380,7 @@ export class Encyclopedia {
     for (const [file, version] of Object.entries(spots)) {
       const [row] = this.sql.exec('SELECT points, caption FROM spot_revisions WHERE file=? AND version=?', file, version);
       if (!row) return;
-      tags.set(file, {points:JSON.parse(row.points), caption:row.caption || undefined});
+      tags.set(file, {points:JSON.parse(row.points), caption:row.caption ?? undefined});
     }
 
     // Keep every original, including hidden photos. Rotate their stored
@@ -720,14 +720,14 @@ export class Encyclopedia {
     const result = {};
     for (const {file, version, points, caption} of rows) {
       if (photographs.has(file) || this.uploads.has(file))
-        result[file] = {version, points:JSON.parse(points), caption:caption || undefined};
+        result[file] = {version, points:JSON.parse(points), caption:caption ?? undefined};
     }
     return result;
   }
 
   latestSpots(file) {
     const [row] = this.sql.exec('SELECT version, points, caption FROM spot_revisions WHERE file=? ORDER BY version DESC LIMIT 1', file);
-    return row ? {version:row.version, points:JSON.parse(row.points), caption:row.caption || undefined} : {version:0, points:[]};
+    return row ? {version:row.version, points:JSON.parse(row.points), caption:row.caption ?? undefined} : {version:0, points:[]};
   }
 
   // Only current public photographs have a history route. The private export
@@ -748,7 +748,7 @@ export class Encyclopedia {
 
   appendSpots(file, version, points, caption) {
     this.sql.exec('INSERT INTO spot_revisions(file,version,created,points,caption) VALUES(?,?,?,?,?)',
-      file, version, new Date().toISOString(), json(points), caption || null);
+      file, version, new Date().toISOString(), json(points), caption ?? null);
   }
 
   appendSubjects(subjects, versions, catalog, angles=this.angles) {

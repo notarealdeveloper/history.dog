@@ -142,35 +142,42 @@ function renderCaption(caption, raw, appendText) {
   appendLinks(caption, captionParts(raw), appendText);
 }
 
-function renderCaptions(slug, dog) {
+function renderPhotoCaption(caption, raw, slug, dog) {
   const names = new Map();
   for (const [key, subject] of Object.entries(encyclopedia)) {
     names.set(subject.name.toLowerCase(), key);
-    // Retain short references like Petie, but never infer a person's name
-    // from the identifier used to store an unidentified photograph.
+    // Preserve existing name references and links.
     if (Object.hasOwn(family, key) && !family[key].reference) names.set(key, key);
   }
   const pattern = [...names.keys()].sort((a,b) => b.length - a.length)
     .map(escapePattern).join('|');
   const matcher = new RegExp('(' + referencePattern +
     '|(?<![\\p{L}\\p{N}_])(?:' + pattern + ')(?![\\p{L}\\p{N}_]))', 'giu');
-  for (const figure of document.querySelectorAll('figure[data-photo], #photograph')) {
-    const file = figure.dataset.photo;
-    let raw = dog.role;
-    if (file) raw = dog.captions?.[file] ?? family[slug]?.gallery?.find(p => p.file === file)?.caption ?? dog.role;
-    else if (figure.dataset.linkedPhoto && figure.dataset.linkedPhoto !== originalPhoto(dog))
-      raw = sharedCaption(figure.dataset.linkedPhoto);
-    const caption = figure.querySelector('figcaption');
-    renderCaption(caption, raw, text => {
-      for (const [i, part] of text.split(matcher).entries()) {
-        if (i % 2 === 0) caption.append(part);
-        else if (part.startsWith('[[')) caption.append(namePart(slug, dog, part));
-        else {
-          const key = names.get(part.toLowerCase());
-          caption.append(key && key !== slug ? articleLink(key, part) : part);
-        }
+  renderCaption(caption, raw, text => {
+    for (const [i, part] of text.split(matcher).entries()) {
+      if (i % 2 === 0) caption.append(part);
+      else if (part.startsWith('[[')) caption.append(namePart(slug, dog, part));
+      else {
+        const key = names.get(part.toLowerCase());
+        caption.append(key && key !== slug ? articleLink(key, part) : part);
       }
-    });
+    }
+  });
+  caption.hidden = !caption.textContent;
+}
+
+function figurePhoto(figure, slug) {
+  return figure.dataset.linkedPhoto || figure.dataset.photo || figure.dataset.upload ||
+    linkedPhoto(family[slug]);
+}
+
+function renderCaptions(slug, dog) {
+  for (const figure of document.querySelectorAll('figure[data-photo], figure[data-linked-photo], figure#photograph')) {
+    const file = figurePhoto(figure, slug);
+    const caption = figure.querySelector('figcaption');
+    if (!caption) continue;
+    const {value, context} = file ? photoText(file) : {value:dog.role, context:slug};
+    renderPhotoCaption(caption, value, context, encyclopedia[context]);
     describePortrait(figure, caption.textContent);
   }
 }
@@ -207,19 +214,9 @@ function photoSubjects(file) {
     .filter(key => Object.hasOwn(encyclopedia, key));
 }
 
-// A page owns its original captions and the description of its main photo.
-// Other copies use the photo's shared text, with the manuscript as fallback.
-function photoText(file, slug) {
-  const article = encyclopedia[slug];
-  if (article && slug !== 'unidentified') {
-    if (originalPhoto(article) === file) return {slug, from:article.role};
-    if (Object.hasOwn(article.captions || {}, file)) return {slug, from:article.captions[file]};
-  }
-  return {slug:'unidentified', from:photoSpots[file]?.caption || ''};
-}
-
+// Both gallery and profile readers use the canonical caption resolver.
 function sharedCaption(file) {
-  return photoSpots[file]?.caption || wikiCaption(encyclopedia.unidentified, photoIndex.get(file) || '');
+  return photoText(file).value;
 }
 
 function photoEditButton(file) {
@@ -313,16 +310,17 @@ function displayUploads() {
     const group = photoGroups[file];
     if (group) figure.dataset.groupPhoto = file;
     else delete figure.dataset.groupPhoto;
-    const title = group && groupTitle(file);
-    renderCaption(caption, sharedCaption(file));
-    if (title && !single && title !== caption.textContent) caption.prepend(title + (caption.textContent ? ' · ' : ''));
+    const {value, context} = photoText(file);
+    renderPhotoCaption(caption, value, context, encyclopedia[context]);
+    figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
+    figure.querySelector('.group-album-link')?.remove();
     if (!single && relatedPhotos[file]?.length) {
       const more = node('a', 'View photographs');
       more.href = editPhotoURL(file);
-      caption.append(' · ', more);
+      more.className = 'group-album-link';
+      caption.after(more);
     }
-    caption.hidden = !caption.textContent;
-    figure.querySelector('img').alt = caption.textContent || names.join(', ') || 'Unidentified animal';
+    renderPhotoTags(figure, file, 'unidentified');
   }
   album.prepend(added);
   for (const link of document.querySelectorAll('a[href="#photograph"]')) link.hidden = !album.childElementCount;
@@ -398,27 +396,37 @@ function personalGallery(article, slug, dog) {
   return gallery;
 }
 
+// Tags can link to the pictured subjects, but are not part of the caption.
+function renderPhotoTags(figure, file, slug) {
+  figure.querySelector('.photo-tags')?.remove();
+  if (encyclopedia[slug]?.kind === 'human') return;
+  const caption = figure.querySelector('figcaption');
+  const mentioned = new Set([...caption.querySelectorAll('a')].map(link => link.getAttribute('href')));
+  const names = photoSubjects(file).filter(key => !galleryOnly.has(key) && key !== slug &&
+    !mentioned.has(wikiHref(key)) && !caption.textContent.includes(encyclopedia[key].name));
+  const labels = (photoSpots[file]?.points || []).map(point => point.label)
+    .filter(label => label && !caption.textContent.includes(label));
+  if (!names.length && !labels.length) return;
+  const tags = node('div');
+  tags.className = 'photo-tags';
+  const label = node('small', 'Tagged: ');
+  tags.append(label);
+  const credits = names.map(key => articleLink(key, encyclopedia[key].name));
+  for (const [index, item] of [...credits, ...labels].entries()) {
+    if (index) label.append(', ');
+    label.append(item);
+  }
+  caption.after(tags);
+}
+
 function captionIdentifications(slug) {
   for (const figure of document.querySelectorAll('[data-linked-photo], figure[data-photo], figure#photograph')) {
-    const file = figure.dataset.linkedPhoto || figure.dataset.photo || linkedPhoto(family[slug]);
+    const file = figurePhoto(figure, slug);
     if (!photoIndex.has(file) && !uploads.has(file)) continue;
     if (photoGroups[file]) figure.dataset.groupPhoto = file;
     else delete figure.dataset.groupPhoto;
     editPhoto(figure, file);
-    const caption = figure.querySelector('figcaption');
-    const mentioned = new Set([...caption.querySelectorAll('a')].map(link => link.getAttribute('href')));
-    const names = photoSubjects(file).filter(key => !galleryOnly.has(key) &&
-      !(key === slug && (figure.id === 'photograph' || figure.dataset.photo) && caption.textContent) &&
-      !mentioned.has(wikiHref(key)));
-    const labels = (photoSpots[file]?.points || []).map(point => point.label).filter(Boolean);
-    if (!names.length && !labels.length) continue;
-    if (caption.textContent) caption.append(' ', node('br'));
-    const credits = names.map(key => key === slug ? encyclopedia[key].name : articleLink(key, encyclopedia[key].name));
-    for (const [index, item] of [...credits, ...labels].entries()) {
-      if (index) caption.append(', ');
-      caption.append(item);
-    }
-    describePortrait(figure, caption.textContent);
+    renderPhotoTags(figure, file, slug);
   }
 }
 
