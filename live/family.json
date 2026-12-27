@@ -523,7 +523,7 @@
   },
   "horse-by-fence": {
     "kind": "animal",
-    "name": "Unidentified Horse #4",
+    "name": "Timmy",
     "role": "[[Name]], a horse with a white blaze, by the fence.",
     "portrait": [
       "horse-by-fence",
@@ -539,7 +539,8 @@
     "references": {
       "lead": []
     },
-    "reference": "Horse #4"
+    "reference": "Horse #4",
+    "summary": "A horse of disputed identity, largely believed to be Timmy."
   },
   "dog-at-door": {
     "kind": "animal",

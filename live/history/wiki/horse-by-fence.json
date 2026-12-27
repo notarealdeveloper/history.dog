@@ -50,5 +50,32 @@
       },
       "reference": "Horse #4"
     }
+  },
+  {
+    "version": 3,
+    "created": "2026-12-27T15:27:53.933Z",
+    "kind": "edit",
+    "restored": null,
+    "article": {
+      "kind": "animal",
+      "name": "Timmy",
+      "role": "[[Name]], a horse with a white blaze, by the fence.",
+      "portrait": [
+        "horse-by-fence",
+        0,
+        0,
+        1
+      ],
+      "facts": {
+        "Species": "Horse"
+      },
+      "lead": "",
+      "sections": {},
+      "references": {
+        "lead": []
+      },
+      "reference": "Horse #4",
+      "summary": "A horse of disputed identity, largely believed to be Timmy."
+    }
   }
 ]
