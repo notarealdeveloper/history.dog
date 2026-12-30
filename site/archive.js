@@ -87,13 +87,14 @@ const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
 const puppyLoveLink = '<a href="puppy-love/">Puppy Love</a>';
+const manilaFolderLink = '<a href="manila-folder/">Manila Folder</a>';
 const wikiLink = ([key])=>'<a href="wiki/'+wikiHref(key)+'"></a>';
 
 // The album introduces all four eras. Comics have their own shelf.
 $('#eras').innerHTML=openers.map(([id,{era}])=>{
  const links=papers.filter(([key,paper])=>paper.era===era && key!=='comics')
                    .map(([key])=>paperLink(key));
- if(id==='silent')links.push(puppyLoveLink);
+ if(id==='silent')links.push(puppyLoveLink,manilaFolderLink);
  return '<li><h3><a href="'+readingLink(id)+'">'+era+'</a></h3><div>'+links.join('')+'</div></li>';
 }).join('');
 
@@ -268,6 +269,17 @@ function runSearch(){
    const href='puppy-love/'+(page>0?'#page-'+page:'');
    results+='<a class="result" href="'+href+'"><img src="puppy-love/'+puppyLove[Math.max(0,page)].file+'" alt="">'+
     '<span><strong>Puppy Love</strong><small>Jason &amp; Susie Wilkes'+(page>0?' · Page '+page:'')+'</small></span></a>';
+  }
+ }
+ if(typeof manilaFolder!=='undefined'){
+  const title='Manila Folder';
+  const heading=title+' Writing Workshop';
+  const index=manilaFolder.findIndex(leaf=>matches([heading,leaf.title,leaf.text,leaf.alt].join(' ')));
+  if(index>=0){
+   const leaf=manilaFolder[index];
+   const href='manila-folder/'+(index?'#photo-'+(index+1):'');
+   results+='<a class="result" href="'+href+'"><img src="manila-folder/'+leaf.file+'" alt="" style="rotate:'+leaf.rotation+'deg">'+
+    '<span><strong>'+title+'</strong><small>'+leaf.title+' · Photo '+(index+1)+'</small></span></a>';
   }
  }
  for(const [id,paper] of papers){
