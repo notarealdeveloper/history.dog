@@ -669,6 +669,11 @@ if (!uploadPanel && location.protocol !== 'file:') {
   add.className = 'add-photos';
   add.href = 'unidentified.html#upload-photos';
   document.querySelector('.byline').append(' ', add);
+  if (['mickey', 'piper'].includes(editButton?.dataset.article)) {
+    const link = node('a', 'Read Puppy Love');
+    link.href = '../puppy-love/';
+    document.querySelector('.byline').append(' · ', link);
+  }
 }
 readWiki(() => {
   if (uploadPanel) displayUploads();

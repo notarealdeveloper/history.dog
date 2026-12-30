@@ -86,12 +86,14 @@ const withSource = id=>Object.entries(encyclopedia).filter(([,dog])=>
  Object.values(dog.references).some(sources=>sources.some(key=>key===id || (id==='comics' && key.startsWith('comics/')))));
 const readingLink = id=>'#'+(stories[id].caption?'story/':'')+id;
 const paperLink = id=>'<a href="'+readingLink(id)+'">'+stories[id].title+'</a>';
+const puppyLoveLink = '<a href="puppy-love/">Puppy Love</a>';
 const wikiLink = ([key])=>'<a href="wiki/'+wikiHref(key)+'"></a>';
 
 // The album introduces all four eras. Comics have their own shelf.
 $('#eras').innerHTML=openers.map(([id,{era}])=>{
  const links=papers.filter(([key,paper])=>paper.era===era && key!=='comics')
                    .map(([key])=>paperLink(key));
+ if(id==='silent')links.push(puppyLoveLink);
  return '<li><h3><a href="'+readingLink(id)+'">'+era+'</a></h3><div>'+links.join('')+'</div></li>';
 }).join('');
 
@@ -103,6 +105,7 @@ function paperIndex(section){
   const name=family[paper.owner||id]?.name || paper.section;
   if(!groups.has(name))groups.set(name,[]);
   groups.get(name).push(paperLink(id));
+  if(id==='piper')groups.get(name).push(puppyLoveLink);
  }
  return [...groups].map(([name,links])=>
   '<div><h3 class="papers-by">'+name+'</h3>'+links.join('')+'</div>').join('');
@@ -180,7 +183,9 @@ function reading(id){
  if(story.caption && index>=0)html+=paperIndex(story.section);
  else if(owner){
   html+='<nav aria-label="Personal papers"><h3 class="papers-by">'+owner.name+'</h3>';
-  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('')+'</nav>';
+  html+=papers.filter(([key,entry])=>key!==id && entry.owner===story.owner).map(([key])=>paperLink(key)).join('');
+  if(story.owner==='mickey')html+=puppyLoveLink;
+  html+='</nav>';
  }
  const profiles=withSource(id);
  if(profiles.length)html+='<h3>The Encyclopedia</h3><p>'+profiles.map(wikiLink).join(' · ')+'</p>';
@@ -255,6 +260,15 @@ function runSearch(){
  }
  for(const [key,dog] of Object.entries(encyclopedia).sort(([,a],[,b])=>named(b)-named(a))){
   if(!galleryOnly.has(key)&&matches(wikiText(dog)))results+='<a class="result" href="wiki/'+wikiHref(key)+'"><span><strong></strong><small></small></span></a>';
+ }
+ if(typeof puppyLove!=='undefined'){
+  const pages=puppyLove.map(leaf=>[leaf.text,leaf.detail,leaf.alt].join(' '));
+  if(matches(pages.join(' '))){
+   const page=pages.findIndex(text=>matches(pages[0]+' '+text));
+   const href='puppy-love/'+(page>0?'#page-'+page:'');
+   results+='<a class="result" href="'+href+'"><img src="puppy-love/'+puppyLove[Math.max(0,page)].file+'" alt="">'+
+    '<span><strong>Puppy Love</strong><small>Jason &amp; Susie Wilkes'+(page>0?' · Page '+page:'')+'</small></span></a>';
+  }
  }
  for(const [id,paper] of papers){
   const plate=plates.find(it=>it.id===id);
