@@ -1,0 +1,54 @@
+name: Connect gostrokeyourself.com
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/go-stroke-yourself-domain.yml']
+
+permissions:
+  contents: read
+concurrency:
+  group: go-stroke-yourself-domain
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    if: github.repository == 'notarealdeveloper/history.dog' && github.ref == 'refs/heads/master' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      # No book checkout, payment credentials, press bindings or app database.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: thedynamiclinker/thedynamiclinker.com
+          ref: 9bef0650427ba6804d4ceff8ecd69e2f0ae4d790
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gsy/domain.mjs
+            /gsy/deploy.mjs
+            /gsy/domain.test.mjs
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check reviewed gateway and identify the current published edition
+        run: |
+          set -euo pipefail
+          echo '8fabc1e90b0903320cfaa51a9176b56d48ee0102c6cf97acbc8d1b1238f30a4b  gsy/deploy.mjs' | sha256sum -c -
+          echo 'fb62d832ca40a3931802fa48f61981add05827c243fb1ada2ce06dfa7a5b16a9  gsy/domain.mjs' | sha256sum -c -
+          node --test gsy/domain.test.mjs
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+          mkdir -p gsy/.web/public
+          curl --fail --silent --show-error --max-time 15 https://stroke.thedynamiclinker.com/gsy-source.json > gsy/.web/public/gsy-source.json
+          edition=$(jq -er '.commit | select(test("^[0-9a-f]{40}$"))' gsy/.web/public/gsy-source.json)
+          echo "GSY_REVISION=$edition" >> "$GITHUB_ENV"
+      - name: Attach only gostrokeyourself.com without replacing any domain or DNS record
+        env:
+          GSY_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+        run: |
+          test -n "$GSY_CLOUDFLARE_API_TOKEN"
+          node gsy/deploy.mjs domain
